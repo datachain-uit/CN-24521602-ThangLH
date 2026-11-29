@@ -1,0 +1,15 @@
+protocol,campaign,v4_score,v4_direction,v4_mean_f1_other,v4_n_rows,v4_n_campaigns,v3_score,v3_direction,v3_mean_f1_other,v3_n_rows,v3_n_campaigns,same_choice_as_v3,ref_file,ref_score,ref_direction,v3_same_as_ref
+GOC,Catalonia,days_history,high,0.9411146121620145,2330,6,actions_per_active_day,low,0.7391195462734159,1398,6,False,t12_loco_choice.csv,actions_per_active_day,low,True
+GOC,Iran_5,days_history,high,0.9627990005943774,3460,6,actions_per_active_day,low,0.7811634660780312,2076,6,False,t12_loco_choice.csv,actions_per_active_day,low,True
+GOC,Thailand,days_history,high,0.9672055658659897,3890,6,actions_per_active_day,low,0.7910017513510568,2334,6,False,t12_loco_choice.csv,actions_per_active_day,low,True
+GOC,Ghana_Nigeria,days_history,high,0.9524032269361933,2920,6,actions_per_active_day,low,0.7878905252219828,1752,6,False,t12_loco_choice.csv,actions_per_active_day,low,True
+GOC,Bangladesh,days_history,high,0.9568704911931858,3850,6,actions_per_active_day,low,0.7952123086395556,2310,6,False,t12_loco_choice.csv,actions_per_active_day,low,True
+GOC,Spain,days_history,high,0.9599282949442431,4000,6,actions_per_active_day,low,0.7929966829899291,2400,6,False,t12_loco_choice.csv,actions_per_active_day,low,True
+GOC,Armenia,days_history,high,0.9624685042595166,3970,6,actions_per_active_day,low,0.7972986302972108,2382,6,False,t12_loco_choice.csv,actions_per_active_day,low,True
+VC,Catalonia,days_history,high,0.9403394477704303,2300,6,actions_per_active_day,low,0.7326963448596794,1380,6,False,vc_loco_choice.csv,actions_per_active_day,low,True
+VC,Iran_5,days_history,high,0.9612880551947529,3440,6,actions_per_active_day,low,0.7802115143602307,2064,6,False,vc_loco_choice.csv,actions_per_active_day,low,True
+VC,Thailand,days_history,high,0.966509231052315,3870,6,actions_per_active_day,low,0.7871453892570556,2322,6,False,vc_loco_choice.csv,actions_per_active_day,low,True
+VC,Ghana_Nigeria,days_history,high,0.9524515393242895,2940,6,actions_per_active_day,low,0.7815207155144123,1764,6,False,vc_loco_choice.csv,actions_per_active_day,low,True
+VC,Bangladesh,days_history,high,0.9558848192450276,3820,6,actions_per_active_day,low,0.7903895360052492,2292,6,False,vc_loco_choice.csv,actions_per_active_day,low,True
+VC,Spain,days_history,high,0.9590820166343075,3980,6,actions_per_active_day,low,0.7884843366103467,2388,6,False,vc_loco_choice.csv,actions_per_active_day,low,True
+VC,Armenia,days_history,high,0.9616528051474734,3950,6,actions_per_active_day,low,0.7929419182416381,2370,6,False,vc_loco_choice.csv,actions_per_active_day,low,True
