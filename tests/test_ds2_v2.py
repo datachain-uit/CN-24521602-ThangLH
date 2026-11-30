@@ -398,7 +398,9 @@ def test_summarize_main_no_criteria_khong_ghi_criteria(tmp_path, monkeypatch):
 def test_config_v2_da_chot():
     assert CFG["scenarios"] == [0, 1, 2, 3]
     assert CFG["runs"]["b1"] == [["clean", "on"], ["seckin_h0", "on"], ["seckin_u0", "on"], ["clean", "off"], ["seckin_h0", "off"], ["sampling_only", "off"], ["rounding_only", "off"]]
-    assert CFG["runs"]["triv_only"] == [["seckin_h10", "off"]]
+    assert CFG["runs"]["triv_only"] == [["seckin_h10", "off"], ["seckin_u0", "off"]]
+    # Mọi chế độ có p1 = off ở shape chính: lưới bỏ qua shape chính nên runs phải phủ đủ.
+    assert {mode for mode, p1 in [*CFG["runs"]["b1"], *CFG["runs"]["triv_only"]] if p1 == "off"} == set(CFG["modes"])
     expected = dict(scenario="sim0", mark="day7", p1_methods="on", method="B1_chuan", clean_mode="clean", test_mode="seckin_u0", report_modes=["seckin_h0"], report_marks=["day3"], clean_g_median_max=0.10, min_mean_diff=0.10, paired_ci_lo_gt=0.0)
     assert {key: value for key, value in CFG["criteria"]["h1c"].items() if key != "note"} == expected
     assert CFG["criteria"]["s3c_fail_rule"].startswith("sim1 và sim2 không đạt")
@@ -406,6 +408,29 @@ def test_config_v2_da_chot():
     assert CFG["criteria"]["s3a"]["triv_best_scores"] == ["first_seen", "actions_per_active_day", "zero_delta_repost"]
     assert CFG["tiebreak"]["permutation_seeds"] == list(range(20))
     assert CFG["deviations"] and CFG["seckin_control_check"]
+
+
+def test_run_json_gop_qua_nhieu_lan_chay(tmp_path, monkeypatch):
+    path, outputs = tmp_path / "run.json", dict(meta=tmp_path / "t13_meta.csv")
+    git = dict(git_head="a", code_dirty=False, git_diff_sha256="", untracked_sha256={})
+    monkeypatch.setattr(run_t13, "git_info", lambda: dict(git))
+
+    def write(started, runtimes, *extra):
+        run_t13.write_run_json(path, CFG, run_t13.parse_args(list(extra), CFG), runtimes, outputs, started)
+        return json.loads(path.read_text(encoding="utf-8"))
+
+    write("t1", {"modes": 5.0}, "--parts", "modes")
+    write("t1", {"modes": 10.0}, "--parts", "modes")
+    write("t2", {"modes": 3.0}, "--parts", "modes")
+    write("t3", {"table2": 7.0}, "--parts", "table2")
+    git.update(git_head="b", code_dirty=True)
+    write("t4", {"grid": 2.0}, "--parts", "grid")
+    git.update(git_head="a", code_dirty=False)
+    saved = write("t5", {"modes": 1.0}, "--parts", "modes", "--world-mean", "fallback")
+    assert saved["runtime_s_by_part"] == {"modes": 13.0, "table2": 7.0, "grid": 2.0, "modes_fallback": 1.0}
+    assert [run["args"]["parts"] for run in saved["invocations"]] == [["modes"], ["modes"], ["table2"], ["grid"], ["modes"]]
+    assert saved["code_dirty"] is True and saved["git_heads"] == ["a", "b"] and saved["started_utc"] == "t1"
+    assert [p.name for p in tmp_path.iterdir()] == ["run.json"]
 
 
 def test_pattern_ok_cau_hinh_3_can_dung_hai_cum_io():

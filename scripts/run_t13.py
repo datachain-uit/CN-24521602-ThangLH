@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import os
 import sys
 from datetime import datetime, timezone
 from itertools import combinations
@@ -388,10 +389,29 @@ def raised_summary(meta_path):
 
 
 def write_run_json(path, cfg, args, runtimes, outputs, started_utc):
-    old = json.loads(Path(path).read_text(encoding="utf-8")) if Path(path).is_file() else {}
-    merged = {**old.get("runtime_s_by_part", {}), **runtimes}
-    payload = dict(task="T13", review=cfg["review"], started_utc=old.get("started_utc", started_utc), updated_utc=datetime.now(timezone.utc).isoformat(timespec="seconds"), **git_info(), packages=package_versions(), args=vars(args), config=cfg, runtime_s_by_part=merged, deviations=cfg["deviations"], raised_shares=raised_summary(outputs["meta"]), outputs={key: Path(value).name for key, value in outputs.items()})
-    Path(path).write_text(json.dumps(payload, ensure_ascii=False, indent=2, default=str), encoding="utf-8")
+    """Ghi run.json gộp theo lần chạy: mỗi lần gọi (started_utc, pid) là một mục trong invocations; runtime_s_by_part cộng qua các lần, code_dirty và git_heads xét mọi lần. Ghi qua tệp tạm để không hỏng khi bị ngắt."""
+    path = Path(path)
+    old = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
+    git, now = git_info(), datetime.now(timezone.utc).isoformat(timespec="seconds")
+    key = (started_utc, os.getpid())
+    runs = old.get("invocations", [])
+    mine = next((run for run in runs if (run["started_utc"], run["pid"]) == key), None)
+    if mine is None:
+        mine = dict(started_utc=started_utc, pid=key[1], runtime_s_by_part={}, code_dirty=False)
+        runs.append(mine)
+    mine.update(updated_utc=now, args=vars(args), git_head=git["git_head"], code_dirty=mine["code_dirty"] or git["code_dirty"])
+    mine["runtime_s_by_part"].update(runtimes)
+    # ASSUMPTION: runtime của --world-mean fallback ghi khóa riêng (<part>_fallback), không cộng vào lần primary.
+    total = {}
+    for run in runs:
+        suffix = "_fallback" if run["args"].get("world_mean") == "fallback" else ""
+        for part, seconds in run["runtime_s_by_part"].items():
+            total[part + suffix] = round(total.get(part + suffix, 0.0) + seconds, 1)
+    git["code_dirty"] = any(run["code_dirty"] for run in runs)
+    payload = dict(task="T13", review=cfg["review"], started_utc=old.get("started_utc", started_utc), updated_utc=now, **git, git_heads=sorted({run["git_head"] for run in runs}, key=str), packages=package_versions(), args=vars(args), invocations=runs, config=cfg, runtime_s_by_part=total, deviations=cfg["deviations"], raised_shares=raised_summary(outputs["meta"]), outputs={name: Path(value).name for name, value in outputs.items()})
+    temp = path.with_suffix(".json.tmp")
+    temp.write_text(json.dumps(payload, ensure_ascii=False, indent=2, default=str), encoding="utf-8")
+    os.replace(temp, path)
 
 
 # --- Điều phối ---
@@ -439,6 +459,7 @@ def main(argv=None):
                 append_rows(outputs["table2"], rows, TABLE2_COLUMNS)
                 append_rows(outputs["meta"], [m for m in metas if (m["world"], str(m["data_seed"]), m["scenario"], "" if _missing(m["gamma_shape"]) else str(m["gamma_shape"]), "" if _missing(m["world_mean"]) else str(m["world_mean"]), m["mode"]) not in meta_done], META_COLUMNS)
                 print(f"[table2] {variant} seed={data_seed} xong {rows[0]['runtime_seed_s']:.1f}s", flush=True)
+                write_run_json(run_path, cfg, args, {"table2": round(perf_counter() - clock, 1)}, outputs, started_utc)
         write_run_json(run_path, cfg, args, {"table2": round(perf_counter() - clock, 1)}, outputs, started_utc)
 
     def run_world(data_seed, shape, specs_b1, specs_triv, background):
@@ -469,7 +490,7 @@ def main(argv=None):
                 continue
             for data_seed in seeds:
                 run_world(data_seed, float(shape), [], triv_specs, world_background(data_seed, float(shape), wcfg))
-            write_run_json(run_path, cfg, args, {"grid": round(perf_counter() - clock, 1)}, outputs, started_utc)
+                write_run_json(run_path, cfg, args, {"grid": round(perf_counter() - clock, 1)}, outputs, started_utc)
     write_run_json(run_path, cfg, args, {}, outputs, started_utc)
 
 

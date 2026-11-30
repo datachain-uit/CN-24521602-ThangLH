@@ -160,7 +160,7 @@ Ra: `reports/T13/`
 | `t13_results.csv` | Một dòng mỗi thế giới × mode × p1_methods × mốc × phương pháp; F1* của TRIV là trung bình 20 hoán vị, `f1_seed42` để đối chiếu |
 | `table2_v2.csv` | Bảng 2 v2, có `n_io_clusters` và `pattern_ok` |
 | `t13_meta.csv` | Metadata thế giới và cơ chế lấy mẫu từng mode |
-| `run.json` | Git hash, `code_dirty`, cấu hình, runtime, `deviations` |
+| `run.json` | Git hash, `code_dirty`, cấu hình, runtime theo phần, `invocations` (từng lần chạy `--parts`), `deviations` |
 | `criteria.json` | S3a–c, H1, H1c |
 | `summary/` | `table2_v2_vs_v1.csv`, `auc_by_mode.csv`, `models_by_mode_mark.csv`, `paired_diffs.csv`, `raised_shares.csv`, `shape_sensitivity.csv`, `leiden_check.csv`, `full_7d_dropped.csv`, `mark_collisions.csv`, `ds2_v2_mechanism.csv`, `ds2_v2_params.json` |
 

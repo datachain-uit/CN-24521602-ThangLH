@@ -62,7 +62,7 @@
     },
     "runs": {
         "b1": [["clean", "on"], ["seckin_h0", "on"], ["seckin_u0", "on"], ["clean", "off"], ["seckin_h0", "off"], ["sampling_only", "off"], ["rounding_only", "off"]],
-        "triv_only": [["seckin_h10", "off"]]
+        "triv_only": [["seckin_h10", "off"], ["seckin_u0", "off"]]
     },
     "b1_mode_comparison": {
         "note": "So B1 giữa các chế độ: p1_methods = on là bảng chính, off là phụ (Review-2026-11-28 §6.3(3)). Phân rã ở p1_methods = off, so với từng chế độ trong decomposition.refs.",
@@ -122,6 +122,9 @@
         "Cơ chế lấy mẫu (ds2_v2_mechanism.csv) tính một lần mỗi thế giới × mode vì không phụ thuộc p1_methods; chỉ shape chính, thêm cột world_mean.",
         "Test cũ: fixture jobs chỉ lặp sim1–3; dữ liệu giả của test summarize thêm sim0 và cột meta mới; không đổi assert cũ.",
         "H1c = null hoặc bỏ bảng mechanism chỉ khi số data seed nhỏ hơn số seed chính thức; đủ seed mà thiếu sim0 hoặc cột meta mới thì lỗi.",
-        "code_dirty chỉ xét src/, scripts/, configs/, tests/; notebook và CSV T8 đang thay đổi trong cây làm việc không thuộc phạm vi T13."
+        "code_dirty chỉ xét src/, scripts/, configs/, tests/; notebook và CSV T8 đang thay đổi trong cây làm việc không thuộc phạm vi T13.",
+        "Bổ sung lại lượt TRIV seckin_u0/off của t13-v1, bị mất khi chuyển seckin_u0 sang b1; phát hiện qua kiểm tra độ phủ của chạy khói, trước khi đọc bất kỳ giá trị tiêu chí nào.",
+        "t13-v2b thay t13-v2 (chỉ chạy khói 2 seed): thêm lượt TRIV seckin_u0/off; run.json gộp theo từng lần chạy (invocations) để --parts chạy rời không ghi đè. Không đổi tham số bộ sinh, ngưỡng hay tiêu chí. Test config được sửa theo triv_only mới.",
+        "Khói, seed 20261109, sim0, shape 1.0: day1 không eligible ở cả 6 mode (54 dòng) vì chỉ 4 tài khoản IO hoạt động (< min_accounts = 5); là đặc tính dữ liệu, không sửa. Các shape khác của seed này đủ 5."
     ]
 }
