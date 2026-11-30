@@ -30,8 +30,8 @@ def t0_of(meta):
 
 @pytest.fixture(scope="module")
 def jobs():
-    """Thế giới chính (shape 2, mean 8) cho 4 seed × 3 kịch bản."""
-    return {(seed, sim): world_jobs(seed, sim, CFG["world"]["gamma_shape"], CFG["world"], CFG) for seed in SEEDS for sim in CFG["scenarios"]}
+    """Thế giới chính (shape 2, mean 8) cho 4 seed × 3 kịch bản có phối hợp (sim0 có test riêng)."""
+    return {(seed, sim): world_jobs(seed, sim, CFG["world"]["gamma_shape"], CFG["world"], CFG) for seed in SEEDS for sim in (1, 2, 3)}
 
 
 # --- Tất định và v1 ---
@@ -311,7 +311,26 @@ def fake_results():
                     b1 = spec["b1_pre"] if kind == "pre_t0" and spec["b1_pre"] is not None else spec["b1_q1"] if kind == "q" and q == 1.0 else floor
                     for method, value in (("B0_K2", floor), ("B0_K3", floor), ("B1_chuan", b1), ("B1_goc", b1)):
                         rows.append(dict(base, method=method, seed=42, leiden_seed=42, f1_star=value + (jitter if method.startswith("B1") and value != floor else 0)))
-    return pd.DataFrame(rows)[T13_COLUMNS]
+    return pd.DataFrame([*rows, *fake_sim0_rows()])[T13_COLUMNS]
+
+
+def fake_sim0_rows(clean=2 * 6 / (2 * 6 + 40), test=0.6, h0=0.7):
+    """sim0, p1 = on, mốc day3 và day7: F1* của B1 theo mode cho trước (clean mặc định = sàn), B0 = sàn."""
+    floor = 2 * 6 / (2 * 6 + 40)
+    rows = []
+    for mode, value in (("clean", clean), ("seckin_u0", test), ("seckin_h0", h0)):
+        for index, seed in enumerate(FAKE_SEEDS):
+            for day in (3, 7):
+                base = {column: np.nan for column in T13_COLUMNS}
+                base.update(campaign=campaign_name("sim0", mode, "on", 2.0, 8.0, seed), episode=1, tau=START + pd.Timedelta(days=day, minutes=-1), n_io=6, n_ctrl=40, eligible=True, ds_version="v2", scenario="sim0", config="0", mode=mode, p1_methods="on", gamma_shape=2.0, world_mean=8.0, data_seed=seed, checkpoint_type="day", seed=42, leiden_seed=42, n_clusters_ge2=4)
+                rows += [dict(base, method=method, f1_star=f1) for method, f1 in (("B0_K2", floor), ("B0_K3", floor), ("B1_chuan", value + 0.001 * index), ("B1_goc", value + 0.001 * index))]
+    return rows
+
+
+def fake_meta():
+    """t13_meta giả: một dòng mỗi kịch bản × mode × seed có trong fake_results, đủ cột cơ chế."""
+    pairs = fake_results()[["scenario", "mode", "data_seed"]].drop_duplicates()
+    return pd.DataFrame([dict(world="modes", gamma_shape=2.0, world_mean=8.0, raised_share_coord_days=0.1, raised_share_all_coord_days=0.01, added_action_share=0.001, fill_share=np.nan, dz_io_before_p1=0.0, n_coord_actions=18, io_active_days_mean=7.0, ctrl_active_days_mean=1.0, ctrl_one_day_share=1.0, io_actions_per_active_day_median=8.0, ctrl_actions_per_active_day_median=7.0, n_ctrl_unique=40, **row) for row in pairs.to_dict("records")])
 
 
 def fake_cfg():
@@ -365,7 +384,7 @@ def test_summarize_bao_loi_thieu_cot_va_thieu_seed():
 def test_summarize_main_no_criteria_khong_ghi_criteria(tmp_path, monkeypatch):
     fake_results().to_csv(tmp_path / "t13_results.csv", index=False)
     pd.DataFrame([dict(variant="no_camouflage", data_seed=FAKE_SEEDS[0], community_seed=42, pipeline="student", configuration="3", f1_star=0.67, homogeneity=1.0, weighted_precision=1.0, nmi=0.5, pattern_ok=True)]).to_csv(tmp_path / "table2_v2.csv", index=False)
-    pd.DataFrame([dict(world="modes", data_seed=FAKE_SEEDS[0], scenario="sim1", gamma_shape=2.0, world_mean=8.0, mode="clean", raised_share_coord_days=0.1, raised_share_all_coord_days=0.01, added_action_share=0.001, fill_share=np.nan, dz_io_before_p1=0.0)]).to_csv(tmp_path / "t13_meta.csv", index=False)
+    fake_meta().to_csv(tmp_path / "t13_meta.csv", index=False)
     monkeypatch.setattr(summ, "load_config", fake_cfg)
     summ.main(["--input-dir", str(tmp_path), "--no-criteria"])
     assert not (tmp_path / "criteria.json").exists()
@@ -373,3 +392,290 @@ def test_summarize_main_no_criteria_khong_ghi_criteria(tmp_path, monkeypatch):
     summ.main(["--input-dir", str(tmp_path)])
     saved = json.loads((tmp_path / "criteria.json").read_text(encoding="utf-8"))
     assert saved["world_mean=8"]["H1"]["aggregate"] == "ủng hộ một phần"
+
+
+# --- T13-v2 (Review-2026-11-28 §6.3): config, pattern_ok, sim0, active_days, phá hòa, H1(c) ---
+def test_config_v2_da_chot():
+    assert CFG["scenarios"] == [0, 1, 2, 3]
+    assert CFG["runs"]["b1"] == [["clean", "on"], ["seckin_h0", "on"], ["seckin_u0", "on"], ["clean", "off"], ["seckin_h0", "off"], ["sampling_only", "off"], ["rounding_only", "off"]]
+    assert CFG["runs"]["triv_only"] == [["seckin_h10", "off"]]
+    expected = dict(scenario="sim0", mark="day7", p1_methods="on", method="B1_chuan", clean_mode="clean", test_mode="seckin_u0", report_modes=["seckin_h0"], report_marks=["day3"], clean_g_median_max=0.10, min_mean_diff=0.10, paired_ci_lo_gt=0.0)
+    assert {key: value for key, value in CFG["criteria"]["h1c"].items() if key != "note"} == expected
+    assert CFG["criteria"]["s3c_fail_rule"].startswith("sim1 và sim2 không đạt")
+    assert CFG["criteria"]["scope"] == dict(p1_methods="off", leiden_seed=42, scenarios=["sim1", "sim2", "sim3"])
+    assert CFG["criteria"]["s3a"]["triv_best_scores"] == ["first_seen", "actions_per_active_day", "zero_delta_repost"]
+    assert CFG["tiebreak"]["permutation_seeds"] == list(range(20))
+    assert CFG["deviations"] and CFG["seckin_control_check"]
+
+
+def test_pattern_ok_cau_hinh_3_can_dung_hai_cum_io():
+    truth = {f"coord_{i:02d}" for i in range(6)}
+    users = sorted(truth) + [f"auth_{i:02d}" for i in range(6)]
+    auth = set(users) - truth
+    groups = [set(SIM3_GROUPS[0]), set(SIM3_GROUPS[1])]
+    cases = {"một cụm": ([truth, auth], False, 1), "hai cụm": ([*groups, auth], True, 2), "lẫn control": ([groups[0] | {"auth_00"}, groups[1], auth - {"auth_00"}], False, 2)}
+    for name, (partition, expected, n_clusters) in cases.items():
+        metrics = run_t13.evaluate(partition, truth, users)
+        assert run_t13.pattern_ok("3", metrics, partition, truth, 1e-9) is expected, name
+        assert run_t13.count_io_clusters(partition, truth) == n_clusters
+    one, two = cases["một cụm"][0], cases["hai cụm"][0]
+    assert run_t13.pattern_ok("1", run_t13.evaluate(one, truth, users), one, truth, 1e-9)
+    assert not run_t13.pattern_ok("1", run_t13.evaluate(two, truth, users), two, truth, 1e-9)
+    assert "n_io_clusters" in run_t13.TABLE2_COLUMNS
+
+
+def test_sim0_la_the_gioi_nen_khong_co_phoi_hop():
+    events = coordinated_events(0, SimulationConfig(seed=SEEDS[0]))
+    assert events.empty and list(events.columns) == ["user_id", "timestamp", "action_type", "content_id", "is_inauthentic", "window"]
+    background = world_background(SEEDS[0], 2.0, CFG["world"])
+    world, meta = make_world(SEEDS[0], 0, 2.0, CFG["world"])
+    assert meta["t0"] is None and meta["n_coord_actions"] == 0 and meta["scenario"] == "sim0"
+    assert not world["is_coord_action"].any() and len(world) == len(background)
+    assert world.loc[world["label"].eq(1), "accountid"].nunique() == CFG["world"]["n_coord"]
+    assert all(np.isnan(meta[key]) for key in ("raised_share_coord_days", "raised_share_all_coord_days", "added_action_share"))
+    cols = ["accountid", "t", "day", "action", "content"]
+    for sim in (1, 2, 3):
+        other, _ = make_world(SEEDS[0], sim, 2.0, CFG["world"])
+        null_normal, sim_normal = (f.loc[f["label"].eq(0), cols].sort_values(cols).reset_index(drop=True) for f in (world, other))
+        assert_frame_equal(null_normal, sim_normal)
+    merged, stats = replace_background(background, background.iloc[:0], np.random.default_rng(0))
+    assert_frame_equal(merged, background)
+    assert set(stats.values()) == {0}
+
+
+def test_sim0_chi_co_moc_ngay_va_chay_het(tmp_path):
+    world, meta, modes = world_jobs(SEEDS[0], 0, 2.0, SMALL, CFG)
+    path = tmp_path / "t13.csv"
+    for mode, p1 in (("clean", "off"), ("seckin_u0", "on")):
+        stream = modes[mode][2]["stream"] if p1 == "on" else seconds_stream(modes[mode][2]["stream"])
+        marks = make_marks(stream, coord_times(world), None, CFG["marks"], p1 == "on")
+        assert set(marks["checkpoint_type"]) == {"day"} and len(marks) == 3
+        assert marks["tau_rel_t0"].isna().all() and not marks["pre_t0"].any()
+        job = dict(world=world, world_meta=meta, prepared=modes[mode][2], mode=mode, p1=p1, scenario="sim0", data_seed=SEEDS[0], shape=2.0, mean=SMALL["mean_actions_per_day"])
+        assert run_mode(job, CFG, path, read_done_keys(path), [42], progress=lambda _: None) > 0
+        assert run_mode(job, CFG, path, read_done_keys(path), [42], progress=lambda _: None) == 0
+        row = run_t13.meta_row(meta, mode, modes[mode][1], modes[mode][2], 3.0)
+        assert set(row) == set(run_t13.META_COLUMNS) and row["t0"] == ""
+    frame = pd.read_csv(path)
+    assert set(frame["checkpoint_type"]) == {"day"} and frame["tau_rel_t0"].isna().all()
+    assert {"TRIV_active_days_high", "TRIV_active_days_low", "TRIV_best", "B1_chuan"} <= set(frame["method"])
+    triv = frame.loc[frame["method"].str.startswith("TRIV_") & frame["eligible"]]
+    assert triv[["f1_star", "auc", "f1_seed42"]].notna().all().all()
+    assert {summ.mark_id(r) for r in frame.to_dict("records")} == {"day1", "day3", "day7"}
+
+
+def test_full_7d_bo_khi_trung_day7_va_nhan_khong_bi_ghi_de():
+    last = 7 * DAY_S - 60
+    rows = [(f"{side}{k}", day * DAY_S + 60 * k, "p", label) for day in range(7) for side, label in (("i", 1), ("c", 0)) for k in range(5)]
+    t0 = START + pd.Timedelta(hours=1)
+    times = pd.DatetimeIndex([t0, t0 + pd.Timedelta(minutes=5)])
+    for extra, expected in (([("c0", last + 30, "p", 0)], False), ([("c0", last - 60, "p", 0)], True)):
+        prepared = prepare_stream(tiny_posts(rows + extra), EpisodeRules(), 1)
+        marks = make_marks(prepared["stream"], times, t0, dict(CFG["marks"], pre_t0_offsets_minutes=[60]), True)
+        assert marks["checkpoint_type"].eq("full_7d").any() == expected
+        assert marks["checkpoint_type"].eq("day").sum() == 3
+        assert not marks.apply(run_t13.mark_key, axis=1).duplicated().any()
+
+
+def test_mark_collisions_khop_make_marks_va_khong_bo_moc(jobs):
+    table = run_t13.mark_collisions(CFG, SEEDS, CFG["world"]["mean_actions_per_day"])
+    specs = [*CFG["runs"]["b1"], *CFG["runs"]["triv_only"]]
+    assert len(table) == 3 * len(specs) and set(table["scenario"]) == {"sim1", "sim2", "sim3"}
+    assert table["n_worlds"].eq(len(SEEDS)).all() and table["n_pairs"].eq(6 * len(SEEDS)).all()
+    for (sim, mode, p1), row in zip([(sim, *spec) for sim in (1, 2, 3) for spec in specs], table.to_dict("records")):
+        expected = []
+        for seed in SEEDS:
+            world, meta, modes = jobs[(seed, sim)]
+            stream = modes[mode][2]["stream"] if p1 == "on" else seconds_stream(modes[mode][2]["stream"])
+            q = make_marks(stream, coord_times(world), t0_of(meta), CFG["marks"], p1 == "on").loc[lambda f: f["checkpoint_type"].eq("q")]
+            assert len(q) == len(CFG["marks"]["q_values"])
+            counts = q["tau"].value_counts()
+            expected.append(int((counts * (counts - 1) // 2).sum()))
+        assert (row["scenario"], row["mode"], row["p1_methods"]) == (f"sim{sim}", mode, p1)
+        assert row["n_pairs_collided"] == sum(expected) and row["n_worlds_with_collision"] == sum(map(bool, expected))
+        assert sum(value for key, value in row.items() if key.startswith("pair_")) == sum(expected)
+
+
+def test_mark_collisions_dem_dung_khi_trung_tau(monkeypatch):
+    monkeypatch.setattr(run_t13, "q_schedule", lambda times, mcfg, p1_on: [(q, START if p1_on and q <= 0.25 else START + pd.Timedelta(minutes=q)) for q in mcfg["q_values"]])
+    table = run_t13.mark_collisions(CFG, SEEDS[:1], CFG["world"]["mean_actions_per_day"])
+    assert table.loc[table["p1_methods"].eq("on"), "n_pairs_collided"].eq(1).all() and table.loc[table["p1_methods"].eq("on"), "pair_0.10_0.25"].eq(1).all()
+    assert table.loc[table["p1_methods"].eq("off"), "n_pairs_collided"].eq(0).all()
+
+
+def test_full_7d_dropped_dem_theo_mode():
+    results = fake_results()
+    target = results["campaign"].eq(campaign_name("sim1", "clean", "off", 2.0, 8.0, FAKE_SEEDS[0])) & results["checkpoint_type"].eq("full_7d")
+    table = summ.full_7d_dropped(summ.prepare_results(results.loc[~target], fake_cfg(), FAKE_SEEDS), fake_cfg()).set_index("mode")
+    assert table.loc["clean", "n_full_7d_dropped"] == 1 and table.loc["seckin_h0", "n_full_7d_dropped"] == 0
+    assert table["n_worlds"].eq(3 * len(FAKE_SEEDS)).all()
+
+
+def test_baseline_scores_mac_dinh_khong_doi_va_extra_active_days(jobs):
+    from src.eval.seckin_protocol import BASELINES, baseline_scores
+    assert BASELINES == ("first_seen", "actions_per_active_day", "zero_delta_repost")
+    current = jobs[(SEEDS[0], 1)][2]["seckin_h0"][2]["stream"]
+    default, extra = baseline_scores(current), baseline_scores(current, extra_scores=("active_days",))
+    assert list(default.columns) == list(BASELINES)
+    assert_frame_equal(extra[list(BASELINES)], default)
+    days = current.groupby("accountid")["day"].nunique()
+    assert extra["active_days"].equals(days.rename("active_days"))
+    assert scores_seconds(seconds_stream(current))["active_days"].equals(days.rename("active_days"))
+    with pytest.raises(ValueError, match="extra_scores"):
+        baseline_scores(current, extra_scores=("khac",))
+
+
+def test_mechanism_khong_phu_thuoc_p1(jobs):
+    for (_, _), (_, _, modes) in jobs.items():
+        for mode in ("clean", "seckin_u0"):
+            stream = modes[mode][2]["stream"]
+            assert run_t13.mechanism_stats(stream) == run_t13.mechanism_stats(seconds_stream(stream))
+    stats = run_t13.mechanism_stats(jobs[(SEEDS[0], 1)][2]["seckin_u0"][2]["stream"])
+    assert stats["io_active_days_mean"] == 7.0 and stats["ctrl_one_day_share"] > 0.8
+
+
+def test_pha_hoa_auc_giong_het_va_f1_mean20(jobs):
+    from src.eval.presence import permutation_scores
+    current = seconds_stream(jobs[(SEEDS[0], 1)][2]["clean"][2]["stream"])
+    labels = ~current.groupby("accountid")["is_control"].first()
+    scores = scores_seconds(current)
+    seeds = CFG["tiebreak"]["permutation_seeds"]
+    each = [permutation_scores(scores, labels, [seed]) for seed in seeds]
+    assert all(frame["auc"].equals(each[0]["auc"]) for frame in each)
+    rows = {row["method"]: row for row in triv_rows_with_auc(current, scores_seconds, seeds)}
+    assert set(rows) == set(run_t13.TRIV_METHODS)
+    for position, found in enumerate(each[0].to_dict("records")):
+        row = rows[f"TRIV_{found['method']}_{found['direction']}"]
+        assert row["f1_star"] == pytest.approx(np.mean([frame["f1_mean20"].iloc[position] for frame in each]), abs=1e-12)
+        assert row["auc"] == found["auc"]
+    assert rows["TRIV_best"]["f1_star"] == max(row["f1_star"] for name, row in rows.items() if name != "TRIV_best")
+
+
+def test_pha_hoa_toan_bo_khong_phu_thuoc_thu_tu_id():
+    from src.eval.presence import permutation_scores
+    from src.eval.seckin_protocol import oracle_top_k
+    seeds = CFG["tiebreak"]["permutation_seeds"]
+    ids = [f"a{k:03d}" for k in range(46)]
+    means, naive = [], []
+    for io in (ids[:6], ids[-6:]):
+        labels = pd.Series([account in io for account in ids], index=ids)
+        tied = pd.DataFrame({"active_days": np.ones(46)}, index=ids)
+        found = permutation_scores(tied, labels, seeds)
+        assert found["auc"].eq(0.5).all()
+        assert_frame_equal(found, permutation_scores(tied.iloc[::-1], labels.iloc[::-1], seeds))
+        means.append(found["f1_mean20"].iloc[0])
+        naive.append(oracle_top_k(tied["active_days"], labels)[0]["F1_star"])
+    # Phá hòa theo ID cho 1,0 hoặc sàn tùy vị trí IO; trung bình 20 hoán vị chỉ còn dao động mẫu nhỏ.
+    assert naive[0] == 1.0 and naive[1] < 0.3
+    assert abs(means[0] - means[1]) < 0.1 and max(means) < 0.5
+
+
+def triv_frame(active_days_f1):
+    rows = []
+    for seed in FAKE_SEEDS:
+        for score, f1 in (("first_seen", 0.4), ("actions_per_active_day", 0.5), ("zero_delta_repost", 0.3), ("active_days", active_days_f1)):
+            rows += [dict(data_seed=seed, eligible=True, method=f"TRIV_{score}_high", f1_star=f1 + 0.001 * (seed % 5)), dict(data_seed=seed, eligible=True, method=f"TRIV_{score}_low", f1_star=0.2)]
+        rows.append(dict(data_seed=seed, eligible=True, method="TRIV_best", f1_star=1.0))
+    return pd.DataFrame(rows)
+
+
+def test_triv_loco_chon_tren_4_diem():
+    picked, other = summ.triv_loco(triv_frame(0.9)), summ.triv_loco(triv_frame(0.1))
+    for seed in FAKE_SEEDS:
+        assert picked[seed] == pytest.approx(0.9 + 0.001 * (seed % 5))
+        assert other[seed] == pytest.approx(0.5 + 0.001 * (seed % 5))
+
+
+def test_s3a_triv_best_giu_3_diem_ban_4_diem_chi_mo_ta():
+    results = fake_results()
+    best = results["method"].eq("TRIV_best") & results["scenario"].eq("sim1") & results["mode"].eq("clean")
+    results.loc[best, "f1_star"] = 1.0
+    part = summ.scope(summ.prepare_results(results, fake_cfg(), FAKE_SEEDS), fake_cfg(), 8.0)
+    found = summ.s3a(part, fake_cfg(), "sim1")
+    assert found["passed"] is True and all(entry["passed"] for entry in found["triv_best_before_q"].values())
+    assert set(found["triv_best_before_q"]) == set(found["triv_best_4_scores_descriptive"]) == {"pre1440m", "q0.10"}
+    for entry in found["triv_best_4_scores_descriptive"].values():
+        assert entry == dict(share_seeds_triv_best_1=1.0, n_seeds=len(FAKE_SEEDS))
+    three = results["method"].eq("TRIV_first_seen_low") & results["scenario"].eq("sim1") & results["mode"].eq("clean")
+    results.loc[three, "f1_star"] = 1.0
+    part = summ.scope(summ.prepare_results(results, fake_cfg(), FAKE_SEEDS), fake_cfg(), 8.0)
+    assert summ.s3a(part, fake_cfg(), "sim1")["passed"] is False
+
+
+def h1c_of(**values):
+    frame = summ.prepare_results(pd.DataFrame(fake_sim0_rows(**values))[T13_COLUMNS], fake_cfg(), FAKE_SEEDS)
+    return summ.h1c(summ.scope(frame, fake_cfg(), 8.0, "on"), fake_cfg())
+
+
+def test_h1c_dat_va_khong_dat_tung_kiem_tra():
+    floor = 2 * 6 / (2 * 6 + 40)
+    ok = h1c_of()
+    assert ok["passed"] is True and ok["main"]["checks"] == dict(clean_g_median=True, paired_diff=True)
+    assert ok["main"]["n_seeds_clean_median"] == ok["main"]["n_pairs"] == len(FAKE_SEEDS)
+    assert ok["main"]["test_g_median"] == pytest.approx((0.6 + 0.0025 - floor) / (1 - floor))
+    assert {(r["mode"], r["mark"]) for r in ok["report"]} == {("seckin_h0", "day7"), ("seckin_u0", "day3"), ("seckin_h0", "day3")}
+    assert all("passed" not in r and "checks" not in r for r in ok["report"])
+    bad_clean = h1c_of(clean=0.5, test=0.9)
+    assert bad_clean["passed"] is False and bad_clean["main"]["checks"] == dict(clean_g_median=False, paired_diff=True)
+    bad_diff = h1c_of(test=floor + 0.02)
+    assert bad_diff["passed"] is False and bad_diff["main"]["checks"] == dict(clean_g_median=True, paired_diff=False)
+    described = bad_clean["descriptive"]
+    assert set(described) == {"clean", "seckin_u0"} and set(described["clean"]["refs"]) == {"B0_K2", "B0_K3"}
+    assert described["clean"]["share_seeds_g_above_clean_max"] == 1.0 and described["clean"]["n_clusters_ge2"]["median"] == 4
+    assert described["clean"]["refs"]["B0_K2"]["g"]["median"] == pytest.approx(0.0)
+    assert {"median", "p10", "p90"} <= set(described["clean"]["g"])
+
+
+def test_h1c_chi_ghep_seed_eligible_ca_hai_mode():
+    rows = pd.DataFrame(fake_sim0_rows())[T13_COLUMNS]
+    rows.loc[rows["mode"].eq("seckin_u0") & rows["data_seed"].eq(FAKE_SEEDS[0]), "eligible"] = False
+    frame = summ.prepare_results(rows, fake_cfg(), FAKE_SEEDS)
+    main = summ.h1c(summ.scope(frame, fake_cfg(), 8.0, "on"), fake_cfg())["main"]
+    assert main["n_seeds_clean_median"] == len(FAKE_SEEDS) and main["n_pairs"] == main["n_seeds_test"] == len(FAKE_SEEDS) - 1
+
+
+def test_thieu_sim0_chinh_thuc_bao_loi_chay_khoi_tra_null():
+    results = fake_results()
+    frame = summ.prepare_results(results.loc[results["scenario"].ne("sim0")], fake_cfg(), FAKE_SEEDS)
+    with pytest.raises(summ.MissingH1cData, match="Thiếu dữ liệu H1c"):
+        summ.evaluate_criteria(frame, fake_cfg(), len(FAKE_SEEDS))
+    smoke = summ.evaluate_criteria(frame, fake_cfg(), len(FAKE_SEEDS) - 1)["world_mean=8"]["H1c"]
+    assert smoke["passed"] is None and "sim0" in smoke["reason"]
+    full = summ.evaluate_criteria(summ.prepare_results(results, fake_cfg(), FAKE_SEEDS), fake_cfg(), len(FAKE_SEEDS))["world_mean=8"]
+    assert full["H1c"]["passed"] is True and set(full["S3a"]) == set(full["S3b"]) == {"sim1", "sim2", "sim3"}
+
+
+def test_thieu_cot_meta_chinh_thuc_bao_loi_chay_khoi_bo_qua():
+    frame, meta = summ.prepare_results(fake_results(), fake_cfg(), FAKE_SEEDS), fake_meta()
+    table = summ.mechanism_summary(meta, frame, fake_cfg(), len(FAKE_SEEDS))
+    assert not table.duplicated(["scenario", "mode", "p1_methods", "world_mean"]).any() and table["n_seeds"].eq(len(FAKE_SEEDS)).all()
+    assert table["ctrl_active_days_mean_median"].eq(1.0).all() and {"n_coord_actions_p10", "fill_share_p90"} <= set(table.columns)
+    missing = meta.drop(columns=["ctrl_one_day_share"])
+    with pytest.raises(ValueError, match="thiếu cột cơ chế"):
+        summ.mechanism_summary(missing, frame, fake_cfg(), len(FAKE_SEEDS))
+    assert summ.mechanism_summary(missing, frame, fake_cfg(), len(FAKE_SEEDS) - 1) is None
+    with pytest.raises(ValueError, match="thiếu dòng hoặc giá trị"):
+        summ.mechanism_summary(meta.iloc[1:], frame, fake_cfg(), len(FAKE_SEEDS))
+
+
+def test_s3c_fail_rule_chi_khi_ca_sim1_va_sim2_khong_dat():
+    results = fake_results()
+    evaluate = lambda data: summ.evaluate_criteria(summ.prepare_results(data, fake_cfg(), FAKE_SEEDS), fake_cfg(), len(FAKE_SEEDS))["world_mean=8"]
+    one = evaluate(results)["S3c"]
+    assert one["fail_rule_applied"] is False and "s3c_fail_rule" not in one
+    changed = results.copy()
+    changed.loc[changed["method"].eq("B1_chuan") & changed["scenario"].isin(["sim1", "sim2"]) & changed["q"].eq(1.0), "f1_star"] = 0.5
+    both = evaluate(changed)
+    assert both["S3c"]["fail_rule_applied"] is True and both["S3c"]["s3c_fail_rule"] == CFG["criteria"]["s3c_fail_rule"]
+    assert both["fallback"]["rule"] == CFG["fallback_rule"] and both["fallback"] == evaluate(results)["fallback"]
+
+
+def test_bang_b1_vai_tro_va_phan_ra():
+    assert [summ.b1_role("on", "clean", CFG), summ.b1_role("off", "clean", CFG), summ.b1_role("off", "sampling_only", CFG)] == ["chính", "phụ", "phân rã"]
+    results = fake_results()
+    extra = results.loc[results["mode"].eq("seckin_h0") & results["scenario"].eq("sim1")].assign(mode="sampling_only")
+    table = summ.paired_summary(summ.prepare_results(pd.concat([results, extra]), fake_cfg(), FAKE_SEEDS), fake_cfg())
+    b1 = table.loc[table["metric"].eq("G_B1_chuan")]
+    assert set(b1.loc[b1["scenario"].eq("sim0"), "role"]) == {"chính"} and set(b1.loc[b1["mode"].eq("sampling_only"), "role"]) == {"phân rã"}
+    assert set(b1.loc[b1["mode"].eq("sampling_only"), "ref_mode"]) == {"clean", "seckin_h0"}
+    assert set(b1.loc[b1["mode"].ne("sampling_only"), "ref_mode"]) == {"clean"}

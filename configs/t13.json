@@ -1,6 +1,6 @@
 {
     "experiment": "T13",
-    "review": "Review-2026-11-21 §6.7, §6.8",
+    "review": "Review-2026-11-21 §6.7, §6.8; Review-2026-11-28 §4 (QT15), §6.3",
     "note": "DS2-v2: ngụy trang, mô phỏng 3 hai nhóm luân phiên, chế độ clean / seckin / phân rã. Batch theo mốc, không phải cập nhật tăng dần. Mọi ngưỡng chốt trước khi chạy.",
     "ds_version": "v2",
     "data_seeds": [
@@ -19,7 +19,7 @@
         "mean_actions_per_day": 3.5714285714285716,
         "community_seeds": [42, 43, 44, 45, 46],
         "configurations": [[1], [2], [3], [1, 2], [1, 3], [2, 3], [1, 2, 3]],
-        "pattern_rule": "Đúng mẫu: H = WP = 1 ở cấu hình 3; F1* = H = WP = 1 ở các cấu hình khác (Review-2026-11-21 §3.2).",
+        "pattern_rule": "Đúng mẫu: cấu hình 3 cần H = WP = 1 và IO nằm trong đúng 2 cụm (n_io_clusters = 2); các cấu hình khác cần F1* = H = WP = 1 (Review-2026-11-28 §6.3(1), thay tiêu chí của Review-2026-11-21 §3.2).",
         "pattern_tolerance": 1e-9,
         "expected_config3": {"f1_star": 0.67, "homogeneity": 1.0, "weighted_precision": 1.0}
     },
@@ -45,7 +45,7 @@
         "values": [0.5, 1.0, 2.0, 4.0],
         "note": "Lưới độ nhạy chốt trước khi có kết quả; chỉ AUC/TRIV các điểm tầm thường (không chạy B1), mọi chế độ, 30 seed, p1_methods = off. Chỉ báo cáo, không dừng."
     },
-    "scenarios": [1, 2, 3],
+    "scenarios": [0, 1, 2, 3],
     "ctrl_cap_per_day": 100,
     "clean_sample_from": "seckin_h0",
     "modes": {
@@ -61,8 +61,20 @@
         "on": "Độ nhạy: B0/B1/TRIV chạy trên t_min của P1 (làm tròn xuống phút), đúng nhánh DS1 của T7."
     },
     "runs": {
-        "b1": [["clean", "off"], ["seckin_h0", "off"], ["sampling_only", "off"], ["rounding_only", "off"], ["clean", "on"], ["seckin_h0", "on"]],
-        "triv_only": [["seckin_h10", "off"], ["seckin_u0", "off"]]
+        "b1": [["clean", "on"], ["seckin_h0", "on"], ["seckin_u0", "on"], ["clean", "off"], ["seckin_h0", "off"], ["sampling_only", "off"], ["rounding_only", "off"]],
+        "triv_only": [["seckin_h10", "off"]]
+    },
+    "b1_mode_comparison": {
+        "note": "So B1 giữa các chế độ: p1_methods = on là bảng chính, off là phụ (Review-2026-11-28 §6.3(3)). Phân rã ở p1_methods = off, so với từng chế độ trong decomposition.refs.",
+        "main_p1": "on",
+        "decomposition": {"p1_methods": "off", "modes": ["sampling_only", "rounding_only"], "refs": ["clean", "seckin_h0"]}
+    },
+    "seckin_control_check": {
+        "source": "Seckin et al., Labeled Datasets for Research on Information Operations, ICWSM 2025, DOI 10.1609/icwsm.v19i1.35958; arXiv:2411.10609v2. SV đọc ngày 30/11/2026.",
+        "unit": "Lấy control theo tài khoản. Mục Control Data Collection (tr. 3): \"identify accounts that had posted on the same dates and used the same hashtags\".",
+        "cap": "Giới hạn 100 bài áp dụng theo ngày. Mục Control Data Collection (tr. 3) và Discussion (tr. 6): \"reconstructed the daily timelines... by extracting up to 100 messages posted on the same dates\".",
+        "weighting": "Trọng số theo số bài dùng hashtag: bài không mô tả. Bài chỉ nói lấy danh sách tài khoản xuất hiện qua truy vấn hashtag cùng ngày từ API, không có cơ chế hay công thức trọng số nào.",
+        "decision": "KHÔNG thêm biến thể chọn control có trọng số: điều kiện của Review-2026-11-28 §6.3 (\"nếu bài báo mô tả lấy theo bài\") không thỏa."
     },
     "leiden_seeds_main": [42],
     "leiden_seeds_check": [42, 43, 44],
@@ -76,20 +88,40 @@
         "day_marks": [1, 3, 7],
         "pre_t0_offsets_minutes": [1440, 60],
         "min_accounts": 5,
-        "note": "q tính trên hành động phối hợp (is_coord_action) từ t0, không dùng make_checkpoints. Mốc ngày tính từ đầu đợt (P3), là thăm dò. Mốc full_7d chỉ để chẩn đoán AUC trên cả 7 ngày."
+        "note": "q tính trên hành động phối hợp (is_coord_action) từ t0, không dùng make_checkpoints. sim0 (không có t0) chỉ có mốc ngày. Mốc ngày tính từ đầu đợt (P3), là thăm dò. Mốc full_7d chỉ để chẩn đoán AUC trên cả 7 ngày."
     },
     "t7_params": {"beta_bounds": [0.0, 10.0], "community_seeds": [42], "brent_xatol": 1e-5, "edge_tolerance": 1e-9, "b0_clusters": [2, 3]},
     "triv_tiebreak_seed": 42,
+    "tiebreak": {"permutation_seeds": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19], "rule": "Như D1 (permutation_scores): mỗi seed đổi ID bằng _alias_ids rồi chấm bằng oracle_top_k; f1_star của TRIV = trung bình 20 hoán vị (f1_mean20), AUC phải giống hệt qua 20 seed. TRIV_best = max f1_mean20 trên 4 điểm × 2 chiều. f1_seed42 (triv_tiebreak_seed) chỉ để đối chiếu với t13-v1. Quyết định của SV ngày 30/11/2026."},
     "volume_score": {"score": "actions_per_active_day", "direction": "low"},
     "first_seen_score": {"score": "first_seen", "direction": "low"},
     "stats": {"n_boot": 2000, "boot_seed": 42, "delta": 0.03},
     "criteria": {
-        "note": "Chốt trước khi chạy. Phạm vi chung: p1_methods = off, shape chính (world.gamma_shape), Leiden seed 42, tách theo kịch bản. CI: bootstrap theo data seed (stats.n_boot, stats.boot_seed) qua compare của T12. Mode seckin cho tiêu chí là seckin_h0; các biến thể seckin khác chỉ báo cáo. Mỗi world_mean có mặt trong kết quả được đánh giá riêng.",
-        "scope": {"p1_methods": "off", "leiden_seed": 42},
-        "s3a": {"mode": "clean", "scores": ["actions_per_active_day", "first_seen"], "direction": "low", "auc_range": [0.40, 0.60], "exclude_checkpoint_types": ["full_7d"], "triv_best_before_q": 0.25, "triv_best_one_max_seed_share": 0.10, "one_tolerance": 1e-12},
+        "note": "Chốt trước khi chạy. Phạm vi chung: p1_methods = off, shape chính (world.gamma_shape), Leiden seed 42, tách theo kịch bản. CI: bootstrap theo data seed (stats.n_boot, stats.boot_seed) qua compare của T12. Mode seckin cho tiêu chí là seckin_h0; các biến thể seckin khác chỉ báo cáo. S3a, S3b, S3c, H1(a) chỉ dùng sim1–3: sim0 không có t0 (quyết định của SV ngày 30/11/2026); sim0 chỉ dùng cho H1(c) và các bảng mô tả. H1(c) có phạm vi riêng: p1_methods = on. Mỗi world_mean có mặt trong kết quả được đánh giá riêng.",
+        "scope": {"p1_methods": "off", "leiden_seed": 42, "scenarios": ["sim1", "sim2", "sim3"]},
+        "s3a": {"mode": "clean", "scores": ["actions_per_active_day", "first_seen"], "direction": "low", "auc_range": [0.40, 0.60], "exclude_checkpoint_types": ["full_7d"], "triv_best_before_q": 0.25, "triv_best_scores": ["first_seen", "actions_per_active_day", "zero_delta_repost"], "triv_best_one_max_seed_share": 0.10, "one_tolerance": 1e-12},
         "s3b": {"mode": "clean", "report_modes": ["seckin_h0"], "method": "B1_chuan", "refs": ["B0_K2", "B0_K3"], "g_median_max": 0.10, "ci_lo_max": 0.0, "marks": "mọi mốc có tau_rel_t0 < 0 ở mọi seed"},
         "s3c": {"mode": "clean", "scenarios": ["sim1", "sim2"], "q": 1.0, "method": "B1_chuan", "ref": "TRIV_LOCO", "verdict_required": "vượt", "report_q": [0.25], "report_scenarios": ["sim3"], "report_methods": ["B1_goc"], "loco_scope": "29 seed còn lại, trong cùng mode × scenario × p1_methods × mốc"},
         "h1": {"q": 0.25, "clean_mode": "clean", "seckin_mode": "seckin_h0", "score": "actions_per_active_day", "direction": "low", "clean_auc_range": [0.40, 0.60], "seckin_auc_min": 0.80, "paired_ci_lo_gt": 0.0, "report_q": [1.0], "aggregate": {"all": "ủng hộ", "some": "ủng hộ một phần", "none": "không ủng hộ"}},
+        "h1c": {"scenario": "sim0", "mark": "day7", "p1_methods": "on", "method": "B1_chuan", "clean_mode": "clean", "test_mode": "seckin_u0", "report_modes": ["seckin_h0"], "report_marks": ["day3"], "clean_g_median_max": 0.10, "min_mean_diff": 0.10, "paired_ci_lo_gt": 0.0, "note": "Rủi ro đã biết trước khi chạy [suy luận số học, không từ kết quả]: với 6 IO và khoảng 42 control, sàn F1 ≈ 0,22; F1* lấy max trên mọi cụm nên một cụm đơn 1 IO cho G ≈ 0,08, cụm 2 IO + 2 control cho G ≈ 0,23. Trung vị G(clean) ≤ 0,10 vì vậy có thể không đạt chỉ do may rủi của phân hoạch (S3b cùng ngưỡng nên cùng rủi ro). Không đổi ngưỡng; h1c xuất thêm G của B0_K2, B0_K3, phân phối G(clean) và số cụm ≥ 2 tài khoản ở mức mô tả, không có ngưỡng."},
+        "s3c_fail_rule": "sim1 và sim2 không đạt: ghi DS2-v2 không kiểm được khả năng phát hiện của B1 ở cường độ tín hiệu của Phụ lục B; không đổi tham số.",
         "fallback": {"trigger": "S3a về khối lượng thất bại ở mode clean, shape chính, trên đủ 30 seed của lần chạy chính thức", "not_from_smoke": true}
-    }
+    },
+    "deviations": [
+        "Phá hòa TRIV bằng 20 hoán vị bí danh (f1_mean20) thay cho một hoán vị seed 42 của t13-v1 (quyết định của SV, như D1); f1_mean20 cũng dùng trong phần TRIV_best của S3a và trong TRIV_LOCO của S3c.",
+        "S3a, phần TRIV_best trước q25: giữ đúng 3 điểm của t13-v1 (first_seen, actions_per_active_day, zero_delta_repost); bản 4 điểm (có active_days) chỉ để mô tả, không có ngưỡng.",
+        "TRIV_LOCO và dòng TRIV_best trong t13_results.csv dùng 4 điểm (thêm active_days, Review-2026-11-28 §6.3(4)).",
+        "sim0 không dùng cho S3a, S3b, S3c, H1(a) (criteria.scope.scenarios); chỉ dùng cho H1(c) và bảng mô tả.",
+        "sim0 bỏ cả full_7d (chỉ mốc ngày 1, 3, 7).",
+        "Sim1–3 bỏ full_7d khi tau trùng mốc ngày (trước đây hai mốc trùng khóa và nhãn day7 bị ghi đè thành full_7d); số mốc bị bỏ ở summary/full_7d_dropped.csv. Nhãn mốc tra theo (q, tau) thay cho chỉ tau.",
+        "Mốc q trùng tau với nhau không bị bỏ; chỉ đếm số cặp trùng theo kịch bản × mode × p1 ở summary/mark_collisions.csv (sinh lại thế giới, không chạy B1).",
+        "baseline_scores thêm tham số tùy chọn extra_scores (mặc định rỗng, đầu ra cũ không đổi); không sửa BASELINES.",
+        "Thêm khóa seckin_control_check; không thêm biến thể chọn control có trọng số.",
+        "precision_star, recall_star của TRIV để trống; thêm cột f1_seed42.",
+        "H1(c): chỉ ghép data seed eligible ở cả hai mode; trung vị G(clean) tính trên mọi seed clean eligible; thêm criteria.h1c.note và các số mô tả không có ngưỡng.",
+        "Cơ chế lấy mẫu (ds2_v2_mechanism.csv) tính một lần mỗi thế giới × mode vì không phụ thuộc p1_methods; chỉ shape chính, thêm cột world_mean.",
+        "Test cũ: fixture jobs chỉ lặp sim1–3; dữ liệu giả của test summarize thêm sim0 và cột meta mới; không đổi assert cũ.",
+        "H1c = null hoặc bỏ bảng mechanism chỉ khi số data seed nhỏ hơn số seed chính thức; đủ seed mà thiếu sim0 hoặc cột meta mới thì lỗi.",
+        "code_dirty chỉ xét src/, scripts/, configs/, tests/; notebook và CSV T8 đang thay đổi trong cây làm việc không thuộc phạm vi T13."
+    ]
 }

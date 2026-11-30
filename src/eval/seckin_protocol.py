@@ -212,14 +212,19 @@ def zero_delta_share(events):
     return totals["zero"] / totals["pairs"]
 
 
-def baseline_scores(current):
+def baseline_scores(current, extra_scores=()):
+    """3 điểm BASELINES (mặc định, không đổi); extra_scores=("active_days",) thêm cột active_days = số ngày có hành động trong current."""
+    unknown = set(extra_scores) - {"active_days"}
+    if unknown:
+        raise ValueError(f"extra_scores không hợp lệ: {sorted(unknown)}")
     users = current.groupby("accountid", sort=True)
     scores = users.agg(first_seen=("t_min", "min"), actions=("t_min", "size"), days=("day", "nunique"))
     zero_ratio = zero_delta_share(build_events(current, layers=("retweet",)))
     scores["first_seen"] = scores["first_seen"].rank(method="dense")
     scores["actions_per_active_day"] = scores["actions"] / scores["days"]
     scores["zero_delta_repost"] = zero_ratio.reindex(scores.index).fillna(0.0)
-    return scores[list(BASELINES)]
+    scores["active_days"] = scores["days"]
+    return scores[[*BASELINES, *extra_scores]]
 
 
 def oracle_top_k(score, labels):

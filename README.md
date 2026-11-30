@@ -144,7 +144,25 @@ Cấu hình: `configs/p6.json`, `configs/vc.json`. Ra: `reports/P6/`, `reports/V
 .\.venv-kltn\Scripts\python.exe -m scripts.summarize_t13
 ```
 
-Cấu hình: `configs/t13.json`. Ra: `reports/T13/`. Chạy thử khói: `run_t13 --n-data-seeds 1 --output-dir <thư mục>` rồi `summarize_t13 --input-dir <thư mục> --n-data-seeds 1`. Chọn phần chạy bằng `--parts table2 modes grid`.
+Cấu hình: `configs/t13.json` (30 data seed, kịch bản sim0–sim3; sim0 không có phối hợp). Lần chạy bị ngắt thì chạy lại cùng lệnh, dòng đã có được bỏ qua. Chọn phần chạy bằng `--parts table2 modes grid`.
+
+Chạy thử khói 2 data seed, thư mục riêng (không commit, không dùng để chấm tiêu chí):
+
+```powershell
+.\.venv-kltn\Scripts\python.exe -m scripts.run_t13 --n-data-seeds 2 --output-dir reports/T13_smoke
+.\.venv-kltn\Scripts\python.exe -m scripts.summarize_t13 --input-dir reports/T13_smoke --n-data-seeds 2
+```
+
+Ra: `reports/T13/`
+
+| Tệp | Nội dung |
+|---|---|
+| `t13_results.csv` | Một dòng mỗi thế giới × mode × p1_methods × mốc × phương pháp; F1* của TRIV là trung bình 20 hoán vị, `f1_seed42` để đối chiếu |
+| `table2_v2.csv` | Bảng 2 v2, có `n_io_clusters` và `pattern_ok` |
+| `t13_meta.csv` | Metadata thế giới và cơ chế lấy mẫu từng mode |
+| `run.json` | Git hash, `code_dirty`, cấu hình, runtime, `deviations` |
+| `criteria.json` | S3a–c, H1, H1c |
+| `summary/` | `table2_v2_vs_v1.csv`, `auc_by_mode.csv`, `models_by_mode_mark.csv`, `paired_diffs.csv`, `raised_shares.csv`, `shape_sensitivity.csv`, `leiden_check.csv`, `full_7d_dropped.csv`, `mark_collisions.csv`, `ds2_v2_mechanism.csv`, `ds2_v2_params.json` |
 
 ### 5.8. T11b – Kiểm tra độ phủ tệp thử Russia_5_part_1
 

@@ -1,8 +1,8 @@
-"""T13 (Review-2026-11-21 §6.7, §6.8): DS2-v2 — Bảng 2 v2 (30 × 5 × 2 pipeline × 7 cấu hình × 2 biến thể) và các chế độ × mốc × phương pháp.
+"""T13 (Review-2026-11-21 §6.7, §6.8; Review-2026-11-28 §6.3): DS2-v2 — Bảng 2 v2 (30 × 5 × 2 pipeline × 7 cấu hình × 2 biến thể) và các chế độ × mốc × phương pháp.
 
 Batch theo mốc, không phải cập nhật tăng dần. Chạy tiếp theo khóa như T7: dòng đã có trong CSV thì bỏ qua.
 Mọi chế độ đi qua P1 (harmonize_time), P2 (daily_coverage), P3 (make_episodes) không sửa logic; mốc q tự tính trên hành động phối hợp (không dùng make_checkpoints).
-B0/B1 gọi iter_campaign_rows của T7; TRIV gọi baseline_scores/oracle_top_k của T9 và _rows_from_scores của T7. Nhãn chỉ dùng cho tập đánh giá và chấm điểm.
+B0/B1 gọi iter_campaign_rows của T7; TRIV gọi baseline_scores của T9 và permutation_scores của D1 (20 hoán vị bí danh). Nhãn chỉ dùng cho tập đánh giá và chấm điểm.
 """
 from __future__ import annotations
 
@@ -11,6 +11,7 @@ import csv
 import json
 import sys
 from datetime import datetime, timezone
+from itertools import combinations
 from pathlib import Path
 from time import perf_counter
 
@@ -23,16 +24,20 @@ import pandas as pd  # noqa: E402
 from scripts.run_t6b_experiment import build_original_graph, build_student_graph, detect_original, detect_student, evaluate, round_timestamps  # noqa: E402
 from scripts.run_t7 import git_info, package_versions  # noqa: E402
 from src.eval.metrics import clustering_nmi  # noqa: E402
-from src.eval.seckin_protocol import MODEL_COLUMNS, EpisodeRules, baseline_scores, build_events, daily_coverage, harmonize_time, make_episodes, oracle_top_k, zero_delta_share  # noqa: E402
-from src.eval.t7_checkpoints import EPOCH, KEY_COLUMNS, RESULT_COLUMNS, TRIV_METHODS, _missing, _rows_from_scores, format_tau, iter_campaign_rows, observe, result_key  # noqa: E402
+from src.eval.presence import permutation_scores  # noqa: E402
+from src.eval.seckin_protocol import BASELINES, MODEL_COLUMNS, EpisodeRules, baseline_scores, build_events, daily_coverage, harmonize_time, make_episodes, zero_delta_share  # noqa: E402
+from src.eval.t7_checkpoints import EPOCH, KEY_COLUMNS, RESULT_COLUMNS, TRIV_METHODS as T7_TRIV_METHODS, _missing, _rows_from_scores, format_tau, iter_campaign_rows, observe, result_key  # noqa: E402
 from src.simulation.synthetic_v2 import START, make_modes, make_world, table2_datasets, to_posts, world_background  # noqa: E402
 
 PATHS = json.loads((ROOT / "configs" / "paths.json").read_text(encoding="utf-8"))
-EXTRA_COLUMNS = ["ds_version", "scenario", "config", "mode", "ctrl_selection", "ctrl_offset", "p1_methods", "gamma_shape", "world_mean", "data_seed", "leiden_seed", "tau_rel_t0", "checkpoint_type", "auc"]
+EXTRA_COLUMNS = ["ds_version", "scenario", "config", "mode", "ctrl_selection", "ctrl_offset", "p1_methods", "gamma_shape", "world_mean", "data_seed", "leiden_seed", "tau_rel_t0", "checkpoint_type", "auc", "f1_seed42"]
 T13_COLUMNS = [*RESULT_COLUMNS, *EXTRA_COLUMNS]
-TABLE2_COLUMNS = ["ds_version", "variant", "data_seed", "community_seed", "pipeline", "configuration", "community_seed_effective", "beta_1", "beta_2", "beta_3", "f1_star", "homogeneity", "weighted_precision", "nmi", "n_communities", "pattern_ok", "runtime_seed_s"]
-META_COLUMNS = ["world", "data_seed", "scenario", "gamma_shape", "world_mean", "mode", "t0", "n_coord_actions", "raised_account_days", "coord_account_days", "added_actions", "coord_group_actions", "raised_share_coord_days", "raised_share_all_coord_days", "added_action_share", "fill_share", "n_io", "n_ctrl_unique", "n_posts", "p3_n_episodes", "p3_fallback", "dz_io_before_p1", "dz_ctrl_before_p1", "dz_io_after_p1", "dz_ctrl_after_p1"]
+TABLE2_COLUMNS = ["ds_version", "variant", "data_seed", "community_seed", "pipeline", "configuration", "community_seed_effective", "beta_1", "beta_2", "beta_3", "f1_star", "homogeneity", "weighted_precision", "nmi", "n_communities", "n_io_clusters", "pattern_ok", "runtime_seed_s"]
+MECHANISM_COLUMNS = ["io_active_days_mean", "ctrl_active_days_mean", "ctrl_one_day_share", "io_actions_per_active_day_median", "ctrl_actions_per_active_day_median"]
+META_COLUMNS = ["world", "data_seed", "scenario", "gamma_shape", "world_mean", "mode", "t0", "n_coord_actions", "raised_account_days", "coord_account_days", "added_actions", "coord_group_actions", "raised_share_coord_days", "raised_share_all_coord_days", "added_action_share", "fill_share", "n_io", "n_ctrl_unique", "n_posts", "p3_n_episodes", "p3_fallback", "dz_io_before_p1", "dz_ctrl_before_p1", "dz_io_after_p1", "dz_ctrl_after_p1", *MECHANISM_COLUMNS]
 MARK_TYPES = ("q", "day", "pre_t0", "full_7d")
+SCORES = (*BASELINES, "active_days")
+TRIV_METHODS = [f"TRIV_{score}_{direction}" for score in SCORES for direction in ("high", "low")] + ["TRIV_best"]
 
 
 def load_config():
@@ -107,7 +112,10 @@ def events_p1(layers):
 
 
 def scores_seconds(current):
-    """3 điểm tầm thường như baseline_scores (T9) nhưng Δt = 0 của retweet tính ở độ phân giải giây (p1_methods = off)."""
+    """4 điểm tầm thường như baseline_scores (T9, extra_scores = active_days) nhưng Δt = 0 của retweet tính ở độ phân giải giây (p1_methods = off).
+
+    active_days = số ngày có hành động. DS2-v2 chỉ có một đợt nên days_episode ≡ days_history ≡ active_days (Review-2026-11-28 §6.3(4)).
+    """
     users = current.groupby("accountid", sort=True)
     scores = users.agg(first_seen=("t_min", "min"), actions=("t_min", "size"), days=("day", "nunique"))
     retweets = current.loc[current["action"].eq("retweet")]
@@ -116,16 +124,29 @@ def scores_seconds(current):
     scores["first_seen"] = scores["first_seen"].rank(method="dense")
     scores["actions_per_active_day"] = scores["actions"] / scores["days"]
     scores["zero_delta_repost"] = zero_ratio.reindex(scores.index).fillna(0.0)
-    return scores[["first_seen", "actions_per_active_day", "zero_delta_repost"]]
+    scores["active_days"] = scores["days"]
+    return scores[list(SCORES)]
 
 
-def triv_rows_with_auc(current, scores_fn, tiebreak_seed):
-    """TRIV_<điểm>_<chiều> và TRIV_best như T7, thêm AUC của từng điểm theo chiều (oracle_top_k của T9). TRIV_best mang AUC của điểm–chiều được chọn."""
+def scores_p1(current):
+    """4 điểm ở p1_methods = on: 3 điểm của baseline_scores (T9) và active_days."""
+    return baseline_scores(current, extra_scores=("active_days",))
+
+
+def triv_rows_with_auc(current, scores_fn, permutation_seeds, reference_seed=42):
+    """TRIV_<điểm>_<chiều>: f1_star = f1_mean20 (trung bình F1* qua các hoán vị bí danh, permutation_scores của D1, assert AUC giống hệt qua các seed) và auc.
+
+    TRIV_best = max f1_star trên 4 điểm × 2 chiều, mang AUC của điểm–chiều được chọn. f1_seed42: F1* với một hoán vị reference_seed (cách của t13-v1) để đối chiếu; ở TRIV_best là max của các f1_seed42.
+    """
+    seeds = [permutation_seeds] if isinstance(permutation_seeds, (int, np.integer)) else list(permutation_seeds)
     labels = ~current.groupby("accountid")["is_control"].first()
     scores = scores_fn(current)
-    rows = _rows_from_scores(scores, labels, tiebreak_seed)
-    auc = {f"TRIV_{name}_{found['direction']}": float(found["auc"]) for name, score in scores.items() for found in oracle_top_k(score, labels)}
-    return [dict(row, auc=auc[row.get("best_of", row["method"])]) for row in rows]
+    reference = {row["method"]: row["f1_star"] for row in _rows_from_scores(scores, labels, reference_seed)}
+    # ASSUMPTION: precision_star, recall_star của TRIV để trống vì permutation_scores không trả; giá trị của một hoán vị không khớp f1_star trung bình.
+    rows = [dict(method=f"TRIV_{found['method']}_{found['direction']}", f1_star=found["f1_mean20"], auc=found["auc"]) for found in permutation_scores(scores, labels, seeds).to_dict("records")]
+    best = max(rows, key=lambda row: row["f1_star"])
+    rows.append({**best, "method": "TRIV_best", "best_of": best["method"]})
+    return [dict(row, f1_seed42=reference[row["method"]]) for row in rows]
 
 
 # --- Mốc ---
@@ -135,11 +156,45 @@ def q_tau(coord_times, q):
     return times[(int(round(q * 100)) * len(times) + 99) // 100 - 1]
 
 
+def q_schedule(coord_times, mcfg, p1_on):
+    """[(q, tau)] của các mốc q; p1_on: tau làm tròn xuống phút. Chỉ phụ thuộc hành động phối hợp của thế giới và p1, không phụ thuộc mode."""
+    taus = [(q, q_tau(coord_times, q)) for q in mcfg["q_values"]]
+    return [(q, tau.floor("min") if p1_on else tau) for q, tau in taus]
+
+
+def mark_collisions(cfg, seeds, mean):
+    """Số cặp mốc q trùng tau (độ phân giải giây của khóa kết quả) theo kịch bản × mode × p1, shape chính: sinh lại thế giới, không chạy B1, không bỏ mốc nào.
+
+    sim0 không có mốc q. n_pairs = số cặp mốc q được xét; cột pair_<q>_<q'> = số thế giới mà cặp đó trùng. Các mode cùng p1 có cùng số vì tau_q không phụ thuộc mode.
+    """
+    shape, wcfg = float(cfg["world"]["gamma_shape"]), dict(cfg["world"], mean_actions_per_day=float(mean))
+    pairs = list(combinations(cfg["marks"]["q_values"], 2))
+    hits = {}
+    for data_seed in seeds:
+        background = world_background(data_seed, shape, wcfg)
+        for sim in cfg["scenarios"]:
+            if sim == 0:
+                continue
+            world, _ = make_world(data_seed, sim, shape, wcfg, background)
+            coord_times = START + pd.to_timedelta(world.loc[world["is_coord_action"], "t"].to_numpy(np.int64), unit="s")
+            for p1 in ("off", "on"):
+                tau = {q: format_tau(value) for q, value in q_schedule(coord_times, cfg["marks"], p1 == "on")}
+                hits.setdefault((sim, p1), []).append([tau[a] == tau[b] for a, b in pairs])
+    rows = []
+    for sim in cfg["scenarios"]:
+        for mode, p1 in [*cfg["runs"]["b1"], *cfg["runs"]["triv_only"]]:
+            if sim != 0:
+                found = np.array(hits[(sim, p1)])
+                rows.append(dict(scenario=f"sim{sim}", mode=mode, p1_methods=p1, gamma_shape=shape, world_mean=float(mean), n_worlds=len(found), n_worlds_with_collision=int(found.any(axis=1).sum()), n_pairs=int(found.size), n_pairs_collided=int(found.sum()), **{f"pair_{a:.2f}_{b:.2f}": int(found[:, i].sum()) for i, (a, b) in enumerate(pairs)}))
+    return pd.DataFrame(rows)
+
+
 def make_marks(stream, coord_times, t0, mcfg, p1_on):
     """Mốc q (hành động phối hợp), mốc ngày (từ đầu đợt P3, như make_checkpoints), mốc trước t0 và full_7d (chỉ chẩn đoán AUC).
 
     coord_times, t0: Timestamp thật (giây) của thế giới. p1_on: tau làm tròn xuống phút để khớp t_min của P1.
     n_io, n_ctrl, eligible tính trên luồng của chế độ đến tau (>= min_accounts mỗi phía), như T7.
+    t0 = None (sim0): chỉ mốc ngày, tau_rel_t0 = NaN.
     """
     snap = (lambda tau: tau.floor("min")) if p1_on else (lambda tau: tau)
     episode = int(stream["episode"].iloc[0])
@@ -147,16 +202,21 @@ def make_marks(stream, coord_times, t0, mcfg, p1_on):
         raise ValueError("Luồng T13 phải có đúng một đợt.")
     start = stream["day"].min()
     span_days = (stream["day"].max() - start).days + 1
-    schedule = [("q", q, snap(q_tau(coord_times, q))) for q in mcfg["q_values"]]
-    schedule += [("day", np.nan, start + pd.Timedelta(days=d, minutes=-1)) for d in mcfg["day_marks"] if d <= span_days]
-    schedule += [("pre_t0", np.nan, snap(t0 - pd.Timedelta(minutes=offset))) for offset in mcfg["pre_t0_offsets_minutes"]]
-    schedule += [("full_7d", np.nan, stream["t_min"].max())]
+    days = [("day", np.nan, start + pd.Timedelta(days=d, minutes=-1)) for d in mcfg["day_marks"] if d <= span_days]
+    # ASSUMPTION: sim0 (t0 = None) bỏ cả full_7d, theo chữ "chỉ có mốc ngày" của Review-2026-11-28 §6.3(2).
+    schedule = days
+    if t0 is not None:
+        schedule = [("q", q, tau) for q, tau in q_schedule(coord_times, mcfg, p1_on)] + days
+        schedule += [("pre_t0", np.nan, snap(t0 - pd.Timedelta(minutes=offset))) for offset in mcfg["pre_t0_offsets_minutes"]]
+        full = stream["t_min"].max()
+        # ASSUMPTION: bỏ full_7d khi tau trùng mốc ngày: D(tau) giống hệt, khóa kết quả (q, tau) trùng nhau và nhãn checkpoint_type sẽ ghi đè.
+        schedule += [("full_7d", np.nan, full)] if format_tau(full) not in {format_tau(tau) for _, _, tau in days} else []
     rows = []
     for kind, q, tau in schedule:
         seen = stream.loc[stream["t_min"].le(tau)]
         n_io = int(seen.loc[~seen["is_control"], "accountid"].nunique())
         n_ctrl = int(seen.loc[seen["is_control"], "accountid"].nunique())
-        rows.append(dict(episode=episode, q=q, tau=tau, n_io=n_io, n_ctrl=n_ctrl, eligible=n_io >= mcfg["min_accounts"] and n_ctrl >= mcfg["min_accounts"], pre_t0=kind == "pre_t0", checkpoint_type=kind, tau_rel_t0=(tau - t0) / pd.Timedelta(minutes=1)))
+        rows.append(dict(episode=episode, q=q, tau=tau, n_io=n_io, n_ctrl=n_ctrl, eligible=n_io >= mcfg["min_accounts"] and n_ctrl >= mcfg["min_accounts"], pre_t0=kind == "pre_t0", checkpoint_type=kind, tau_rel_t0=np.nan if t0 is None else (tau - t0) / pd.Timedelta(minutes=1)))
     return pd.DataFrame(rows).sort_values("tau", kind="stable", ignore_index=True)
 
 
@@ -177,6 +237,16 @@ def delta_zero_by_label(frame):
     return out
 
 
+def world_t0(world_meta):
+    """t0 thật (Timestamp) của thế giới; None ở sim0."""
+    return None if world_meta["t0"] is None else START + pd.Timedelta(seconds=int(world_meta["t0"]))
+
+
+def mark_key(row):
+    """(q, tau) dạng chuỗi: mốc q và mốc không có q trùng tau không ghi đè nhãn của nhau."""
+    return ("" if _missing(row["q"]) else f"{float(row['q']):.4f}", format_tau(row["tau"]))
+
+
 def run_mode(job, cfg, csv_path, done, b1_seeds, progress=print):
     """Chạy B0/B1 (nếu b1_seeds) và TRIV/AUC cho một chế độ × p1_methods; trả số dòng mới. job: dict(posts, prepared, world_meta, mode, p1, scenario, data_seed, shape, mean)."""
     mode_cfg = cfg["modes"][job["mode"]]
@@ -185,27 +255,27 @@ def run_mode(job, cfg, csv_path, done, b1_seeds, progress=print):
     stream = prepared["stream"] if p1_on else seconds_stream(prepared["stream"])
     world = job["world"]
     coord_times = START + pd.to_timedelta(world.loc[world["is_coord_action"], "t"].to_numpy(np.int64), unit="s")
-    t0 = START + pd.Timedelta(seconds=int(job["world_meta"]["t0"]))
+    t0 = world_t0(job["world_meta"])
     marks = make_marks(stream, coord_times, t0, cfg["marks"], p1_on)
     name = campaign_name(job["scenario"], job["mode"], job["p1"], job["shape"], job["mean"], job["data_seed"])
     extra = dict(ds_version=cfg["ds_version"], scenario=job["scenario"], config=job["scenario"][3:], mode=job["mode"], ctrl_selection=mode_cfg["ctrl_selection"], ctrl_offset=mode_cfg["ctrl_offset"], p1_methods=job["p1"], gamma_shape=job["shape"], world_mean=job["mean"], data_seed=job["data_seed"])
-    by_tau = {format_tau(mark["tau"]): mark for mark in marks.to_dict("records")}
+    by_key = {mark_key(mark): mark for mark in marks.to_dict("records")}
     written = 0
 
     def finish(row):
-        mark = by_tau[format_tau(row["tau"])]
-        return {**row, **extra, "leiden_seed": row["seed"], "tau_rel_t0": mark["tau_rel_t0"], "checkpoint_type": mark["checkpoint_type"], "auc": row.get("auc", np.nan)}
+        mark = by_key[mark_key(row)]
+        return {**row, **extra, "leiden_seed": row["seed"], "tau_rel_t0": mark["tau_rel_t0"], "checkpoint_type": mark["checkpoint_type"], "auc": row.get("auc", np.nan), "f1_seed42": row.get("f1_seed42", np.nan)}
 
     model_marks = marks.loc[marks["checkpoint_type"].ne("full_7d")]
     if b1_seeds:
-        skip = set(done) | {result_key(dict(campaign=name, episode=mark["episode"], q=mark["q"], tau=mark["tau"], method=method, seed=np.nan)) for mark in model_marks.to_dict("records") for method in TRIV_METHODS}
+        skip = set(done) | {result_key(dict(campaign=name, episode=mark["episode"], q=mark["q"], tau=mark["tau"], method=method, seed=np.nan)) for mark in model_marks.to_dict("records") for method in T7_TRIV_METHODS}
         events_fn = events_p1(cfg["layers"]) if p1_on else events_seconds
         for row in iter_campaign_rows(stream, model_marks, events_fn, name, cfg["t7_params"], cfg["layers"], b1_seeds, done=skip, progress=progress):
             out = finish({key: row[key] for key in RESULT_COLUMNS})
             append_rows(csv_path, [out], T13_COLUMNS)
             done.add(result_key(out))
             written += 1
-    scores_fn = baseline_scores if p1_on else scores_seconds
+    scores_fn = scores_p1 if p1_on else scores_seconds
     for mark in marks.to_dict("records"):
         base = dict(campaign=name, episode=mark["episode"], q=mark["q"], tau=mark["tau"], n_io=mark["n_io"], n_ctrl=mark["n_ctrl"], eligible=bool(mark["eligible"]))
         todo = [method for method in TRIV_METHODS if result_key({**base, "method": method, "seed": np.nan}) not in done]
@@ -215,14 +285,14 @@ def run_mode(job, cfg, csv_path, done, b1_seeds, progress=print):
         if base["eligible"]:
             clock = perf_counter()
             _, current = observe(stream, mark["tau"], mark["episode"])
-            rows = triv_rows_with_auc(current, scores_fn, cfg["triv_tiebreak_seed"])
+            rows = triv_rows_with_auc(current, scores_fn, cfg["tiebreak"]["permutation_seeds"], cfg["triv_tiebreak_seed"])
             share = (perf_counter() - clock) / len(rows)
             found = {row["method"]: dict(row, runtime_s=share) for row in rows}
         out = []
         for method in todo:
             row = {column: np.nan for column in RESULT_COLUMNS}
             row.update(base, method=method, seed=np.nan)
-            row.update({key: value for key, value in found.get(method, {}).items() if key in RESULT_COLUMNS or key == "auc"})
+            row.update({key: value for key, value in found.get(method, {}).items() if key in RESULT_COLUMNS or key in ("auc", "f1_seed42")})
             out.append(finish(row))
         append_rows(csv_path, out, T13_COLUMNS)
         done.update(result_key(row) for row in out)
@@ -241,16 +311,31 @@ def world_jobs(data_seed, sim, shape, wcfg, cfg, background=None):
     return world, meta, out
 
 
+def mechanism_stats(stream):
+    """Cơ chế lấy mẫu trên luồng của một chế độ: số ngày hiện diện và hành động/ngày hoạt động theo nhãn. Không phụ thuộc p1_methods (P1 không đổi ngày hay số hành động)."""
+    users = stream.groupby("accountid").agg(is_control=("is_control", "first"), actions=("t_min", "size"), days=("day", "nunique"))
+    rate = users["actions"] / users["days"]
+    ctrl = users["is_control"].astype(bool)
+    return dict(io_active_days_mean=float(users.loc[~ctrl, "days"].mean()), ctrl_active_days_mean=float(users.loc[ctrl, "days"].mean()), ctrl_one_day_share=float(users.loc[ctrl, "days"].eq(1).mean()), io_actions_per_active_day_median=float(rate[~ctrl].median()), ctrl_actions_per_active_day_median=float(rate[ctrl].median()))
+
+
 def meta_row(world_meta, mode, info, prepared, mean):
     frame = prepared["frame"]
-    return dict(world="modes", data_seed=world_meta["data_seed"], scenario=world_meta["scenario"], gamma_shape=world_meta["gamma_shape"], world_mean=mean, mode=mode, t0=format_tau(START + pd.Timedelta(seconds=int(world_meta["t0"]))), n_coord_actions=world_meta["n_coord_actions"], **{key: world_meta[key] for key in ("raised_account_days", "coord_account_days", "added_actions", "coord_group_actions", "raised_share_coord_days", "raised_share_all_coord_days", "added_action_share")}, fill_share=info["fill_share"], n_io=int(frame.loc[~frame["is_control"], "accountid"].nunique()), n_ctrl_unique=info["n_ctrl_unique"], n_posts=len(frame), p3_n_episodes=len(prepared["episodes"]), p3_fallback=prepared["fallback"], **delta_zero_by_label(frame))
+    return dict(world="modes", data_seed=world_meta["data_seed"], scenario=world_meta["scenario"], gamma_shape=world_meta["gamma_shape"], world_mean=mean, mode=mode, t0="" if world_meta["t0"] is None else format_tau(world_t0(world_meta)), n_coord_actions=world_meta["n_coord_actions"], **{key: world_meta[key] for key in ("raised_account_days", "coord_account_days", "added_actions", "coord_group_actions", "raised_share_coord_days", "raised_share_all_coord_days", "added_action_share")}, fill_share=info["fill_share"], n_io=int(frame.loc[~frame["is_control"], "accountid"].nunique()), n_ctrl_unique=info["n_ctrl_unique"], n_posts=len(frame), p3_n_episodes=len(prepared["episodes"]), p3_fallback=prepared["fallback"], **delta_zero_by_label(frame), **mechanism_stats(prepared["stream"]))
 
 
 # --- Bảng 2 v2 (quy trình T6b) ---
-def pattern_ok(configuration, metrics, tolerance):
-    """Đúng mẫu: H = WP = 1 ở cấu hình 3; F1* = H = WP = 1 ở cấu hình khác."""
-    keys = ["homogeneity", "weighted_precision"] if configuration == "3" else ["f1_star", "homogeneity", "weighted_precision"]
-    return all(metrics[key] >= 1 - tolerance for key in keys)
+def count_io_clusters(communities, truth):
+    """Số cụm chứa ≥ 1 tài khoản IO."""
+    return sum(1 for community in communities if set(community) & truth)
+
+
+def pattern_ok(configuration, metrics, communities, truth, tolerance):
+    """Cấu hình 3: H = WP = 1 và IO ở đúng 2 cụm. Khác: F1* = H = WP = 1 (Review-2026-11-28 §6.3(1))."""
+    pure = all(metrics[key] >= 1 - tolerance for key in ("homogeneity", "weighted_precision"))
+    if configuration == "3":
+        return pure and count_io_clusters(communities, truth) == 2
+    return pure and metrics["f1_star"] >= 1 - tolerance
 
 
 def run_table2_seed(data_seed, variant, cfg):
@@ -280,9 +365,9 @@ def run_table2_seed(data_seed, variant, cfg):
                     communities = detect_student(selected, community_seed) if pipeline == "student" else detect_original(selected, users, community_seed)
                     metrics = evaluate(communities, truth, users)
                     metrics["nmi"] = clustering_nmi(communities, truth)[0]
-                    cached = metrics if deterministic else None
-                metrics_now = cached if deterministic else metrics
-                rows.append(dict(ds_version=cfg["ds_version"], variant=variant, data_seed=data_seed, community_seed=community_seed, pipeline=pipeline, configuration=name, community_seed_effective=not deterministic, **{f"beta_{sim}": betas[pipeline][sim] if sim in configuration else np.nan for sim in (1, 2, 3)}, **metrics_now, pattern_ok=pattern_ok(name, metrics_now, t2["pattern_tolerance"]), runtime_seed_s=np.nan))
+                    cached = (metrics, communities) if deterministic else None
+                metrics_now, partition = cached if deterministic else (metrics, communities)
+                rows.append(dict(ds_version=cfg["ds_version"], variant=variant, data_seed=data_seed, community_seed=community_seed, pipeline=pipeline, configuration=name, community_seed_effective=not deterministic, **{f"beta_{sim}": betas[pipeline][sim] if sim in configuration else np.nan for sim in (1, 2, 3)}, **metrics_now, n_io_clusters=count_io_clusters(partition, truth), pattern_ok=pattern_ok(name, metrics_now, partition, truth, t2["pattern_tolerance"]), runtime_seed_s=np.nan))
     elapsed = perf_counter() - clock
     for row in rows:
         row["runtime_seed_s"] = elapsed
@@ -305,7 +390,7 @@ def raised_summary(meta_path):
 def write_run_json(path, cfg, args, runtimes, outputs, started_utc):
     old = json.loads(Path(path).read_text(encoding="utf-8")) if Path(path).is_file() else {}
     merged = {**old.get("runtime_s_by_part", {}), **runtimes}
-    payload = dict(task="T13", review=cfg["review"], started_utc=old.get("started_utc", started_utc), updated_utc=datetime.now(timezone.utc).isoformat(timespec="seconds"), **git_info(), packages=package_versions(), args=vars(args), config=cfg, runtime_s_by_part=merged, raised_shares=raised_summary(outputs["meta"]), outputs={key: Path(value).name for key, value in outputs.items()})
+    payload = dict(task="T13", review=cfg["review"], started_utc=old.get("started_utc", started_utc), updated_utc=datetime.now(timezone.utc).isoformat(timespec="seconds"), **git_info(), packages=package_versions(), args=vars(args), config=cfg, runtime_s_by_part=merged, deviations=cfg["deviations"], raised_shares=raised_summary(outputs["meta"]), outputs={key: Path(value).name for key, value in outputs.items()})
     Path(path).write_text(json.dumps(payload, ensure_ascii=False, indent=2, default=str), encoding="utf-8")
 
 

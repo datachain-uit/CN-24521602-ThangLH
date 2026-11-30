@@ -43,7 +43,9 @@ def assign_simulation3_users_v2(config: SimulationConfig) -> pd.DataFrame:
 
 
 def coordinated_events(sim, config: SimulationConfig) -> pd.DataFrame:
-    """Hành động phối hợp của mô phỏng sim (phút, như v1): 1 và 2 gọi đúng hàm v1; 3 dùng bản v2 luân phiên hai nhóm."""
+    """Hành động phối hợp của mô phỏng sim (phút, như v1): 0 rỗng (kịch bản null, Review-2026-11-28 §6.3(2)); 1 và 2 gọi đúng hàm v1; 3 dùng bản v2 luân phiên hai nhóm."""
+    if sim == 0:
+        return pd.DataFrame(columns=[*EVENT_COLUMNS, "window"])
     if sim == 1:
         return generate_simulation1_events(config)
     if sim == 2:
@@ -75,8 +77,11 @@ def replace_background(background, coord, rng):
 
     background, coord: DataFrame có cột account, day. Khi số hành động phối hợp k lớn hơn số hành động nền n của tài khoản–ngày,
     bỏ hết n và giữ đủ k (nâng tổng lên k), nên tổng mỗi tài khoản–ngày = max(n, k). Trả (bảng gộp, thống kê nâng).
+    coord rỗng (sim0): trả nguyên nền, mọi thống kê bằng 0.
     """
     background = background.reset_index(drop=True)
+    if coord.empty:
+        return background, dict(raised_account_days=0, coord_account_days=0, added_actions=0, coord_group_actions=0)
     cells = background.groupby(["account", "day"], sort=True).indices
     need = coord.groupby(["account", "day"], sort=True).size()
     drop, raised, added = [], 0, 0
@@ -95,7 +100,10 @@ def replace_background(background, coord, rng):
 
 
 def raise_stats(stats, n_coord, days):
-    """(i) trên tài khoản–ngày có hành động phối hợp, (ii) trên mọi tài khoản–ngày của nhóm phối hợp, (iii) hành động được thêm / tổng hành động của nhóm phối hợp. Chỉ báo cáo, không có ngưỡng."""
+    """(i) trên tài khoản–ngày có hành động phối hợp, (ii) trên mọi tài khoản–ngày của nhóm phối hợp, (iii) hành động được thêm / tổng hành động của nhóm phối hợp. Chỉ báo cáo, không có ngưỡng. Không có tài khoản–ngày phối hợp (sim0): cả ba là NaN."""
+    if stats["coord_account_days"] == 0:
+        # ASSUMPTION: sim0 không có hành động phối hợp nên tỷ lệ bị nâng không xác định (NaN, không phải 0).
+        return dict(stats, raised_share_coord_days=np.nan, raised_share_all_coord_days=np.nan, added_action_share=np.nan)
     return dict(stats, raised_share_coord_days=stats["raised_account_days"] / stats["coord_account_days"], raised_share_all_coord_days=stats["raised_account_days"] / (n_coord * days), added_action_share=stats["added_actions"] / stats["coord_group_actions"])
 
 
@@ -168,11 +176,15 @@ def world_background(data_seed, shape, wcfg):
 
 
 def make_world(data_seed, sim, shape, wcfg, background=None):
-    """Thế giới của một data seed × kịch bản sim × Gamma shape: WORLD_COLUMNS (t = giây từ START) và metadata (t0, số hành động phối hợp, tỷ lệ bị nâng)."""
+    """Thế giới của một data seed × kịch bản sim × Gamma shape: WORLD_COLUMNS (t = giây từ START) và metadata (t0, số hành động phối hợp, tỷ lệ bị nâng).
+
+    sim0: 6 tài khoản nhãn IO (account < n_coord) chỉ có hoạt động nền, t0 = None; là đúng thế giới nền của sim1–3 cùng data seed, trước khi thay hành động phối hợp vào.
+    """
     background = world_background(data_seed, shape, wcfg) if background is None else background
     n_coord = wcfg["n_coord"]
     events = coordinated_events(sim, SimulationConfig(seed=data_seed, n_inauthentic=n_coord))
-    mapping = wcfg["sim_content_layers"][f"sim{sim}"]
+    # ASSUMPTION: sim0 không có hành động phối hợp nên không cần ánh xạ nội dung; sim1–3 bắt buộc có ánh xạ.
+    mapping = wcfg["sim_content_layers"][f"sim{sim}"] if len(events) else {}
     catalog = content_catalog(wcfg)
     rng_map = np.random.default_rng([data_seed, TAG, 4, sim])
     # ASSUMPTION: nội dung phối hợp i của loại v1 ánh xạ vào nội dung perm[i] của lớp tương ứng (hoán vị ngẫu nhiên có seed), tức chọn đều trong kho như v1 chọn cặp nội dung.
@@ -185,7 +197,7 @@ def make_world(data_seed, sim, shape, wcfg, background=None):
     ids = world_ids(data_seed, wcfg["n_normal"] + n_coord)
     world = pd.DataFrame({"accountid": ids[merged["account"].to_numpy()], "t": merged["t"].to_numpy(np.int64), "day": merged["day"].to_numpy(np.int64), "action": merged["action"].to_numpy(), "content": merged["content"].to_numpy(), "label": (merged["account"] < n_coord).astype(int).to_numpy(), "is_coord_action": merged["is_coord_action"].to_numpy(dtype=bool)})
     world = world.sort_values(["t", "accountid"], kind="stable", ignore_index=True)[WORLD_COLUMNS]
-    meta = dict(data_seed=data_seed, scenario=f"sim{sim}", gamma_shape=float(shape), mean_actions_per_day=float(wcfg["mean_actions_per_day"]), t0=int(t.min()), t1=None, n_coord_actions=len(t), n_world_actions=len(world), **raise_stats(stats, n_coord, wcfg["days"]))
+    meta = dict(data_seed=data_seed, scenario=f"sim{sim}", gamma_shape=float(shape), mean_actions_per_day=float(wcfg["mean_actions_per_day"]), t0=int(t.min()) if len(t) else None, t1=None, n_coord_actions=len(t), n_world_actions=len(world), **raise_stats(stats, n_coord, wcfg["days"]))
     return world, meta
 
 
