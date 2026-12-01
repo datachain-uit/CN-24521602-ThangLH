@@ -1,0 +1,17 @@
+scenario,mode,p1_methods,gamma_shape,world_mean,method,n_pairs,share_std_zero
+sim0,clean,off,2.0,8.0,B1_chuan,15,1.0
+sim0,clean,off,2.0,8.0,B1_goc,15,1.0
+sim0,seckin_h0,off,2.0,8.0,B1_chuan,15,0.8666666666666667
+sim0,seckin_h0,off,2.0,8.0,B1_goc,15,0.8666666666666667
+sim1,clean,off,2.0,8.0,B1_chuan,45,0.9555555555555556
+sim1,clean,off,2.0,8.0,B1_goc,45,0.9555555555555556
+sim1,seckin_h0,off,2.0,8.0,B1_chuan,45,0.8666666666666667
+sim1,seckin_h0,off,2.0,8.0,B1_goc,45,0.9111111111111111
+sim2,clean,off,2.0,8.0,B1_chuan,45,0.9555555555555556
+sim2,clean,off,2.0,8.0,B1_goc,45,0.9555555555555556
+sim2,seckin_h0,off,2.0,8.0,B1_chuan,45,0.8444444444444444
+sim2,seckin_h0,off,2.0,8.0,B1_goc,45,0.8444444444444444
+sim3,clean,off,2.0,8.0,B1_chuan,45,0.7777777777777778
+sim3,clean,off,2.0,8.0,B1_goc,45,0.7777777777777778
+sim3,seckin_h0,off,2.0,8.0,B1_chuan,45,0.8222222222222222
+sim3,seckin_h0,off,2.0,8.0,B1_goc,45,0.8222222222222222
