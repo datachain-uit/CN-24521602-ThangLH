@@ -67,17 +67,20 @@ def clustering_homogeneity(
     )
 
 
-def best_cluster_scores(communities: list[set[str]], ground_truth: set[str]) -> tuple[float, float, float]:
-    """F1*, Precision*, Recall* của cụm có F1 lớn nhất như scores.py:1690-1733; hòa thì giữ cụm đầu tiên (so sánh f1 > best_f1)."""
-    best_f1, best_p, best_r = 0.0, 0.0, 0.0
-    for community in communities:
+def best_cluster_scores(communities: list[set[str]], ground_truth: set[str], return_index: bool = False) -> tuple:
+    """F1*, Precision*, Recall* của cụm có F1 lớn nhất như scores.py:1690-1733; hòa thì giữ cụm đầu tiên (so sánh f1 > best_f1).
+
+    return_index=True (D2, Review-2026-11-28 §6.2) trả thêm chỉ số cụm đó trong `communities` (-1 nếu không cụm nào có F1 > 0); mặc định giữ đầu ra 3 phần tử.
+    """
+    best_f1, best_p, best_r, best_index = 0.0, 0.0, 0.0, -1
+    for index, community in enumerate(communities):
         tp = len(community & ground_truth)
         precision = tp / len(community) if community else 0.0
         recall = tp / len(ground_truth) if ground_truth else 0.0
         f1 = 2 * precision * recall / (precision + recall) if precision + recall > 0 else 0.0
         if f1 > best_f1:
-            best_f1, best_p, best_r = f1, precision, recall
-    return best_f1, best_p, best_r
+            best_f1, best_p, best_r, best_index = f1, precision, recall, index
+    return (best_f1, best_p, best_r, best_index) if return_index else (best_f1, best_p, best_r)
 
 
 def _labels(communities: list[set[str]], ground_truth: set[str]) -> tuple[list[int], list[int], list[int]]:

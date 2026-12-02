@@ -172,6 +172,22 @@ Ra: `reports/T13/`
 
 Ra: `reports/T11/pilot_Russia_5_part_1.json` (chỉ thống kê tổng hợp, không có accountid hay nội dung bài đăng).
 
+### 5.9. D2 – Recall cụm F1* theo số ngày hiện diện (Review-2026-11-28 §6.2)
+
+B1-chuẩn seed 42 tại q = 25% cho Iran_5 và Catalonia, giao thức `main` (tái tạo P6 main) và `VC`. Chạy từ tag `d2-v1` với cây sạch, theo thứ tự trong `run_order` của `configs/d2.json`; có thể chạy từng phần, lệnh sau chạy tiếp theo khóa:
+
+```powershell
+.\.venv-kltn\Scripts\python.exe -m scripts.run_d2 --campaign Iran_5 --protocol main
+.\.venv-kltn\Scripts\python.exe -m scripts.run_d2 --campaign Iran_5 --protocol VC
+.\.venv-kltn\Scripts\python.exe -m scripts.run_d2 --campaign Catalonia --protocol VC
+.\.venv-kltn\Scripts\python.exe -m scripts.run_d2 --campaign Catalonia --protocol main
+.\.venv-kltn\Scripts\python.exe -m scripts.run_d2 --from-partitions        # chỉ tính lại số đo từ phân hoạch đã lưu
+```
+
+Phân hoạch (có accountid) ghi vào `data/partitions/d2/` (`partitions_dir` của `configs/paths.json`, đã bị `.gitignore` chặn, kiểm bằng `git check-ignore`), không commit. F1* tính lại phải khớp F1* seed 42 của `reports/P6/results_<c>.csv` (main) và `reports/VC/results_<c>.csv` (VC); lệch thì dừng. Script từ chối chạy khi `code_dirty` hoặc HEAD không có tag `d2-v1*`; `--deviation "lý do"` ghi sai lệch vào `run.json`.
+
+Cấu hình: `configs/d2.json`. Ra `reports/D2/`: `d2_per_episode.csv`, `d2_r2.csv`, `d2_criteria.json`, `run.json` (không có accountid).
+
 ## 6. Cấu trúc mã nguồn
 
 ```text
@@ -182,7 +198,7 @@ src/
 ├── simulation/  synthetic.py (DS2), synthetic_v2.py (DS2-v2)
 ├── graph/       time_aware.py (Eq. 2)
 ├── community/   modularity.py, leiden.py
-└── eval/        metrics.py, reproduce_table2.py, t7_checkpoints.py, seckin_protocol.py, protocol_v3.py, p6_variants.py
+└── eval/        metrics.py, reproduce_table2.py, t7_checkpoints.py, seckin_protocol.py, protocol_v3.py, p6_variants.py, presence.py, d2_presence_tiers.py
 tests/       pytest
 reports/     kết quả đã chạy
 ```

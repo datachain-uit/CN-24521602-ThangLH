@@ -143,8 +143,11 @@ def b1_partitions(events, nodes, layers, tau, plan, cfg, prep_s=0.0):
             yield name, seed, partition, betas, shared / units + build_s / len(seeds) + perf_counter() - clock
 
 
-def p6_rows(stream, mark, campaign, variants, seeds, cap_k, cfg, config_hash, done, qualitative=None):
-    """Sinh dòng P6 (B1-chuẩn) của một mốc, bỏ qua khóa trong done. qualitative(dict seed, callback) — gọi callback(rows) với bảng cụm control của biến thể main ở seed đó."""
+def p6_rows(stream, mark, campaign, variants, seeds, cap_k, cfg, config_hash, done, qualitative=None, partition_fn=None):
+    """Sinh dòng P6 (B1-chuẩn) của một mốc, bỏ qua khóa trong done. qualitative(dict seed, callback) — gọi callback(rows) với bảng cụm control của biến thể main ở seed đó.
+
+    partition_fn(variant, seed, partition) (tùy chọn, mặc định None; D2): gọi với phân hoạch đầy đủ (mọi nút, đúng thứ tự cụm) trước khi trả dòng; không đổi dòng kết quả.
+    """
     todo = [(variant, seed) for variant, seed in p6_units(mark, variants, seeds) if unit_key(mark_key("P6", campaign, variant, "B1_chuan", mark, seed, config_hash)) not in done]
     if not todo:
         return
@@ -170,11 +173,16 @@ def p6_rows(stream, mark, campaign, variants, seeds, cap_k, cfg, config_hash, do
                 if qualitative is not None and variant == "main" and seed == qualitative["seed"]:
                     restricted = [cluster & population for cluster in partition if cluster & population]
                     qualitative["callback"](control_cluster_summary(restricted, truth, events, limit=qualitative["top"]))
+                if partition_fn is not None:
+                    partition_fn(variant, seed, partition)
                 yield make_row("P6", campaign, variant, "B1_chuan", mark, seed, config_hash, partition_metrics(partition, population, truth), runtime, betas)
 
 
-def method_rows(protocol, variant, stream, mark, campaign, b1_methods, seeds, triv, p5, cfg, config_hash, done):
-    """Sinh dòng VC/GOC của một mốc: B1 (b1_methods × seed), TRIV (trivial_rows của T7), P5 (evaluate_baselines của T9). Bỏ qua khóa trong done."""
+def method_rows(protocol, variant, stream, mark, campaign, b1_methods, seeds, triv, p5, cfg, config_hash, done, partition_fn=None):
+    """Sinh dòng VC/GOC của một mốc: B1 (b1_methods × seed), TRIV (trivial_rows của T7), P5 (evaluate_baselines của T9). Bỏ qua khóa trong done.
+
+    partition_fn(method, seed, partition) (tùy chọn, mặc định None; D2): gọi với phân hoạch B1 đầy đủ trước khi trả dòng; không đổi dòng kết quả.
+    """
     nan = float("nan")
     todo = [(method, seed) for method, seed in method_units(mark, b1_methods, seeds, triv, p5) if unit_key(mark_key(protocol, campaign, variant, method, mark, seed, config_hash)) not in done]
     if not todo:
@@ -193,6 +201,8 @@ def method_rows(protocol, variant, stream, mark, campaign, b1_methods, seeds, tr
         events = build_events(history[MODEL_COLUMNS], tuple(cfg["ds1_layers"]))
         plan = {method: [seed for name, seed in b1_todo if name == method] for method in b1_methods if any(name == method for name, _ in b1_todo)}
         for name, seed, partition, betas, runtime in b1_partitions(events, nodes, cfg["ds1_layers"], tau, plan, cfg, perf_counter() - clock):
+            if partition_fn is not None:
+                partition_fn(name, seed, partition)
             yield make_row(protocol, campaign, variant, name, mark, seed, config_hash, partition_metrics(partition, population, truth), runtime, betas)
     triv_todo = {method for method, _ in todo if method in TRIV_METHODS}
     if triv_todo:

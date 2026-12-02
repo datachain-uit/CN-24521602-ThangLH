@@ -19,5 +19,7 @@
   "t13_output_dir": "reports/T13",
   "t11_output_dir": "reports/T11",
   "d1_config": "configs/d1.json",
-  "d1_output_dir": "reports/D1"
+  "d1_output_dir": "reports/D1",
+  "d2_config": "configs/d2.json",
+  "d2_output_dir": "reports/D2"
 }

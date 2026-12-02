@@ -1,0 +1,38 @@
+{
+    "experiment": "D2",
+    "review": "Review-2026-11-28 §6.2 (D2, quy tắc R2), §3.2, §4 (NT8), §6.6",
+    "note": "Chốt trước khi chạy (tag d2-v1). Tái tạo B1-chuẩn seed 42 tại q = 25% bằng đúng hàm của P6 main (p6_rows, variant main) và VC (method_rows, luồng vc_stream, mốc vc_marks) qua tham số partition_fn; không đổi β, lưới β, Leiden, K_c, đợt, mốc. Phân hoạch (có accountid) chỉ lưu trong partitions_dir/d2 (đã .gitignore), không commit.",
+    "campaigns": ["Iran_5", "Catalonia"],
+    "protocols": ["main", "VC"],
+    "run_order": [["Iran_5", "main"], ["Iran_5", "VC"], ["Catalonia", "VC"], ["Catalonia", "main"]],
+    "q": 0.25,
+    "seed": 42,
+    "method": "B1_chuan",
+    "partitions_subdir": "d2",
+    "presence": "days_history của presence_scores (src/eval/presence.py, D1) trên history = D(tau) của đúng luồng B1 nhận (main: luồng gốc tại tau; VC: luồng đã cap tại tau_vc); tập tài khoản = tập đánh giá (current).",
+    "best_cluster": "Cụm cho F1* = argmax F1 theo cụm của best_cluster_scores (return_index=True) trên phân hoạch đã cắt vào tập đánh giá (như partition_metrics); hòa giữ cụm đứng trước (thứ tự cụm của leiden_multiplex).",
+    "tiers": {"bins": [0, 1, 3, "inf"], "labels": ["1", "2-3", ">=4"], "min_io_per_tier": 2, "rule": "pd.cut(days_history của IO trong tập đánh giá, bins, labels) (nửa khoảng (a, b]); recall_<tầng> = |IO tầng ∩ cụm F1*| / |IO tầng|; tầng < min_io_per_tier IO -> NaN, vẫn ghi n_io_<tầng>."},
+    "control_share": {"min_days": 2, "rule": "ctrl_ge2_share_in_cluster = số control trong cụm F1* có days_history >= min_days / số control trong cụm F1* (cụm không control -> NaN); ctrl_ge2_share_eval cùng tỷ lệ trên mọi control của tập đánh giá (mô tả)."},
+    "r2": {
+        "low_tier": "1",
+        "high_tier": ">=4",
+        "min_mean_delta": 0.30,
+        "ci_lo_gt": 0.0,
+        "min_episodes": 5,
+        "n_boot": 2000,
+        "boot_seed": 42,
+        "primary_protocol": "main",
+        "require_all_campaigns": ["Catalonia", "Iran_5"],
+        "implementation": "compare(per_episode, method=high_tier, ref=low_tier, delta=min_mean_delta, n_boot, seed=boot_seed, weights=None, min_episodes) của src/eval/protocol_v3.py với f1 = recall; đợt thiếu một trong hai tầng bị loại (dropna). pass_campaign = (verdict == \"vượt\") ⇔ mean_delta >= min_mean_delta và ci_lo > ci_lo_gt (compare cố định ci_lo > 0 nên ci_lo_gt phải bằng 0); verdict \"chỉ mô tả\" (< min_episodes đợt) -> mode = descriptive, pass_campaign = False.",
+        "conclusion": "\"B1 phụ thuộc vào số ngày hiện diện\" chỉ khi pass_campaign đúng ở mọi chiến dịch trong require_all_campaigns với protocol = primary_protocol; VC báo cáo cùng cách, cờ riêng, không dùng cho kết luận chung."
+    },
+    "committed": {
+        "main": {"config": "configs/p6.json", "file": "results_<campaign>.csv", "protocol": "P6", "variant": "main", "tag": "p6-v2"},
+        "VC": {"config": "configs/vc.json", "file": "results_<campaign>.csv", "protocol": "VC", "variant": "vc", "tag": "p6-v2"},
+        "t12_reference": "reports/T12/t12_per_episode.csv (method = B1_chuan, trung bình 5 seed) chỉ ghi vào cột f1_star_t12_mean5 của protocol main để tham khảo, không đối chiếu.",
+        "key": ["campaign", "episode", "q"],
+        "check_columns": ["tau", "n_io", "n_ctrl"],
+        "f1_tolerance": 1e-9
+    },
+    "outputs": {"per_episode": "d2_per_episode.csv", "r2": "d2_r2.csv", "criteria": "d2_criteria.json", "run": "run.json"}
+}
