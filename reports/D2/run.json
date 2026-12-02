@@ -1,0 +1,367 @@
+{
+  "task": "D2",
+  "review": "Review-2026-11-28 §6.2 (D2, quy tắc R2), §3.2, §4 (NT8), §6.6",
+  "created_utc": "2026-12-02T15:13:27+00:00",
+  "config": {
+    "experiment": "D2",
+    "review": "Review-2026-11-28 §6.2 (D2, quy tắc R2), §3.2, §4 (NT8), §6.6",
+    "note": "Chốt trước khi chạy (tag d2-v1). Tái tạo B1-chuẩn seed 42 tại q = 25% bằng đúng hàm của P6 main (p6_rows, variant main) và VC (method_rows, luồng vc_stream, mốc vc_marks) qua tham số partition_fn; không đổi β, lưới β, Leiden, K_c, đợt, mốc. Phân hoạch (có accountid) chỉ lưu trong partitions_dir/d2 (đã .gitignore), không commit.",
+    "campaigns": [
+      "Iran_5",
+      "Catalonia"
+    ],
+    "protocols": [
+      "main",
+      "VC"
+    ],
+    "run_order": [
+      [
+        "Iran_5",
+        "main"
+      ],
+      [
+        "Iran_5",
+        "VC"
+      ],
+      [
+        "Catalonia",
+        "VC"
+      ],
+      [
+        "Catalonia",
+        "main"
+      ]
+    ],
+    "q": 0.25,
+    "seed": 42,
+    "method": "B1_chuan",
+    "partitions_subdir": "d2",
+    "presence": "days_history của presence_scores (src/eval/presence.py, D1) trên history = D(tau) của đúng luồng B1 nhận (main: luồng gốc tại tau; VC: luồng đã cap tại tau_vc); tập tài khoản = tập đánh giá (current).",
+    "best_cluster": "Cụm cho F1* = argmax F1 theo cụm của best_cluster_scores (return_index=True) trên phân hoạch đã cắt vào tập đánh giá (như partition_metrics); hòa giữ cụm đứng trước (thứ tự cụm của leiden_multiplex).",
+    "tiers": {
+      "bins": [
+        0,
+        1,
+        3,
+        "inf"
+      ],
+      "labels": [
+        "1",
+        "2-3",
+        ">=4"
+      ],
+      "min_io_per_tier": 2,
+      "rule": "pd.cut(days_history của IO trong tập đánh giá, bins, labels) (nửa khoảng (a, b]); recall_<tầng> = |IO tầng ∩ cụm F1*| / |IO tầng|; tầng < min_io_per_tier IO -> NaN, vẫn ghi n_io_<tầng>."
+    },
+    "control_share": {
+      "min_days": 2,
+      "rule": "ctrl_ge2_share_in_cluster = số control trong cụm F1* có days_history >= min_days / số control trong cụm F1* (cụm không control -> NaN); ctrl_ge2_share_eval cùng tỷ lệ trên mọi control của tập đánh giá (mô tả)."
+    },
+    "r2": {
+      "low_tier": "1",
+      "high_tier": ">=4",
+      "min_mean_delta": 0.3,
+      "ci_lo_gt": 0.0,
+      "min_episodes": 5,
+      "n_boot": 2000,
+      "boot_seed": 42,
+      "primary_protocol": "main",
+      "require_all_campaigns": [
+        "Catalonia",
+        "Iran_5"
+      ],
+      "implementation": "compare(per_episode, method=high_tier, ref=low_tier, delta=min_mean_delta, n_boot, seed=boot_seed, weights=None, min_episodes) của src/eval/protocol_v3.py với f1 = recall; đợt thiếu một trong hai tầng bị loại (dropna). pass_campaign = (verdict == \"vượt\") ⇔ mean_delta >= min_mean_delta và ci_lo > ci_lo_gt (compare cố định ci_lo > 0 nên ci_lo_gt phải bằng 0); verdict \"chỉ mô tả\" (< min_episodes đợt) -> mode = descriptive, pass_campaign = False.",
+      "conclusion": "\"B1 phụ thuộc vào số ngày hiện diện\" chỉ khi pass_campaign đúng ở mọi chiến dịch trong require_all_campaigns với protocol = primary_protocol; VC báo cáo cùng cách, cờ riêng, không dùng cho kết luận chung."
+    },
+    "committed": {
+      "main": {
+        "config": "configs/p6.json",
+        "file": "results_<campaign>.csv",
+        "protocol": "P6",
+        "variant": "main",
+        "tag": "p6-v2"
+      },
+      "VC": {
+        "config": "configs/vc.json",
+        "file": "results_<campaign>.csv",
+        "protocol": "VC",
+        "variant": "vc",
+        "tag": "p6-v2"
+      },
+      "t12_reference": "reports/T12/t12_per_episode.csv (method = B1_chuan, trung bình 5 seed) chỉ ghi vào cột f1_star_t12_mean5 của protocol main để tham khảo, không đối chiếu.",
+      "key": [
+        "campaign",
+        "episode",
+        "q"
+      ],
+      "check_columns": [
+        "tau",
+        "n_io",
+        "n_ctrl"
+      ],
+      "f1_tolerance": 1e-09
+    },
+    "outputs": {
+      "per_episode": "d2_per_episode.csv",
+      "r2": "d2_r2.csv",
+      "criteria": "d2_criteria.json",
+      "run": "run.json"
+    }
+  },
+  "combos": {
+    "Iran_5:main": {
+      "commit": "d668165052a9268e9e4ca27b9e664d70b215b57f",
+      "tags": [
+        "d2-v1"
+      ],
+      "code_dirty": false,
+      "n_episodes": 10,
+      "n_f1_match_false": 0,
+      "n_episodes_f1_tied": 1,
+      "episodes_b1_run_this_session": 10,
+      "runtime_b1_s": 534.2,
+      "runtime_load_s": 0.2,
+      "runtime_total_s_last_session": 536.6,
+      "partitions_sha256": {
+        "Iran_5/main/episode1.parquet": "cfad15b880afba5ac3b74f5ea7f8357db3e6fea50ae3c09e65f006b5aa9fb906",
+        "Iran_5/main/episode3.parquet": "f03789892f7a6a049bcc0238adb074482aad2949a825d8095ff47728e88d1abe",
+        "Iran_5/main/episode4.parquet": "9f2dc549038d009e3d730ac20122eeea012917c9a386627fa10367aa5baebc64",
+        "Iran_5/main/episode5.parquet": "ee9610a2cf3096890ffd8343bfff4b38208ff3af274317a3c2e86ed92dc51d36",
+        "Iran_5/main/episode6.parquet": "7137a80ae797e1e15d642d89e870d1c4de4de1c2c4e563172eb00e6a6fb65256",
+        "Iran_5/main/episode7.parquet": "ff19e9a0fe0017afa78faa912f497fe418f557fc29b3ade21da224f712393fac",
+        "Iran_5/main/episode8.parquet": "3908db72e68c982c084fcf384b454c20a9e9905b82eb0f345746fd6d60239163",
+        "Iran_5/main/episode9.parquet": "9222fee6f82a3dc1266cafbff17214f00b9f419f678c06bf39cfab88346a2c96",
+        "Iran_5/main/episode10.parquet": "fd34fcc4622e81cd8aa4fed2a563f4f2ca429ac8c1b0b6ee4ea92ff35a3fbc82",
+        "Iran_5/main/episode11.parquet": "c36c0d6ff2947147f3350fb3e9c005c50915269a84f11a94cd34d02710d4b4f5"
+      },
+      "updated_utc": "2026-12-02T15:22:24+00:00"
+    },
+    "Iran_5:VC": {
+      "commit": "d668165052a9268e9e4ca27b9e664d70b215b57f",
+      "tags": [
+        "d2-v1"
+      ],
+      "code_dirty": false,
+      "n_episodes": 10,
+      "n_f1_match_false": 0,
+      "n_episodes_f1_tied": 1,
+      "episodes_b1_run_this_session": 10,
+      "runtime_b1_s": 39.6,
+      "runtime_load_s": 0.3,
+      "runtime_total_s_last_session": 40.6,
+      "partitions_sha256": {
+        "Iran_5/VC/episode1.parquet": "c67f8fff542fe0cbd46f600b77f8aa348c87f56cd43e8e327ecab4d064987654",
+        "Iran_5/VC/episode3.parquet": "a559b12814c3e3b6d98cb6f1d2f4c48b620dc8b8cf1634c666c897e6d129b143",
+        "Iran_5/VC/episode4.parquet": "b6020a741ef23cc9703178bf249efec79cfd1534668bb9904fdfe8359afd71a4",
+        "Iran_5/VC/episode5.parquet": "f435e2e474d30d03e9db9ea96af62a6d78e655657c8bb76227f92a02eb1bba9a",
+        "Iran_5/VC/episode6.parquet": "c552c38dde669a57bb278eae5c84ddf420fa49301d73fbc1c08fdcfff5fce6bd",
+        "Iran_5/VC/episode7.parquet": "1d00abb84ed371043a080c8d93469cb4836a2971dc089b123c7336ba25103f3a",
+        "Iran_5/VC/episode8.parquet": "6bc817603012f59ed1e9c9dfb0f257d699d30aff725f56a5aaca663271b5aef8",
+        "Iran_5/VC/episode9.parquet": "cd0e49b54f0069f136e10cc5fda7d3c8fa4524858ae7d2b5c2566611674bf270",
+        "Iran_5/VC/episode10.parquet": "0fff2326de208d69f685bdc9e6c4bcfd41d60b216757f3bc35fccc65e9b34f7f",
+        "Iran_5/VC/episode11.parquet": "12f13154bbf486a3753ad7c4363249ca224e11ea67f586fad44297d1c06982e3"
+      },
+      "updated_utc": "2026-12-02T15:27:19+00:00"
+    },
+    "Catalonia:VC": {
+      "commit": "d668165052a9268e9e4ca27b9e664d70b215b57f",
+      "tags": [
+        "d2-v1"
+      ],
+      "code_dirty": false,
+      "n_episodes": 23,
+      "n_f1_match_false": 0,
+      "n_episodes_f1_tied": 0,
+      "episodes_b1_run_this_session": 23,
+      "runtime_b1_s": 275.3,
+      "runtime_load_s": 0.8,
+      "runtime_total_s_last_session": 279.2,
+      "partitions_sha256": {
+        "Catalonia/VC/episode17.parquet": "c7592bd5c02ec95a7042b149171c8016d522edf34fd7227ee67c60735dec07fd",
+        "Catalonia/VC/episode28.parquet": "3f05e58933079c1794cb6b3d6ee1203bf9eb2f3f19c2e07b0190d97696099b10",
+        "Catalonia/VC/episode29.parquet": "c40d5e5bff97b9f834a0fa641889f4cb298cc9cc60b0f519e127b8bf2a23efa1",
+        "Catalonia/VC/episode32.parquet": "4c0be998e97c1de60080bce311619207f1e9111dd67c6aff9951e1603dba1352",
+        "Catalonia/VC/episode33.parquet": "15cffea0b266ed5cde803c219f283db70d41f3e0379c8074bcc668f8ecbb164d",
+        "Catalonia/VC/episode34.parquet": "bfad3d4bb94c233b9c3246f52c08b29f30a6307844f8e0630897037cfd9e12d8",
+        "Catalonia/VC/episode35.parquet": "87b18df8036791f29a7f541f8bf8f8f3a016e2c88246d4625c5c2416b8fa3637",
+        "Catalonia/VC/episode38.parquet": "b3f481eee36a5ce889efda9a2f4f53cf7c88e39a6169d3b4c03508a3cae10949",
+        "Catalonia/VC/episode39.parquet": "12a8f419a9538332201e80bab29985662b2ba36ba7c53fcde7ceacf65296d0fb",
+        "Catalonia/VC/episode40.parquet": "e501a4f2553cea7fbecb165ff62446332de431719839244204367221acd30aef",
+        "Catalonia/VC/episode41.parquet": "3e318779b9c8a9c0da0c7d914b01fd353821c846ed93d9688190433151268776",
+        "Catalonia/VC/episode43.parquet": "e00fc56ac7d44a14f549cb0d6cf804bad0a20b45dbcad942608097e5f8c23bd9",
+        "Catalonia/VC/episode44.parquet": "32337c7ea0de201fa7b2041ffe885e5f93b616f053fba2a880ab0404c1dc7d76",
+        "Catalonia/VC/episode46.parquet": "28de712ec20bba69e9971654bf65855a9ea60efe63b3cbfac0e588ce1d0ab75f",
+        "Catalonia/VC/episode47.parquet": "738c68d7e595338190074c8bfee55609627a08eb268a73a36b926209c8e7a413",
+        "Catalonia/VC/episode48.parquet": "945b4cd2fda96f507132f2a10d2d12c5bdbbdebcd13f9f3e3f8aa4260508cff5",
+        "Catalonia/VC/episode50.parquet": "e455f008896b65164368efd6470fa6a45f7e3d6be70be6921c07f8a317abc449",
+        "Catalonia/VC/episode51.parquet": "5493913f48d5342359b37bc96ef8486ed4c802372fc5939d7ad728375c2b763f",
+        "Catalonia/VC/episode52.parquet": "e54593a99028622ed89b0b6ac5f3cc3d0a7f6c1475c7709e7f51e697f66ef5cd",
+        "Catalonia/VC/episode54.parquet": "be6ca4b89b7622d3f41c06e5f9d44e5f3fd212896b7d7e2ef1c8f4baebac3b98",
+        "Catalonia/VC/episode55.parquet": "8cef29c95dec29d333c09a6907fb15e126f164cae890f97395229ca96685b0f5",
+        "Catalonia/VC/episode56.parquet": "98f219c7c26a596e58b0da6f0d04a015f59ba54b5dc748ddf31225cf7f409d22",
+        "Catalonia/VC/episode57.parquet": "6a0563fdef6ab36215a0814ef5b84cf253875ceebb3c9d86029ba54d3e35eb27"
+      },
+      "updated_utc": "2026-12-02T15:34:00+00:00"
+    },
+    "Catalonia:main": {
+      "commit": "d668165052a9268e9e4ca27b9e664d70b215b57f",
+      "tags": [
+        "d2-v1"
+      ],
+      "code_dirty": false,
+      "n_episodes": 23,
+      "n_f1_match_false": 0,
+      "n_episodes_f1_tied": 0,
+      "episodes_b1_run_this_session": 23,
+      "runtime_b1_s": 4068.9,
+      "runtime_load_s": 0.5,
+      "runtime_total_s_last_session": 4082.2,
+      "partitions_sha256": {
+        "Catalonia/main/episode17.parquet": "4457a1c943d02285604ee2e0b0808c090167212ea5a7434ee9550a846f44e064",
+        "Catalonia/main/episode28.parquet": "5424f0c64f599cb9cbea92345b7a77a79651f51654f03bae7cf03b56bb0f6273",
+        "Catalonia/main/episode29.parquet": "46274b4e7c442937e9fcd7b1af9b863612658e975d61db89951c92f7658338ce",
+        "Catalonia/main/episode32.parquet": "745484688af93c68da0498134cbcc0693cfe3ed5bc3b55fff59fa9e52193a99c",
+        "Catalonia/main/episode33.parquet": "4e2ddf2ed170191afdf42ee473fe345c59f193b722abe23cacd0876732763864",
+        "Catalonia/main/episode34.parquet": "a467a8ff3d567ffbdab4ac589d54b20cda7212583938933fe1d780fdb2eb1d1a",
+        "Catalonia/main/episode35.parquet": "e81c522768058a9a52062c863168727f094f416acf4eec8fa16e3954bdcdc387",
+        "Catalonia/main/episode38.parquet": "c7726368c266a6dba3ce95848ec0dc8fb505896ff87c920c26e015ba34bf15ad",
+        "Catalonia/main/episode39.parquet": "879fd6184dc89dcee7c6dfeba528e10354c8d867c1f4f0dab7694bd1a384487c",
+        "Catalonia/main/episode40.parquet": "2e93bd1d1ccbfbc0f43c036e420458000ad5875c29a2ad4fb8a7bbd92bd87085",
+        "Catalonia/main/episode41.parquet": "75a0b50abe54de8d537efbc49bc13080e72da48597c2114f73356193ae13f448",
+        "Catalonia/main/episode43.parquet": "53c4de6094c9fdc1e8e51a6c4f98ad93f7ca93303bcdcec1f020abb74304a978",
+        "Catalonia/main/episode44.parquet": "ab0e781b88895b5dc478b3f8141497d1a7f40a2205e4d61c632e829a485b1fd5",
+        "Catalonia/main/episode46.parquet": "6d31127eb26eb99365da1165d0bbedc521ef0bb7b4360cd24991a901da8cd95b",
+        "Catalonia/main/episode47.parquet": "6fee81fa5c157bc16c6df42226a00b4c98af4121fc42aa30c2d745749a84d59f",
+        "Catalonia/main/episode48.parquet": "b0e0e52b4eff52ebdc102650c72c6220a7caa69b397f34d1da3726b521185783",
+        "Catalonia/main/episode50.parquet": "367b8d54d0e5deb147f24aa22d861690fe646eca6b1530e15c4e704e60c67c6f",
+        "Catalonia/main/episode51.parquet": "43342c5ffc637070b3a6ae70c296c17c92e99cde68acf88c263f8d298fff2aba",
+        "Catalonia/main/episode52.parquet": "f040569a03d53fe925c7e3548961e38267e002b9dc2e24dea9d1ef5dd05cf9a4",
+        "Catalonia/main/episode54.parquet": "048fa27f3f702155043b85af6882ee2a2dd64c9957468cd66c6a7d5ab3ccd934",
+        "Catalonia/main/episode55.parquet": "85a1cca7e42aba4edce9d14ff4384c18252465a6ce99e0cc64dc2fa2ae93a672",
+        "Catalonia/main/episode56.parquet": "f5f0fd3d29aed62b83ecb7f1f65cc2e2b6fd0251d60265d276fdfef51d2048e8",
+        "Catalonia/main/episode57.parquet": "aeb4e153993f4084c826ad1bf9a4295d30dd6bc5a4d88cf3caf95d4cd6198372"
+      },
+      "updated_utc": "2026-12-02T16:43:00+00:00"
+    }
+  },
+  "sessions": [
+    {
+      "started_utc": "2026-12-02T15:13:27+00:00",
+      "commit": "d668165052a9268e9e4ca27b9e664d70b215b57f",
+      "tags": [
+        "d2-v1"
+      ],
+      "code_dirty": false,
+      "args": {
+        "campaign": [
+          "Iran_5"
+        ],
+        "protocol": [
+          "main"
+        ],
+        "from_partitions": false,
+        "deviation": [],
+        "output_dir": null,
+        "allow_dirty": false
+      },
+      "python": "3.13.15",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "cpu_count": 12,
+      "ended_utc": "2026-12-02T15:22:24+00:00",
+      "runtime_s": 537.6
+    },
+    {
+      "started_utc": "2026-12-02T15:26:38+00:00",
+      "commit": "d668165052a9268e9e4ca27b9e664d70b215b57f",
+      "tags": [
+        "d2-v1"
+      ],
+      "code_dirty": false,
+      "args": {
+        "campaign": [
+          "Iran_5"
+        ],
+        "protocol": [
+          "VC"
+        ],
+        "from_partitions": false,
+        "deviation": [],
+        "output_dir": null,
+        "allow_dirty": false
+      },
+      "python": "3.13.15",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "cpu_count": 12,
+      "ended_utc": "2026-12-02T15:27:19+00:00",
+      "runtime_s": 40.9
+    },
+    {
+      "started_utc": "2026-12-02T15:29:21+00:00",
+      "commit": "d668165052a9268e9e4ca27b9e664d70b215b57f",
+      "tags": [
+        "d2-v1"
+      ],
+      "code_dirty": false,
+      "args": {
+        "campaign": [
+          "Catalonia"
+        ],
+        "protocol": [
+          "VC"
+        ],
+        "from_partitions": false,
+        "deviation": [],
+        "output_dir": null,
+        "allow_dirty": false
+      },
+      "python": "3.13.15",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "cpu_count": 12,
+      "ended_utc": "2026-12-02T15:34:01+00:00",
+      "runtime_s": 279.5
+    },
+    {
+      "started_utc": "2026-12-02T15:34:58+00:00",
+      "commit": "d668165052a9268e9e4ca27b9e664d70b215b57f",
+      "tags": [
+        "d2-v1"
+      ],
+      "code_dirty": false,
+      "args": {
+        "campaign": [
+          "Catalonia"
+        ],
+        "protocol": [
+          "main"
+        ],
+        "from_partitions": false,
+        "deviation": [],
+        "output_dir": null,
+        "allow_dirty": false
+      },
+      "python": "3.13.15",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "cpu_count": 12,
+      "ended_utc": "2026-12-02T16:43:00+00:00",
+      "runtime_s": 4082.7
+    }
+  ],
+  "deviations": [],
+  "commit": "d668165052a9268e9e4ca27b9e664d70b215b57f",
+  "tags": [
+    "d2-v1"
+  ],
+  "code_dirty": false,
+  "packages": {
+    "numpy": "2.5.4",
+    "pandas": "3.1.1",
+    "networkx": "3.7",
+    "igraph": "1.0.0",
+    "leidenalg": "0.12.0",
+    "scipy": "1.18.1",
+    "scikit-learn": "1.9.1",
+    "time-aware-collaboration": "0.1.0"
+  },
+  "partitions_dir": "data/partitions/d2",
+  "updated_utc": "2026-12-02T16:43:01+00:00"
+}

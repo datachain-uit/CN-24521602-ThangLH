@@ -1,0 +1,5 @@
+campaign,protocol,primary,n_episodes,n_episodes_both,mean_delta,ci_lo,ci_hi,verdict,mode,pass_campaign,mean_recall_1,mean_recall_2-3,mean_recall_>=4,mean_ctrl_ge2_share_in_cluster,mean_ctrl_ge2_share_eval
+Iran_5,main,True,10,1,0.9545454545454546,,,chỉ mô tả,descriptive,False,0.0,0.037037037037037035,0.6611752445085779,,0.005536529680365296
+Iran_5,VC,False,10,0,,,,chỉ mô tả,descriptive,False,0.0,0.2,0.9643939393939394,,0.006775362318840579
+Catalonia,VC,False,23,1,0.8181818181818182,,,chỉ mô tả,descriptive,False,0.0,0.25,0.9271977235115231,1.0,0.06213824873655535
+Catalonia,main,True,23,0,,,,chỉ mô tả,descriptive,False,,0.0,0.8266698557341279,0.0,0.059053329555150184
