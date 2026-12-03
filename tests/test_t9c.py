@@ -50,7 +50,7 @@ def without_russia5(value):
 
 def test_config_t9c_chi_them_russia5_khong_doi_tieu_chi():
     read = lambda path: json.loads((ROOT / path).read_text(encoding="utf-8"))
-    for name, extra in (("vc.json", {"output_dir", "t9c_note"}), ("p6.json", {"output_dir", "t9c_note"}), ("d1.json", {"t9c_note", "b1_inputs"}), ("t9.json", {"review", "campaigns", "run_p6", "run_p6_note", "expected_parts", "expected_parts_note"})):
+    for name, extra in (("vc.json", {"output_dir", "t9c_note", "t9c_k_note"}), ("p6.json", {"output_dir", "t9c_note", "t9c_k_note"}), ("d1.json", {"t9c_note", "b1_inputs", "t9c_k_note"}), ("t9.json", {"review", "campaigns", "run_p6", "run_p6_note", "expected_parts", "expected_parts_note"})):
         old, new = read(f"configs/{name}"), read(f"{T9C}/{name}")
         for key in (set(old) | set(new)) - extra:
             assert without_russia5(old.get(key)) == without_russia5(new.get(key)), (name, key)
@@ -348,13 +348,14 @@ def test_t9c_khong_co_cot_dinh_danh_hay_accountid(input_accountids):
 @pytest.mark.parametrize("set_name", ["main", "appendix"])
 def test_config_with_k_va_verify_k(set_name, tmp_path):
     read = lambda path: json.loads((ROOT / path).read_text(encoding="utf-8"))
-    vc, d1, p6 = read(f"{T9C}/vc.json"), read(f"{T9C}/d1.json"), read(f"{T9C}/p6.json")
+    vc, d1, p6 = ({key: without_russia5(value) for key, value in read(f"{T9C}/{name}").items() if key != "t9c_k_note"} for name in ("vc.json", "d1.json", "p6.json"))  # bản trước khi chốt K (đúng cả trước và sau tag t9c-k)
     old_vc, old_p6 = read("configs/vc.json"), read("configs/p6.json")
     values = {c: dict(k_c=k, cap_k=old_p6["cap_k_p6"].get(c, 1)) for c, k in old_vc["k_c"].items()}
     values["Russia_5"] = dict(k_c=7, cap_k=2)
     sets = {"Russia_5": set_name}
+    before = json.dumps([vc, d1, p6], sort_keys=True)
     new_vc, new_d1, new_p6 = t9c.config_with_k(vc, d1, p6, {"Russia_5": values["Russia_5"]}, sets)
-    assert vc == read(f"{T9C}/vc.json") and "Russia_5" not in vc["k_c"]
+    assert json.dumps([vc, d1, p6], sort_keys=True) == before and "Russia_5" not in vc["k_c"] and "t9c_k_note" in new_vc  # không sửa config đầu vào
     assert new_vc["k_c"]["Russia_5"] == new_d1["k_c"]["Russia_5"] == 7 and new_vc["p5_campaigns"][-1] == new_d1["campaigns"][-1] == "Russia_5"
     assert new_vc["method_campaigns"] == vc["method_campaigns"] and new_d1["method_campaigns"] == d1["method_campaigns"] and new_p6["campaigns"] == p6["campaigns"]
     assert ("Russia_5" in new_p6["cap_k_p6"]) is (set_name == "main")
@@ -383,3 +384,29 @@ def test_preexisting_hien_tai_khong_doi_boi_t9c():
     import subprocess
     entries = t9c.preexisting_entries(subprocess.run(["git", "status", "--porcelain"], cwd=ROOT, capture_output=True, text=True, encoding="utf-8", check=True).stdout)
     assert not any("T9c" in line or "t9c" in line for line in entries)
+
+
+def test_k_russia5_trong_config_t9c():
+    """Sau tag t9c-k: K_c = ceil(P90), K = ceil(median) của IO (covered_c1) của Russia_5 trong configs/t9c khớp reports/T9c/T9/p2; Russia_5 ở p5_campaigns (vc), campaigns (d1), không ở method_campaigns hay campaigns của p6; verify_k không lệch."""
+    read = lambda path: json.loads((ROOT / path).read_text(encoding="utf-8"))
+    vc, d1, p6 = read(f"{T9C}/vc.json"), read(f"{T9C}/d1.json"), read(f"{T9C}/p6.json")
+    assert "Russia_5" not in vc["method_campaigns"] and "Russia_5" not in d1["method_campaigns"] and "Russia_5" not in p6["campaigns"]
+    if "Russia_5" not in vc["k_c"]:
+        pytest.skip("configs/t9c chưa chốt K_c của Russia_5 (trước tag t9c-k).")
+    p2_path = ROOT / "reports" / "T9c" / "T9" / "p2_account_day_activity.csv"
+    if not p2_path.is_file():
+        pytest.skip("Chưa có reports/T9c/T9/p2_account_day_activity.csv.")
+    p2 = pd.read_csv(p2_path)
+    io = p2.loc[p2["campaign"].eq("Russia_5") & p2["scope"].eq("covered_c1") & p2["label"].eq("IO")].iloc[0]
+    assert vc["k_c"]["Russia_5"] == d1["k_c"]["Russia_5"] == math.ceil(io["p90"] - 1e-9) == t9c.k_values(p2, "Russia_5", 1)["k_c"]
+    assert "Russia_5" in vc["p5_campaigns"] and "Russia_5" in d1["campaigns"]
+    selection = pd.read_csv(ROOT / "reports" / "T9c" / "T9" / "p3_campaign_selection.csv")
+    sets = selection.loc[selection["control_min"].eq(1)].set_index("campaign")["set"].to_dict()
+    if sets["Russia_5"] == "main":
+        assert p6["cap_k_p6"]["Russia_5"] == math.ceil(io["median"] - 1e-9) == t9c.k_values(p2, "Russia_5", 1)["cap_k"]
+    else:
+        assert "Russia_5" not in p6["cap_k_p6"]
+    values = {c: t9c.k_values(p2, c, 1) for c in vc["k_c"]}
+    assert t9c.verify_k(vc, d1, p6, values, sets, read("configs/vc.json"), read("configs/p6.json")) == []
+    run_p6_vc.check_k(p6, vc, p2_path, 1)
+    run_d1.check_k(d1, vc, p2_path, 1)

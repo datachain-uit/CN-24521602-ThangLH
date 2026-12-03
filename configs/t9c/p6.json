@@ -9,9 +9,10 @@
     "method": "B1_chuan",
     "variants": ["main", "without_hashtag", "shuffle_account_day", "cap_account_day"],
     "reset_state_campaigns": ["Catalonia"],
-    "cap_k_p6": {"Catalonia": 2, "Iran_5": 1, "Thailand": 3},
+    "cap_k_p6": {"Catalonia": 2, "Iran_5": 1, "Thailand": 3, "Russia_5": 3},
     "cap_k_rule": "ceil(median) hành động/tài khoản/ngày của IO trên ngày covered_c1, đối chiếu reports/T9_EDA_Seckin/p2_account_day_activity.csv (scope = covered_c1, label = IO); lệch thì dừng.",
     "interpretation": {"q_main": 0.25, "q_exploratory": [1.0], "min_episodes": 5, "strong_drop": 0.1, "strong_min_share": 0.6666666666666666, "n_boot": 2000, "bootstrap_seed": 42, "weighting_main": "equal", "weighting_sensitivity": "io_actions_episode", "rule": "d_e = F1*(biến thể) − F1*(main), F1* trung bình 3 seed trong từng đợt; compare(variant, main, delta = strong_drop): 'thua' ⇔ mean ≤ −0,10 và cận trên CI 95% < 0. Phụ thuộc mạnh ⇔ 'thua' ở ≥ 2/3 chiến dịch đủ điều kiện (≥ 5 đợt hợp lệ ở q_main, biến thể main), tại q_main.", "factors": {"cap_account_day": "khối lượng", "shuffle_account_day": "thời gian trong ngày", "without_hashtag": "lớp hashtag", "reset_state": "trạng thái tích lũy"}},
     "qualitative": {"campaigns": ["Catalonia", "Iran_5"], "q": 1.0, "variant": "main", "seed": 42, "top": 10, "ranking": "Trong mỗi đợt: control_cluster_summary (T9) xếp các cụm ≥ 2 tài khoản có control theo (−số control, −tỷ lệ control, −kích thước cụm, accountid nhỏ nhất) và giữ 10 cụm đầu. Gộp mọi đợt đạt ở q = 100%: xếp lại theo (−số control, −tỷ lệ control, −kích thước cụm, episode, hạng trong đợt), giữ 10 cụm đầu mỗi chiến dịch. Chỉ thống kê tổng hợp, không ghi accountid hay nội dung."},
-    "t9c_note": "T9c: chép configs/p6.json, chỉ đổi output_dir. Chạy run_p6_vc với --no-b1 nên không có job P6; cap_k_p6 của Russia_5 chỉ thêm nếu Russia_5 vào tập chính, chưa thêm vào campaigns (Review-2026-11-28 §6.4)."
+    "t9c_note": "T9c: chép configs/p6.json, chỉ đổi output_dir. Chạy run_p6_vc với --no-b1 nên không có job P6; cap_k_p6 của Russia_5 chỉ thêm nếu Russia_5 vào tập chính, chưa thêm vào campaigns (Review-2026-11-28 §6.4).",
+    "t9c_k_note": "K_c, K của chiến dịch mới ghi bằng run_t9c k --write từ reports/T9c/T9/p2_account_day_activity.csv (ceil_k của IO trên covered_c1), chốt trước mọi lần chạy B1 (Review-2026-11-28 §6.4); kiểm bằng run_t9c k --verify."
 }

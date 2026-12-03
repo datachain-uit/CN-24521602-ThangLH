@@ -2,9 +2,9 @@
     "experiment": "D1",
     "review": "Review 05 §6.2 (điểm số ngày hiện diện trong P5); Review 04 §6.4; Review 05 §3.1, §6.4, §6.7",
     "note": "Chốt trước khi tính (tag d1-v1). Không chạy lại B1: B1-chuẩn lấy từ CSV đã commit. P5 tính lại trên D(tau) bằng hàm T9/VC (load_campaign, io_marks, vc_stream, vc_marks); thêm chiến dịch (vd. Russia_5) = thêm vào campaigns và k_c, không sửa mã.",
-    "campaigns": ["Catalonia", "Iran_5", "Thailand", "Ghana_Nigeria", "Bangladesh", "Spain", "Armenia"],
+    "campaigns": ["Catalonia", "Iran_5", "Thailand", "Ghana_Nigeria", "Bangladesh", "Spain", "Armenia", "Russia_5"],
     "method_campaigns": ["Catalonia", "Iran_5", "Thailand"],
-    "k_c": {"Catalonia": 5, "Iran_5": 3, "Thailand": 14, "Ghana_Nigeria": 16, "Bangladesh": 19, "Spain": 62, "Armenia": 64},
+    "k_c": {"Catalonia": 5, "Iran_5": 3, "Thailand": 14, "Ghana_Nigeria": 16, "Bangladesh": 19, "Spain": 62, "Armenia": 64, "Russia_5": 13},
     "k_c_rule": "ceil(P90) hành động/tài khoản/ngày của IO trên ngày covered_c{control_min}, đối chiếu reports/T9_EDA_Seckin/p2_account_day_activity.csv (như check_k của run_p6_vc.py); với chiến dịch có trong configs/vc.json phải bằng k_c của VC; lệch thì dừng.",
     "protocols": ["GOC", "VC"],
     "q_values": [0.1, 0.25, 0.5, 1.0],
@@ -24,5 +24,6 @@
     "r1": {"rule_1": "Ở chiến dịch nào B1-chuẩn không \"vượt\" TRIV_days_history (theo từng giao thức, trọng số đều, q = 25%), báo cáo ghi: \"lợi thế của B1 không phân biệt được với tín hiệu số ngày hiện diện\".", "rule_2": "Kết quả \"vượt TRIV_LOCO\" của VC ở Catalonia (vc_compare_q25.csv: +0,102 [+0,036; +0,166]) chỉ được dùng làm bằng chứng phát hiện phối hợp khi B1 cũng vượt TRIV_days_history ở Catalonia dưới VC.", "rule_3": "H2 từ nay dùng TRIV_LOCO-v4 làm đối thủ chính; kết quả v3 vẫn báo cáo song song.", "implementation": "r1_statements (src/eval/presence.py): verdict ≠ \"vượt\" (kể cả \"chỉ mô tả\") với TRIV_days_history_high trọng số đều → câu của rule_1; mọi dòng \"vượt\" TRIV_LOCO (v3, v4) trọng số đều chỉ là bằng chứng khi cùng (giao thức, chiến dịch) vượt TRIV_days_history_high; rule_2 còn được áp trực tiếp lên dòng VC Catalonia của vc_compare_q25.csv trong run.json."},
     "outputs": {"p5": "d1_p5_presence.csv", "summary": "d1_p5_summary.csv", "loco": "d1_loco_v4_choice.csv", "compare": "d1_compare_q25.csv", "auc_q25": "d1_auc_q25.csv", "run": "run.json"},
     "t9c_note": "T9c: chép configs/d1.json. Russia_5 thêm vào campaigns và k_c ở bước chốt K (tag t9c-k); method_campaigns giữ 3 chiến dịch cũ. Thư mục vc_output_dir/p6_output_dir lấy từ configs/t9c (reports/T9c/VC, P6) cho mốc và P5; B1 và vc_compare_q25 đọc từ kết quả đã commit theo b1_inputs.",
-    "b1_inputs": {"dirs": {"vc_output_dir": "reports/VC", "p6_output_dir": "reports/P6"}, "files": ["vc_results", "p6_results", "vc_compare_q25"], "note": "B1-chuẩn (b1_sources) và vc_compare_q25 (r1 rule_2) lấy từ reports/VC, reports/P6 đã commit (tag p6-v2); không chạy lại B1."}
+    "b1_inputs": {"dirs": {"vc_output_dir": "reports/VC", "p6_output_dir": "reports/P6"}, "files": ["vc_results", "p6_results", "vc_compare_q25"], "note": "B1-chuẩn (b1_sources) và vc_compare_q25 (r1 rule_2) lấy từ reports/VC, reports/P6 đã commit (tag p6-v2); không chạy lại B1."},
+    "t9c_k_note": "K_c, K của chiến dịch mới ghi bằng run_t9c k --write từ reports/T9c/T9/p2_account_day_activity.csv (ceil_k của IO trên covered_c1), chốt trước mọi lần chạy B1 (Review-2026-11-28 §6.4); kiểm bằng run_t9c k --verify."
 }
