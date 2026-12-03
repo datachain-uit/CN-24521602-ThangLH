@@ -1,0 +1,697 @@
+{
+  "task": "D1",
+  "review": "Review 05 §6.2 (điểm số ngày hiện diện trong P5); Review 04 §6.4; Review 05 §3.1, §6.4, §6.7",
+  "started_utc": "2026-12-03T07:31:58+00:00",
+  "ended_utc": "2026-12-03T08:04:24+00:00",
+  "runtime_s": 1946.3,
+  "commit": "69ff0dea6ba9af5e5196516626ccebfac4579f15",
+  "tags": [
+    "t9c-k"
+  ],
+  "code_dirty": false,
+  "packages": {
+    "numpy": "2.5.4",
+    "pandas": "3.1.1",
+    "networkx": "3.7",
+    "igraph": "1.0.0",
+    "leidenalg": "0.12.0",
+    "scipy": "1.18.1",
+    "scikit-learn": "1.9.1",
+    "time-aware-collaboration": "0.1.0"
+  },
+  "python": "3.13.15",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "config": {
+    "experiment": "D1",
+    "review": "Review 05 §6.2 (điểm số ngày hiện diện trong P5); Review 04 §6.4; Review 05 §3.1, §6.4, §6.7",
+    "note": "Chốt trước khi tính (tag d1-v1). Không chạy lại B1: B1-chuẩn lấy từ CSV đã commit. P5 tính lại trên D(tau) bằng hàm T9/VC (load_campaign, io_marks, vc_stream, vc_marks); thêm chiến dịch (vd. Russia_5) = thêm vào campaigns và k_c, không sửa mã.",
+    "campaigns": [
+      "Catalonia",
+      "Iran_5",
+      "Thailand",
+      "Ghana_Nigeria",
+      "Bangladesh",
+      "Spain",
+      "Armenia",
+      "Russia_5"
+    ],
+    "method_campaigns": [
+      "Catalonia",
+      "Iran_5",
+      "Thailand"
+    ],
+    "k_c": {
+      "Catalonia": 5,
+      "Iran_5": 3,
+      "Thailand": 14,
+      "Ghana_Nigeria": 16,
+      "Bangladesh": 19,
+      "Spain": 62,
+      "Armenia": 64,
+      "Russia_5": 13
+    },
+    "k_c_rule": "ceil(P90) hành động/tài khoản/ngày của IO trên ngày covered_c{control_min}, đối chiếu reports/T9_EDA_Seckin/p2_account_day_activity.csv (như check_k của run_p6_vc.py); với chiến dịch có trong configs/vc.json phải bằng k_c của VC; lệch thì dừng.",
+    "protocols": [
+      "GOC",
+      "VC"
+    ],
+    "q_values": [
+      0.1,
+      0.25,
+      0.5,
+      1.0
+    ],
+    "day_values": [
+      1,
+      3,
+      7
+    ],
+    "scores": [
+      "first_seen",
+      "actions_per_active_day",
+      "zero_delta_repost",
+      "days_episode",
+      "days_history"
+    ],
+    "scores_v3": [
+      "first_seen",
+      "actions_per_active_day",
+      "zero_delta_repost"
+    ],
+    "directions": [
+      "high",
+      "low"
+    ],
+    "presence_definition": {
+      "days_episode": "số ngày (day) khác nhau có hành động của tài khoản trong current (đợt hiện tại đến tau)",
+      "days_history": "số ngày khác nhau có hành động của tài khoản trong history (toàn bộ luồng đến tau, đúng phần dữ liệu B1 nhận); tập tài khoản = tập đánh giá (current)",
+      "vc": "Dưới VC: tính trên luồng đã cap (vc_stream) tại tau_vc, dùng eligible_vc. Cap giữ ≥ 1 hành động mỗi tài khoản–ngày nên số ngày không đổi theo cap, nhưng tau và tập đánh giá thì khác (NH18)."
+    },
+    "primary_ref": {
+      "score": "days_history",
+      "direction": "high",
+      "method": "TRIV_days_history_high",
+      "reason": "Chốt trước theo docstring 'high -> IO' của mã tham chiếu GVHD; chiều low chỉ báo cáo mô tả."
+    },
+    "tiebreak": {
+      "permutation_seeds": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19
+      ],
+      "rule": "Mỗi seed đổi ID bằng _alias_ids(index, seed) rồi chấm bằng oracle_top_k (như _rows_from_scores); giá trị chính f1_mean20; AUC phải giống hệt qua 20 seed.",
+      "best_v4": "TRIV_best_v4 = max f1_mean20 trên 10 tổ hợp (5 điểm × 2 chiều) tại từng mốc; chỉ là cận trên tham chiếu, không dùng làm tiêu chí."
+    },
+    "scoring_ineligible": "Mốc không đạt vẫn chấm nếu có ≥ 1 IO và ≥ 1 control (eligible = False); chỉ dòng eligible vào LOCO và so sánh.",
+    "loco": {
+      "v4": "loco_choice(p5_v4, c, score_col='f1_mean20'); p5_v4 = mọi dòng eligible (io_pct và mốc ngày) của các chiến dịch khác trong campaigns, cùng giao thức, 5 điểm × 2 chiều.",
+      "v3": "Như v4 nhưng chỉ 3 điểm scores_v3 (tính lại trên f1_mean20); đối chiếu GOC với reports/T12/t12_loco_choice.csv, VC với reports/VC/vc_loco_choice.csv."
+    },
+    "comparison": {
+      "q_main": 0.25,
+      "method": "B1_chuan",
+      "refs": [
+        {
+          "name": "TRIV_days_history_high",
+          "role": "R1 (chốt trước)"
+        },
+        {
+          "name": "TRIV_LOCO_v4",
+          "role": "H2 (đối thủ chính)"
+        },
+        {
+          "name": "TRIV_LOCO_v3",
+          "role": "đối chiếu (f1_mean20)"
+        },
+        {
+          "name": "TRIV_days_history_low",
+          "role": "mô tả"
+        }
+      ],
+      "delta": 0.03,
+      "n_boot": 2000,
+      "bootstrap_seed": 42,
+      "min_episodes": 5,
+      "weightings": {
+        "equal": null,
+        "io_actions_episode": "io_actions_episode"
+      },
+      "primary_weighting": "equal",
+      "pairing": "Ghép theo (đợt, tau) cùng giao thức; chỉ đợt eligible ở cả M và R; assert tau, n_io, n_ctrl, io_actions_episode khớp.",
+      "weights_note": "Trọng số GOC dùng io_actions_episode của mốc GOC; trọng số VC dùng io_actions_episode của mốc VC (luồng đã cap, vc_marks), assert khớp reports/VC/results_<campaign>.csv (protocol = VC) (NH18)."
+    },
+    "b1_sources": {
+      "GOC": {
+        "Catalonia": "t12",
+        "Iran_5": "t12",
+        "Thailand": "p6_main"
+      },
+      "VC": {
+        "Catalonia": "vc",
+        "Iran_5": "vc",
+        "Thailand": "vc"
+      },
+      "t12": "reports/T12/t12_per_episode.csv, method = B1_chuan, q = 0,25 (đã trung bình 5 seed; số chính thức theo Review 05 §3.1).",
+      "p6_main": "reports/P6/results_<campaign>.csv, protocol = P6, variant = main, method = B1_chuan, q = 0,25, seed 42–44, eligible; trung bình seed bằng seed_average (như goc_reference của configs/vc.json).",
+      "vc": "reports/VC/results_<campaign>.csv, protocol = VC, method = B1_chuan, q = 0,25, eligible_vc; trung bình seed bằng seed_average.",
+      "t12_vs_p6": "Catalonia, Iran_5: đối chiếu T12 với P6 main theo từng đợt, ghi max |ΔF1*| vào run.json; lệch chỉ báo cáo, không dừng (T12 5 seed, P6 3 seed)."
+    },
+    "inputs": {
+      "t12_per_episode": [
+        "t12_output_dir",
+        "t12_per_episode.csv"
+      ],
+      "t12_triv_tiebreak": [
+        "t12_output_dir",
+        "t12_triv_tiebreak.csv"
+      ],
+      "t12_loco_choice": [
+        "t12_output_dir",
+        "t12_loco_choice.csv"
+      ],
+      "p5_baselines": [
+        "t9_output_dir",
+        "p5_baselines.csv"
+      ],
+      "p4_checkpoints": [
+        "t9_output_dir",
+        "p4_checkpoints.csv"
+      ],
+      "p2_account_day_activity": [
+        "t9_output_dir",
+        "p2_account_day_activity.csv"
+      ],
+      "p5_vc_all_campaigns": [
+        "vc_output_dir",
+        "p5_vc_all_campaigns.csv"
+      ],
+      "vc_loco_choice": [
+        "vc_output_dir",
+        "vc_loco_choice.csv"
+      ],
+      "vc_compare_q25": [
+        "vc_output_dir",
+        "vc_compare_q25.csv"
+      ],
+      "vc_results": [
+        "vc_output_dir",
+        "results_<campaign>.csv"
+      ],
+      "p6_results": [
+        "p6_output_dir",
+        "results_<campaign>.csv"
+      ],
+      "note": "Thư mục t12_output_dir, t9_output_dir lấy từ configs/paths.json; vc_output_dir, p6_output_dir = output_dir của configs/vc.json, configs/p6.json."
+    },
+    "checks": {
+      "tolerance": 1e-12,
+      "triv_reproduction": "f1_mean20 của actions_per_active_day_low tại mọi (đợt, q) của Catalonia, Iran_5 (GOC) khớp f1_mean của t12_triv_tiebreak.csv",
+      "auc_goc": "AUC 3 điểm cũ GOC khớp p5_baselines.csv theo từng mốc",
+      "auc_vc": "AUC 3 điểm cũ VC khớp auc_vc của p5_vc_all_campaigns.csv (trung bình mốc eligible) và auc theo từng mốc của reports/VC/results_<campaign>.csv",
+      "marks": "Mốc GOC/VC (tau, n_io, n_ctrl, io_actions_episode, eligible) khớp reports/VC/results_<campaign>.csv; dừng nếu lệch."
+    },
+    "r1": {
+      "rule_1": "Ở chiến dịch nào B1-chuẩn không \"vượt\" TRIV_days_history (theo từng giao thức, trọng số đều, q = 25%), báo cáo ghi: \"lợi thế của B1 không phân biệt được với tín hiệu số ngày hiện diện\".",
+      "rule_2": "Kết quả \"vượt TRIV_LOCO\" của VC ở Catalonia (vc_compare_q25.csv: +0,102 [+0,036; +0,166]) chỉ được dùng làm bằng chứng phát hiện phối hợp khi B1 cũng vượt TRIV_days_history ở Catalonia dưới VC.",
+      "rule_3": "H2 từ nay dùng TRIV_LOCO-v4 làm đối thủ chính; kết quả v3 vẫn báo cáo song song.",
+      "implementation": "r1_statements (src/eval/presence.py): verdict ≠ \"vượt\" (kể cả \"chỉ mô tả\") với TRIV_days_history_high trọng số đều → câu của rule_1; mọi dòng \"vượt\" TRIV_LOCO (v3, v4) trọng số đều chỉ là bằng chứng khi cùng (giao thức, chiến dịch) vượt TRIV_days_history_high; rule_2 còn được áp trực tiếp lên dòng VC Catalonia của vc_compare_q25.csv trong run.json."
+    },
+    "outputs": {
+      "p5": "d1_p5_presence.csv",
+      "summary": "d1_p5_summary.csv",
+      "loco": "d1_loco_v4_choice.csv",
+      "compare": "d1_compare_q25.csv",
+      "auc_q25": "d1_auc_q25.csv",
+      "run": "run.json"
+    },
+    "t9c_note": "T9c: chép configs/d1.json. Russia_5 thêm vào campaigns và k_c ở bước chốt K (tag t9c-k); method_campaigns giữ 3 chiến dịch cũ. Thư mục vc_output_dir/p6_output_dir lấy từ configs/t9c (reports/T9c/VC, P6) cho mốc và P5; B1 và vc_compare_q25 đọc từ kết quả đã commit theo b1_inputs.",
+    "b1_inputs": {
+      "dirs": {
+        "vc_output_dir": "reports/VC",
+        "p6_output_dir": "reports/P6"
+      },
+      "files": [
+        "vc_results",
+        "p6_results",
+        "vc_compare_q25"
+      ],
+      "note": "B1-chuẩn (b1_sources) và vc_compare_q25 (r1 rule_2) lấy từ reports/VC, reports/P6 đã commit (tag p6-v2); không chạy lại B1."
+    },
+    "t9c_k_note": "K_c, K của chiến dịch mới ghi bằng run_t9c k --write từ reports/T9c/T9/p2_account_day_activity.csv (ceil_k của IO trên covered_c1), chốt trước mọi lần chạy B1 (Review-2026-11-28 §6.4); kiểm bằng run_t9c k --verify."
+  },
+  "inputs": {
+    "p2_account_day_activity": {
+      "path": "reports/T9c/T9/p2_account_day_activity.csv",
+      "sha256": "43860df226ee675ca9a7344ca7524b44af93e7960cfeaf99f741d2d492e14baf"
+    },
+    "p4_checkpoints": {
+      "path": "reports/T9c/T9/p4_checkpoints.csv",
+      "sha256": "fc76a79759b3de61e40ba4bb5ca08d0c16c75451d3ef6ab07fa1e2e708be2d25"
+    },
+    "p5_baselines": {
+      "path": "reports/T9c/T9/p5_baselines.csv",
+      "sha256": "8e9c92df1a1b31a1f0ea1ba7111120c13db96209cea26254d30aec88c3a1aefd"
+    },
+    "p5_vc_all_campaigns": {
+      "path": "reports/T9c/VC/p5_vc_all_campaigns.csv",
+      "sha256": "e1924e40d1b6edd4c63030c84eae157abe889baf41a6276b9fdc78b47d9068ed"
+    },
+    "t12_loco_choice": {
+      "path": "reports/T12/t12_loco_choice.csv",
+      "sha256": "ef2cc6add137447b03f4c24b8db5fb981bd73c60beeaa1d8bfe455301b888166"
+    },
+    "t12_per_episode": {
+      "path": "reports/T12/t12_per_episode.csv",
+      "sha256": "4aa30fc2d7549baab3bcb57b3b4f108e87192d833e56e81487f3119eae6e2122"
+    },
+    "t12_triv_tiebreak": {
+      "path": "reports/T12/t12_triv_tiebreak.csv",
+      "sha256": "fc4ec81492f23479810d71a9f8af3891e90cb96e32846c435a6f8573ccdf7381"
+    },
+    "vc_loco_choice": {
+      "path": "reports/T9c/VC/vc_loco_choice.csv",
+      "sha256": "a38a2fda08967de457c97c60ecb9b8f4b465ff6f3281c299002a00e12614ec94"
+    },
+    "vc_results:Armenia": {
+      "path": "reports/T9c/VC/results_Armenia.csv",
+      "sha256": "4d3ec1c91c90fc781c2a76fc48004341b38909280b710ae4f4abf87b85f6bcdc"
+    },
+    "vc_results:Bangladesh": {
+      "path": "reports/T9c/VC/results_Bangladesh.csv",
+      "sha256": "69d9f2b41f60b0d58be7662bf26c975badc30248f98443f22f9c76bac9df07a2"
+    },
+    "vc_results:Catalonia": {
+      "path": "reports/T9c/VC/results_Catalonia.csv",
+      "sha256": "9b2cf810f5144ca950ea2baba59563dc5dab77dae9e5f7a5abdc566fec10de74"
+    },
+    "vc_results:Ghana_Nigeria": {
+      "path": "reports/T9c/VC/results_Ghana_Nigeria.csv",
+      "sha256": "e33e10838cd748eadbc2a94d452de34307a6b2d8fc664b314f5ba6b0ff57a370"
+    },
+    "vc_results:Iran_5": {
+      "path": "reports/T9c/VC/results_Iran_5.csv",
+      "sha256": "68677e85d860ea50b92a18d146c0aa15962cd0b0f340cc0509deada80282bbb1"
+    },
+    "vc_results:Russia_5": {
+      "path": "reports/T9c/VC/results_Russia_5.csv",
+      "sha256": "e95eee6b6d0aefe8c805a2a94d6610a2b4d65f4cfde42b468fe4d0acc483a79b"
+    },
+    "vc_results:Spain": {
+      "path": "reports/T9c/VC/results_Spain.csv",
+      "sha256": "b2090e3dc4d72d1b029461429997b49e46b669d2e04d259693d866a3fa2ba291"
+    },
+    "vc_results:Thailand": {
+      "path": "reports/T9c/VC/results_Thailand.csv",
+      "sha256": "b30d7d4886242a31a152d9b99698e06242a27e43dcbdef613f91ec313c358457"
+    }
+  },
+  "checks": {
+    "marks_vs_vc_results": {
+      "Catalonia": {
+        "GOC": 229,
+        "VC": 229
+      },
+      "Iran_5": {
+        "GOC": 67,
+        "VC": 67
+      },
+      "Thailand": {
+        "GOC": 20,
+        "VC": 20
+      },
+      "Ghana_Nigeria": {
+        "GOC": 160,
+        "VC": 160
+      },
+      "Bangladesh": {
+        "GOC": 58,
+        "VC": 58
+      },
+      "Spain": {
+        "GOC": 7,
+        "VC": 7
+      },
+      "Armenia": {
+        "GOC": 14,
+        "VC": 14
+      },
+      "Russia_5": {
+        "GOC": 61,
+        "VC": 61
+      }
+    },
+    "triv_reproduction": {
+      "n": 139,
+      "campaigns": [
+        "Catalonia",
+        "Iran_5"
+      ],
+      "max_abs_diff": 0.0,
+      "passed": true
+    },
+    "auc_goc_p5_baselines": {
+      "n": 2664,
+      "max_abs_diff": 0.0,
+      "passed": true
+    },
+    "auc_vc_p5_vc_all_campaigns": {
+      "n": 330,
+      "max_abs_diff": 3.3306690738754696e-16,
+      "passed": true
+    },
+    "auc_per_mark_vc_results": {
+      "GOC": {
+        "n": 2664,
+        "max_abs_diff": 0.0,
+        "passed": true
+      },
+      "VC": {
+        "n": 2652,
+        "max_abs_diff": 0.0,
+        "passed": true
+      }
+    }
+  },
+  "t12_vs_p6_main": {
+    "Catalonia": {
+      "n_t12": 23,
+      "n_p6": 23,
+      "n_paired": 23,
+      "marks_match": true,
+      "max_abs_diff_f1": 0.009420289855072594,
+      "mean_abs_diff_f1": 0.0004095778197858036,
+      "n_seeds_t12": 5,
+      "n_seeds_p6": 3,
+      "note": "Lệch chỉ báo cáo, không dừng: T12 trung bình 5 seed (42–46), P6 main 3 seed (42–44)."
+    },
+    "Iran_5": {
+      "n_t12": 10,
+      "n_p6": 10,
+      "n_paired": 10,
+      "marks_match": true,
+      "max_abs_diff_f1": 1.1102230246251565e-16,
+      "mean_abs_diff_f1": 1.3877787807814457e-17,
+      "n_seeds_t12": 5,
+      "n_seeds_p6": 3,
+      "note": "Lệch chỉ báo cáo, không dừng: T12 trung bình 5 seed (42–46), P6 main 3 seed (42–44)."
+    }
+  },
+  "mark_counts": {
+    "GOC:Catalonia": {
+      "n_marks": 229,
+      "n_eligible": 174,
+      "n_ineligible_scored": 55,
+      "n_unscored": 0
+    },
+    "VC:Catalonia": {
+      "n_marks": 229,
+      "n_eligible": 175,
+      "n_ineligible_scored": 54,
+      "n_unscored": 0
+    },
+    "GOC:Iran_5": {
+      "n_marks": 67,
+      "n_eligible": 61,
+      "n_ineligible_scored": 6,
+      "n_unscored": 0
+    },
+    "VC:Iran_5": {
+      "n_marks": 67,
+      "n_eligible": 61,
+      "n_ineligible_scored": 6,
+      "n_unscored": 0
+    },
+    "GOC:Thailand": {
+      "n_marks": 20,
+      "n_eligible": 18,
+      "n_ineligible_scored": 2,
+      "n_unscored": 0
+    },
+    "VC:Thailand": {
+      "n_marks": 20,
+      "n_eligible": 18,
+      "n_ineligible_scored": 2,
+      "n_unscored": 0
+    },
+    "GOC:Ghana_Nigeria": {
+      "n_marks": 160,
+      "n_eligible": 115,
+      "n_ineligible_scored": 45,
+      "n_unscored": 0
+    },
+    "VC:Ghana_Nigeria": {
+      "n_marks": 160,
+      "n_eligible": 111,
+      "n_ineligible_scored": 49,
+      "n_unscored": 0
+    },
+    "GOC:Bangladesh": {
+      "n_marks": 58,
+      "n_eligible": 22,
+      "n_ineligible_scored": 34,
+      "n_unscored": 2
+    },
+    "VC:Bangladesh": {
+      "n_marks": 58,
+      "n_eligible": 23,
+      "n_ineligible_scored": 32,
+      "n_unscored": 3
+    },
+    "GOC:Spain": {
+      "n_marks": 7,
+      "n_eligible": 7,
+      "n_ineligible_scored": 0,
+      "n_unscored": 0
+    },
+    "VC:Spain": {
+      "n_marks": 7,
+      "n_eligible": 7,
+      "n_ineligible_scored": 0,
+      "n_unscored": 0
+    },
+    "GOC:Armenia": {
+      "n_marks": 14,
+      "n_eligible": 10,
+      "n_ineligible_scored": 4,
+      "n_unscored": 0
+    },
+    "VC:Armenia": {
+      "n_marks": 14,
+      "n_eligible": 10,
+      "n_ineligible_scored": 4,
+      "n_unscored": 0
+    },
+    "GOC:Russia_5": {
+      "n_marks": 61,
+      "n_eligible": 37,
+      "n_ineligible_scored": 24,
+      "n_unscored": 0
+    },
+    "VC:Russia_5": {
+      "n_marks": 61,
+      "n_eligible": 37,
+      "n_ineligible_scored": 24,
+      "n_unscored": 0
+    }
+  },
+  "n_ineligible_marks": {
+    "GOC:Catalonia": 55,
+    "VC:Catalonia": 54,
+    "GOC:Iran_5": 6,
+    "VC:Iran_5": 6,
+    "GOC:Thailand": 2,
+    "VC:Thailand": 2,
+    "GOC:Ghana_Nigeria": 45,
+    "VC:Ghana_Nigeria": 49,
+    "GOC:Bangladesh": 36,
+    "VC:Bangladesh": 35,
+    "GOC:Spain": 0,
+    "VC:Spain": 0,
+    "GOC:Armenia": 4,
+    "VC:Armenia": 4,
+    "GOC:Russia_5": 24,
+    "VC:Russia_5": 24
+  },
+  "n_ineligible_marks_total": 346,
+  "loco_v4_differs_from_v3": [
+    {
+      "protocol": "GOC",
+      "campaign": "Catalonia"
+    },
+    {
+      "protocol": "GOC",
+      "campaign": "Iran_5"
+    },
+    {
+      "protocol": "GOC",
+      "campaign": "Thailand"
+    },
+    {
+      "protocol": "GOC",
+      "campaign": "Ghana_Nigeria"
+    },
+    {
+      "protocol": "GOC",
+      "campaign": "Bangladesh"
+    },
+    {
+      "protocol": "GOC",
+      "campaign": "Spain"
+    },
+    {
+      "protocol": "GOC",
+      "campaign": "Armenia"
+    },
+    {
+      "protocol": "GOC",
+      "campaign": "Russia_5"
+    },
+    {
+      "protocol": "VC",
+      "campaign": "Catalonia"
+    },
+    {
+      "protocol": "VC",
+      "campaign": "Iran_5"
+    },
+    {
+      "protocol": "VC",
+      "campaign": "Thailand"
+    },
+    {
+      "protocol": "VC",
+      "campaign": "Ghana_Nigeria"
+    },
+    {
+      "protocol": "VC",
+      "campaign": "Bangladesh"
+    },
+    {
+      "protocol": "VC",
+      "campaign": "Spain"
+    },
+    {
+      "protocol": "VC",
+      "campaign": "Armenia"
+    },
+    {
+      "protocol": "VC",
+      "campaign": "Russia_5"
+    }
+  ],
+  "r1_rule2_vc_catalonia": {
+    "vc_compare_q25": {
+      "mean_d": 0.1015645687996914,
+      "lo": 0.03649034687629967,
+      "hi": 0.16555261948127648,
+      "verdict": "vượt"
+    },
+    "days_history_high": {
+      "mean_d": -0.05061336264279688,
+      "lo": -0.1018014510144485,
+      "hi": -0.01480413743321726,
+      "verdict": "thua"
+    },
+    "usable_as_coordination_evidence": false
+  },
+  "notes": {
+    "weights": "Trọng số GOC dùng io_actions_episode của mốc GOC; trọng số VC dùng io_actions_episode của mốc VC (luồng đã cap, vc_marks), assert khớp reports/VC/results_<campaign>.csv (protocol = VC) (NH18).",
+    "vc_presence": "Dưới VC: tính trên luồng đã cap (vc_stream) tại tau_vc, dùng eligible_vc. Cap giữ ≥ 1 hành động mỗi tài khoản–ngày nên số ngày không đổi theo cap, nhưng tau và tập đánh giá thì khác (NH18).",
+    "best_v4": "TRIV_best_v4 = max f1_mean20 trên 10 tổ hợp (5 điểm × 2 chiều) tại từng mốc; chỉ là cận trên tham chiếu, không dùng làm tiêu chí.",
+    "ineligible": "Mốc không đạt vẫn chấm nếu có ≥ 1 IO và ≥ 1 control (eligible = False); chỉ dòng eligible vào LOCO và so sánh.",
+    "b1": {
+      "GOC": {
+        "Catalonia": "t12",
+        "Iran_5": "t12",
+        "Thailand": "p6_main"
+      },
+      "VC": {
+        "Catalonia": "vc",
+        "Iran_5": "vc",
+        "Thailand": "vc"
+      },
+      "t12": "reports/T12/t12_per_episode.csv, method = B1_chuan, q = 0,25 (đã trung bình 5 seed; số chính thức theo Review 05 §3.1).",
+      "p6_main": "reports/P6/results_<campaign>.csv, protocol = P6, variant = main, method = B1_chuan, q = 0,25, seed 42–44, eligible; trung bình seed bằng seed_average (như goc_reference của configs/vc.json).",
+      "vc": "reports/VC/results_<campaign>.csv, protocol = VC, method = B1_chuan, q = 0,25, eligible_vc; trung bình seed bằng seed_average.",
+      "t12_vs_p6": "Catalonia, Iran_5: đối chiếu T12 với P6 main theo từng đợt, ghi max |ΔF1*| vào run.json; lệch chỉ báo cáo, không dừng (T12 5 seed, P6 3 seed)."
+    }
+  },
+  "outputs": [
+    "d1_auc_q25.csv",
+    "d1_compare_q25.csv",
+    "d1_loco_v4_choice.csv",
+    "d1_p5_presence.csv",
+    "d1_p5_summary.csv"
+  ],
+  "config_dir": "configs/t9c",
+  "config_sha256": {
+    "configs/t9c/paths.json": "05e91a62ba12560ea3700d41d814bb05b0afd3449ad8bd55647826f99a67f093",
+    "configs/t9c/vc.json": "b99658324f37d6c36c4a2c14c8c5054eabb057f9b4dfd395fad180a017f69586",
+    "configs/t9c/p6.json": "54b12b794e3f142755995f6aeebbc087f698a58e736d6fdf08f8ec0468d537b3",
+    "configs/t9c/d1.json": "dd22a4c0a32f5945991c23d3d2b3289330ab6c3a2b97b3b5559b9ab37e356ff1",
+    "configs/t7.json": "05a0c31859e617e661c668dbc23115c7e01ff79826f68b20de33901378252ad0"
+  },
+  "b1_inputs": {
+    "p6_results:Catalonia": {
+      "path": "reports/P6/results_Catalonia.csv",
+      "sha256": "e6491fb8b88c41aaa78cdc4aa0ddd4c82cb9e89d50bb522add1c9e45004a7906"
+    },
+    "p6_results:Iran_5": {
+      "path": "reports/P6/results_Iran_5.csv",
+      "sha256": "6c048409fd23c7bb1590a63879d90d904d27b0e33ae79c6f04037909ec89cd50"
+    },
+    "p6_results:Thailand": {
+      "path": "reports/P6/results_Thailand.csv",
+      "sha256": "5629c2ca17b9c623c6e10a5dbdb35f1110b4431527389202ff670e4d423de3c6"
+    },
+    "vc_compare_q25": {
+      "path": "reports/VC/vc_compare_q25.csv",
+      "sha256": "cf0037c14f0f4bd2a6669d65b62f26026ba5c0d3fd3083dad0a319aeaa5925c1"
+    },
+    "vc_results:Armenia": {
+      "path": "reports/VC/results_Armenia.csv",
+      "sha256": "6a193ff7a0f822f0678e74f9c63aa2ae688c751156a210afb11587a999be15aa"
+    },
+    "vc_results:Bangladesh": {
+      "path": "reports/VC/results_Bangladesh.csv",
+      "sha256": "0ab1c595201809c095ec405efd11e20180f8a5e62d4393ee75f019dc7e38543a"
+    },
+    "vc_results:Catalonia": {
+      "path": "reports/VC/results_Catalonia.csv",
+      "sha256": "63a963621b3132cdf07f6e7e04e31b8fba98b1f0bc0acd1c35a85d576b9d075b"
+    },
+    "vc_results:Ghana_Nigeria": {
+      "path": "reports/VC/results_Ghana_Nigeria.csv",
+      "sha256": "163c1f94c9ed19ecc2b31ce7acdfeac1362f8dd28e7e301a943772fc48e073d6"
+    },
+    "vc_results:Iran_5": {
+      "path": "reports/VC/results_Iran_5.csv",
+      "sha256": "00594ab180e1cec7fafc0ef89dfdf5bc661e577d3da20659f3a55103c619d6d2"
+    },
+    "vc_results:Spain": {
+      "path": "reports/VC/results_Spain.csv",
+      "sha256": "dc62c311a765c3e49ba8b6bed1ef6042223ea9320482f28b6ae60ff610559fe3"
+    },
+    "vc_results:Thailand": {
+      "path": "reports/VC/results_Thailand.csv",
+      "sha256": "562f79c67959f1618510da634b227537172dfb436b4a6460aa88fdc3a8dc46ea"
+    }
+  }
+}

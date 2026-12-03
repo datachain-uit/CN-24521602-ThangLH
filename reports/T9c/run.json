@@ -1,0 +1,850 @@
+{
+  "task": "T9c",
+  "review": "Review-2026-11-28 §6.1, §6.4, §6.6, §6.7 câu 4",
+  "license": "CC BY-NC-ND (chỉ số tổng hợp)",
+  "steps": {
+    "manifest": {
+      "commit": "2aeeaca60b24341a67c94d6963a6b24a0e5d891b",
+      "tags": [
+        "t9c-v1"
+      ],
+      "code_dirty": false,
+      "scope_dirty": [],
+      "preexisting_unchanged": true,
+      "started_utc": "2026-12-03T06:44:18+00:00",
+      "ended_utc": "2026-12-03T06:44:25+00:00",
+      "runtime_s": 7.6,
+      "config_dir": "configs/t9c",
+      "config_sha256": {
+        "configs/t9c/paths.json": "05e91a62ba12560ea3700d41d814bb05b0afd3449ad8bd55647826f99a67f093",
+        "configs/t9c/p6.json": "a40f9c29d9f102096a43132bdfbdc5abe922fc4cfedf7b245022e787134a0187",
+        "configs/t9c/vc.json": "4b5a92f503ca2d55a32fe0e7166d8857f2d04e6b13ae1993248ad9379ae76160",
+        "configs/t7.json": "05a0c31859e617e661c668dbc23115c7e01ff79826f68b20de33901378252ad0",
+        "configs/t9c/d1.json": "779d36039a61f53f1180d2903e9fb6287f72340f2eee4d913d1fda157ed0ebb4",
+        "configs/t9c/t9.json": "583bfc9361fa4259b697481e3426acc16bb44cd896a7f992d737f877a86ac04d"
+      },
+      "outputs": [
+        "manifest_russia5.json"
+      ],
+      "result": {
+        "Russia_5": {
+          "totals": {
+            "rows": 709903,
+            "rows_io": 26684,
+            "rows_control": 683219,
+            "io_accounts": 51,
+            "control_accounts": 13077,
+            "first_day": "2013-12-06",
+            "last_day": "2020-11-21"
+          },
+          "pilot_part_1": {
+            "ours": {
+              "n_rows": 50000,
+              "first_day": "2013-12-06",
+              "last_day": "2017-06-16",
+              "io_actions": 2697
+            },
+            "t11b": {
+              "n_rows": 50000,
+              "first_day": "2013-12-06",
+              "last_day": "2017-06-16",
+              "io_actions": 2697
+            },
+            "match": true
+          }
+        },
+        "ok": true
+      }
+    },
+    "t9-check": {
+      "commit": "2aeeaca60b24341a67c94d6963a6b24a0e5d891b",
+      "tags": [
+        "t9c-v1"
+      ],
+      "code_dirty": false,
+      "scope_dirty": [],
+      "preexisting_unchanged": true,
+      "started_utc": "2026-12-03T06:46:27+00:00",
+      "ended_utc": "2026-12-03T06:46:35+00:00",
+      "runtime_s": 7.3,
+      "config_dir": "configs/t9c",
+      "config_sha256": {
+        "configs/t9c/paths.json": "05e91a62ba12560ea3700d41d814bb05b0afd3449ad8bd55647826f99a67f093",
+        "configs/t9c/p6.json": "a40f9c29d9f102096a43132bdfbdc5abe922fc4cfedf7b245022e787134a0187",
+        "configs/t9c/vc.json": "4b5a92f503ca2d55a32fe0e7166d8857f2d04e6b13ae1993248ad9379ae76160",
+        "configs/t7.json": "05a0c31859e617e661c668dbc23115c7e01ff79826f68b20de33901378252ad0",
+        "configs/t9c/d1.json": "779d36039a61f53f1180d2903e9fb6287f72340f2eee4d913d1fda157ed0ebb4",
+        "configs/t9c/t9.json": "583bfc9361fa4259b697481e3426acc16bb44cd896a7f992d737f877a86ac04d"
+      },
+      "outputs": [
+        "presence_table.csv",
+        "russia5_criteria.csv"
+      ],
+      "result": {
+        "t9_run": {
+          "git_head": "2aeeaca60b24341a67c94d6963a6b24a0e5d891b",
+          "git_tags": [
+            "t9c-v1"
+          ],
+          "code_dirty": false,
+          "run_p6": false,
+          "p6_status": "Tắt P6 (run_p6 = false)",
+          "runtime_seconds": 88.3
+        },
+        "old_rows": {
+          "eda_overview.csv": {
+            "file": "eda_overview.csv",
+            "same_columns": true,
+            "n_rows_new": 14,
+            "n_rows_old": 14,
+            "identical": true,
+            "n_rows_diff": 0,
+            "columns_diff": []
+          },
+          "p1_timestamps.csv": {
+            "file": "p1_timestamps.csv",
+            "same_columns": true,
+            "n_rows_new": 14,
+            "n_rows_old": 14,
+            "identical": true,
+            "n_rows_diff": 0,
+            "columns_diff": []
+          },
+          "p2_account_day_activity.csv": {
+            "file": "p2_account_day_activity.csv",
+            "same_columns": true,
+            "n_rows_new": 56,
+            "n_rows_old": 56,
+            "identical": true,
+            "n_rows_diff": 0,
+            "columns_diff": []
+          },
+          "p2_daily_coverage.csv": {
+            "file": "p2_daily_coverage.csv",
+            "same_columns": true,
+            "n_rows_new": 5030,
+            "n_rows_old": 5030,
+            "identical": true,
+            "n_rows_diff": 0,
+            "columns_diff": []
+          },
+          "p2_daily_relationship.csv": {
+            "file": "p2_daily_relationship.csv",
+            "same_columns": true,
+            "n_rows_new": 14,
+            "n_rows_old": 14,
+            "identical": true,
+            "n_rows_diff": 0,
+            "columns_diff": []
+          },
+          "p3_campaign_selection.csv": {
+            "file": "p3_campaign_selection.csv",
+            "same_columns": true,
+            "n_rows_new": 21,
+            "n_rows_old": 21,
+            "identical": true,
+            "n_rows_diff": 0,
+            "columns_diff": []
+          },
+          "p4_checkpoint_counts.csv": {
+            "file": "p4_checkpoint_counts.csv",
+            "same_columns": true,
+            "n_rows_new": 7,
+            "n_rows_old": 7,
+            "identical": true,
+            "n_rows_diff": 0,
+            "columns_diff": []
+          },
+          "p4_checkpoints.csv": {
+            "file": "p4_checkpoints.csv",
+            "same_columns": true,
+            "n_rows_new": 555,
+            "n_rows_old": 555,
+            "identical": true,
+            "n_rows_diff": 0,
+            "columns_diff": []
+          },
+          "p5_baselines.csv": {
+            "file": "p5_baselines.csv",
+            "same_columns": true,
+            "n_rows_new": 2442,
+            "n_rows_old": 2442,
+            "identical": true,
+            "n_rows_diff": 0,
+            "columns_diff": []
+          }
+        },
+        "p4b": {
+          "redo_7_byte_identical": true,
+          "rows_8_match_keys": true,
+          "estimate_n_episodes_identical": true,
+          "max_abs_diff_ci95": {
+            "ci95_low": 0.0,
+            "ci95_high": 0.0
+          },
+          "campaigns_ci95_changed": []
+        },
+        "p3_episodes_info_only": {
+          "file": "p3_episodes.csv",
+          "same_columns": true,
+          "n_rows_new": 486,
+          "n_rows_old": 486,
+          "identical": true,
+          "n_rows_diff": 0,
+          "columns_diff": []
+        },
+        "presence_problems": [],
+        "set": {
+          "Russia_5": "main"
+        },
+        "ok": true
+      }
+    },
+    "k-write": {
+      "commit": "2aeeaca60b24341a67c94d6963a6b24a0e5d891b",
+      "tags": [
+        "t9c-v1"
+      ],
+      "code_dirty": false,
+      "scope_dirty": [],
+      "preexisting_unchanged": true,
+      "started_utc": "2026-12-03T06:47:33+00:00",
+      "ended_utc": "2026-12-03T06:47:34+00:00",
+      "runtime_s": 0.3,
+      "config_dir": "configs/t9c",
+      "config_sha256": {
+        "configs/t9c/paths.json": "05e91a62ba12560ea3700d41d814bb05b0afd3449ad8bd55647826f99a67f093",
+        "configs/t9c/p6.json": "54b12b794e3f142755995f6aeebbc087f698a58e736d6fdf08f8ec0468d537b3",
+        "configs/t9c/vc.json": "b99658324f37d6c36c4a2c14c8c5054eabb057f9b4dfd395fad180a017f69586",
+        "configs/t7.json": "05a0c31859e617e661c668dbc23115c7e01ff79826f68b20de33901378252ad0",
+        "configs/t9c/d1.json": "dd22a4c0a32f5945991c23d3d2b3289330ab6c3a2b97b3b5559b9ab37e356ff1",
+        "configs/t9c/t9.json": "583bfc9361fa4259b697481e3426acc16bb44cd896a7f992d737f877a86ac04d"
+      },
+      "outputs": [],
+      "result": {
+        "values": {
+          "Catalonia": {
+            "campaign": "Catalonia",
+            "k_c": 5,
+            "cap_k": 2,
+            "io_p10": 1.0,
+            "io_median": 2.0,
+            "io_p90": 5.0,
+            "ctrl_p10": 3.0,
+            "ctrl_median": 27.0,
+            "ctrl_p90": 99.0
+          },
+          "Ghana_Nigeria": {
+            "campaign": "Ghana_Nigeria",
+            "k_c": 16,
+            "cap_k": 2,
+            "io_p10": 1.0,
+            "io_median": 2.0,
+            "io_p90": 16.0,
+            "ctrl_p10": 2.0,
+            "ctrl_median": 20.0,
+            "ctrl_p90": 99.0
+          },
+          "Iran_5": {
+            "campaign": "Iran_5",
+            "k_c": 3,
+            "cap_k": 1,
+            "io_p10": 1.0,
+            "io_median": 1.0,
+            "io_p90": 3.0,
+            "ctrl_p10": 2.0,
+            "ctrl_median": 17.0,
+            "ctrl_p90": 99.0
+          },
+          "Spain": {
+            "campaign": "Spain",
+            "k_c": 62,
+            "cap_k": 14,
+            "io_p10": 2.0,
+            "io_median": 14.0,
+            "io_p90": 62.0,
+            "ctrl_p10": 2.0,
+            "ctrl_median": 20.0,
+            "ctrl_p90": 99.0
+          },
+          "Thailand": {
+            "campaign": "Thailand",
+            "k_c": 14,
+            "cap_k": 3,
+            "io_p10": 1.0,
+            "io_median": 3.0,
+            "io_p90": 14.0,
+            "ctrl_p10": 3.0,
+            "ctrl_median": 38.0,
+            "ctrl_p90": 99.0
+          },
+          "Armenia": {
+            "campaign": "Armenia",
+            "k_c": 64,
+            "cap_k": 23,
+            "io_p10": 2.0,
+            "io_median": 23.0,
+            "io_p90": 64.0,
+            "ctrl_p10": 2.0,
+            "ctrl_median": 17.0,
+            "ctrl_p90": 99.0
+          },
+          "Bangladesh": {
+            "campaign": "Bangladesh",
+            "k_c": 19,
+            "cap_k": 3,
+            "io_p10": 1.0,
+            "io_median": 3.0,
+            "io_p90": 19.0,
+            "ctrl_p10": 2.0,
+            "ctrl_median": 17.0,
+            "ctrl_p90": 99.0
+          },
+          "Russia_5": {
+            "campaign": "Russia_5",
+            "k_c": 13,
+            "cap_k": 3,
+            "io_p10": 1.0,
+            "io_median": 3.0,
+            "io_p90": 13.0,
+            "ctrl_p10": 3.0,
+            "ctrl_median": 29.0,
+            "ctrl_p90": 99.0
+          }
+        },
+        "old_match_problems": [],
+        "set": {
+          "Russia_5": "main"
+        },
+        "written": {
+          "vc_k_c": {
+            "Russia_5": 13
+          },
+          "d1_k_c": {
+            "Russia_5": 13
+          },
+          "p6_cap_k": {
+            "Russia_5": 3
+          }
+        },
+        "ok": true
+      }
+    },
+    "k-verify": {
+      "commit": "69ff0dea6ba9af5e5196516626ccebfac4579f15",
+      "tags": [
+        "t9c-k"
+      ],
+      "code_dirty": false,
+      "scope_dirty": [],
+      "preexisting_unchanged": true,
+      "started_utc": "2026-12-03T07:25:30+00:00",
+      "ended_utc": "2026-12-03T07:25:31+00:00",
+      "runtime_s": 0.5,
+      "config_dir": "configs/t9c",
+      "config_sha256": {
+        "configs/t9c/paths.json": "05e91a62ba12560ea3700d41d814bb05b0afd3449ad8bd55647826f99a67f093",
+        "configs/t9c/p6.json": "54b12b794e3f142755995f6aeebbc087f698a58e736d6fdf08f8ec0468d537b3",
+        "configs/t9c/vc.json": "b99658324f37d6c36c4a2c14c8c5054eabb057f9b4dfd395fad180a017f69586",
+        "configs/t7.json": "05a0c31859e617e661c668dbc23115c7e01ff79826f68b20de33901378252ad0",
+        "configs/t9c/d1.json": "dd22a4c0a32f5945991c23d3d2b3289330ab6c3a2b97b3b5559b9ab37e356ff1",
+        "configs/t9c/t9.json": "583bfc9361fa4259b697481e3426acc16bb44cd896a7f992d737f877a86ac04d"
+      },
+      "outputs": [],
+      "result": {
+        "values": {
+          "Catalonia": {
+            "campaign": "Catalonia",
+            "k_c": 5,
+            "cap_k": 2,
+            "io_p10": 1.0,
+            "io_median": 2.0,
+            "io_p90": 5.0,
+            "ctrl_p10": 3.0,
+            "ctrl_median": 27.0,
+            "ctrl_p90": 99.0
+          },
+          "Ghana_Nigeria": {
+            "campaign": "Ghana_Nigeria",
+            "k_c": 16,
+            "cap_k": 2,
+            "io_p10": 1.0,
+            "io_median": 2.0,
+            "io_p90": 16.0,
+            "ctrl_p10": 2.0,
+            "ctrl_median": 20.0,
+            "ctrl_p90": 99.0
+          },
+          "Iran_5": {
+            "campaign": "Iran_5",
+            "k_c": 3,
+            "cap_k": 1,
+            "io_p10": 1.0,
+            "io_median": 1.0,
+            "io_p90": 3.0,
+            "ctrl_p10": 2.0,
+            "ctrl_median": 17.0,
+            "ctrl_p90": 99.0
+          },
+          "Spain": {
+            "campaign": "Spain",
+            "k_c": 62,
+            "cap_k": 14,
+            "io_p10": 2.0,
+            "io_median": 14.0,
+            "io_p90": 62.0,
+            "ctrl_p10": 2.0,
+            "ctrl_median": 20.0,
+            "ctrl_p90": 99.0
+          },
+          "Thailand": {
+            "campaign": "Thailand",
+            "k_c": 14,
+            "cap_k": 3,
+            "io_p10": 1.0,
+            "io_median": 3.0,
+            "io_p90": 14.0,
+            "ctrl_p10": 3.0,
+            "ctrl_median": 38.0,
+            "ctrl_p90": 99.0
+          },
+          "Armenia": {
+            "campaign": "Armenia",
+            "k_c": 64,
+            "cap_k": 23,
+            "io_p10": 2.0,
+            "io_median": 23.0,
+            "io_p90": 64.0,
+            "ctrl_p10": 2.0,
+            "ctrl_median": 17.0,
+            "ctrl_p90": 99.0
+          },
+          "Bangladesh": {
+            "campaign": "Bangladesh",
+            "k_c": 19,
+            "cap_k": 3,
+            "io_p10": 1.0,
+            "io_median": 3.0,
+            "io_p90": 19.0,
+            "ctrl_p10": 2.0,
+            "ctrl_median": 17.0,
+            "ctrl_p90": 99.0
+          },
+          "Russia_5": {
+            "campaign": "Russia_5",
+            "k_c": 13,
+            "cap_k": 3,
+            "io_p10": 1.0,
+            "io_median": 3.0,
+            "io_p90": 13.0,
+            "ctrl_p10": 3.0,
+            "ctrl_median": 29.0,
+            "ctrl_p90": 99.0
+          }
+        },
+        "old_match_problems": [],
+        "set": {
+          "Russia_5": "main"
+        },
+        "verify": {
+          "passed": true,
+          "problems": [],
+          "campaigns_checked": [
+            "Catalonia",
+            "Ghana_Nigeria",
+            "Iran_5",
+            "Spain",
+            "Thailand",
+            "Armenia",
+            "Bangladesh",
+            "Russia_5"
+          ],
+          "vc_k_c": {
+            "Catalonia": 5,
+            "Iran_5": 3,
+            "Thailand": 14,
+            "Ghana_Nigeria": 16,
+            "Bangladesh": 19,
+            "Spain": 62,
+            "Armenia": 64,
+            "Russia_5": 13
+          },
+          "d1_k_c": {
+            "Catalonia": 5,
+            "Iran_5": 3,
+            "Thailand": 14,
+            "Ghana_Nigeria": 16,
+            "Bangladesh": 19,
+            "Spain": 62,
+            "Armenia": 64,
+            "Russia_5": 13
+          },
+          "p6_cap_k_p6": {
+            "Catalonia": 2,
+            "Iran_5": 1,
+            "Thailand": 3,
+            "Russia_5": 3
+          }
+        },
+        "ok": true
+      }
+    },
+    "vc-check": {
+      "commit": "69ff0dea6ba9af5e5196516626ccebfac4579f15",
+      "tags": [
+        "t9c-k"
+      ],
+      "code_dirty": false,
+      "scope_dirty": [],
+      "preexisting_unchanged": true,
+      "started_utc": "2026-12-03T08:04:39+00:00",
+      "ended_utc": "2026-12-03T08:04:40+00:00",
+      "runtime_s": 1.1,
+      "config_dir": "configs/t9c",
+      "config_sha256": {
+        "configs/t9c/paths.json": "05e91a62ba12560ea3700d41d814bb05b0afd3449ad8bd55647826f99a67f093",
+        "configs/t9c/p6.json": "54b12b794e3f142755995f6aeebbc087f698a58e736d6fdf08f8ec0468d537b3",
+        "configs/t9c/vc.json": "b99658324f37d6c36c4a2c14c8c5054eabb057f9b4dfd395fad180a017f69586",
+        "configs/t7.json": "05a0c31859e617e661c668dbc23115c7e01ff79826f68b20de33901378252ad0",
+        "configs/t9c/d1.json": "dd22a4c0a32f5945991c23d3d2b3289330ab6c3a2b97b3b5559b9ab37e356ff1",
+        "configs/t9c/t9.json": "583bfc9361fa4259b697481e3426acc16bb44cd896a7f992d737f877a86ac04d"
+      },
+      "outputs": [],
+      "result": {
+        "vc_rows": {
+          "Catalonia": {
+            "file": "results_Catalonia.csv",
+            "same_columns": true,
+            "n_rows_new": 5954,
+            "n_rows_old": 5954,
+            "identical": true,
+            "n_rows_diff": 0,
+            "columns_diff": []
+          },
+          "Ghana_Nigeria": {
+            "file": "results_Ghana_Nigeria.csv",
+            "same_columns": true,
+            "n_rows_new": 1920,
+            "n_rows_old": 1920,
+            "identical": true,
+            "n_rows_diff": 0,
+            "columns_diff": []
+          },
+          "Iran_5": {
+            "file": "results_Iran_5.csv",
+            "same_columns": true,
+            "n_rows_new": 1742,
+            "n_rows_old": 1742,
+            "identical": true,
+            "n_rows_diff": 0,
+            "columns_diff": []
+          },
+          "Spain": {
+            "file": "results_Spain.csv",
+            "same_columns": true,
+            "n_rows_new": 84,
+            "n_rows_old": 84,
+            "identical": true,
+            "n_rows_diff": 0,
+            "columns_diff": []
+          },
+          "Thailand": {
+            "file": "results_Thailand.csv",
+            "same_columns": true,
+            "n_rows_new": 520,
+            "n_rows_old": 520,
+            "identical": true,
+            "n_rows_diff": 0,
+            "columns_diff": []
+          },
+          "Armenia": {
+            "file": "results_Armenia.csv",
+            "same_columns": true,
+            "n_rows_new": 168,
+            "n_rows_old": 168,
+            "identical": true,
+            "n_rows_diff": 0,
+            "columns_diff": []
+          },
+          "Bangladesh": {
+            "file": "results_Bangladesh.csv",
+            "same_columns": true,
+            "n_rows_new": 696,
+            "n_rows_old": 696,
+            "identical": true,
+            "n_rows_diff": 0,
+            "columns_diff": []
+          }
+        },
+        "d1_p5_rows": {
+          "file": "d1_p5_presence.csv",
+          "same_columns": true,
+          "n_rows_new": 12155,
+          "n_rows_old": 12155,
+          "identical": true,
+          "n_rows_diff": 0,
+          "columns_diff": []
+        },
+        "vc_run": {
+          "commit": "69ff0dea6ba9af5e5196516626ccebfac4579f15",
+          "tags": [
+            "t9c-k"
+          ],
+          "code_dirty": false,
+          "no_b1": true,
+          "campaigns": {
+            "Catalonia": true,
+            "Ghana_Nigeria": true,
+            "Iran_5": true,
+            "Spain": true,
+            "Thailand": true,
+            "Armenia": true,
+            "Bangladesh": true,
+            "Russia_5": true
+          }
+        },
+        "d1_run": {
+          "commit": "69ff0dea6ba9af5e5196516626ccebfac4579f15",
+          "tags": [
+            "t9c-k"
+          ],
+          "code_dirty": false,
+          "runtime_s": 1946.3
+        },
+        "ok": true
+      }
+    },
+    "loco": {
+      "commit": "69ff0dea6ba9af5e5196516626ccebfac4579f15",
+      "tags": [
+        "t9c-k"
+      ],
+      "code_dirty": false,
+      "scope_dirty": [],
+      "preexisting_unchanged": true,
+      "started_utc": "2026-12-03T08:04:45+00:00",
+      "ended_utc": "2026-12-03T08:04:49+00:00",
+      "runtime_s": 4.1,
+      "config_dir": "configs/t9c",
+      "config_sha256": {
+        "configs/t9c/paths.json": "05e91a62ba12560ea3700d41d814bb05b0afd3449ad8bd55647826f99a67f093",
+        "configs/t9c/p6.json": "54b12b794e3f142755995f6aeebbc087f698a58e736d6fdf08f8ec0468d537b3",
+        "configs/t9c/vc.json": "b99658324f37d6c36c4a2c14c8c5054eabb057f9b4dfd395fad180a017f69586",
+        "configs/t7.json": "05a0c31859e617e661c668dbc23115c7e01ff79826f68b20de33901378252ad0",
+        "configs/t9c/d1.json": "dd22a4c0a32f5945991c23d3d2b3289330ab6c3a2b97b3b5559b9ab37e356ff1",
+        "configs/t9c/t9.json": "583bfc9361fa4259b697481e3426acc16bb44cd896a7f992d737f877a86ac04d"
+      },
+      "outputs": [
+        "loco_7_vs_8.csv",
+        "compare_7_vs_8_q25.csv"
+      ],
+      "result": {
+        "n_changed": 0,
+        "changed": [],
+        "ok": true
+      }
+    },
+    "summary": {
+      "commit": "eea57f73eb55d79144f50af408b2e4072bd88e6a",
+      "tags": [
+        "t9c-v2"
+      ],
+      "code_dirty": false,
+      "scope_dirty": [],
+      "preexisting_unchanged": true,
+      "started_utc": "2026-12-03T08:31:37+00:00",
+      "ended_utc": "2026-12-03T08:31:38+00:00",
+      "runtime_s": 0.2,
+      "config_dir": "configs/t9c",
+      "config_sha256": {
+        "configs/t9c/paths.json": "05e91a62ba12560ea3700d41d814bb05b0afd3449ad8bd55647826f99a67f093",
+        "configs/t9c/p6.json": "54b12b794e3f142755995f6aeebbc087f698a58e736d6fdf08f8ec0468d537b3",
+        "configs/t9c/vc.json": "b99658324f37d6c36c4a2c14c8c5054eabb057f9b4dfd395fad180a017f69586",
+        "configs/t7.json": "05a0c31859e617e661c668dbc23115c7e01ff79826f68b20de33901378252ad0",
+        "configs/t9c/d1.json": "dd22a4c0a32f5945991c23d3d2b3289330ab6c3a2b97b3b5559b9ab37e356ff1",
+        "configs/t9c/t9.json": "583bfc9361fa4259b697481e3426acc16bb44cd896a7f992d737f877a86ac04d"
+      },
+      "outputs": [
+        "russia5_summary.json"
+      ],
+      "result": {
+        "campaigns": [
+          "Russia_5"
+        ],
+        "ok": true
+      }
+    },
+    "estimate": {
+      "commit": "eea57f73eb55d79144f50af408b2e4072bd88e6a",
+      "tags": [
+        "t9c-v2"
+      ],
+      "code_dirty": false,
+      "scope_dirty": [],
+      "preexisting_unchanged": true,
+      "started_utc": "2026-12-03T08:31:45+00:00",
+      "ended_utc": "2026-12-03T08:31:54+00:00",
+      "runtime_s": 8.8,
+      "config_dir": "configs/t9c",
+      "config_sha256": {
+        "configs/t9c/paths.json": "05e91a62ba12560ea3700d41d814bb05b0afd3449ad8bd55647826f99a67f093",
+        "configs/t9c/p6.json": "54b12b794e3f142755995f6aeebbc087f698a58e736d6fdf08f8ec0468d537b3",
+        "configs/t9c/vc.json": "b99658324f37d6c36c4a2c14c8c5054eabb057f9b4dfd395fad180a017f69586",
+        "configs/t7.json": "05a0c31859e617e661c668dbc23115c7e01ff79826f68b20de33901378252ad0",
+        "configs/t9c/d1.json": "dd22a4c0a32f5945991c23d3d2b3289330ab6c3a2b97b3b5559b9ab37e356ff1",
+        "configs/t9c/t9.json": "583bfc9361fa4259b697481e3426acc16bb44cd896a7f992d737f877a86ac04d"
+      },
+      "outputs": [
+        "runtime_estimate.csv"
+      ],
+      "result": {
+        "fits": {
+          "P6:cap_account_day": {
+            "a": -7.274521494678958,
+            "b": 0.8686199119309859,
+            "r2": 0.9352410771512092,
+            "n_points": 252,
+            "resid_p10": -0.31300393052510284,
+            "resid_p90": 0.36627974022912513,
+            "x_fit_min": 637,
+            "x_fit_max": 123576,
+            "campaigns": "Catalonia,Iran_5,Thailand"
+          },
+          "P6:main": {
+            "a": -7.343357433199466,
+            "b": 1.1127608440590375,
+            "r2": 0.986848127215052,
+            "n_points": 252,
+            "resid_p10": -0.13813867605198843,
+            "resid_p90": 0.23504905936258869,
+            "x_fit_min": 637,
+            "x_fit_max": 123576,
+            "campaigns": "Catalonia,Iran_5,Thailand"
+          },
+          "P6:reset_state": {
+            "a": -3.9331109973402087,
+            "b": 0.4568993931608972,
+            "r2": 0.19602205419396623,
+            "n_points": 171,
+            "resid_p10": -1.0197337457128868,
+            "resid_p90": 1.2537805153428077,
+            "x_fit_min": 2355,
+            "x_fit_max": 118887,
+            "campaigns": "Catalonia"
+          },
+          "P6:shuffle_account_day": {
+            "a": -6.236504597612242,
+            "b": 1.1115902704307445,
+            "r2": 0.987157820708704,
+            "n_points": 252,
+            "resid_p10": -0.14191119787249606,
+            "resid_p90": 0.19114234012253464,
+            "x_fit_min": 637,
+            "x_fit_max": 123576,
+            "campaigns": "Catalonia,Iran_5,Thailand"
+          },
+          "P6:without_hashtag": {
+            "a": -7.604535051924078,
+            "b": 1.1174248166802743,
+            "r2": 0.9844625870829017,
+            "n_points": 252,
+            "resid_p10": -0.20239970530640164,
+            "resid_p90": 0.26440911567847264,
+            "x_fit_min": 637,
+            "x_fit_max": 123576,
+            "campaigns": "Catalonia,Iran_5,Thailand"
+          },
+          "VC:B1_chuan": {
+            "a": -6.857638525602125,
+            "b": 1.0361959933511073,
+            "r2": 0.928790622723469,
+            "n_points": 453,
+            "resid_p10": -0.31899375956274345,
+            "resid_p90": 0.395670298618833,
+            "x_fit_min": 37,
+            "x_fit_max": 35086,
+            "campaigns": "Catalonia,Iran_5,Thailand"
+          },
+          "VC:B1_goc": {
+            "a": -6.759963785711484,
+            "b": 1.0208184950588288,
+            "r2": 0.9262816096782198,
+            "n_points": 453,
+            "resid_p10": -0.3362039291357754,
+            "resid_p90": 0.43975407522709997,
+            "x_fit_min": 37,
+            "x_fit_max": 35086,
+            "campaigns": "Catalonia,Iran_5,Thailand"
+          }
+        },
+        "totals": [
+          {
+            "campaign": "Russia_5",
+            "q": 0.25,
+            "role": "dự kiến (q = 25%)",
+            "n_units": 108,
+            "hours": 23.714731933943042,
+            "hours_p10": 20.171365051712954,
+            "hours_p90": 29.774970878674356,
+            "kind": "TỔNG",
+            "unit": ""
+          },
+          {
+            "campaign": "Russia_5",
+            "q": 1.0,
+            "role": "chỉ tham khảo (q = 100%)",
+            "n_units": 162,
+            "hours": 43.61354398249666,
+            "hours_p10": 37.10276423830861,
+            "hours_p90": 54.74795093630221,
+            "kind": "TỔNG",
+            "unit": ""
+          }
+        ],
+        "old_peak_memory_mb": {
+          "P6": {
+            "Catalonia": 5141.3,
+            "Thailand,Spain,Armenia": 1855.0,
+            "Iran_5,Ghana_Nigeria,Bangladesh": 428.4
+          },
+          "VC": {
+            "Catalonia": 5141.3,
+            "Thailand,Spain,Armenia": 1855.0,
+            "Iran_5,Ghana_Nigeria,Bangladesh": 428.4
+          }
+        },
+        "ok": true
+      }
+    }
+  },
+  "deviations": [
+    "Lỗi 1 (sửa ở tag t9c-v2, commit eea57f7): auc_q25 của russia5_summary.json ở tag t9c-k đọc từ d1_auc_q25.csv nên chỉ có 2 điểm days_* × 2 chiều; t9c-v2 đọc từ d1_p5_summary.csv, đủ 5 điểm × 2 chiều × 2 giao thức kèm n_episodes.",
+    "Lỗi 2 (sửa ở tag t9c-v2): russia5_summary.json ở tag t9c-k thiếu cờ n_eligible_q25_ge5 (GOC, VC) mà SV yêu cầu sau khi tag t9c-k đã gắn; t9c-v2 thêm cờ = n_eligible_marks_q25 ≥ min_episodes (5) của configs/t9c/d1.json.",
+    "Lỗi 3 (sửa ở tag t9c-v2): mã ở tag t9c-v1, t9c-k thiếu chú thích # ASSUMPTION: (quy tắc 7); t9c-v2 thêm 5 chú thích: x của biến thể P6, x của VC, bỏ reset_state, hệ số phần dư chung của khoảng P10–P90, presence_table tính lại từ dữ liệu gốc. Không đổi kết quả (runtime_estimate.csv chạy lại phải trùng từng byte).",
+    "Tag theo bước: manifest, T9 (notebook), t9-check, k-write chạy từ t9c-v1 (2aeeaca); k-verify, run_p6_vc --no-b1 (VC), analyze --p5-only, run_d1 (D1), vc-check, loco chạy từ t9c-k (69ff0de); summary, estimate chạy lại từ t9c-v2 (eea57f7). configs/t9c trùng từng byte giữa t9c-k và t9c-v2."
+  ],
+  "preexisting_untracked_or_modified": [
+    " D reports/T8_EDA_Seckin/T10_P6_before_after.csv",
+    " D reports/T8_EDA_Seckin/T10_results_by_seed.csv",
+    " M notebooks/T4_EDA_Pote_German.ipynb",
+    " M notebooks/T8_EDA_Seckin.ipynb",
+    "?? AGENTS.md",
+    "?? SETUP.md",
+    "?? docs/",
+    "?? references/",
+    "?? reports/P6/run.log",
+    "?? reports/T13/t13_meta.csv",
+    "?? reports/T13/t13_results.csv",
+    "?? reports/T13_smoke/",
+    "?? reports/T8_EDA_Seckin/T10_acceptance.md",
+    "?? reports/T9_EDA_Seckin/p3_daily_coverage.png",
+    "?? reports/T9_EDA_Seckin/p3_episodes.csv",
+    "?? reports/T9_EDA_Seckin/p4_checkpoint_counts.png",
+    "?? reports/T9_EDA_Seckin/run.json",
+    "?? reports/VC/run.log"
+  ],
+  "preexisting_note": "git status --porcelain ngoài src, scripts, configs, tests, notebooks/T9_EDA_Seckin.ipynb và reports/T9c/ lúc bước đầu tiên; mọi bước sau phải trùng (Context từ chối nếu khác).",
+  "notes": [
+    "Điều kiện 'git status --porcelain rỗng' của prompt được SV thay bằng: (1) sau mỗi commit, git status --porcelain -- src scripts configs tests notebooks/T9_EDA_Seckin.ipynb rỗng (phạm vi code_dirty); (2) 18 mục có sẵn (preexisting_untracked_or_modified) giữ nguyên trước và sau mỗi commit."
+  ]
+}

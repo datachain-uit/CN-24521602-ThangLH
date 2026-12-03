@@ -1,0 +1,121 @@
+{
+  "n_episodes": 24,
+  "n_qualified": 9,
+  "io_share_qualified": 0.7863513716084545,
+  "set": "main",
+  "n_eligible_marks_q25": {
+    "GOC": 6,
+    "VC": 6
+  },
+  "n_eligible_q25_ge5": {
+    "GOC": true,
+    "VC": true
+  },
+  "k_c": 13,
+  "cap_k": 3,
+  "days_per_account_io": 92.92156862745098,
+  "days_per_account_ctrl": 1.2068517244016213,
+  "auc_q25": {
+    "GOC": {
+      "TRIV_actions_per_active_day_high": {
+        "auc_mean": 0.0968433603063984,
+        "n_episodes": 6
+      },
+      "TRIV_actions_per_active_day_low": {
+        "auc_mean": 0.9031566396936016,
+        "n_episodes": 6
+      },
+      "TRIV_days_episode_high": {
+        "auc_mean": 0.8233803175157853,
+        "n_episodes": 6
+      },
+      "TRIV_days_episode_low": {
+        "auc_mean": 0.17661968248421467,
+        "n_episodes": 6
+      },
+      "TRIV_days_history_high": {
+        "auc_mean": 0.9389640513707292,
+        "n_episodes": 6
+      },
+      "TRIV_days_history_low": {
+        "auc_mean": 0.06103594862927081,
+        "n_episodes": 6
+      },
+      "TRIV_first_seen_high": {
+        "auc_mean": 0.24839418545762929,
+        "n_episodes": 6
+      },
+      "TRIV_first_seen_low": {
+        "auc_mean": 0.7516058145423706,
+        "n_episodes": 6
+      },
+      "TRIV_zero_delta_repost_high": {
+        "auc_mean": 0.4707674175193452,
+        "n_episodes": 6
+      },
+      "TRIV_zero_delta_repost_low": {
+        "auc_mean": 0.5292325824806549,
+        "n_episodes": 6
+      }
+    },
+    "VC": {
+      "TRIV_actions_per_active_day_high": {
+        "auc_mean": 0.09622087234651831,
+        "n_episodes": 6
+      },
+      "TRIV_actions_per_active_day_low": {
+        "auc_mean": 0.9037791276534817,
+        "n_episodes": 6
+      },
+      "TRIV_days_episode_high": {
+        "auc_mean": 0.8235933725557997,
+        "n_episodes": 6
+      },
+      "TRIV_days_episode_low": {
+        "auc_mean": 0.1764066274442003,
+        "n_episodes": 6
+      },
+      "TRIV_days_history_high": {
+        "auc_mean": 0.9472270593718295,
+        "n_episodes": 6
+      },
+      "TRIV_days_history_low": {
+        "auc_mean": 0.052772940628170534,
+        "n_episodes": 6
+      },
+      "TRIV_first_seen_high": {
+        "auc_mean": 0.25942037756580205,
+        "n_episodes": 6
+      },
+      "TRIV_first_seen_low": {
+        "auc_mean": 0.740579622434198,
+        "n_episodes": 6
+      },
+      "TRIV_zero_delta_repost_high": {
+        "auc_mean": 0.4957795024802942,
+        "n_episodes": 6
+      },
+      "TRIV_zero_delta_repost_low": {
+        "auc_mean": 0.5042204975197059,
+        "n_episodes": 6
+      }
+    }
+  },
+  "loco": {
+    "GOC_v3_vc_loco_choice": "actions_per_active_day_low",
+    "GOC_v3_d1": "actions_per_active_day_low",
+    "GOC_v4_d1": "days_history_high",
+    "VC_v3_vc_loco_choice": "actions_per_active_day_low",
+    "VC_v3_d1": "actions_per_active_day_low",
+    "VC_v4_d1": "days_history_high"
+  },
+  "sources": {
+    "set": "T9/p3_campaign_selection.csv",
+    "marks": "VC/results_<c>.csv (P5, io_pct, q = 0,25, eligible)",
+    "k": "configs/t9c/vc.json k_c, p6.json cap_k_p6",
+    "days": "presence_table.csv (all_observed)",
+    "auc": "D1/d1_p5_summary.csv (io_pct, q = 0,25, 5 điểm × 2 chiều)",
+    "n_eligible_q25_ge5": "n_eligible_marks_q25 ≥ min_episodes (configs/t9c/d1.json comparison)",
+    "loco": "loco_7_vs_8.csv (score_8, direction_8)"
+  }
+}

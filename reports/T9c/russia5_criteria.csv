@@ -1,0 +1,4 @@
+campaign,control_min,observed_days,covered_days,n_episodes,n_qualified,n_unqualified,io_actions_total,io_actions_in_stream,io_actions_qualified,io_share_qualified,io_actions_without_control,io_share_without_control,meets_episode_min,meets_io_share_min,in_main_set,main_threshold,set,checkpoints,eligible,ineligible
+Russia_5,1,1431,1007,24,9,15,26684,21482,20983,0.7863513716084545,2785,0.10436965972118123,True,True,True,True,main,61,37,24
+Russia_5,5,1431,1007,24,9,15,26684,21482,20983,0.7863513716084545,2785,0.10436965972118123,True,True,True,False,main,61,37,24
+Russia_5,10,1431,1007,24,9,15,26684,21482,20983,0.7863513716084545,2785,0.10436965972118123,True,True,True,False,main,61,37,24

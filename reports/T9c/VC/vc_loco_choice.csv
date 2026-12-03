@@ -1,0 +1,17 @@
+protocol,campaign,score,direction,triv_method,mean_F1_star_other,n_rows_other,n_campaigns_other,t12_score,t12_direction,t12_mean_F1_star_other,t12_n_rows_other,same_choice_as_t12
+GOC,Catalonia,actions_per_active_day,low,TRIV_actions_per_active_day_low,0.7030931039404811,1620,7,actions_per_active_day,low,0.7395456358144039,1398.0,True
+GOC,Iran_5,actions_per_active_day,low,TRIV_actions_per_active_day_low,0.7509627658562017,2298,7,actions_per_active_day,low,0.7806292901842529,2076.0,True
+GOC,Thailand,actions_per_active_day,low,TRIV_actions_per_active_day_low,0.7631068328231518,2556,7,actions_per_active_day,low,0.7906491153303057,2334.0,True
+GOC,Ghana_Nigeria,actions_per_active_day,low,TRIV_actions_per_active_day_low,0.7525023494209641,1974,7,actions_per_active_day,low,0.7878502330148062,1752.0,True
+GOC,Bangladesh,actions_per_active_day,low,TRIV_actions_per_active_day_low,0.7666888538565484,2532,7,actions_per_active_day,low,0.7948615361254279,2310.0,True
+GOC,Spain,actions_per_active_day,low,TRIV_actions_per_active_day_low,0.7657469921258838,2622,7,actions_per_active_day,low,0.7927760765995936,2400.0,True
+GOC,Armenia,actions_per_active_day,low,TRIV_actions_per_active_day_low,0.769531987366818,2604,7,actions_per_active_day,low,0.7971180795920032,2382.0,True
+GOC,Russia_5,actions_per_active_day,low,TRIV_actions_per_active_day_low,0.786082981612806,2442,7,,,,,
+VC,Catalonia,actions_per_active_day,low,TRIV_actions_per_active_day_low,0.701328683606006,1602,7,actions_per_active_day,low,0.7395456358144039,1398.0,True
+VC,Iran_5,actions_per_active_day,low,TRIV_actions_per_active_day_low,0.7511510658943488,2286,7,actions_per_active_day,low,0.7806292901842529,2076.0,True
+VC,Thailand,actions_per_active_day,low,TRIV_actions_per_active_day_low,0.7621097362686736,2544,7,actions_per_active_day,low,0.7906491153303057,2334.0,True
+VC,Ghana_Nigeria,actions_per_active_day,low,TRIV_actions_per_active_day_low,0.7501739698321519,1986,7,actions_per_active_day,low,0.7878502330148062,1752.0,True
+VC,Bangladesh,actions_per_active_day,low,TRIV_actions_per_active_day_low,0.7645385783266171,2514,7,actions_per_active_day,low,0.7948615361254279,2310.0,True
+VC,Spain,actions_per_active_day,low,TRIV_actions_per_active_day_low,0.7641778393270652,2610,7,actions_per_active_day,low,0.7927760765995936,2400.0,True
+VC,Armenia,actions_per_active_day,low,TRIV_actions_per_active_day_low,0.768127646914678,2592,7,actions_per_active_day,low,0.7971180795920032,2382.0,True
+VC,Russia_5,actions_per_active_day,low,TRIV_actions_per_active_day_low,0.7844799930232447,2430,7,,,,,

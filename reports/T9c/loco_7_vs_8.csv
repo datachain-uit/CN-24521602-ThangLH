@@ -1,0 +1,49 @@
+source,protocol,version,campaign,score_7,direction_7,mean_F1_other_7,score_8,direction_8,mean_F1_other_8,changed
+"vc_loco_choice (F1_star, đối chiếu)",GOC,v3,Catalonia,actions_per_active_day,low,0.7395456358144039,actions_per_active_day,low,0.7030931039404811,False
+"vc_loco_choice (F1_star, đối chiếu)",GOC,v3,Ghana_Nigeria,actions_per_active_day,low,0.7878502330148063,actions_per_active_day,low,0.7525023494209641,False
+"vc_loco_choice (F1_star, đối chiếu)",GOC,v3,Iran_5,actions_per_active_day,low,0.7806292901842529,actions_per_active_day,low,0.7509627658562017,False
+"vc_loco_choice (F1_star, đối chiếu)",GOC,v3,Spain,actions_per_active_day,low,0.7927760765995936,actions_per_active_day,low,0.7657469921258838,False
+"vc_loco_choice (F1_star, đối chiếu)",GOC,v3,Thailand,actions_per_active_day,low,0.7906491153303057,actions_per_active_day,low,0.7631068328231518,False
+"vc_loco_choice (F1_star, đối chiếu)",GOC,v3,Armenia,actions_per_active_day,low,0.7971180795920033,actions_per_active_day,low,0.769531987366818,False
+"vc_loco_choice (F1_star, đối chiếu)",GOC,v3,Bangladesh,actions_per_active_day,low,0.7948615361254279,actions_per_active_day,low,0.7666888538565484,False
+"vc_loco_choice (F1_star, đối chiếu)",GOC,v3,Russia_5,,,,actions_per_active_day,low,0.786082981612806,
+"d1 (f1_mean20, chính cho H2)",GOC,v3,Catalonia,actions_per_active_day,low,0.7391195462734159,actions_per_active_day,low,0.7011422781124536,False
+"d1 (f1_mean20, chính cho H2)",GOC,v3,Ghana_Nigeria,actions_per_active_day,low,0.7878905252219828,actions_per_active_day,low,0.7512388880652751,False
+"d1 (f1_mean20, chính cho H2)",GOC,v3,Iran_5,actions_per_active_day,low,0.7811634660780312,actions_per_active_day,low,0.7503292952262541,False
+"d1 (f1_mean20, chính cho H2)",GOC,v3,Spain,actions_per_active_day,low,0.7929966829899291,actions_per_active_day,low,0.7649707871959457,False
+"d1 (f1_mean20, chính cho H2)",GOC,v3,Thailand,actions_per_active_day,low,0.7910017513510568,actions_per_active_day,low,0.7624254509019194,False
+"d1 (f1_mean20, chính cho H2)",GOC,v3,Armenia,actions_per_active_day,low,0.7972986302972108,actions_per_active_day,low,0.768712251236519,False
+"d1 (f1_mean20, chính cho H2)",GOC,v3,Bangladesh,actions_per_active_day,low,0.7952123086395556,actions_per_active_day,low,0.7659959706987806,False
+"d1 (f1_mean20, chính cho H2)",GOC,v3,Russia_5,,,,actions_per_active_day,low,0.7862997937900402,
+"d1 (f1_mean20, chính cho H2)",GOC,v4,Catalonia,days_history,high,0.9411146121620145,days_history,high,0.9269060898002037,False
+"d1 (f1_mean20, chính cho H2)",GOC,v4,Ghana_Nigeria,days_history,high,0.9524032269361933,days_history,high,0.9394731971965778,False
+"d1 (f1_mean20, chính cho H2)",GOC,v4,Iran_5,days_history,high,0.9627990005943774,days_history,high,0.9506877123184339,False
+"d1 (f1_mean20, chính cho H2)",GOC,v4,Spain,days_history,high,0.9599282949442431,days_history,high,0.9495566535240341,False
+"d1 (f1_mean20, chính cho H2)",GOC,v4,Thailand,days_history,high,0.9672055658659897,days_history,high,0.9559340486717737,False
+"d1 (f1_mean20, chính cho H2)",GOC,v4,Armenia,days_history,high,0.9624685042595166,days_history,high,0.9518086078417829,False
+"d1 (f1_mean20, chính cho H2)",GOC,v4,Bangladesh,days_history,high,0.9568704911931858,days_history,high,0.9463982908096736,False
+"d1 (f1_mean20, chính cho H2)",GOC,v4,Russia_5,,,,days_history,high,0.958730270067463,
+"vc_loco_choice (F1_star, đối chiếu)",VC,v3,Catalonia,actions_per_active_day,low,0.7376360857092747,actions_per_active_day,low,0.701328683606006,False
+"vc_loco_choice (F1_star, đối chiếu)",VC,v3,Ghana_Nigeria,actions_per_active_day,low,0.7847249156624893,actions_per_active_day,low,0.7501739698321519,False
+"vc_loco_choice (F1_star, đối chiếu)",VC,v3,Iran_5,actions_per_active_day,low,0.7807851665583619,actions_per_active_day,low,0.7511510658943488,False
+"vc_loco_choice (F1_star, đối chiếu)",VC,v3,Spain,actions_per_active_day,low,0.7910022645668414,actions_per_active_day,low,0.7641778393270652,False
+"vc_loco_choice (F1_star, đối chiếu)",VC,v3,Thailand,actions_per_active_day,low,0.7894988872564526,actions_per_active_day,low,0.7621097362686736,False
+"vc_loco_choice (F1_star, đối chiếu)",VC,v3,Armenia,actions_per_active_day,low,0.7955257839429632,actions_per_active_day,low,0.768127646914678,False
+"vc_loco_choice (F1_star, đối chiếu)",VC,v3,Bangladesh,actions_per_active_day,low,0.7925214803905292,actions_per_active_day,low,0.7645385783266171,False
+"vc_loco_choice (F1_star, đối chiếu)",VC,v3,Russia_5,,,,actions_per_active_day,low,0.7844799930232447,
+"d1 (f1_mean20, chính cho H2)",VC,v3,Catalonia,actions_per_active_day,low,0.7326963448596794,actions_per_active_day,low,0.6956700463039618,False
+"d1 (f1_mean20, chính cho H2)",VC,v3,Ghana_Nigeria,actions_per_active_day,low,0.7815207155144123,actions_per_active_day,low,0.7461958713192409,False
+"d1 (f1_mean20, chính cho H2)",VC,v3,Iran_5,actions_per_active_day,low,0.7802115143602307,actions_per_active_day,low,0.7496496167594511,False
+"d1 (f1_mean20, chính cho H2)",VC,v3,Spain,actions_per_active_day,low,0.7884843366103467,actions_per_active_day,low,0.761012664405401,False
+"d1 (f1_mean20, chính cho H2)",VC,v3,Thailand,actions_per_active_day,low,0.7871453892570556,actions_per_active_day,low,0.7590778506790378,False
+"d1 (f1_mean20, chính cho H2)",VC,v3,Armenia,actions_per_active_day,low,0.7929419182416381,actions_per_active_day,low,0.7648976869233299,False
+"d1 (f1_mean20, chính cho H2)",VC,v3,Bangladesh,actions_per_active_day,low,0.7903895360052492,actions_per_active_day,low,0.7617005866335007,False
+"d1 (f1_mean20, chính cho H2)",VC,v3,Russia_5,,,,actions_per_active_day,low,0.7820011945233472,
+"d1 (f1_mean20, chính cho H2)",VC,v4,Catalonia,days_history,high,0.9403394477704303,days_history,high,0.9261641594526646,False
+"d1 (f1_mean20, chính cho H2)",VC,v4,Ghana_Nigeria,days_history,high,0.9524515393242895,days_history,high,0.9396631726525788,False
+"d1 (f1_mean20, chính cho H2)",VC,v4,Iran_5,days_history,high,0.9612880551947529,days_history,high,0.9493198125292849,False
+"d1 (f1_mean20, chính cho H2)",VC,v4,Spain,days_history,high,0.9590820166343075,days_history,high,0.9487871269129122,False
+"d1 (f1_mean20, chính cho H2)",VC,v4,Thailand,days_history,high,0.966509231052315,days_history,high,0.9552991273677086,False
+"d1 (f1_mean20, chính cho H2)",VC,v4,Armenia,days_history,high,0.9616528051474734,days_history,high,0.9510662398609133,False
+"d1 (f1_mean20, chính cho H2)",VC,v4,Bangladesh,days_history,high,0.9558848192450276,days_history,high,0.9454791373228235,False
+"d1 (f1_mean20, chính cho H2)",VC,v4,Russia_5,,,,days_history,high,0.9579162512584724,

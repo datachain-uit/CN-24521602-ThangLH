@@ -1,0 +1,102 @@
+{
+  "status": "completed",
+  "git_head": "2aeeaca60b24341a67c94d6963a6b24a0e5d891b",
+  "code_dirty": false,
+  "finished_utc": "2026-12-03T06:46:13+00:00",
+  "runtime_seconds": 88.3,
+  "protocol": "Review 03 §6.2",
+  "rules": {
+    "min_io_day": 2,
+    "control_minima": [
+      1,
+      5,
+      10
+    ],
+    "max_missing_days": 3,
+    "min_accounts": 5,
+    "min_main_episodes": 3,
+    "min_main_io_share": 0.2,
+    "percentages": [
+      10,
+      25,
+      50,
+      100
+    ],
+    "days": [
+      1,
+      3,
+      7
+    ]
+  },
+  "seeds": [
+    42,
+    43,
+    44,
+    45,
+    46
+  ],
+  "bootstrap_seed": 42,
+  "bootstrap_reps": 2000,
+  "cap_k": {
+    "Catalonia": 2,
+    "Ghana_Nigeria": 2,
+    "Iran_5": 1,
+    "Spain": 14,
+    "Thailand": 3,
+    "Armenia": 23,
+    "Bangladesh": 3,
+    "Russia_5": 3
+  },
+  "cap_k_rule": "ceil(median IO actions/account/day, covered_c1)",
+  "reset_campaign": "Catalonia",
+  "adapter": "src.eval.t7_checkpoints:infer_partition",
+  "p6_status": "Tắt P6 (run_p6 = false)",
+  "main_set_campaigns": [
+    "Catalonia",
+    "Iran_5",
+    "Russia_5",
+    "Thailand"
+  ],
+  "ineligible_checkpoints": 172,
+  "outputs": [
+    "eda_overview.csv",
+    "p1_timestamps.csv",
+    "p2_daily_coverage.csv",
+    "p2_daily_relationship.csv",
+    "p2_account_day_activity.csv",
+    "p3_episodes.csv",
+    "p3_campaign_selection.csv",
+    "p3_daily_coverage.png",
+    "p4_checkpoints.csv",
+    "p4_checkpoint_counts.csv",
+    "p4_checkpoint_counts.png",
+    "p5_baselines.csv",
+    "p4b_p5_summary.csv"
+  ],
+  "kltn_config_dir": "configs/t9c",
+  "git_tags": [
+    "t9c-v1"
+  ],
+  "campaigns": [
+    "Catalonia",
+    "Ghana_Nigeria",
+    "Iran_5",
+    "Spain",
+    "Thailand",
+    "Armenia",
+    "Bangladesh",
+    "Russia_5"
+  ],
+  "run_p6": false,
+  "expected_parts": {
+    "Russia_5": 15
+  },
+  "config_sha256": {
+    "configs/t9c/paths.json": "05e91a62ba12560ea3700d41d814bb05b0afd3449ad8bd55647826f99a67f093",
+    "configs/t9c/t9.json": "583bfc9361fa4259b697481e3426acc16bb44cd896a7f992d737f877a86ac04d"
+  },
+  "manifest_sha256": "a5a4370f14de89d238ff8edf57f9e5fd36ef7d4b7872fffc0b3cdba8afb7ee28",
+  "t9c_set": {
+    "Russia_5": "main"
+  }
+}

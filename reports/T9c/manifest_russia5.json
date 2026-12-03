@@ -1,0 +1,283 @@
+{
+  "campaign": "Russia_5",
+  "license": "CC BY-NC-ND",
+  "source": "Seckin et al. (2025), bộ dữ liệu IO và control theo chiến dịch (Parquet trong seckin_dir)",
+  "n_files": 15,
+  "files": [
+    {
+      "file": "Russia_5_part_1.gzip.parquet",
+      "bytes": 8776904,
+      "sha256": "b842f28f3feb2f544de0246825dfedaf25b978364ea8a2832905084c7660a459",
+      "rows": 50000,
+      "rows_io": 2697,
+      "rows_control": 47303,
+      "year_start": 2013,
+      "year_end": 2017
+    },
+    {
+      "file": "Russia_5_part_2.gzip.parquet",
+      "bytes": 9453990,
+      "sha256": "a0f86515657887c5fa389f16b9c4b8eb910f6498b51ea81275b4878578503071",
+      "rows": 50000,
+      "rows_io": 1256,
+      "rows_control": 48744,
+      "year_start": 2017,
+      "year_end": 2017
+    },
+    {
+      "file": "Russia_5_part_3.gzip.parquet",
+      "bytes": 9885890,
+      "sha256": "29fbf571180688be5b03422df018707fab0f6ff76ea4b161c69ee00029334c30",
+      "rows": 50000,
+      "rows_io": 1722,
+      "rows_control": 48278,
+      "year_start": 2017,
+      "year_end": 2017
+    },
+    {
+      "file": "Russia_5_part_4.gzip.parquet",
+      "bytes": 10847016,
+      "sha256": "d884ba4ce0da64fccb465fecff9f772b835610196c0d5740da934e4af02265ec",
+      "rows": 50000,
+      "rows_io": 2751,
+      "rows_control": 47249,
+      "year_start": 2017,
+      "year_end": 2018
+    },
+    {
+      "file": "Russia_5_part_5.gzip.parquet",
+      "bytes": 11112035,
+      "sha256": "0b85b6c936671c3af58d6a20343be68f7de338f69c3001a0d271d79d617c4ce2",
+      "rows": 50000,
+      "rows_io": 2604,
+      "rows_control": 47396,
+      "year_start": 2018,
+      "year_end": 2018
+    },
+    {
+      "file": "Russia_5_part_6.gzip.parquet",
+      "bytes": 11239827,
+      "sha256": "f0f71e493d83394f5c60efaee7b7cd66df5056937649a07368f6349894b880b0",
+      "rows": 50000,
+      "rows_io": 2710,
+      "rows_control": 47290,
+      "year_start": 2018,
+      "year_end": 2018
+    },
+    {
+      "file": "Russia_5_part_7.gzip.parquet",
+      "bytes": 11373818,
+      "sha256": "f49376742a0b86ce08f56b33e1346a00b45cb5b31098038c8210ebf783d889d2",
+      "rows": 50000,
+      "rows_io": 2733,
+      "rows_control": 47267,
+      "year_start": 2018,
+      "year_end": 2018
+    },
+    {
+      "file": "Russia_5_part_8.gzip.parquet",
+      "bytes": 11253505,
+      "sha256": "55372756c18d4c8b996c222a39f69b6f41f878d8596c59b38d6968df84719401",
+      "rows": 50000,
+      "rows_io": 2166,
+      "rows_control": 47834,
+      "year_start": 2018,
+      "year_end": 2019
+    },
+    {
+      "file": "Russia_5_part_9.gzip.parquet",
+      "bytes": 11572706,
+      "sha256": "84d89c91b1e66ada6661a3461b914156fe8705eb9603feacdc52d107ab94f87c",
+      "rows": 50000,
+      "rows_io": 1071,
+      "rows_control": 48929,
+      "year_start": 2019,
+      "year_end": 2019
+    },
+    {
+      "file": "Russia_5_part_10.gzip.parquet",
+      "bytes": 11724745,
+      "sha256": "571c43dfeb7c9979cdb0adc6e7dcde7de95c04e8ab9570b6c7d080f8a3ea8903",
+      "rows": 50000,
+      "rows_io": 2113,
+      "rows_control": 47887,
+      "year_start": 2019,
+      "year_end": 2019
+    },
+    {
+      "file": "Russia_5_part_11.gzip.parquet",
+      "bytes": 11356094,
+      "sha256": "39a40d5c56856fb8c35c2801d15504dd873b9d937508f4701e1d34964ca8f6be",
+      "rows": 50000,
+      "rows_io": 2394,
+      "rows_control": 47606,
+      "year_start": 2019,
+      "year_end": 2019
+    },
+    {
+      "file": "Russia_5_part_12.gzip.parquet",
+      "bytes": 11219218,
+      "sha256": "6937b46af960b600e646f1c1b4566d64745bd406657264c7e66d7e567be91fa2",
+      "rows": 50000,
+      "rows_io": 987,
+      "rows_control": 49013,
+      "year_start": 2019,
+      "year_end": 2020
+    },
+    {
+      "file": "Russia_5_part_13.gzip.parquet",
+      "bytes": 11403704,
+      "sha256": "ae1681675f978f50bf06f340941b1acbee90997832e8fb74e5d4b0079f11ea21",
+      "rows": 50000,
+      "rows_io": 633,
+      "rows_control": 49367,
+      "year_start": 2020,
+      "year_end": 2020
+    },
+    {
+      "file": "Russia_5_part_14.gzip.parquet",
+      "bytes": 10975383,
+      "sha256": "cdf5a2787783dd1a3af1296f097cabb688a95a8958637977f1c780df3ab6b173",
+      "rows": 50000,
+      "rows_io": 670,
+      "rows_control": 49330,
+      "year_start": 2020,
+      "year_end": 2020
+    },
+    {
+      "file": "Russia_5_part_15.gzip.parquet",
+      "bytes": 2131843,
+      "sha256": "166d47c7a1d234ab31fdd69a353aaddb81446b9aaa6f9201a794787cb57175fe",
+      "rows": 9903,
+      "rows_io": 177,
+      "rows_control": 9726,
+      "year_start": 2020,
+      "year_end": 2020
+    }
+  ],
+  "totals": {
+    "rows": 709903,
+    "rows_io": 26684,
+    "rows_control": 683219,
+    "io_accounts": 51,
+    "control_accounts": 13077,
+    "first_day": "2013-12-06",
+    "last_day": "2020-11-21"
+  },
+  "pilot_part_1": {
+    "ours": {
+      "n_rows": 50000,
+      "first_day": "2013-12-06",
+      "last_day": "2017-06-16",
+      "io_actions": 2697
+    },
+    "t11b": {
+      "n_rows": 50000,
+      "first_day": "2013-12-06",
+      "last_day": "2017-06-16",
+      "io_actions": 2697
+    },
+    "match": true
+  },
+  "old_campaigns_sha256": {
+    "Catalonia": [
+      {
+        "file": "Catalonia_part_1.gzip.parquet",
+        "bytes": 9502909,
+        "sha256": "801880cd7a5d92b08e1c919548a9a0d5506c657054d58d3808ffb3dc8502ef42"
+      },
+      {
+        "file": "Catalonia_part_2.gzip.parquet",
+        "bytes": 10238372,
+        "sha256": "4974c7c2d62ab716564e44d453c4df2c860865a7d39536cc0d77fd1892fe4adc"
+      },
+      {
+        "file": "Catalonia_part_3.gzip.parquet",
+        "bytes": 5004986,
+        "sha256": "98f0fe2f67d97de1398cbfa8afa0210351c5a89b7982bd06855f24de6f9227da"
+      }
+    ],
+    "Ghana_Nigeria": [
+      {
+        "file": "Ghana_Nigeria_part_1.gzip.parquet",
+        "bytes": 9077047,
+        "sha256": "755caf8e2bf36b1d1a121a7172c5b63953ce9c2d34767ed2795ee751d29c64f4"
+      },
+      {
+        "file": "Ghana_Nigeria_part_2.gzip.parquet",
+        "bytes": 6144710,
+        "sha256": "3284c00f9c2ac336be12fb5c524aef9d7569c767a0bedea56c5b21ff2916ea73"
+      }
+    ],
+    "Iran_5": [
+      {
+        "file": "Iran_5.gzip.parquet",
+        "bytes": 10070590,
+        "sha256": "bc07706c50b5d224818156725e999e64b38831e0f603335d9ce9fba5cf8ef6fd"
+      }
+    ],
+    "Spain": [
+      {
+        "file": "Spain_part_1.gzip.parquet",
+        "bytes": 7725323,
+        "sha256": "f7d684178ada39d2709f18dc82666d602ec5c18badb04a4fdab9d3e3474c2941"
+      },
+      {
+        "file": "Spain_part_2.gzip.parquet",
+        "bytes": 8425187,
+        "sha256": "c4469c40ea2acaad704b75d84e6241c15d2a0567792a0886d7384246242b2296"
+      },
+      {
+        "file": "Spain_part_3.gzip.parquet",
+        "bytes": 3180006,
+        "sha256": "8c18b4253ad03281aec478631067c0442cd74553d1b5bfc14986ee181a3ded33"
+      }
+    ],
+    "Thailand": [
+      {
+        "file": "Thailand_part_1.gzip.parquet",
+        "bytes": 10013946,
+        "sha256": "31ddf9d5fa7ced565bb7f26a4a94cfe9ba64d8a800090b9248d84a9e56b14652"
+      },
+      {
+        "file": "Thailand_part_2.gzip.parquet",
+        "bytes": 10114486,
+        "sha256": "51318b0ea2e55d96fc40e23016407bde4707f784a12e238e5dd3992fe71d4617"
+      },
+      {
+        "file": "Thailand_part_3.gzip.parquet",
+        "bytes": 7714102,
+        "sha256": "cd403780286516acf2dc5f3cd7b33bdb3948936138e8ad18e0553d0863a60542"
+      }
+    ],
+    "Armenia": [
+      {
+        "file": "Armenia_part_1.gzip.parquet",
+        "bytes": 7333675,
+        "sha256": "36e381acc37d875188ec600e2f1fe115387660e7097955d0279f84f0623cba42"
+      },
+      {
+        "file": "Armenia_part_2.gzip.parquet",
+        "bytes": 8307826,
+        "sha256": "30a3de79b780970d0f2d06fb927696467498b2f4fad4ac61c5cce9ce5532dbd5"
+      },
+      {
+        "file": "Armenia_part_3.gzip.parquet",
+        "bytes": 8325065,
+        "sha256": "af566cdf215a19bbf6881fc7c1cd8df735a96778589e99076b1a2e50571cecb8"
+      }
+    ],
+    "Bangladesh": [
+      {
+        "file": "Bangladesh_part_1.gzip.parquet",
+        "bytes": 7983546,
+        "sha256": "a83d18311c3e87e42eee3e3cc82fd71e4a302cb926ccc92a7bc4931be9e52ea8"
+      },
+      {
+        "file": "Bangladesh_part_2.gzip.parquet",
+        "bytes": 1972713,
+        "sha256": "2b8aca65090f574a13bdd52336c2051bb73489e38d7e1566421d335583f3d730"
+      }
+    ]
+  }
+}
