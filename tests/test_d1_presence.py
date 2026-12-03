@@ -91,6 +91,35 @@ def test_ties_mean20_independent_of_row_order_and_auc_constant():
     assert (first["f1_mean20"] < 1.0).all() and (first["f1_min"] < first["f1_max"]).all()
 
 
+def random_tiebreak_f1(n_io, n_ctrl, n_draws, seed):
+    """F1* oracle (k tốt nhất, như oracle_top_k) khi thứ tự tài khoản là một hoán vị ngẫu nhiên đều; trả mảng n_draws giá trị."""
+    rng = np.random.default_rng(seed)
+    y = np.array([1] * n_io + [0] * n_ctrl)
+    k = np.arange(1, n_io + n_ctrl + 1)
+    return np.array([(2 * np.cumsum(rng.permutation(y)) / (k + n_io)).max() for _ in range(n_draws)])
+
+
+def test_ties_ids_perfectly_correlated_with_labels():
+    """Mọi điểm hòa, mọi ID của IO < ID của control (10 IO, 40 control): ID mang trọn nhãn.
+
+    Chấm không bí danh (oracle_top_k trên ID gốc) xếp IO lên đầu nên F1* = 1, tức phá hòa theo ID rò nhãn.
+    Với bí danh, f1_mean20 là trung bình F1* của 20 hoán vị, nên phải gần kỳ vọng m của phá hòa ngẫu nhiên đều.
+    m và độ lệch chuẩn s của F1* ước bằng Monte Carlo 2.000 hoán vị (seed cố định 20261203).
+    Ngưỡng |f1_mean20 − m| ≤ 4·s/√20: trung bình 20 hoán vị có sai số chuẩn s/√20, 4 lần sai số chuẩn chừa chỗ cho việc
+    20 hoán vị hữu hạn chỉ xấp xỉ kỳ vọng (nên f1_mean20 không bất biến tuyệt đối khi đổi ID) và cho sai số Monte Carlo của m (s/√2000).
+    Thêm f1_mean20 ≤ 0,9 để chắc chắn phá hòa không còn rò nhãn: với 10 IO, 40 control, m ≈ 0,39 (sàn F1 = 1/3).
+    """
+    n_io, n_ctrl = 10, 40
+    scores, labels = tied_case(n_io, n_ctrl)
+    assert all(row["F1_star"] == 1.0 for row in oracle_top_k(scores["days_history"], labels))
+    found = permutation_scores(scores, labels, SEEDS)
+    draws = random_tiebreak_f1(n_io, n_ctrl, 2000, 20261203)
+    m, s = draws.mean(), draws.std(ddof=1)
+    assert found["n_permutations"].eq(20).all()
+    assert (found["f1_mean20"] <= 0.9).all()
+    assert ((found["f1_mean20"] - m).abs() <= 4 * s / np.sqrt(20)).all(), (found["f1_mean20"].tolist(), m, s)
+
+
 def test_permutation_scores_match_rows_from_scores():
     stream = two_episode_stream()
     tau = START + pd.Timedelta(days=22)
