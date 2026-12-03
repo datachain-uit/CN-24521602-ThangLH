@@ -188,6 +188,51 @@ Phân hoạch (có accountid) ghi vào `data/partitions/d2/` (`partitions_dir` c
 
 Cấu hình: `configs/d2.json`. Ra `reports/D2/`: `d2_per_episode.csv`, `d2_r2.csv`, `d2_criteria.json`, `run.json` (không có accountid).
 
+### 5.10. D1 – Điểm số ngày hiện diện trong P5 (Review 05 §6.2)
+
+P5 với 5 điểm × 2 chiều (thêm `days_episode`, `days_history`) ở GOC và VC, 20 hoán vị bí danh, TRIV_LOCO-v4 và so sánh B1-chuẩn ở q = 25%. Không chạy lại B1: B1 đọc từ CSV đã commit theo `b1_sources`. Script từ chối chạy khi `code_dirty`, HEAD chưa có tag hoặc đã có `run.json` ở thư mục ra.
+
+```powershell
+.\.venv-kltn\Scripts\python.exe -m scripts.run_d1 --preflight     # 3 điểm cũ + kiểm tra tái lập, không ghi tệp
+.\.venv-kltn\Scripts\python.exe -m scripts.run_d1
+```
+
+Cấu hình: `configs/d1.json`. Ra `reports/D1/`: `d1_p5_presence.csv`, `d1_p5_summary.csv`, `d1_loco_v4_choice.csv`, `d1_compare_q25.csv`, `d1_auc_q25.csv`, `run.json`. `--config-dir configs/t9c` dùng bộ config T9c (Mục 5.11).
+
+### 5.11. T9c – Russia_5 (15 phần) qua pipeline T9 (Review-2026-11-28 §6.1, §6.4, §6.6)
+
+Mọi kết quả 8 chiến dịch nằm ở `reports/T9c/`, config ở `configs/t9c/` (chép từ config cũ, chỉ đổi thư mục ra và thêm Russia_5). Không sửa `configs/{p6,vc,t7,d1}.json` hay `reports/T9_EDA_Seckin/`, `reports/VC/`, `reports/P6/`, `reports/D1/`. Không tham số nào thì mọi script và notebook chạy như cũ. Chạy thật từ tag `t9c-*` với cây sạch; `run_t9c` từ chối nếu không có tag, trừ khi dùng `--output-root` ngoài `reports/` để chạy thử.
+
+```powershell
+$env:PYTHONHASHSEED = '0'; $env:TQDM_DISABLE = '1'
+# Bước 0: đủ phần 1…15, manifest sha256, đối chiếu part_1 với pilot T11b
+.\.venv-kltn\Scripts\python.exe -m scripts.run_t9c manifest
+# Bước 3: T9 (P1–P5, ô P6 tắt bằng run_p6 = false) cho 8 chiến dịch; bản notebook đã chạy ghi ra thư mục tạm, không commit
+$env:KLTN_CONFIG_DIR = 'configs/t9c'
+.\.venv-kltn\Scripts\jupyter-nbconvert.exe --to notebook --execute notebooks/T9_EDA_Seckin.ipynb --output-dir $env:TEMP --ExecutePreprocessor.timeout=-1
+Remove-Item Env:KLTN_CONFIG_DIR
+.\.venv-kltn\Scripts\python.exe -m scripts.run_t9c t9-check
+# Bước 4: K_c, K của Russia_5 do script ghi vào configs/t9c (không ghi tay); commit, tag t9c-k, rồi kiểm từ tag (phải pass, kết quả vào run.json)
+.\.venv-kltn\Scripts\python.exe -m scripts.run_t9c k --write
+.\.venv-kltn\Scripts\python.exe -m scripts.run_t9c k --verify
+# Bước 5: P5/TRIV GOC + VC (không B1), LOCO, D1
+.\.venv-kltn\Scripts\python.exe -m scripts.run_p6_vc --config-dir configs/t9c --no-b1 --campaigns Catalonia Ghana_Nigeria Iran_5 Spain Thailand Armenia Bangladesh Russia_5
+.\.venv-kltn\Scripts\python.exe -m scripts.analyze_p6_vc --config-dir configs/t9c --p5-only
+.\.venv-kltn\Scripts\python.exe -m scripts.run_d1 --config-dir configs/t9c
+.\.venv-kltn\Scripts\python.exe -m scripts.run_t9c vc-check
+.\.venv-kltn\Scripts\python.exe -m scripts.run_t9c loco
+.\.venv-kltn\Scripts\python.exe -m scripts.run_t9c summary
+# Bước 6 (chỉ khi Russia_5 vào tập chính): ước tính giờ CPU của B1/P6
+.\.venv-kltn\Scripts\python.exe -m scripts.run_t9c estimate
+```
+
+- Notebook T9 đọc `KLTN_CONFIG_DIR`. Khi biến này có giá trị, `t9_output_dir` phải nằm dưới `reports/T9c/`, vì ô đầu xóa CSV, PNG và `run.json` cũ. `configs/t9c/t9.json` có `campaigns`, `run_p6: false` và `expected_parts` (Russia_5 phải đủ phần 1…15, kiểm cả trong `load_campaign`).
+- `run_p6_vc --no-b1` chỉ dùng kèm `--config-dir`: không job P6, không B1 ở VC, chỉ P5 và TRIV; `run.json` ghi `no_b1 = true`.
+- `run_d1 --config-dir configs/t9c`: mốc và P5 đọc từ `reports/T9c/`; B1 và `vc_compare_q25.csv` đọc từ `reports/VC`, `reports/P6` theo `b1_inputs` của `configs/t9c/d1.json`.
+- `p4b_p5_summary.csv` 8 chiến dịch có CI bootstrap của Spain và Thailand khác bản 7 chiến dịch, vì `aggregate_episodes` dùng một RNG chung theo thứ tự chữ cái. `t9-check` tính lại trên đúng 7 chiến dịch cũ và so từng byte. Số chính thức của 7 chiến dịch cũ lấy từ `reports/T9_EDA_Seckin/`.
+
+Ra `reports/T9c/`: `manifest_russia5.json`, `T9/`, `VC/`, `D1/`, `presence_table.csv`, `russia5_criteria.csv`, `loco_7_vs_8.csv`, `compare_7_vs_8_q25.csv`, `russia5_summary.json`, `runtime_estimate.csv` (nếu có Bước 6), `run.json` (git, tag, `code_dirty`, sha256 config theo từng bước, `deviations`). Chỉ số tổng hợp (CC BY-NC-ND), không accountid; `tests/test_t9c.py` kiểm điều này.
+
 ## 6. Cấu trúc mã nguồn
 
 ```text
@@ -198,7 +243,7 @@ src/
 ├── simulation/  synthetic.py (DS2), synthetic_v2.py (DS2-v2)
 ├── graph/       time_aware.py (Eq. 2)
 ├── community/   modularity.py, leiden.py
-└── eval/        metrics.py, reproduce_table2.py, t7_checkpoints.py, seckin_protocol.py, protocol_v3.py, p6_variants.py, presence.py, d2_presence_tiers.py
+└── eval/        metrics.py, reproduce_table2.py, t7_checkpoints.py, seckin_protocol.py, protocol_v3.py, p6_variants.py, presence.py, d2_presence_tiers.py, t9c.py
 tests/       pytest
 reports/     kết quả đã chạy
 ```

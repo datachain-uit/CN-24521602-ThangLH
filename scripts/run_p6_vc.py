@@ -29,6 +29,7 @@ from scripts.run_t7 import campaign_files, package_versions  # noqa: E402
 from src.eval.p6_variants import COLUMNS, QUAL_COLUMNS, append_rows, ceil_k, io_marks, mark_key, method_rows, method_units, p6_rows, p6_units, qual_key, qualitative_rows, read_shard, unit_key, vc_marks, vc_stream  # noqa: E402
 from src.eval.seckin_protocol import INPUT_COLUMNS, EpisodeRules, daily_coverage, harmonize_time, make_checkpoints, make_episodes  # noqa: E402
 from src.eval.t7_checkpoints import format_tau, load_config  # noqa: E402
+from src.eval.t9c import check_parts, expected_parts, file_sha256  # noqa: E402
 
 CONFIGS = {"p6": "configs/p6.json", "vc": "configs/vc.json"}
 CODE_DIRS = ["src", "scripts", "configs", "tests"]
@@ -52,10 +53,19 @@ def now():
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
 
-def load_all():
-    """paths.json, t7.json (qua load_config), p6.json, vc.json."""
-    paths = json.loads((ROOT / "configs" / "paths.json").read_text(encoding="utf-8"))
-    cfgs = {name: json.loads((ROOT / path).read_text(encoding="utf-8")) for name, path in CONFIGS.items()}
+def config_files(config_dir=None):
+    """Tệp config: mặc định configs/paths.json + CONFIGS; config_dir (vd. configs/t9c) → <config_dir>/paths.json, p6.json, vc.json. t7 luôn là configs/t7.json."""
+    if not config_dir:
+        return {"paths": ROOT / "configs" / "paths.json", **{name: ROOT / path for name, path in CONFIGS.items()}, "t7": ROOT / "configs" / "t7.json"}
+    base = ROOT / config_dir
+    return {"paths": base / "paths.json", "p6": base / "p6.json", "vc": base / "vc.json", "t7": ROOT / "configs" / "t7.json"}
+
+
+def load_all(config_dir=None):
+    """paths.json, t7.json (qua load_config), p6.json, vc.json; config_dir chọn bộ config khác (mặc định như cũ)."""
+    files = config_files(config_dir)
+    paths = json.loads(files["paths"].read_text(encoding="utf-8"))
+    cfgs = {name: json.loads(files[name].read_text(encoding="utf-8")) for name in ("p6", "vc")}
     return paths, load_config(), cfgs["p6"], cfgs["vc"]
 
 
@@ -238,18 +248,27 @@ def guard(run_path, state, digest, args):
         problems.append("config_hash khác run.json")
     if run.get("code_dirty") and not args.allow_dirty:
         problems.append("run.json ghi code_dirty = True")
+    if bool(run.get("no_b1", False)) != bool(getattr(args, "no_b1", False)):
+        problems.append(f"no_b1 = {getattr(args, 'no_b1', False)} khác run.json ({run.get('no_b1', False)})")
     if problems:
         raise SystemExit(f"TỪ CHỐI chạy tiếp ({run_path}): " + "; ".join(problems) + ".")
 
 
 def base_run(task, state, digest, cfgs, args):
-    return dict(task=task, review="Review-2026-11-21 §6.3–6.5; Review-2026-11-22", created_utc=now(), **state, config_hash=digest, configs=cfgs, packages=package_versions(), python=sys.version.split()[0], platform=platform.platform(), cpu_count=os.cpu_count(), notes=NOTES, sessions=[], campaigns={})
+    extra = {}
+    if getattr(args, "config_dir", None):
+        extra = dict(config_dir=args.config_dir, no_b1=bool(args.no_b1), config_sha256={str(path.relative_to(ROOT)).replace("\\", "/"): file_sha256(path) for path in config_files(args.config_dir).values()})
+    return dict(task=task, review="Review-2026-11-21 §6.3–6.5; Review-2026-11-22", created_utc=now(), **state, config_hash=digest, configs=cfgs, packages=package_versions(), python=sys.version.split()[0], platform=platform.platform(), cpu_count=os.cpu_count(), notes=NOTES, sessions=[], campaigns={}, **extra)
 
 
 def load_campaign(campaign, paths, t7):
     """P1–P4 bằng hàm T9 (như load_ds1 của T7) và đối chiếu mốc với p4_checkpoints.csv của T9; trả stream, daily, episodes, checkpoints."""
     rules = EpisodeRules()
-    frame = harmonize_time(pd.concat([pd.read_parquet(path, columns=INPUT_COLUMNS) for path in campaign_files(ROOT / paths["seckin_dir"], campaign)], ignore_index=True))
+    files = campaign_files(ROOT / paths["seckin_dir"], campaign)
+    parts = expected_parts(ROOT, paths)
+    if campaign in parts:
+        check_parts(files, campaign, parts[campaign])
+    frame = harmonize_time(pd.concat([pd.read_parquet(path, columns=INPUT_COLUMNS) for path in files], ignore_index=True))
     daily = daily_coverage(frame, rules)
     stream, episodes = make_episodes(frame, daily, rules, t7["control_min"])
     del frame
@@ -284,7 +303,8 @@ def plan_jobs(campaign, data, t7, p6, vc, args):
     seeds_p6 = args.seeds or p6["seeds"]
     seeds_vc = args.seeds or vc["seeds"]
     jobs = []
-    if campaign in p6["campaigns"]:
+    no_b1 = bool(getattr(args, "no_b1", False))  # --no-b1: không job P6, không B1 ở VC; chỉ TRIV và P5
+    if campaign in p6["campaigns"] and not no_b1:
         variants = [*p6["variants"], *(["reset_state"] if campaign in p6["reset_state_campaigns"] else [])]
         cap_k = int(p6["cap_k_p6"][campaign])
         qual = p6["qualitative"]
@@ -297,7 +317,7 @@ def plan_jobs(campaign, data, t7, p6, vc, args):
         capped = vc_stream(stream, daily, episodes, vc["k_c"][campaign], rules, t7["control_min"])
         vcm = vc_marks(capped, episodes, rules, vc["q_values"], goc, vc["day_values"])
         has_methods = campaign in vc["method_campaigns"]
-        for protocol, variant, source, marks, b1 in (("GOC", "main", stream, goc, []), ("VC", "vc", capped, vcm, vc["b1_methods"] if has_methods else [])):
+        for protocol, variant, source, marks, b1 in (("GOC", "main", stream, goc, []), ("VC", "vc", capped, vcm, vc["b1_methods"] if has_methods and not no_b1 else [])):
             for mark in ordered(select(marks, args), vc["comparison"]["q_main"]).to_dict("records"):
                 b1_mark = b1 if mark["checkpoint_type"] == "io_pct" else []
                 keys = [mark_key(protocol, campaign, variant, method, mark, seed, args.config_hash) for method, seed in method_units(mark, b1_mark, seeds_vc, has_methods, True)]
@@ -369,7 +389,11 @@ def parse_args(argv):
     parser.add_argument("--episodes", nargs="+", type=int, default=None, help="Chạy thử: chỉ các đợt này.")
     parser.add_argument("--q", nargs="+", type=float, default=None, help="Chạy thử: chỉ các mốc q này.")
     parser.add_argument("--seeds", nargs="+", type=int, default=None, help="Chạy thử: seed thay cho config.")
+    parser.add_argument("--config-dir", default=None, help="Bộ config khác (vd. configs/t9c): paths.json, p6.json, vc.json trong thư mục này; mặc định configs/.")
+    parser.add_argument("--no-b1", action="store_true", help="Chỉ dùng kèm --config-dir: không chạy B1 (không job P6, không B1 ở VC), chỉ P5 và TRIV.")
     args = parser.parse_args(argv)
+    if args.no_b1 and not args.config_dir:
+        raise SystemExit("--no-b1 chỉ dùng kèm --config-dir.")
     if (args.allow_dirty or args.episodes or args.q or args.seeds) and not args.output_root:
         raise SystemExit("--allow-dirty/--episodes/--q/--seeds chỉ dùng với --output-root (chạy thử ngoài reports/).")
     return args
@@ -379,7 +403,7 @@ def main(argv=None):
     for console in (sys.stdout, sys.stderr):
         console.reconfigure(encoding="utf-8")
     args = parse_args(argv)
-    paths, t7, p6, vc = load_all()
+    paths, t7, p6, vc = load_all(args.config_dir)
     p2_path = ROOT / paths["t9_output_dir"] / P2_FILE
     check_k(p6, vc, p2_path, t7["control_min"])
     args.config_hash = config_hash(t7, p6, vc, p2_path)
@@ -399,8 +423,11 @@ def main(argv=None):
         if existing:
             raise SystemExit(f"TỪ CHỐI: đã có shard {existing}; dùng --resume để chạy tiếp.")
     state = git_state()
+    if args.config_dir and not args.output_root and not args.check and not state["tags"]:
+        raise SystemExit("TỪ CHỐI: chạy với --config-dir vào reports/ cần HEAD có tag (vd. t9c-k).")
+    active = {task: directory for task, directory in dirs.items() if not (args.no_b1 and task == "P6")}  # --no-b1: không ghi run.json/run.log vào thư mục P6
     session = dict(session_id=uuid.uuid4().hex[:8], pid=os.getpid(), campaigns=args.campaigns, started_utc=now(), ended_utc=None, status="running", units_written=0, n_processes=args.n_processes, threads={name: os.environ.get(name) for name in THREAD_VARS}, args={k: v for k, v in vars(args).items() if k != "config_hash"}, peak_memory_mb=None)
-    for task, directory in dirs.items():
+    for task, directory in active.items():
         if args.check:
             guard(directory / "run.json", state, args.config_hash, args)
             continue
@@ -437,7 +464,7 @@ def main(argv=None):
         raise
     finally:
         if not args.check:
-            for directory in dirs.values():
+            for directory in active.values():
                 def close(payload):
                     for item in payload["sessions"]:
                         if item["session_id"] == session["session_id"]:

@@ -208,16 +208,44 @@ def io_only(results):
     return results.loc[results["checkpoint_type"].eq("io_pct")]
 
 
-def main(argv=None):
-    for console in (sys.stdout, sys.stderr):
-        console.reconfigure(encoding="utf-8")
+def parse_args(argv):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output-root", default=None, help="Chạy thử: thư mục gốc chứa P6/ và VC/ (mặc định output_dir trong config).")
     parser.add_argument("--allow-incomplete", action="store_true", help="Chạy thử: bỏ kiểm tra complete và code_dirty của run.json.")
+    parser.add_argument("--config-dir", default=None, help="Bộ config khác (vd. configs/t9c), như run_p6_vc; mặc định configs/.")
+    parser.add_argument("--p5-only", action="store_true", help="Chỉ dùng kèm --config-dir: chỉ p5_vc_all_campaigns.csv và vc_loco_choice.csv từ thư mục VC (lần chạy --no-b1).")
     args = parser.parse_args(argv)
-    paths, t7, p6, vc = load_all()
+    if args.p5_only and not args.config_dir:
+        raise SystemExit("--p5-only chỉ dùng kèm --config-dir.")
+    return args
+
+
+def output_dirs(args, p6, vc):
+    """Thư mục P6/VC: --output-root hoặc output_dir của config (mặc định reports/P6, reports/VC)."""
+    if args.output_root:
+        return {"P6": Path(args.output_root) / "P6", "VC": Path(args.output_root) / "VC"}
+    return {"P6": ROOT / p6["output_dir"], "VC": ROOT / vc["output_dir"]}
+
+
+def main(argv=None):
+    for console in (sys.stdout, sys.stderr):
+        console.reconfigure(encoding="utf-8")
+    args = parse_args(argv)
+    paths, t7, p6, vc = load_all(args.config_dir)
     digest = config_hash(t7, p6, vc, ROOT / paths["t9_output_dir"] / P2_FILE)
-    dirs = {"P6": Path(args.output_root) / "P6", "VC": Path(args.output_root) / "VC"} if args.output_root else {"P6": ROOT / p6["output_dir"], "VC": ROOT / vc["output_dir"]}
+    dirs = output_dirs(args, p6, vc)
+    if args.p5_only:
+        check_run(dirs["VC"], digest, args.allow_incomplete)
+        results = read_results(dirs["VC"], "results_*.csv")
+        if not results["config_hash"].eq(digest).all() or list(results.columns) != COLUMNS:
+            raise SystemExit("Shard có config_hash khác hoặc sai schema.")
+        t12_cfg = json.loads((ROOT / paths["t12_config"]).read_text(encoding="utf-8"))
+        t12_loco = pd.read_csv(ROOT / paths["t12_output_dir"] / t12_cfg["tiebreak"]["main_outputs"]["loco_choice"])
+        for path, frame in {dirs["VC"] / "p5_vc_all_campaigns.csv": p5_table(results, vc), dirs["VC"] / "vc_loco_choice.csv": loco_table(results, vc, t12_loco)}.items():
+            frame.to_csv(path, index=False)
+            print(f"=== {path.name} ({len(frame)} dòng) ===")
+        print(f"commit {git_state()['commit']} config_hash {digest[:12]} (--p5-only)")
+        return
     for directory in dirs.values():
         check_run(directory, digest, args.allow_incomplete)
     results = pd.concat([read_results(dirs["P6"], "results_*.csv"), read_results(dirs["VC"], "results_*.csv")], ignore_index=True)

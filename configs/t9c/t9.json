@@ -1,0 +1,12 @@
+{
+    "experiment": "T9",
+    "note": "seeds: Leiden và xáo trộn S1 ở P6, mỗi seed một lần chạy cho từng mốc và biến thể. bootstrap_seed: CI bootstrap theo đợt ở P4b. β trong adapter T7 chọn với community_seeds[0] của configs/t7.json.",
+    "seeds": [42, 43, 44, 45, 46],
+    "bootstrap_seed": 42,
+    "review": "Review-2026-11-28 §6.1 (Russia_5), §6.4, §6.6",
+    "campaigns": ["Catalonia", "Ghana_Nigeria", "Iran_5", "Spain", "Thailand", "Armenia", "Bangladesh", "Russia_5"],
+    "run_p6": false,
+    "run_p6_note": "T9c: tắt ô P6 của notebook (không chạy B1 trước khi chốt K_c, K).",
+    "expected_parts": {"Russia_5": 15},
+    "expected_parts_note": "Russia_5 phải đủ phần 1…15 liên tục (check_parts của src/eval/t9c.py), kiểm trước T9 và trước mọi load_campaign."
+}

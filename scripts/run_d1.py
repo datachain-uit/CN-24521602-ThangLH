@@ -47,11 +47,18 @@ def sha256(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
-def load_cfgs():
+def config_files(config_dir=None):
+    """paths.json, vc.json, p6.json của configs/ (mặc định) hoặc config_dir (vd. configs/t9c); d1.json theo d1_config của paths.json đó."""
+    base = ROOT / (config_dir or "configs")
+    return {"paths": base / "paths.json", "vc": base / "vc.json", "p6": base / "p6.json"}
+
+
+def load_cfgs(config_dir=None):
     """paths.json, d1.json (qua d1_config), vc.json, p6.json, t7.json (load_config), t12.json."""
-    paths = json.loads((ROOT / "configs" / "paths.json").read_text(encoding="utf-8"))
+    files = config_files(config_dir)
+    paths = json.loads(files["paths"].read_text(encoding="utf-8"))
     read = lambda path: json.loads((ROOT / path).read_text(encoding="utf-8"))
-    return paths, read(paths["d1_config"]), read("configs/vc.json"), read("configs/p6.json"), load_config(), read(paths["t12_config"])
+    return paths, read(paths["d1_config"]), json.loads(files["vc"].read_text(encoding="utf-8")), json.loads(files["p6"].read_text(encoding="utf-8")), load_config(), read(paths["t12_config"])
 
 
 def input_dirs(paths, vc, p6):
@@ -73,6 +80,16 @@ def input_files(d1, dirs, campaigns):
         else:
             files[name] = directory / file
     return files
+
+
+def b1_input_files(d1, dirs, campaigns, files):
+    """Tệp cho B1 (b1_tables) và rule2: như files, trừ khi d1 có b1_inputs (T9c) thì các đầu vào trong b1_inputs.files đọc từ b1_inputs.dirs (kết quả B1 đã commit)."""
+    spec = d1.get("b1_inputs")
+    if not spec:
+        return files
+    found = input_files(d1, {**dirs, **{name: ROOT / path for name, path in spec["dirs"].items()}}, campaigns)
+    names = set(spec["files"])
+    return {**{key: path for key, path in files.items() if key.split(":")[0] not in names}, **{key: path for key, path in found.items() if key.split(":")[0] in names}}
 
 
 def check_k(d1, vc, p2_path, control_min):
@@ -348,6 +365,7 @@ def parse_args(argv):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--campaigns", nargs="+", default=None, help="Mặc định campaigns của configs/d1.json. Chỉ dùng cho --preflight.")
     parser.add_argument("--preflight", action="store_true", help="Chỉ 3 điểm cũ + kiểm tra tái lập; không ghi tệp.")
+    parser.add_argument("--config-dir", default=None, help="Bộ config khác (vd. configs/t9c): paths.json, vc.json, p6.json trong thư mục này, d1.json theo d1_config; mặc định configs/.")
     args = parser.parse_args(argv)
     if args.campaigns and not args.preflight:
         raise SystemExit("--campaigns chỉ dùng với --preflight; lần chạy chính dùng campaigns của configs/d1.json.")
@@ -359,12 +377,13 @@ def main(argv=None):
         console.reconfigure(encoding="utf-8")
     args = parse_args(argv)
     clock, started = perf_counter(), now()
-    paths, d1, vc, p6, t7, t12 = load_cfgs()
+    paths, d1, vc, p6, t7, t12 = load_cfgs(args.config_dir)
     if d1["tiebreak"]["permutation_seeds"] != t12["tiebreak"]["permutation_seeds"]:
         raise SystemExit("permutation_seeds của configs/d1.json khác configs/t12.json.")
     campaigns = args.campaigns or d1["campaigns"]
     dirs = input_dirs(paths, vc, p6)
     files = input_files(d1, dirs, campaigns)
+    b1_files = b1_input_files(d1, dirs, campaigns, files)
     check_k(d1, vc, files["p2_account_day_activity"], t7["control_min"])
     state = git_state()
     out_dir = ROOT / paths["d1_output_dir"]
@@ -411,7 +430,7 @@ def main(argv=None):
         print(f"PREFLIGHT xong (không ghi tệp), {perf_counter() - clock:.0f}s.")
         return
     loco, picks = loco_tables(p5, d1, files)
-    tables, cross = b1_tables(d1, files, "Lệch chỉ báo cáo, không dừng: T12 trung bình 5 seed (42–46), P6 main 3 seed (42–44).")
+    tables, cross = b1_tables(d1, b1_files, "Lệch chỉ báo cáo, không dừng: T12 trung bình 5 seed (42–46), P6 main 3 seed (42–44).")
     compare_rows = compare_table(p5, d1, picks, tables)
     summary = summary_table(p5, stats, q_main)
     outputs = {d1["outputs"]["p5"]: p5, d1["outputs"]["summary"]: summary, d1["outputs"]["loco"]: loco, d1["outputs"]["compare"]: compare_rows, d1["outputs"]["auc_q25"]: auc_q25(summary, q_main)}
@@ -422,7 +441,9 @@ def main(argv=None):
     for name, frame in outputs.items():
         frame.to_csv(out_dir / name, index=False)
     ineligible = {key: value["n_marks"] - value["n_eligible"] for key, value in counts.items()}
-    payload = dict(task="D1", review=d1["review"], started_utc=started, ended_utc=now(), runtime_s=round(perf_counter() - clock, 1), commit=state["commit"], tags=state["tags"], code_dirty=state["code_dirty"], packages=package_versions(), python=sys.version.split()[0], platform=platform.platform(), config=d1, inputs={name: dict(path=str(path.relative_to(ROOT)).replace("\\", "/"), sha256=sha256(path)) for name, path in sorted(files.items())}, checks=checks, t12_vs_p6_main=cross, mark_counts=counts, n_ineligible_marks=ineligible, n_ineligible_marks_total=int(sum(ineligible.values())), loco_v4_differs_from_v3=loco.loc[~loco["same_choice_as_v3"], ["protocol", "campaign"]].to_dict("records"), r1_rule2_vc_catalonia=rule2_old_vc(files, compare_rows), notes=dict(weights=d1["comparison"]["weights_note"], vc_presence=d1["presence_definition"]["vc"], best_v4=d1["tiebreak"]["best_v4"], ineligible=d1["scoring_ineligible"], b1=d1["b1_sources"]), outputs=sorted(outputs))
+    payload = dict(task="D1", review=d1["review"], started_utc=started, ended_utc=now(), runtime_s=round(perf_counter() - clock, 1), commit=state["commit"], tags=state["tags"], code_dirty=state["code_dirty"], packages=package_versions(), python=sys.version.split()[0], platform=platform.platform(), config=d1, inputs={name: dict(path=str(path.relative_to(ROOT)).replace("\\", "/"), sha256=sha256(path)) for name, path in sorted(files.items()) if path.is_file()}, checks=checks, t12_vs_p6_main=cross, mark_counts=counts, n_ineligible_marks=ineligible, n_ineligible_marks_total=int(sum(ineligible.values())), loco_v4_differs_from_v3=loco.loc[~loco["same_choice_as_v3"], ["protocol", "campaign"]].to_dict("records"), r1_rule2_vc_catalonia=rule2_old_vc(b1_files, compare_rows), notes=dict(weights=d1["comparison"]["weights_note"], vc_presence=d1["presence_definition"]["vc"], best_v4=d1["tiebreak"]["best_v4"], ineligible=d1["scoring_ineligible"], b1=d1["b1_sources"]), outputs=sorted(outputs))
+    if args.config_dir:
+        payload.update(config_dir=args.config_dir, config_sha256={str(path.relative_to(ROOT)).replace("\\", "/"): sha256(path) for path in [*config_files(args.config_dir).values(), ROOT / paths["d1_config"], ROOT / "configs" / "t7.json"]}, b1_inputs={name: dict(path=str(path.relative_to(ROOT)).replace("\\", "/"), sha256=sha256(path)) for name, path in sorted(b1_files.items()) if files.get(name) != path and path.is_file()})
     (out_dir / d1["outputs"]["run"]).write_text(json.dumps(payload, ensure_ascii=False, indent=2, default=str) + "\n", encoding="utf-8")
     pd.set_option("display.width", 250)
     print("\n=== d1_auc_q25 ===", outputs[d1["outputs"]["auc_q25"]].round(3).to_string(index=False), sep="\n")
