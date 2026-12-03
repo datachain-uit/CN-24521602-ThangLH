@@ -410,3 +410,29 @@ def test_k_russia5_trong_config_t9c():
     assert t9c.verify_k(vc, d1, p6, values, sets, read("configs/vc.json"), read("configs/p6.json")) == []
     run_p6_vc.check_k(p6, vc, p2_path, 1)
     run_d1.check_k(d1, vc, p2_path, 1)
+
+
+# --- russia5_summary.json: đủ 5 điểm × 2 chiều, cờ số đợt eligible ---
+def test_auc_q25_table_du_10_to_hop():
+    d1 = json.loads((ROOT / T9C / "d1.json").read_text(encoding="utf-8"))
+    rows = [dict(protocol=p, campaign="X", checkpoint_type=t, q=q, method=m, direction=d, auc_mean=0.5, n_episodes=6) for p in ("GOC", "VC") for m in d1["scores"] for d in d1["directions"] for t, q in (("io_pct", 0.25), ("io_pct", 0.5), ("day", np.nan))]
+    rows += [dict(protocol="GOC", campaign="X", checkpoint_type="io_pct", q=0.25, method="TRIV_best_v4", direction="max10", auc_mean=np.nan, n_episodes=6), dict(protocol="GOC", campaign="Y", checkpoint_type="io_pct", q=0.25, method="first_seen", direction="high", auc_mean=0.9, n_episodes=1)]
+    table = t9c.auc_q25_table(pd.DataFrame(rows), "X", d1["scores"], d1["directions"], 0.25)
+    assert set(table) == {"GOC", "VC"} and all(len(v) == 10 for v in table.values())
+    assert set(table["GOC"]) == {f"TRIV_{m}_{d}" for m in d1["scores"] for d in d1["directions"]} and table["VC"]["TRIV_first_seen_high"] == dict(auc_mean=0.5, n_episodes=6)
+    with pytest.raises(AssertionError, match="tổ hợp AUC"):
+        t9c.auc_q25_table(pd.DataFrame(rows[1:]), "X", d1["scores"], d1["directions"], 0.25)
+
+
+def test_eligible_flags():
+    assert t9c.eligible_flags({"GOC": 6, "VC": 4}, 5) == {"GOC": True, "VC": False}
+    assert t9c.eligible_flags({"GOC": 5}, 5) == {"GOC": True}
+
+
+def test_russia5_summary_du_auc_va_co():
+    path = T9C_DIR / "russia5_summary.json"
+    body = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
+    if "n_eligible_q25_ge5" not in body:
+        pytest.skip("russia5_summary.json chưa chạy lại từ tag t9c-v2.")
+    assert set(body["auc_q25"]) == {"GOC", "VC"} and all(len(v) == 10 for v in body["auc_q25"].values())
+    assert body["n_eligible_q25_ge5"] == {p: n >= 5 for p, n in body["n_eligible_marks_q25"].items()}

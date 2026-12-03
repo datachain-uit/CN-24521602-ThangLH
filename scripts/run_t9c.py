@@ -35,7 +35,7 @@ from src.eval.seckin_protocol import INPUT_COLUMNS, harmonize_time  # noqa: E402
 from src.eval.t9c import CODE_SCOPE  # noqa: E402
 from src.eval.t9c import (  # noqa: E402
     DEFAULT_CAMPAIGNS, check_loco_reference, check_parts, check_presence, compare_old_rows, config_with_k, dump_config, file_sha256, forbidden_columns, k_values, loco_7_vs_8,
-    manifest, p4b_check, paired_compare, predict_hours, preexisting_entries, presence_rows, runtime_fit, t9_settings, verify_k,
+    manifest, p4b_check, auc_q25_table, eligible_flags, paired_compare, predict_hours, preexisting_entries, presence_rows, runtime_fit, t9_settings, verify_k,
 )
 
 STEPS = ("manifest", "t9-check", "k", "vc-check", "loco", "summary", "estimate")
@@ -54,6 +54,7 @@ def parse_args(argv):
     parser.add_argument("--write", action="store_true", help="Bước k: ghi K_c, K của chiến dịch mới vào configs/t9c (vc, d1, p6 nếu tập chính); không ghi tay.")
     parser.add_argument("--verify", action="store_true", help="Bước k: đối chiếu K_c, K của mọi chiến dịch (cũ và mới) trong configs/t9c với p2 và config cũ, chạy check_k của run_p6_vc và run_d1.")
     parser.add_argument("--deviation", action="append", default=[], help="Ghi một sai lệch so với prompt vào deviations của run.json.")
+    parser.add_argument("--note", action="append", default=[], help="Ghi một ghi chú vào notes của run.json.")
     args = parser.parse_args(argv)
     if (args.write or args.verify) and args.step != "k":
         raise SystemExit("--write/--verify chỉ dùng với bước k.")
@@ -124,6 +125,9 @@ class Context:
         for item in [*deviations, *self.args.deviation]:
             if item not in payload["deviations"]:
                 payload["deviations"].append(item)
+        for item in self.args.note:
+            if item not in payload.setdefault("notes", []):
+                payload["notes"].append(item)
         path.write_text(json.dumps(payload, ensure_ascii=False, indent=2, default=str) + "\n", encoding="utf-8")
 
 
@@ -311,7 +315,7 @@ def step_summary(ctx):
     selection = pd.read_csv(ctx.t9_dir / "p3_campaign_selection.csv")
     presence = pd.read_csv(ctx.out / "presence_table.csv")
     loco = pd.read_csv(ctx.out / "loco_7_vs_8.csv")
-    auc = pd.read_csv(ctx.d1_dir / "d1_auc_q25.csv")
+    auc = pd.read_csv(ctx.d1_dir / "d1_p5_summary.csv")
     results = read_results(ctx.vc_dir, "results_*.csv")
     q_main = ctx.vc["comparison"]["q_main"]
     body = {}
@@ -320,14 +324,13 @@ def step_summary(ctx):
         p5 = results.loc[results["campaign"].eq(campaign) & results["method"].str.startswith("P5_") & results["checkpoint_type"].eq("io_pct") & np.isclose(results["q"].astype(float), q_main)]
         eligible = {protocol: int(p5.loc[p5["protocol"].eq(protocol) & p5["eligible"].eq(True), "episode"].nunique()) for protocol in ("GOC", "VC")}
         pres = presence.loc[presence["campaign"].eq(campaign) & presence["scope"].eq("all_observed")].iloc[0]
-        part = auc.loc[auc["campaign"].eq(campaign)]
         body[campaign] = dict(
             n_episodes=int(sel["n_episodes"]), n_qualified=int(sel["n_qualified"]), io_share_qualified=float(sel["io_share_qualified"]), set=sel["set"],
-            n_eligible_marks_q25=eligible, k_c=ctx.vc["k_c"].get(campaign), cap_k=ctx.p6["cap_k_p6"].get(campaign),
+            n_eligible_marks_q25=eligible, n_eligible_q25_ge5=eligible_flags(eligible, ctx.d1["comparison"]["min_episodes"]), k_c=ctx.vc["k_c"].get(campaign), cap_k=ctx.p6["cap_k_p6"].get(campaign),
             days_per_account_io=float(pres["days_per_account_io"]), days_per_account_ctrl=float(pres["days_per_account_ctrl"]),
-            auc_q25={protocol: {row["triv_method"]: dict(auc_mean=row["auc_mean"], n_episodes=int(row["n_episodes"])) for row in part.loc[part["protocol"].eq(protocol)].to_dict("records")} for protocol in ("GOC", "VC")},
+            auc_q25=auc_q25_table(auc, campaign, ctx.d1["scores"], ctx.d1["directions"], q_main),
             loco={f"{row['protocol']}_{row['version']}_{'d1' if row['source'].startswith('d1') else 'vc_loco_choice'}": f"{row['score_8']}_{row['direction_8']}" for row in loco.loc[loco["campaign"].eq(campaign)].to_dict("records")},
-            sources=dict(set="T9/p3_campaign_selection.csv", marks="VC/results_<c>.csv (P5, io_pct, q = 0,25, eligible)", k="configs/t9c/vc.json k_c, p6.json cap_k_p6", days="presence_table.csv (all_observed)", auc="D1/d1_auc_q25.csv", loco="loco_7_vs_8.csv (score_8, direction_8)"),
+            sources=dict(set="T9/p3_campaign_selection.csv", marks="VC/results_<c>.csv (P5, io_pct, q = 0,25, eligible)", k="configs/t9c/vc.json k_c, p6.json cap_k_p6", days="presence_table.csv (all_observed)", auc="D1/d1_p5_summary.csv (io_pct, q = 0,25, 5 điểm × 2 chiều)", n_eligible_q25_ge5="n_eligible_marks_q25 ≥ min_episodes (configs/t9c/d1.json comparison)", loco="loco_7_vs_8.csv (score_8, direction_8)"),
         )
     name = "russia5_summary.json"
     (ctx.out / name).write_text(json.dumps(body if len(body) > 1 else next(iter(body.values())), ensure_ascii=False, indent=2, default=str) + "\n", encoding="utf-8")
@@ -343,10 +346,12 @@ def actions_until(stream, taus):
 def mark_actions(ctx, campaign, k_c):
     """Số hành động D(tau) theo (episode, q) ở mốc io_pct: GOC (q của p6) trên luồng gốc; VC (q của vc) trên luồng đã cap tại tau_vc; kèm eligible."""
     stream, daily, episodes, checkpoints, rules = run_p6_vc.load_campaign(campaign, ctx.paths, ctx.t7)
+    # ASSUMPTION: x của mọi biến thể P6 (main, without_hashtag, shuffle_account_day, cap_account_day) là số hành động D(tau) của luồng gốc, kể cả khi biến thể đổi dữ liệu (bỏ hashtag, cap, xáo trộn); mỗi biến thể có hàm khớp riêng.
     goc = io_marks(checkpoints, ctx.p6["q_values"])
     goc = goc.assign(x=actions_until(stream, goc["tau"]), q=goc["q"].astype(float).round(4))[["episode", "q", "eligible", "x"]]
     capped = vc_stream(stream, daily, episodes, k_c, rules, ctx.control_min)
     vcm = vc_marks(capped, episodes, rules, ctx.vc["q_values"], io_marks(checkpoints, ctx.vc["q_values"], ctx.vc["day_values"]), ctx.vc["day_values"])
+    # ASSUMPTION: x của VC là số hành động D(tau_vc) của luồng đã cap (vc_stream) tại tau_vc, đúng dữ liệu B1 nhận dưới VC.
     vcm = vcm.loc[vcm["checkpoint_type"].eq("io_pct")]
     vcm = vcm.assign(x=actions_until(capped, vcm["tau"]), q=vcm["q"].astype(float).round(4))[["episode", "q", "eligible", "x"]]
     return goc, vcm
@@ -372,6 +377,7 @@ def step_estimate(ctx):
     rows = []
     for campaign in ctx.new:
         goc, vcm = mark_actions(ctx, campaign, int(ctx.vc["k_c"][campaign]))
+        # ASSUMPTION: không tính biến thể reset_state vì chiến dịch mới không có trong reset_state_campaigns của configs/t9c/p6.json (chỉ Catalonia).
         variants = [v for v in ctx.p6["variants"]]
         plan = [("P6", unit, goc, len(ctx.p6["seeds"])) for unit in variants] + [("VC", unit, vcm, len(ctx.vc["seeds"])) for unit in ctx.vc["b1_methods"]]
         for q, role in ((0.25, "dự kiến (q = 25%)"), (1.0, "chỉ tham khảo (q = 100%)")):

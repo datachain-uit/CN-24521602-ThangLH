@@ -110,6 +110,7 @@ def presence_row(frame, campaign, scope):
 
 def presence_rows(frame, campaign, control_min=1):
     """Hai dòng: scope all_observed và covered_c{control_min} (ngày được phủ theo daily_coverage)."""
+    # ASSUMPTION: presence_table tính lại từ dữ liệu gốc (harmonize_time trên các tệp Parquet), không đọc từ CSV của T9; account_days được đối chiếu với p2_account_day_activity.csv (check_presence).
     daily = daily_coverage(frame, EpisodeRules())
     covered = frame.loc[frame["day"].isin(daily.index[daily[f"covered_c{control_min}"]])]
     return [presence_row(frame, campaign, "all_observed"), presence_row(covered, campaign, f"covered_c{control_min}")]
@@ -312,8 +313,26 @@ def runtime_fit(x, runtime):
 
 def predict_hours(fit, x, n_seeds):
     """Tổng giờ CPU dự báo cho các mốc có số hành động x (mỗi mốc n_seeds đơn vị), kèm khoảng theo phần dư P10–P90."""
+    # ASSUMPTION: khoảng P10–P90 nhân cả tổng với một hệ số phần dư chung (exp(phần dư P10/P90)), không cộng phần dư từng đơn vị; khoảng chỉ phản ánh phần dư trong vùng x đã khớp.
     seconds = np.exp(fit["a"] + fit["b"] * np.log(np.asarray(x, dtype=float))).sum() * n_seeds
     return dict(hours=seconds / 3600, hours_p10=seconds * np.exp(fit["resid_p10"]) / 3600, hours_p90=seconds * np.exp(fit["resid_p90"]) / 3600)
+
+
+# --- russia5_summary.json ---
+def auc_q25_table(summary, campaign, scores, directions, q_main):
+    """AUC trung bình và số đợt ở mốc io_pct q_main của `campaign` từ d1_p5_summary.csv: {giao thức: {TRIV_<điểm>_<chiều>: {auc_mean, n_episodes}}}, đủ điểm × chiều."""
+    part = summary.loc[summary["campaign"].eq(campaign) & summary["checkpoint_type"].eq("io_pct") & np.isclose(summary["q"].astype(float), q_main) & summary["method"].isin(scores) & summary["direction"].isin(directions)]
+    out = {}
+    for protocol, rows in part.groupby("protocol", sort=True):
+        out[protocol] = {f"TRIV_{row['method']}_{row['direction']}": dict(auc_mean=float(row["auc_mean"]), n_episodes=int(row["n_episodes"])) for row in rows.sort_values(["method", "direction"]).to_dict("records")}
+        if len(out[protocol]) != len(scores) * len(directions):
+            raise AssertionError(f"{campaign} {protocol}: {len(out[protocol])} tổ hợp AUC, cần {len(scores) * len(directions)}.")
+    return out
+
+
+def eligible_flags(counts, min_episodes):
+    """Cờ số đợt eligible ≥ min_episodes theo giao thức."""
+    return {protocol: bool(n >= min_episodes) for protocol, n in counts.items()}
 
 
 # --- Giấy phép ---
