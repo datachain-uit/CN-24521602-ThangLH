@@ -1,0 +1,470 @@
+{
+  "task": "W1-sim",
+  "review": "Review-2026-12-05",
+  "config": "configs/w1.json (tag w1-v1)",
+  "n_data_seeds": 30,
+  "official": true,
+  "world_mean": 8.0,
+  "i": {
+    "rule": "S4 (DS2-v2, chạy trước). (i) Kịch bản sim0, cửa sổ là ngày 7, mốc τend, p1 = on: W1 loại được hiệu ứng lấy mẫu theo ngày khi hiệu G(seckin_u0) − G(clean) theo data seed có trung bình < 0,10, hoặc CI 95% chứa 0. (ii) Sim1, sim2 ở chế độ clean, cửa sổ là ngày chứa t0, mốc τend: B1-chuẩn “vượt” TRIV_LOCO, tức W1 vẫn giữ được khả năng phát hiện. Nếu (i) không đạt, W1 không loại được thiên lệch: dừng và báo GVHD trước khi chạy trên dữ liệu thật.",
+    "scenario": "sim0",
+    "window_day_index": 6,
+    "mark": "tau_end",
+    "p1_methods": "on",
+    "method": "B1_chuan",
+    "leiden_seed": 42,
+    "clean_mode": "clean",
+    "test_mode": "seckin_u0",
+    "n_valid_clean": 29,
+    "n_valid_test": 29,
+    "clean_g_median": 0.08163265306122448,
+    "test_g_median": -0.49999999999999983,
+    "n_pairs": 29,
+    "mean_diff": -0.61823480992212,
+    "ci": [
+      -0.7262258700572666,
+      -0.5124532368093951
+    ],
+    "threshold_mean_lt": 0.1,
+    "ci_method": {
+      "unit": "data_seed_pair",
+      "method": "percentile",
+      "n_boot": 2000,
+      "boot_seed": 42,
+      "level": 0.95,
+      "pairing": "seed hợp lệ ở cả clean và seckin_u0"
+    },
+    "min_valid_seeds": 20,
+    "mean_lt_0_10": true,
+    "ci_contains_0": false,
+    "passed": true,
+    "verdict": "đạt",
+    "descriptive": {
+      "g_by_mode": {
+        "clean": {
+          "n": 29,
+          "median": 0.08163265306122448,
+          "p10": 0.04761904761904766,
+          "p90": 0.22522648083623695
+        },
+        "seckin_u0": {
+          "n": 29,
+          "median": -0.49999999999999983,
+          "p10": -0.9272727272727271,
+          "p90": 0.0
+        },
+        "seckin_h0": {
+          "n": 29,
+          "median": -0.6666666666666665,
+          "p10": -1.1428571428571426,
+          "p90": -0.2685714285714283
+        }
+      },
+      "diff_leiden_report_seeds": {
+        "43": {
+          "n_pairs": 29,
+          "mean_diff": -0.6382593871511307,
+          "ci": [
+            -0.7442256731321071,
+            -0.5312879833204697
+          ]
+        },
+        "44": {
+          "n_pairs": 29,
+          "mean_diff": -0.641725565233362,
+          "ci": [
+            -0.7363005768702615,
+            -0.5438637723280285
+          ]
+        }
+      },
+      "diff_report_modes": {
+        "seckin_h0": {
+          "diff": "G(seckin_h0) − G(clean)",
+          "n_pairs": 29,
+          "mean_diff": -0.8424703445024819,
+          "ci": [
+            -0.9580418192674905,
+            -0.7252941072086402
+          ]
+        }
+      },
+      "auc_median": {
+        "clean": {
+          "TRIV_first_seen_high": 0.501984126984127,
+          "TRIV_first_seen_low": 0.498015873015873,
+          "TRIV_actions_per_active_day_high": 0.50625,
+          "TRIV_actions_per_active_day_low": 0.4937499999999999,
+          "TRIV_zero_delta_repost_high": 0.5,
+          "TRIV_zero_delta_repost_low": 0.5,
+          "TRIV_days_episode_high": 0.5,
+          "TRIV_days_episode_low": 0.5,
+          "TRIV_days_history_high": 0.5,
+          "TRIV_days_history_low": 0.5
+        },
+        "seckin_u0": {
+          "TRIV_first_seen_high": 0.48000000000000004,
+          "TRIV_first_seen_low": 0.52,
+          "TRIV_actions_per_active_day_high": 0.513888888888889,
+          "TRIV_actions_per_active_day_low": 0.48611111111111105,
+          "TRIV_zero_delta_repost_high": 0.5,
+          "TRIV_zero_delta_repost_low": 0.5,
+          "TRIV_days_episode_high": 0.5,
+          "TRIV_days_episode_low": 0.5,
+          "TRIV_days_history_high": 0.5,
+          "TRIV_days_history_low": 0.5
+        },
+        "seckin_h0": {
+          "TRIV_first_seen_high": 0.5555555555555556,
+          "TRIV_first_seen_low": 0.4444444444444444,
+          "TRIV_actions_per_active_day_high": 0.3055555555555556,
+          "TRIV_actions_per_active_day_low": 0.6944444444444445,
+          "TRIV_zero_delta_repost_high": 0.5,
+          "TRIV_zero_delta_repost_low": 0.5,
+          "TRIV_days_episode_high": 0.5,
+          "TRIV_days_episode_low": 0.5,
+          "TRIV_days_history_high": 0.5,
+          "TRIV_days_history_low": 0.5
+        }
+      },
+      "n_io_median": {
+        "clean": 6.0,
+        "seckin_u0": 6.0,
+        "seckin_h0": 6.0
+      },
+      "n_ctrl_median": {
+        "clean": 39.0,
+        "seckin_u0": 6.0,
+        "seckin_h0": 6.0
+      },
+      "floor_median": {
+        "clean": 0.23076923076923078,
+        "seckin_u0": 0.6666666666666666,
+        "seckin_h0": 0.6666666666666666
+      },
+      "share_g_above_null_p95": {
+        "clean": 0.0,
+        "seckin_u0": 0.0,
+        "seckin_h0": 0.0
+      },
+      "n_valid_seeds": {
+        "clean": 29,
+        "seckin_u0": 29,
+        "seckin_h0": 29
+      },
+      "t13_h1c_v4": {
+        "source": "reports/T13/criteria.json [world_mean=8].H1c.main",
+        "mode": "seckin_u0",
+        "ref_mode": "clean",
+        "mark": "day7",
+        "n_pairs": 30,
+        "clean_g_median": 0.0714285714285714,
+        "test_g_median": 0.4459930313588851,
+        "paired_mean_diff": 0.38565160880928684,
+        "ci": [
+          0.3275994574019424,
+          0.4466879038794204
+        ]
+      },
+      "floor_check": {
+        "floor_median": {
+          "clean": 0.23076923076923078,
+          "seckin_u0": 0.6666666666666666
+        },
+        "n_ctrl_median": {
+          "clean": 39.0,
+          "seckin_u0": 6.0
+        },
+        "n_io_median": {
+          "clean": 6.0,
+          "seckin_u0": 6.0
+        },
+        "share_g_negative": {
+          "clean": 0.0,
+          "seckin_u0": 0.8620689655172413
+        },
+        "share_g_above_null_p95": {
+          "clean": 0.0,
+          "seckin_u0": 0.0
+        },
+        "g_excess_diff": {
+          "definition": "g_observed − g_null_mean; hiệu test − clean theo data seed",
+          "n_pairs": 29,
+          "mean_diff": 0.0073492224816444655,
+          "ci": [
+            -0.09129998872393105,
+            0.10478925360595759
+          ]
+        },
+        "g_minus_null_p95_diff": {
+          "definition": "g_observed − g_null_p95; hiệu test − clean theo data seed",
+          "n_pairs": 29,
+          "mean_diff": -0.35339451686693496,
+          "ci": [
+            -0.47536016906983425,
+            -0.23366253816042326
+          ]
+        },
+        "floor_median_gap": 0.43589743589743585,
+        "floor_mismatch_max": 0.2,
+        "floor_mismatch": true,
+        "floor_mismatch_note": "Mức sàn khác nhau giữa hai mode dưới W1; đọc S4(i) cùng G_excess. Cần GVHD xác nhận cách đọc.",
+        "same_direction_rule_vs_g_excess": false,
+        "note": "Mô tả bổ sung sau Bước 1, trước khi có bất kỳ giá trị S4 nào (SV 2026-12-06); không clip G; không đổi quy tắc hay kết luận S4."
+      }
+    }
+  },
+  "ii": {
+    "rule": "S4 (DS2-v2, chạy trước). (i) Kịch bản sim0, cửa sổ là ngày 7, mốc τend, p1 = on: W1 loại được hiệu ứng lấy mẫu theo ngày khi hiệu G(seckin_u0) − G(clean) theo data seed có trung bình < 0,10, hoặc CI 95% chứa 0. (ii) Sim1, sim2 ở chế độ clean, cửa sổ là ngày chứa t0, mốc τend: B1-chuẩn “vượt” TRIV_LOCO, tức W1 vẫn giữ được khả năng phát hiện. Nếu (i) không đạt, W1 không loại được thiên lệch: dừng và báo GVHD trước khi chạy trên dữ liệu thật.",
+    "scenarios": [
+      "sim1",
+      "sim2"
+    ],
+    "mode": "clean",
+    "window_day_index": 1,
+    "mark": "tau_end",
+    "p1_methods": "on",
+    "method": "B1_chuan",
+    "leiden_seed": 42,
+    "ref": "TRIV_LOCO",
+    "verdict_required": "vượt",
+    "score_col": "f1_mean20",
+    "scores": [
+      "first_seen",
+      "actions_per_active_day",
+      "zero_delta_repost",
+      "days_episode",
+      "days_history"
+    ],
+    "by_scenario": {
+      "sim1": {
+        "scenario": "sim1",
+        "p1_methods": "on",
+        "method": "B1_chuan",
+        "ref": "TRIV_LOCO",
+        "n_valid_seeds": 30,
+        "n_pairs": 30,
+        "mean_diff": 0.5516239378321548,
+        "ci": [
+          0.5161683335467493,
+          0.5883766171370125
+        ],
+        "verdict": "vượt",
+        "insufficient_seeds": false,
+        "method_f1_median": 0.9090909090909091,
+        "loco_f1_median": 0.33741598210613966,
+        "floor_median": 0.24,
+        "loco_most_chosen": {
+          "score": "first_seen",
+          "direction": "high",
+          "n_seeds": 26
+        },
+        "loco_choice_counts": {
+          "first_seen_high": 26,
+          "zero_delta_repost_high": 4
+        }
+      },
+      "sim2": {
+        "scenario": "sim2",
+        "p1_methods": "on",
+        "method": "B1_chuan",
+        "ref": "TRIV_LOCO",
+        "n_valid_seeds": 30,
+        "n_pairs": 30,
+        "mean_diff": 0.5555426391011624,
+        "ci": [
+          0.4891021237245423,
+          0.6134281020787153
+        ],
+        "verdict": "vượt",
+        "insufficient_seeds": false,
+        "method_f1_median": 0.9615384615384615,
+        "loco_f1_median": 0.33030229933036315,
+        "floor_median": 0.23529411764705882,
+        "loco_most_chosen": {
+          "score": "zero_delta_repost",
+          "direction": "high",
+          "n_seeds": 23
+        },
+        "loco_choice_counts": {
+          "zero_delta_repost_high": 23,
+          "first_seen_high": 7
+        }
+      }
+    },
+    "verdicts": {
+      "sim1": "vượt",
+      "sim2": "vượt"
+    },
+    "passed": true,
+    "verdict": "đạt",
+    "report_extra": {
+      "p1_off": {
+        "sim1": {
+          "scenario": "sim1",
+          "p1_methods": "off",
+          "method": "B1_chuan",
+          "ref": "TRIV_LOCO",
+          "n_valid_seeds": 30,
+          "n_pairs": 30,
+          "mean_diff": 0.5136801725126647,
+          "ci": [
+            0.46227394195445165,
+            0.5601084938407954
+          ],
+          "verdict": "vượt",
+          "insufficient_seeds": false,
+          "method_f1_median": 0.9090909090909091,
+          "loco_f1_median": 0.3582887700534759,
+          "floor_median": 0.24,
+          "loco_most_chosen": {
+            "score": "first_seen",
+            "direction": "high",
+            "n_seeds": 30
+          },
+          "loco_choice_counts": {
+            "first_seen_high": 30
+          }
+        },
+        "sim2": {
+          "scenario": "sim2",
+          "p1_methods": "off",
+          "method": "B1_chuan",
+          "ref": "TRIV_LOCO",
+          "n_valid_seeds": 30,
+          "n_pairs": 30,
+          "mean_diff": 0.5394354934307175,
+          "ci": [
+            0.48152133650583995,
+            0.5940169236621702
+          ],
+          "verdict": "vượt",
+          "insufficient_seeds": false,
+          "method_f1_median": 1.0,
+          "loco_f1_median": 0.3636363636363636,
+          "floor_median": 0.23529411764705882,
+          "loco_most_chosen": {
+            "score": "first_seen",
+            "direction": "high",
+            "n_seeds": 30
+          },
+          "loco_choice_counts": {
+            "first_seen_high": 30
+          }
+        }
+      },
+      "b1_goc": {
+        "sim1": {
+          "scenario": "sim1",
+          "p1_methods": "on",
+          "method": "B1_goc",
+          "ref": "TRIV_LOCO",
+          "n_valid_seeds": 30,
+          "n_pairs": 30,
+          "mean_diff": 0.5484537746619916,
+          "ci": [
+            0.5144420500101798,
+            0.5826330928664315
+          ],
+          "verdict": "vượt",
+          "insufficient_seeds": false,
+          "method_f1_median": 0.9090909090909091,
+          "loco_f1_median": 0.33741598210613966,
+          "floor_median": 0.24,
+          "loco_most_chosen": {
+            "score": "first_seen",
+            "direction": "high",
+            "n_seeds": 26
+          },
+          "loco_choice_counts": {
+            "first_seen_high": 26,
+            "zero_delta_repost_high": 4
+          }
+        },
+        "sim2": {
+          "scenario": "sim2",
+          "p1_methods": "on",
+          "method": "B1_goc",
+          "ref": "TRIV_LOCO",
+          "n_valid_seeds": 30,
+          "n_pairs": 30,
+          "mean_diff": 0.5015048990634223,
+          "ci": [
+            0.4276377825262138,
+            0.566519131750638
+          ],
+          "verdict": "vượt",
+          "insufficient_seeds": false,
+          "method_f1_median": 0.923076923076923,
+          "loco_f1_median": 0.33030229933036315,
+          "floor_median": 0.23529411764705882,
+          "loco_most_chosen": {
+            "score": "zero_delta_repost",
+            "direction": "high",
+            "n_seeds": 23
+          },
+          "loco_choice_counts": {
+            "zero_delta_repost_high": 23,
+            "first_seen_high": 7
+          }
+        }
+      },
+      "b0_g": {
+        "sim1": {
+          "B0_K2": {
+            "n": 30,
+            "median": 0.026780116435288888,
+            "p10": -3.61260728933949e-17,
+            "p90": 0.11711711711711711
+          },
+          "B0_K3": {
+            "n": 30,
+            "median": 0.05405405405405412,
+            "p10": 0.022686587208326312,
+            "p90": 0.1486068111455108
+          }
+        },
+        "sim2": {
+          "B0_K2": {
+            "n": 30,
+            "median": 0.024999999999999984,
+            "p10": -0.0054697647568191544,
+            "p90": 0.11711711711711711
+          },
+          "B0_K3": {
+            "n": 30,
+            "median": 0.046744877603838345,
+            "p10": 0.021388888888888884,
+            "p90": 0.16368421052631582
+          }
+        }
+      },
+      "b1_g": {
+        "sim1": {
+          "n": 30,
+          "median": 0.882150776053215,
+          "p10": 0.7351351351351352,
+          "p90": 1.0
+        },
+        "sim2": {
+          "n": 30,
+          "median": 0.9502814258911818,
+          "p10": 0.5632478632478632,
+          "p90": 1.0
+        }
+      },
+      "share_g_above_null_p95": {
+        "sim1_p1on": 1.0,
+        "sim1_p1off": 1.0,
+        "sim2_p1on": 0.9333333333333333,
+        "sim2_p1off": 0.9666666666666667
+      }
+    }
+  },
+  "conclusion": {
+    "text": "S4 đạt: (i) W1 loại được hiệu ứng lấy mẫu theo ngày; (ii) B1-chuẩn vượt TRIV_LOCO ở cả sim1 và sim2 dưới W1.",
+    "proceed_w1_real": true,
+    "stop_ask_sv": false,
+    "notify_gvhd_12_12": false
+  }
+}
