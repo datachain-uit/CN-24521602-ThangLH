@@ -97,9 +97,15 @@ def series(frame, method, value):
     return part.set_index("data_seed")[value].astype(float)
 
 
-def triv_loco(frame):
-    """TRIV_LOCO theo data seed trong một nhóm mode × kịch bản × p1_methods × mốc: (điểm, chiều) chọn từ các seed còn lại bằng loco_choice của T12, trên 4 điểm (Review-2026-11-28 §6.3(4))."""
-    triv = frame.loc[frame["method"].str.match(r"^TRIV_(first_seen|actions_per_active_day|zero_delta_repost|active_days)_(high|low)$")].copy()
+TRIV_LOCO_SCORES = ("first_seen", "actions_per_active_day", "zero_delta_repost", "active_days")
+
+
+def triv_loco(frame, scores=TRIV_LOCO_SCORES):
+    """TRIV_LOCO theo data seed trong một nhóm mode × kịch bản × p1_methods × mốc: (điểm, chiều) chọn từ các seed còn lại bằng loco_choice của T12, trên 4 điểm (Review-2026-11-28 §6.3(4)).
+
+    scores (tùy chọn, mặc định 4 điểm của T13): tập điểm ứng viên; W1-sim truyền 5 điểm của v4 (configs/w1.json trivial_scores.scores).
+    """
+    triv = frame.loc[frame["method"].str.match(rf"^TRIV_({'|'.join(scores)})_(high|low)$")].copy()
     triv["direction"] = triv["method"].str.rsplit("_", n=1).str[1]
     triv["method"] = triv["method"].str.replace(r"^TRIV_", "", regex=True).str.rsplit("_", n=1).str[0]
     triv["campaign"] = triv["data_seed"].astype(str)

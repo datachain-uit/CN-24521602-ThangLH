@@ -164,6 +164,31 @@ Ra: `reports/T13/`
 | `criteria.json` | S3a–c, H1, H1c |
 | `summary/` | `table2_v2_vs_v1.csv`, `auc_by_mode.csv`, `models_by_mode_mark.csv`, `paired_diffs.csv`, `raised_shares.csv`, `shape_sensitivity.csv`, `leiden_check.csv`, `full_7d_dropped.csv`, `mark_collisions.csv`, `ds2_v2_mechanism.csv`, `ds2_v2_params.json` |
 
+### 5.7b. W1-sim – S4 của giao thức cửa sổ cùng ngày trên DS2-v2 (Review-2026-12-05 §6.2, §6.3)
+
+```powershell
+.\.venv-kltn\Scripts\python.exe -m scripts.run_w1_sim
+.\.venv-kltn\Scripts\python.exe -m scripts.summarize_w1_sim
+```
+
+Cấu hình: `configs/w1.json` (khóa `s4_w1`, tag `w1-v1`); thế giới và mode dùng đúng tham số `configs/t13.json` (30 data seed, `world_mean` = 8). Mỗi lượt là (kịch bản, mode, p1, ngày): sim0 ngày chỉ số 6 ở clean, seckin_u0 (S4(i)) và seckin_h0 (mô tả); sim1, sim2 ngày chỉ số 1 ở clean, p1 = on (S4(ii)) và p1 = off (báo kèm). Tại τend, mọi phương pháp chỉ nhận dữ liệu của chính ngày đó (DW1); B0/B1 Leiden seed 42–44, TRIV 5 điểm × 2 chiều (20 hoán vị), null hoán vị G 1.000 lần cho B1_chuan, B0_K2, B0_K3. Phân hoạch chỉ giữ trong bộ nhớ. Lần chạy bị ngắt thì chạy lại cùng lệnh.
+
+Chạy thử khói (thư mục tạm ngoài `reports/`, không commit):
+
+```powershell
+.\.venv-kltn\Scripts\python.exe -m scripts.run_w1_sim --n-data-seeds 2 --output-dir <thư mục tạm>
+.\.venv-kltn\Scripts\python.exe -m scripts.summarize_w1_sim --input-dir <thư mục tạm>
+```
+
+Ra: `reports/W1/`
+
+| Tệp | Nội dung |
+|---|---|
+| `w1_sim_per_seed.csv` | Một dòng mỗi lượt × data seed × phương pháp × Leiden seed: τend, n_io, n_ctrl, F1*, mức sàn, G, `g_null_mean`, NMI, số cụm, AUC (TRIV) |
+| `w1_null_g.csv` | G quan sát, trung bình và p95 của null hoán vị, cờ vượt p95 (`dataset` = DS2-v2; W1-real ghi thêm dòng `real`) |
+| `w1_s4.json` | S4(i), S4(ii), mô tả kèm (`i.descriptive.floor_check`) và `conclusion` (`proceed_w1_real`) |
+| `run.json` | Chung cho W1, khóa `parts.w1_sim`: tag, commit, `code_dirty`, cấu hình, runtime theo lượt, `deviations` |
+
 ### 5.8. T11b – Kiểm tra độ phủ tệp thử Russia_5_part_1
 
 ```powershell
@@ -243,7 +268,7 @@ src/
 ├── simulation/  synthetic.py (DS2), synthetic_v2.py (DS2-v2)
 ├── graph/       time_aware.py (Eq. 2)
 ├── community/   modularity.py, leiden.py
-└── eval/        metrics.py, reproduce_table2.py, t7_checkpoints.py, seckin_protocol.py, protocol_v3.py, p6_variants.py, presence.py, d2_presence_tiers.py, t9c.py
+└── eval/        metrics.py, reproduce_table2.py, t7_checkpoints.py, seckin_protocol.py, protocol_v3.py, p6_variants.py, presence.py, d2_presence_tiers.py, t9c.py, w1.py
 tests/       pytest
 reports/     kết quả đã chạy
 ```
