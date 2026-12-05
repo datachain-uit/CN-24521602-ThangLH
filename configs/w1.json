@@ -1,0 +1,195 @@
+{
+    "experiment": "W1",
+    "review": "Review-2026-12-05",
+    "note": "Chốt trước khi tính (tag w1-v1). Không sửa sau khi có kết quả W1; mọi thay đổi sau tag phải có tag mới và ghi lý do trong run.json",
+    "source_note": "Giá trị có nguồn 'Review-2026-12-05 §x' lấy từ review; giá trị trong sv_decisions là lựa chọn của SV (status ghi ở từng mục). Mã W1 viết ở W1-sim/W1-real, dùng lại f1_floor, normalized_gain, loco_choice, seed_average, compare (src/eval/protocol_v3.py), presence_baseline_scores, permutation_scores (src/eval/presence.py), daily_coverage, make_episodes, make_checkpoints, EpisodeRules (src/eval/seckin_protocol.py), make_world, make_modes (src/simulation/synthetic_v2.py).",
+    "idea": {"text": "Control chỉ được thu thập trong ngày được lấy mẫu. Nếu mọi phương pháp và baseline tại τ chỉ nhận dữ liệu của chính ngày đó, IO và control có cùng độ dài cửa sổ quan sát, và tín hiệu số ngày hiện diện bị loại theo thiết kế. Thiên lệch khối lượng vẫn còn; nó được đo bằng TRIV và VC như trước.", "source": "Review-2026-12-05 §6.2"},
+
+    "unit": {"text": "Ngày được phủ d (P2, c = 1) thuộc các đợt đạt (P3) của tập chính: Catalonia, Iran_5, Russia_5; Thailand chỉ mô tả.", "control_min": 1, "episodes": "qualified", "day_timezone": "UTC (giả định, xem sv_decisions.day_timezone)", "source": "Review-2026-12-05 §6.2"},
+    "campaigns_main": ["Catalonia", "Iran_5", "Russia_5"],
+    "campaigns_descriptive": ["Thailand"],
+    "data_source": {"stream_config": "configs/t9c/t9.json", "k_c": {"file": "configs/t9c/vc.json", "key": "k_c"}, "note": "Dẫn tới tệp, không chép giá trị. Xem sv_decisions.data_source."},
+
+    "data_at_tau": {
+        "text": "DW1(τ) gồm các hành động của luồng D′ (sau P1–P3; dưới VC là luồng đã cap) có ngày bằng d và thời điểm ≤ τ. Không dùng dữ liệu trước ngày d. β chọn trên DW1(τ). Mọi phương pháp và baseline nhận cùng DW1(τ).",
+        "source": "Review-2026-12-05 §6.2",
+        "vc_stream": "Dưới VC: luồng đã cap theo k_c của data_source.k_c (cap_volume như configs/vc.json).",
+        "cut": "history = current = DW1(τ): cả hai cùng cắt theo day == d và t_min ≤ τ. Mã W1 phải assert điều này trước khi tính điểm; assert AUC = 0,5 của days_episode, days_history (trivial_scores.assert_auc_half) là bằng chứng thứ hai cho việc cắt đúng.",
+        "cut_source": "Hệ quả của đặc tả §6.2 (không dùng dữ liệu trước ngày d); SV ghi rõ 2026-12-05"
+    },
+
+    "marks": {
+        "main": "tau_end",
+        "tau_end": {"text": "Mốc chính τend: hành động cuối cùng của ngày d.", "source": "Review-2026-12-05 §6.2", "per_protocol": "τend tính trên luồng của chính giao thức đó (GOC hoặc VC). Dưới VC τend ≤ τend của GOC vì cap bỏ hành động muộn trong tài khoản–ngày; đây là hệ quả của định nghĩa, không phải lệch."},
+        "exploratory": ["tau_q50", "ttd_day"],
+        "tau_q50": {"text": "τq50, lúc đạt 50% hành động IO của ngày.", "source": "Review-2026-12-05 §6.2", "index_rule": "Xem sv_decisions.tau_q50_index.", "use": "thăm dò, không dùng cho F hay R3"},
+        "ttd_day": {"text": "TTD theo ngày, tức ngày hợp lệ đầu tiên trong đợt có cụm đạt Precision ≥ 0,8 và Recall ≥ 0,5.", "precision_min": 0.8, "recall_min": 0.5, "source": "Review-2026-12-05 §6.2", "definition": "Xem sv_decisions.ttd_definition.", "use": "thăm dò"}
+    },
+
+    "valid_day": {"text": "≥ 5 IO và ≥ 5 control trong DW1(τ).", "min_io": 5, "min_ctrl": 5, "source": "Review-2026-12-05 §6.2", "ds2_v2": "Giữ nguyên ngưỡng cho DS2-v2 (6 IO, cần ≥ 5/6 IO hoạt động), không hạ ngưỡng; thiếu seed xử lý bằng sv_decisions.s4_min_seeds."},
+
+    "evaluation_population": {"text": "Tài khoản có hành động trong DW1(τ).", "source": "Review-2026-12-05 §6.2"},
+    "metrics": {"text": "F1*, mức sàn, G, NMI, số cụm ≥ 2 như v3; thêm G so với null hoán vị (Mục 6.3).", "columns": ["f1_star", "floor", "g", "nmi", "n_clusters_ge2"], "floor_fn": "protocol_v3.f1_floor", "g_fn": "protocol_v3.normalized_gain", "null": "null_g", "source": "Review-2026-12-05 §6.2"},
+
+    "methods": {
+        "text": "B1-chuẩn (Leiden seed 42–44), B0_K2, B0_K3.",
+        "b1": "B1_chuan",
+        "leiden_seeds": [42, 43, 44],
+        "b0": ["B0_K2", "B0_K3"],
+        "b0_clusters": [2, 3],
+        "b1_params": {"file": "configs/t7.json", "keys": ["beta_bounds", "brent_xatol", "edge_tolerance", "leiden", "ds1_layers"]},
+        "seed_average": "B1: trung bình 3 seed Leiden bằng protocol_v3.seed_average trước khi so sánh (dữ liệu thật).",
+        "ds2_v2_leiden_seed": "Xem sv_decisions.ds2_v2_leiden_seed.",
+        "source": "Review-2026-12-05 §6.2"
+    },
+
+    "trivial_scores": {
+        "text": "Năm điểm của v4 tính trên DW1(τ); assert AUC của days_episode, days_history bằng 0,5.",
+        "scores": ["first_seen", "actions_per_active_day", "zero_delta_repost", "days_episode", "days_history"],
+        "directions": ["high", "low"],
+        "fn": "presence.presence_baseline_scores(history, current, tau) với history = current = DW1(τ)",
+        "assert_auc_half": {"scores": ["days_episode", "days_history"], "value": 0.5, "tolerance": 1e-12, "on_fail": "dừng"},
+        "tiebreak": {"permutation_seeds": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19], "score_col": "f1_mean20", "fn": "presence.permutation_scores", "rule": "Như D1 (configs/d1.json tiebreak): 20 hoán vị bí danh, giá trị chính f1_mean20; AUC phải giống hệt qua 20 seed."},
+        "source": "Review-2026-12-05 §6.2"
+    },
+    "triv_loco_w1": {"text": "TRIV_LOCO-W1 chọn bằng các chiến dịch khác tại τend; phá hòa 20 hoán vị.", "fn": "protocol_v3.loco_choice(p5, campaign, score_col='f1_mean20')", "scope": "Xem sv_decisions.triv_loco_w1_pool.", "source": "Review-2026-12-05 §6.2"},
+    "protocols": ["GOC", "VC"],
+
+    "comparison": {
+        "text": "Theo Mục 6.4 review 04, đơn vị là đợt: lấy trung bình F1* các ngày hợp lệ trong đợt, rồi bootstrap theo đợt (2.000 lần, seed 42), δ = 0,03. Chiến dịch dưới 5 đợt có ngày hợp lệ chỉ mô tả.",
+        "unit": "episode",
+        "episode_value": "Trung bình F1* các ngày hợp lệ (τend) trong đợt; B1 lấy trung bình 3 seed Leiden trước.",
+        "mark": "tau_end",
+        "method": "B1_chuan",
+        "ref": "TRIV_LOCO_W1",
+        "fn": "protocol_v3.compare",
+        "delta": 0.03,
+        "n_boot": 2000,
+        "bootstrap_seed": 42,
+        "min_episodes": 5,
+        "weightings": {"equal": null, "io_actions_valid_days": "io_actions_valid_days"},
+        "primary_weighting": "equal",
+        "weighting_note": "Xem sv_decisions.real_weighting.",
+        "source": "Review-2026-12-05 §6.2; Review-2026-11-21 §6.4"
+    },
+
+    "report_extra": {
+        "text": "Số ngày hợp lệ theo chiến dịch; AUC của 5 điểm trong W1 (thiên lệch còn lại); tỷ lệ cạnh IO–control ở lớp hashtag, vì control được chọn do dùng hashtag của IO, điều này bất lợi cho B1.",
+        "items": ["n_valid_days_by_campaign", "auc_5_scores_w1", "hashtag_io_ctrl_edge_share", "g_vs_null_p95", "floor"],
+        "hashtag_edge_share": "Xem sv_decisions.hashtag_edge_share.",
+        "floor_note": "Luôn ghi mức sàn (NH19, Review-2026-12-05 §4).",
+        "source": "Review-2026-12-05 §6.2, §6.3, §4 NH19"
+    },
+    "runtime_rule": {"text": "Ước tính lại từ số dòng trước khi chạy, như runtime_estimate.csv của T9c.", "reference": "reports/T9c/runtime_estimate.csv", "source": "Review-2026-12-05 §6.2"},
+
+    "s4_w1": {
+        "rule_text": "S4 (DS2-v2, chạy trước). (i) Kịch bản sim0, cửa sổ là ngày 7, mốc τend, p1 = on: W1 loại được hiệu ứng lấy mẫu theo ngày khi hiệu G(seckin_u0) − G(clean) theo data seed có trung bình < 0,10, hoặc CI 95% chứa 0. (ii) Sim1, sim2 ở chế độ clean, cửa sổ là ngày chứa t0, mốc τend: B1-chuẩn “vượt” TRIV_LOCO, tức W1 vẫn giữ được khả năng phát hiện. Nếu (i) không đạt, W1 không loại được thiên lệch: dừng và báo GVHD trước khi chạy trên dữ liệu thật.",
+        "source": "Review-2026-12-05 §6.2",
+        "name_note": "Khóa s4_w1 để tránh nhầm với tên S4 khác (grep src, tests, scripts, configs ngày 2026-12-05: chưa có S4).",
+        "data_seeds": {"file": "configs/t13.json", "key": "data_seeds", "n": 30},
+        "world": {"file": "configs/t13.json", "keys": ["world", "gamma_shape", "modes", "ctrl_cap_per_day", "clean_sample_from"]},
+        "i": {
+            "scenario": "sim0",
+            "window_day_index": 6,
+            "window_date": "2020-01-07",
+            "window_note": "\"Ngày 7\" là ngày lịch thứ 7 (chỉ số 6 của day = t // 86400 trong synthetic_v2, tức 2020-01-07), chỉ riêng ngày đó; không phụ thuộc P3 hay p3_fallback. Khác mốc day7 của T13 (τ = đầu đợt + 7 ngày − 1 phút, cộng dồn các ngày 0..6). Xem sv_decisions.day7_window.",
+            "mark": "tau_end",
+            "p1_methods": "on",
+            "method": "B1_chuan",
+            "clean_mode": "clean",
+            "test_mode": "seckin_u0",
+            "pass_if_mean_diff_lt": 0.10,
+            "pass_if_ci95_contains_zero": true,
+            "pass_logic": "đạt khi mean(G(seckin_u0) − G(clean)) < 0,10 HOẶC CI 95% chứa 0",
+            "ci": "Xem sv_decisions.s4_i_ci.",
+            "on_fail_i": "dừng, báo GVHD trước khi chạy dữ liệu thật"
+        },
+        "ii": {
+            "scenarios": ["sim1", "sim2"],
+            "mode": "clean",
+            "window": "ngày chứa t0",
+            "window_day_index": 1,
+            "window_date": "2020-01-02",
+            "window_note": "Đã kiểm trong mã (2026-12-05): sim1 t0 ∈ [1920, 1935) phút; sim2 ba đợt bùng bắt đầu phút 1920, kết thúc trước phút ≈ 2118; mọi hành động phối hợp của sim1, sim2 nằm trong ngày chỉ số 1 (2020-01-02) ở mọi data seed (chỉ phút của t0 đổi theo seed).",
+            "mark": "tau_end",
+            "p1_methods": "on",
+            "p1_report_extra": "off",
+            "method": "B1_chuan",
+            "ref": "TRIV_LOCO",
+            "verdict_required": "vượt",
+            "required_in": "cả sim1 và sim2",
+            "loco": "Xem sv_decisions.s4_ii_opponent.",
+            "loco_vs_s3c": "Phạm vi LOCO của S4(ii) khác S3c của T13 ở p1: S4(ii) kết luận ở p1 = on; S3c (configs/t13.json criteria.scope) ở p1 = off. Lượt p1 = off chỉ báo kèm (sv_decisions.s4_ii_p1)."
+        },
+        "min_seeds": "Xem sv_decisions.s4_min_seeds."
+    },
+
+    "f_feasibility": {
+        "rule_text": "F (khả thi trên dữ liệu thật). W1 khả thi khi ít nhất 2/3 chiến dịch Catalonia, Iran_5, Russia_5 có ≥ 5 đợt có ngày hợp lệ.",
+        "source": "Review-2026-12-05 §6.2",
+        "campaigns": ["Catalonia", "Iran_5", "Russia_5"],
+        "min_campaigns": 2,
+        "of_campaigns": 3,
+        "min_episodes_with_valid_day": 5,
+        "counting": "Xem sv_decisions.f_counting."
+    },
+
+    "r3": {
+        "rule_text": "R3 (đọc RQ2 dưới W1). H2-W1: B1-chuẩn “vượt” TRIV_LOCO-W1 ở ≥ 2/3 chiến dịch đủ điều kiện và không thua ở chiến dịch nào, ở cả giao thức gốc và VC. Ủng hộ hay bác đều là kết quả hợp lệ của RQ2, vì W1 đã loại thiên lệch số ngày.",
+        "source": "Review-2026-12-05 §6.2",
+        "method": "B1_chuan",
+        "ref": "TRIV_LOCO_W1",
+        "win_share_min": "2/3 chiến dịch đủ điều kiện (≥ comparison.min_episodes đợt)",
+        "no_loss": true,
+        "protocols_required": ["GOC", "VC"],
+        "weighting": "equal"
+    },
+
+    "decision_rule": {
+        "text": "Nếu W1 khả thi, W1 thành giao thức chính của RQ2 (giao thức v5 = v4 + W1); kết quả v4 làm bằng chứng cho đóng góp 1. Nếu không, RQ2 trên Seckin ghi là “không đo được” kèm lý do (NT9); RQ2 chỉ còn trên DS2-v2, chế độ clean.",
+        "note": "Chỉ ghi lại quyết định của GVHD, không phải tiêu chí mới. F đạt → v5 = v4 + W1; F không đạt → RQ2 trên Seckin \"không đo được\" (NT9). Quyết định cuối ở review 07 (2026-12-12).",
+        "source": "Review-2026-12-05 §6.1"
+    },
+
+    "null_g": {
+        "text": "Giữ nguyên phân hoạch của B1, hoán vị nhãn IO trong tập đánh giá 1.000 lần, tính lại G. Báo cáo G quan sát, phân vị 95% của null và tỷ lệ seed (hoặc đợt) có G vượt phân vị 95%.",
+        "source": "Review-2026-12-05 §6.3",
+        "fn": "g_permutation_null(partition, population, truth, n_perm=1000, seed=0), đúng đoạn mã Review-2026-12-05 §6.3",
+        "n_perm": 1000,
+        "seed": 0,
+        "quantile": 0.95,
+        "report": ["g_observed", "g_null_p95", "share_above_p95"],
+        "share_unit": {"ds2_v2": "data seed", "real": "đợt"},
+        "tests": ["phân hoạch toàn cụm đơn -> G_null có phân phối xác định (mọi giá trị bằng G của cụm 1 IO)", "phân hoạch một cụm duy nhất -> G_null = 0 ở mọi hoán vị"],
+        "use": "chỉ mô tả; không đổi kết luận S4, F, R3",
+        "scope": "Xem sv_decisions.null_scope."
+    },
+
+    "sv_decisions": {
+        "s4_ii_opponent": {"value": "TRIV_LOCO trên DS2-v2 như criteria.s3c.loco_scope của configs/t13.json: chọn (điểm, chiều) trên 29 data seed còn lại, cùng mode × scenario × p1 × mốc, bằng f1_mean20, 5 điểm × 2 chiều. So sánh bằng protocol_v3.compare, đơn vị là data seed (30 seed), δ = 0,03, 2.000 bootstrap, seed 42. \"Vượt\" phải đạt ở cả sim1 và sim2 (như S3c). Nếu (i) đạt mà (ii) không đạt: không dừng; ghi \"W1 loại được hiệu ứng lấy mẫu, nhưng trên DS2-v2 chưa cho thấy B1 giữ khả năng phát hiện dưới W1 ở cường độ tín hiệu Phụ lục B\"; vẫn chạy W1-real; báo GVHD trong email 12/12.", "params": {"loco_holdout": "data_seed", "score_col": "f1_mean20", "unit": "data_seed", "delta": 0.03, "n_boot": 2000, "bootstrap_seed": 42, "required_scenarios": ["sim1", "sim2"], "on_i_pass_ii_fail": "không dừng, chạy W1-real, báo GVHD"}, "reason": "DS2-v2 không có chiến dịch khác; dùng lại phạm vi LOCO đã chốt của S3c (T13) để so được.", "status": "SV chốt 2026-12-05, chờ GVHD xác nhận 12/12"},
+        "s4_i_ci": {"value": "Bootstrap cặp theo data seed (30 cặp), percentile, 2.000 lần, seed 42, đúng cách của H1(c) trong T13 (configs/t13.json stats). Chỉ dùng các seed mà ngày 7 là ngày hợp lệ ở cả hai chế độ.", "params": {"unit": "data_seed_pair", "method": "percentile", "n_boot": 2000, "boot_seed": 42, "level": 0.95, "pairing": "seed hợp lệ ở cả clean và seckin_u0"}, "reason": "Review §6.2 không nêu cách tính CI; dùng cùng cách H1(c) để so được với +0,386.", "status": "SV chốt 2026-12-05, chờ GVHD xác nhận 12/12"},
+        "f_counting": {"value": "Đếm tại τend; đợt có ≥ 1 ngày hợp lệ. Phải thỏa ở cả GOC và VC. Mã W1-real phải assert số ngày hợp lệ ở τend trùng giữa GOC và VC, lệch thì dừng.", "params": {"mark": "tau_end", "min_valid_days_per_episode": 1, "protocols_required": ["GOC", "VC"], "assert_same_valid_days_goc_vc": true}, "reason": "R3 đòi cả hai giao thức; VC chỉ cap số hành động/tài khoản/ngày (giữ ≥ 1 hành động mỗi tài khoản–ngày) nên ở τend tập tài khoản như nhau.", "status": "SV chốt 2026-12-05, chờ GVHD xác nhận 12/12"},
+        "triv_loco_w1_pool": {"value": "Các chiến dịch chạy W1 khác chiến dịch đang xét (trong Catalonia, Iran_5, Russia_5, Thailand), dòng ngày hợp lệ tại τend, cùng giao thức, f1_mean20, 5 điểm × 2 chiều, bằng protocol_v3.loco_choice. Dưới VC chọn lại từ kết quả VC (cùng cách của v4).", "params": {"pool": ["Catalonia", "Iran_5", "Russia_5", "Thailand"], "rows": "valid day, tau_end", "same_protocol": true, "score_col": "f1_mean20"}, "reason": "Đúng phạm vi W1-real của §6.6; v4 (D1) dùng 8 chiến dịch nên đây là điểm khác cần báo GVHD.", "status": "SV chốt 2026-12-05, chờ GVHD xác nhận 12/12"},
+        "ds2_v2_leiden_seed": {"value": "Leiden seed 42 trên DS2-v2 (như criteria.scope của configs/t13.json); seed 43–44 chỉ báo cáo.", "params": {"main": 42, "report": [43, 44]}, "reason": "Để so được với H1(c) +0,386 (seed 42).", "status": "SV chốt 2026-12-05, chờ GVHD xác nhận 12/12"},
+        "s4_min_seeds": {"value": "Nếu (i) có dưới 20/30 data seed hợp lệ, hoặc (ii) dưới 20/30 ở sim1 hay sim2: ghi \"không kết luận\", dừng và hỏi SV.", "params": {"min_valid_seeds": 20, "of_seeds": 30, "on_fail": "không kết luận; dừng, hỏi SV"}, "reason": "Ngưỡng ngày hợp lệ giữ ≥ 5 IO với 6 IO; tránh kết luận trên quá ít seed.", "status": "SV chốt 2026-12-05, chờ GVHD xác nhận 12/12"},
+        "s4_ii_p1": {"value": "Kết luận S4(ii) dùng p1 = on (như S4(i) và pipeline thật). Thêm một lượt p1 = off chỉ báo cáo kèm để so được với S3c; lượt này không đổi kết luận S4.", "params": {"conclusion": "on", "report_extra": "off"}, "reason": "Thống nhất với S4(i) và dữ liệu thật; S3c ở p1 = off nên cần lượt phụ để đối chiếu.", "status": "SV chốt 2026-12-05, chờ GVHD xác nhận 12/12"},
+        "real_weighting": {"value": "Trên dữ liệu thật: trọng số đều theo đợt là chính; báo thêm trọng số theo số hành động IO trong các ngày hợp lệ của đợt (như v3).", "params": {"primary": "equal", "sensitivity": "io_actions_valid_days"}, "reason": "Như v3/D1 (primary_weighting = equal).", "status": "SV chốt 2026-12-05, chờ GVHD xác nhận 12/12"},
+        "null_scope": {"value": "Null hoán vị áp dụng cho W1 ở τend, cả DS2-v2 và dữ liệu thật; ở mức mô tả, không đổi kết luận S4, F, R3.", "params": {"mark": "tau_end", "datasets": ["DS2-v2", "real"]}, "reason": "Review §6.3 áp null cho W1 nhưng không nêu mốc; τend là mốc chính.", "status": "SV chốt 2026-12-05, chờ GVHD xác nhận 12/12"},
+        "tau_q50_index": {"value": "k = (50·n + 99)//100 − 1 (công thức chỉ số của make_checkpoints), n = số hành động IO của ngày d trong luồng của giao thức đang xét; τq50 = thời điểm của hành động IO thứ k (chỉ số từ 0) khi xếp theo thời gian.", "params": {"p": 50, "formula": "(p*n + 99)//100 - 1"}, "reason": "Dùng lại quy tắc đã có của io_pct; mốc thăm dò, không dùng cho F hay R3.", "status": "SV chốt 2026-12-05, chờ GVHD xác nhận 12/12"},
+        "ttd_definition": {"value": "Tính trên tập đánh giá của từng ngày hợp lệ tại τend. Một cụm \"đạt\" khi Precision ≥ 0,8 và Recall ≥ 0,5 so với toàn bộ IO trong tập đánh giá. Tính cho từng seed Leiden; báo cáo chính seed 42, seed 43–44 báo kèm. TTD của đợt = ngày hợp lệ đầu tiên có cụm đạt. Chỉ ở mức thăm dò.", "params": {"mark": "tau_end", "precision_min": 0.8, "recall_min": 0.5, "main_seed": 42, "report_seeds": [43, 44]}, "reason": "Review §6.2 nêu ngưỡng nhưng không nêu mốc, mẫu số của Recall và seed.", "status": "SV chốt 2026-12-05, chờ GVHD xác nhận 12/12"},
+        "hashtag_edge_share": {"value": "Trên đồ thị B1 dựng từ DW1(τend), lớp \"hashtag\" (tên lớp trong ds1_layers của configs/t7.json). Tỷ lệ = số cạnh IO–control / số cạnh có ít nhất một đầu là IO. Báo cả bản không trọng số và bản có trọng số (tổng trọng số cạnh).", "params": {"layer": "hashtag", "mark": "tau_end", "numerator": "IO–control", "denominator": "cạnh có ≥ 1 đầu IO", "variants": ["unweighted", "weighted"]}, "reason": "Review §6.2 yêu cầu báo tỷ lệ nhưng không nêu công thức.", "status": "SV chốt 2026-12-05, chờ GVHD xác nhận 12/12"},
+        "day7_window": {"value": "\"Ngày 7\" của S4(i) = ngày lịch thứ 7 (chỉ số 6, 2020-01-07), chỉ riêng ngày đó, không phụ thuộc P3 hay p3_fallback; \"ngày chứa t0\" của S4(ii) = chỉ số 1 (2020-01-02) ở cả sim1 và sim2.", "params": {"s4_i_day_index": 6, "s4_ii_day_index": 1}, "reason": "DS2-v2 đánh số ngày từ 0 (0..6); đọc theo kiểu đếm từ 0 thì \"ngày 7\" không tồn tại.", "status": "SV chốt 2026-12-05, chờ GVHD xác nhận 12/12"},
+        "data_source": {"value": "Luồng của cả 4 chiến dịch lấy từ configs/t9c/t9.json (bản Russia_5 đủ 15 tệp); k_c lấy từ configs/t9c/vc.json (khóa k_c). Dẫn tới tệp, không chép giá trị.", "params": {"stream_config": "configs/t9c/t9.json", "k_c_file": "configs/t9c/vc.json"}, "reason": "Russia_5 chỉ có trong configs/t9c/; khi T9c chạy lại 7 chiến dịch cũ, kết quả trùng hoàn toàn (Review-2026-12-05 §2.1).", "status": "SV chốt 2026-12-05, chờ GVHD xác nhận 12/12"},
+        "day_timezone": {"value": "Ngày d tính theo UTC (day = t_min.floor('D') của harmonize_time), giống P2.", "params": {"tz": "UTC"}, "reason": "Giả định: dùng đúng định nghĩa ngày của P2/P3 đã chốt.", "status": "SV chốt 2026-12-05, chờ GVHD xác nhận 12/12"}
+    },
+
+    "outputs": {
+        "dir_key": "w1_output_dir",
+        "w1_sim": {"per_seed": "w1_sim_per_seed.csv", "s4": "w1_s4.json"},
+        "w1_real": {"per_day": "w1_real_per_day.csv", "per_episode": "w1_real_per_episode.csv", "valid_days": "w1_valid_days.csv", "auc": "w1_auc.csv", "loco_choice": "w1_loco_choice.csv", "compare": "w1_compare.csv", "f_r3": "w1_f_r3.json"},
+        "null": {"null_g": "w1_null_g.csv"},
+        "run": "run.json",
+        "run_fields": ["tag", "commit", "code_dirty"],
+        "privacy": "CSV chỉ chứa số tổng hợp (CC BY-NC-ND): không accountid, không bí danh, không nội dung."
+    }
+}
