@@ -1,0 +1,81 @@
+campaign,protocol,role,mark,score,direction,n_days,n_episodes,auc_median_days,auc_mean_days,auc_mean_episodes,auc_v4_q25,v4_source
+Catalonia,GOC,main,tau_end,actions_per_active_day,high,221,33,0.043209876543209895,0.06828959287530761,0.06919698825688943,0.14400532729881202,"reports/D1/d1_p5_summary.csv (io_pct, q = 0.25)"
+Catalonia,GOC,main,tau_end,actions_per_active_day,low,221,33,0.95679012345679,0.9317104071246926,0.9308030117431105,0.8559946727011879,"reports/D1/d1_p5_summary.csv (io_pct, q = 0.25)"
+Catalonia,GOC,main,tau_end,days_episode,high,221,33,0.5,0.5,0.5,0.7137192101472267,"reports/D1/d1_p5_summary.csv (io_pct, q = 0.25)"
+Catalonia,GOC,main,tau_end,days_episode,low,221,33,0.5,0.5,0.5,0.2862807898527732,"reports/D1/d1_p5_summary.csv (io_pct, q = 0.25)"
+Catalonia,GOC,main,tau_end,days_history,high,221,33,0.5,0.5,0.5,0.9949583781950698,"reports/D1/d1_p5_summary.csv (io_pct, q = 0.25)"
+Catalonia,GOC,main,tau_end,days_history,low,221,33,0.5,0.5,0.5,0.005041621804930155,"reports/D1/d1_p5_summary.csv (io_pct, q = 0.25)"
+Catalonia,GOC,main,tau_end,first_seen,high,221,33,0.5867768595041322,0.580261699041933,0.5754139011146292,0.5354405848334937,"reports/D1/d1_p5_summary.csv (io_pct, q = 0.25)"
+Catalonia,GOC,main,tau_end,first_seen,low,221,33,0.4132231404958678,0.4197383009580669,0.4245860988853708,0.46455941516650634,"reports/D1/d1_p5_summary.csv (io_pct, q = 0.25)"
+Catalonia,GOC,main,tau_end,zero_delta_repost,high,221,33,0.6358024691358025,0.6459087733337598,0.6876323441110249,0.7322619981807542,"reports/D1/d1_p5_summary.csv (io_pct, q = 0.25)"
+Catalonia,GOC,main,tau_end,zero_delta_repost,low,221,33,0.3641975308641976,0.35409122666624016,0.31236765588897497,0.26773800181924584,"reports/D1/d1_p5_summary.csv (io_pct, q = 0.25)"
+Catalonia,VC,main,tau_end,actions_per_active_day,high,221,33,0.095,0.11611734288408736,0.11903826020158015,0.1490549821285757,"reports/D1/d1_p5_summary.csv (io_pct, q = 0.25)"
+Catalonia,VC,main,tau_end,actions_per_active_day,low,221,33,0.905,0.8838826571159126,0.8809617397984199,0.8509450178714243,"reports/D1/d1_p5_summary.csv (io_pct, q = 0.25)"
+Catalonia,VC,main,tau_end,days_episode,high,221,33,0.5,0.5,0.5,0.7053987444593516,"reports/D1/d1_p5_summary.csv (io_pct, q = 0.25)"
+Catalonia,VC,main,tau_end,days_episode,low,221,33,0.5,0.5,0.5,0.2946012555406485,"reports/D1/d1_p5_summary.csv (io_pct, q = 0.25)"
+Catalonia,VC,main,tau_end,days_history,high,221,33,0.5,0.5,0.5,0.9873958422286163,"reports/D1/d1_p5_summary.csv (io_pct, q = 0.25)"
+Catalonia,VC,main,tau_end,days_history,low,221,33,0.5,0.5,0.5,0.012604157771383698,"reports/D1/d1_p5_summary.csv (io_pct, q = 0.25)"
+Catalonia,VC,main,tau_end,first_seen,high,221,33,0.5867768595041322,0.580261699041933,0.5754139011146292,0.5281949977780444,"reports/D1/d1_p5_summary.csv (io_pct, q = 0.25)"
+Catalonia,VC,main,tau_end,first_seen,low,221,33,0.4132231404958678,0.4197383009580669,0.4245860988853708,0.4718050022219556,"reports/D1/d1_p5_summary.csv (io_pct, q = 0.25)"
+Catalonia,VC,main,tau_end,zero_delta_repost,high,221,33,0.6666666666666666,0.6696411696539368,0.6968976231315512,0.7500931772250724,"reports/D1/d1_p5_summary.csv (io_pct, q = 0.25)"
+Catalonia,VC,main,tau_end,zero_delta_repost,low,221,33,0.3333333333333333,0.33035883034606334,0.3031023768684487,0.2499068227749276,"reports/D1/d1_p5_summary.csv (io_pct, q = 0.25)"
+Iran_5,GOC,main,tau_end,actions_per_active_day,high,41,11,0.055397727272727265,0.092378353520545,0.10892508676216589,0.12753305301689533,"reports/D1/d1_p5_summary.csv (io_pct, q = 0.25)"
+Iran_5,GOC,main,tau_end,actions_per_active_day,low,41,11,0.9446022727272727,0.907621646479455,0.8910749132378342,0.8724669469831048,"reports/D1/d1_p5_summary.csv (io_pct, q = 0.25)"
+Iran_5,GOC,main,tau_end,days_episode,high,41,11,0.5,0.5,0.5,0.6674495975865838,"reports/D1/d1_p5_summary.csv (io_pct, q = 0.25)"
+Iran_5,GOC,main,tau_end,days_episode,low,41,11,0.5,0.5,0.5,0.33255040241341616,"reports/D1/d1_p5_summary.csv (io_pct, q = 0.25)"
+Iran_5,GOC,main,tau_end,days_history,high,41,11,0.5,0.5,0.5,0.9638955793065381,"reports/D1/d1_p5_summary.csv (io_pct, q = 0.25)"
+Iran_5,GOC,main,tau_end,days_history,low,41,11,0.5,0.5,0.5,0.03610442069346179,"reports/D1/d1_p5_summary.csv (io_pct, q = 0.25)"
+Iran_5,GOC,main,tau_end,first_seen,high,41,11,0.553030303030303,0.5281628127550713,0.5224744842212672,0.676740344991066,"reports/D1/d1_p5_summary.csv (io_pct, q = 0.25)"
+Iran_5,GOC,main,tau_end,first_seen,low,41,11,0.446969696969697,0.47183718724492874,0.47752551577873276,0.32325965500893405,"reports/D1/d1_p5_summary.csv (io_pct, q = 0.25)"
+Iran_5,GOC,main,tau_end,zero_delta_repost,high,41,11,0.46875,0.4545235401856642,0.461399690502963,0.49447292889758643,"reports/D1/d1_p5_summary.csv (io_pct, q = 0.25)"
+Iran_5,GOC,main,tau_end,zero_delta_repost,low,41,11,0.53125,0.5454764598143358,0.5386003094970371,0.5055270711024136,"reports/D1/d1_p5_summary.csv (io_pct, q = 0.25)"
+Iran_5,VC,main,tau_end,actions_per_active_day,high,41,11,0.0625,0.13786504618696904,0.18217986681392614,0.15641374722101398,"reports/D1/d1_p5_summary.csv (io_pct, q = 0.25)"
+Iran_5,VC,main,tau_end,actions_per_active_day,low,41,11,0.9375,0.862134953813031,0.8178201331860738,0.843586252778986,"reports/D1/d1_p5_summary.csv (io_pct, q = 0.25)"
+Iran_5,VC,main,tau_end,days_episode,high,41,11,0.5,0.5,0.5,0.6798268398268398,"reports/D1/d1_p5_summary.csv (io_pct, q = 0.25)"
+Iran_5,VC,main,tau_end,days_episode,low,41,11,0.5,0.5,0.5,0.3201731601731602,"reports/D1/d1_p5_summary.csv (io_pct, q = 0.25)"
+Iran_5,VC,main,tau_end,days_history,high,41,11,0.5,0.5,0.5,0.9678571428571429,"reports/D1/d1_p5_summary.csv (io_pct, q = 0.25)"
+Iran_5,VC,main,tau_end,days_history,low,41,11,0.5,0.5,0.5,0.03214285714285715,"reports/D1/d1_p5_summary.csv (io_pct, q = 0.25)"
+Iran_5,VC,main,tau_end,first_seen,high,41,11,0.553030303030303,0.5281628127550713,0.5224744842212672,0.6472327929507563,"reports/D1/d1_p5_summary.csv (io_pct, q = 0.25)"
+Iran_5,VC,main,tau_end,first_seen,low,41,11,0.446969696969697,0.47183718724492874,0.47752551577873276,0.3527672070492437,"reports/D1/d1_p5_summary.csv (io_pct, q = 0.25)"
+Iran_5,VC,main,tau_end,zero_delta_repost,high,41,11,0.5,0.49569410436708256,0.49587230646590696,0.5066666666666666,"reports/D1/d1_p5_summary.csv (io_pct, q = 0.25)"
+Iran_5,VC,main,tau_end,zero_delta_repost,low,41,11,0.5,0.5043058956329174,0.504127693534093,0.49333333333333335,"reports/D1/d1_p5_summary.csv (io_pct, q = 0.25)"
+Russia_5,GOC,main,tau_end,actions_per_active_day,high,325,7,0.11397058823529413,0.12861056571949242,0.11408948318822872,0.0968433603063984,reports/T9c/russia5_summary.json (auc_q25)
+Russia_5,GOC,main,tau_end,actions_per_active_day,low,325,7,0.8860294117647058,0.8713894342805074,0.8859105168117711,0.9031566396936016,reports/T9c/russia5_summary.json (auc_q25)
+Russia_5,GOC,main,tau_end,days_episode,high,325,7,0.5,0.5,0.5,0.8233803175157853,reports/T9c/russia5_summary.json (auc_q25)
+Russia_5,GOC,main,tau_end,days_episode,low,325,7,0.5,0.5,0.5,0.17661968248421467,reports/T9c/russia5_summary.json (auc_q25)
+Russia_5,GOC,main,tau_end,days_history,high,325,7,0.5,0.5,0.5,0.9389640513707292,reports/T9c/russia5_summary.json (auc_q25)
+Russia_5,GOC,main,tau_end,days_history,low,325,7,0.5,0.5,0.5,0.06103594862927081,reports/T9c/russia5_summary.json (auc_q25)
+Russia_5,GOC,main,tau_end,first_seen,high,325,7,0.5416666666666666,0.5406597247147021,0.54148640570467,0.24839418545762929,reports/T9c/russia5_summary.json (auc_q25)
+Russia_5,GOC,main,tau_end,first_seen,low,325,7,0.4583333333333333,0.45934027528529797,0.45851359429533006,0.7516058145423706,reports/T9c/russia5_summary.json (auc_q25)
+Russia_5,GOC,main,tau_end,zero_delta_repost,high,325,7,0.4736842105263158,0.4667580981308655,0.46863937272684947,0.4707674175193452,reports/T9c/russia5_summary.json (auc_q25)
+Russia_5,GOC,main,tau_end,zero_delta_repost,low,325,7,0.5263157894736843,0.5332419018691344,0.5313606272731506,0.5292325824806549,reports/T9c/russia5_summary.json (auc_q25)
+Russia_5,VC,main,tau_end,actions_per_active_day,high,325,7,0.12499999999999999,0.14642512956122347,0.12342925035121459,0.09622087234651831,reports/T9c/russia5_summary.json (auc_q25)
+Russia_5,VC,main,tau_end,actions_per_active_day,low,325,7,0.8750000000000001,0.8535748704387763,0.8765707496487852,0.9037791276534817,reports/T9c/russia5_summary.json (auc_q25)
+Russia_5,VC,main,tau_end,days_episode,high,325,7,0.5,0.5,0.5,0.8235933725557997,reports/T9c/russia5_summary.json (auc_q25)
+Russia_5,VC,main,tau_end,days_episode,low,325,7,0.5,0.5,0.5,0.1764066274442003,reports/T9c/russia5_summary.json (auc_q25)
+Russia_5,VC,main,tau_end,days_history,high,325,7,0.5,0.5,0.5,0.9472270593718295,reports/T9c/russia5_summary.json (auc_q25)
+Russia_5,VC,main,tau_end,days_history,low,325,7,0.5,0.5,0.5,0.052772940628170534,reports/T9c/russia5_summary.json (auc_q25)
+Russia_5,VC,main,tau_end,first_seen,high,325,7,0.5416666666666666,0.5406597247147021,0.54148640570467,0.25942037756580205,reports/T9c/russia5_summary.json (auc_q25)
+Russia_5,VC,main,tau_end,first_seen,low,325,7,0.4583333333333333,0.45934027528529797,0.45851359429533006,0.740579622434198,reports/T9c/russia5_summary.json (auc_q25)
+Russia_5,VC,main,tau_end,zero_delta_repost,high,325,7,0.5,0.496527009454254,0.4963841214859269,0.4957795024802942,reports/T9c/russia5_summary.json (auc_q25)
+Russia_5,VC,main,tau_end,zero_delta_repost,low,325,7,0.5,0.503472990545746,0.5036158785140731,0.5042204975197059,reports/T9c/russia5_summary.json (auc_q25)
+Thailand,GOC,descriptive,tau_end,actions_per_active_day,high,73,3,0.11371237458193982,0.13647076350678689,0.17737046908517987,0.20388515538880936,"reports/D1/d1_p5_summary.csv (io_pct, q = 0.25)"
+Thailand,GOC,descriptive,tau_end,actions_per_active_day,low,73,3,0.8862876254180602,0.8635292364932132,0.82262953091482,0.7961148446111906,"reports/D1/d1_p5_summary.csv (io_pct, q = 0.25)"
+Thailand,GOC,descriptive,tau_end,days_episode,high,73,3,0.5,0.5,0.5,0.6300147122657958,"reports/D1/d1_p5_summary.csv (io_pct, q = 0.25)"
+Thailand,GOC,descriptive,tau_end,days_episode,low,73,3,0.5,0.5,0.5,0.3699852877342043,"reports/D1/d1_p5_summary.csv (io_pct, q = 0.25)"
+Thailand,GOC,descriptive,tau_end,days_history,high,73,3,0.5,0.5,0.5,0.7656144817084019,"reports/D1/d1_p5_summary.csv (io_pct, q = 0.25)"
+Thailand,GOC,descriptive,tau_end,days_history,low,73,3,0.5,0.5,0.5,0.23438551829159818,"reports/D1/d1_p5_summary.csv (io_pct, q = 0.25)"
+Thailand,GOC,descriptive,tau_end,first_seen,high,73,3,0.5020833333333333,0.4851702007729229,0.4068563280786806,0.5347469673647246,"reports/D1/d1_p5_summary.csv (io_pct, q = 0.25)"
+Thailand,GOC,descriptive,tau_end,first_seen,low,73,3,0.4979166666666667,0.5148297992270772,0.5931436719213193,0.46525303263527545,"reports/D1/d1_p5_summary.csv (io_pct, q = 0.25)"
+Thailand,GOC,descriptive,tau_end,zero_delta_repost,high,73,3,0.3888888888888889,0.3791816809942717,0.4094444031188949,0.42573903872189384,"reports/D1/d1_p5_summary.csv (io_pct, q = 0.25)"
+Thailand,GOC,descriptive,tau_end,zero_delta_repost,low,73,3,0.6111111111111112,0.6208183190057283,0.590555596881105,0.5742609612781061,"reports/D1/d1_p5_summary.csv (io_pct, q = 0.25)"
+Thailand,VC,descriptive,tau_end,actions_per_active_day,high,73,3,0.15104166666666669,0.16707938977552625,0.2202359052922517,0.2366419447109556,"reports/D1/d1_p5_summary.csv (io_pct, q = 0.25)"
+Thailand,VC,descriptive,tau_end,actions_per_active_day,low,73,3,0.8489583333333334,0.8329206102244738,0.7797640947077484,0.7633580552890443,"reports/D1/d1_p5_summary.csv (io_pct, q = 0.25)"
+Thailand,VC,descriptive,tau_end,days_episode,high,73,3,0.5,0.5,0.5,0.6275820053916531,"reports/D1/d1_p5_summary.csv (io_pct, q = 0.25)"
+Thailand,VC,descriptive,tau_end,days_episode,low,73,3,0.5,0.5,0.5,0.37241799460834696,"reports/D1/d1_p5_summary.csv (io_pct, q = 0.25)"
+Thailand,VC,descriptive,tau_end,days_history,high,73,3,0.5,0.5,0.5,0.7606353809970631,"reports/D1/d1_p5_summary.csv (io_pct, q = 0.25)"
+Thailand,VC,descriptive,tau_end,days_history,low,73,3,0.5,0.5,0.5,0.23936461900293682,"reports/D1/d1_p5_summary.csv (io_pct, q = 0.25)"
+Thailand,VC,descriptive,tau_end,first_seen,high,73,3,0.5020833333333333,0.4851702007729229,0.4068563280786806,0.5415381855200857,"reports/D1/d1_p5_summary.csv (io_pct, q = 0.25)"
+Thailand,VC,descriptive,tau_end,first_seen,low,73,3,0.4979166666666667,0.5148297992270772,0.5931436719213193,0.45846181447991424,"reports/D1/d1_p5_summary.csv (io_pct, q = 0.25)"
+Thailand,VC,descriptive,tau_end,zero_delta_repost,high,73,3,0.5,0.49861208684394753,0.5069050548390237,0.5019721101782008,"reports/D1/d1_p5_summary.csv (io_pct, q = 0.25)"
+Thailand,VC,descriptive,tau_end,zero_delta_repost,low,73,3,0.5,0.5013879131560524,0.4930949451609763,0.4980278898217992,"reports/D1/d1_p5_summary.csv (io_pct, q = 0.25)"

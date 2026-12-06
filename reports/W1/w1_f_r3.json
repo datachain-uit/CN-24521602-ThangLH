@@ -1,0 +1,805 @@
+{
+  "f": {
+    "by_protocol": {
+      "GOC": {
+        "n_episodes_with_valid_day": {
+          "Catalonia": 33,
+          "Iran_5": 11,
+          "Russia_5": 7
+        },
+        "campaigns_ok": [
+          "Catalonia",
+          "Iran_5",
+          "Russia_5"
+        ],
+        "n_ok": 3,
+        "passed": true
+      },
+      "VC": {
+        "n_episodes_with_valid_day": {
+          "Catalonia": 33,
+          "Iran_5": 11,
+          "Russia_5": 7
+        },
+        "campaigns_ok": [
+          "Catalonia",
+          "Iran_5",
+          "Russia_5"
+        ],
+        "n_ok": 3,
+        "passed": true
+      }
+    },
+    "passed": true,
+    "rule": "F (khả thi trên dữ liệu thật). W1 khả thi khi ít nhất 2/3 chiến dịch Catalonia, Iran_5, Russia_5 có ≥ 5 đợt có ngày hợp lệ.",
+    "counts": {
+      "GOC": {
+        "Catalonia": {
+          "role": "main",
+          "n_qualified_episodes_with_covered_day": 36,
+          "n_covered_days": 351,
+          "n_valid_days": 221,
+          "n_episodes_with_valid_day": 33
+        },
+        "Iran_5": {
+          "role": "main",
+          "n_qualified_episodes_with_covered_day": 11,
+          "n_covered_days": 42,
+          "n_valid_days": 41,
+          "n_episodes_with_valid_day": 11
+        },
+        "Russia_5": {
+          "role": "main",
+          "n_qualified_episodes_with_covered_day": 9,
+          "n_covered_days": 980,
+          "n_valid_days": 325,
+          "n_episodes_with_valid_day": 7
+        },
+        "Thailand": {
+          "role": "descriptive",
+          "n_qualified_episodes_with_covered_day": 3,
+          "n_covered_days": 84,
+          "n_valid_days": 73,
+          "n_episodes_with_valid_day": 3
+        }
+      },
+      "VC": {
+        "Catalonia": {
+          "role": "main",
+          "n_qualified_episodes_with_covered_day": 36,
+          "n_covered_days": 351,
+          "n_valid_days": 221,
+          "n_episodes_with_valid_day": 33
+        },
+        "Iran_5": {
+          "role": "main",
+          "n_qualified_episodes_with_covered_day": 11,
+          "n_covered_days": 42,
+          "n_valid_days": 41,
+          "n_episodes_with_valid_day": 11
+        },
+        "Russia_5": {
+          "role": "main",
+          "n_qualified_episodes_with_covered_day": 9,
+          "n_covered_days": 980,
+          "n_valid_days": 325,
+          "n_episodes_with_valid_day": 7
+        },
+        "Thailand": {
+          "role": "descriptive",
+          "n_qualified_episodes_with_covered_day": 3,
+          "n_covered_days": 84,
+          "n_valid_days": 73,
+          "n_episodes_with_valid_day": 3
+        }
+      }
+    },
+    "mark": "tau_end"
+  },
+  "r3": {
+    "by_protocol": {
+      "GOC": {
+        "verdicts": {
+          "Catalonia": "thua",
+          "Iran_5": "thua",
+          "Russia_5": "thua"
+        },
+        "n_eligible": 3,
+        "n_win": 0,
+        "n_lose": 3,
+        "supported": false
+      },
+      "VC": {
+        "verdicts": {
+          "Catalonia": "thua",
+          "Iran_5": "thua",
+          "Russia_5": "thua"
+        },
+        "n_eligible": 3,
+        "n_win": 0,
+        "n_lose": 3,
+        "supported": false
+      }
+    },
+    "win_share_min": "2/3",
+    "verdict": "bác",
+    "table": [
+      {
+        "campaign": "Catalonia",
+        "protocol": "GOC",
+        "n": 33,
+        "mean_d": -0.5176362997687491,
+        "lo": -0.5672410942529393,
+        "hi": -0.46923074418040767,
+        "verdict": "thua"
+      },
+      {
+        "campaign": "Iran_5",
+        "protocol": "GOC",
+        "n": 11,
+        "mean_d": -0.6341115381983777,
+        "lo": -0.7396192701414188,
+        "hi": -0.5104364064506729,
+        "verdict": "thua"
+      },
+      {
+        "campaign": "Russia_5",
+        "protocol": "GOC",
+        "n": 7,
+        "mean_d": -0.3194908529958229,
+        "lo": -0.3836504832335961,
+        "hi": -0.23926489844498075,
+        "verdict": "thua"
+      },
+      {
+        "campaign": "Catalonia",
+        "protocol": "VC",
+        "n": 33,
+        "mean_d": -0.18967648127621706,
+        "lo": -0.26222698937167294,
+        "hi": -0.12049425477772789,
+        "verdict": "thua"
+      },
+      {
+        "campaign": "Iran_5",
+        "protocol": "VC",
+        "n": 11,
+        "mean_d": -0.4644156688799216,
+        "lo": -0.6414185306314714,
+        "hi": -0.2764754317131383,
+        "verdict": "thua"
+      },
+      {
+        "campaign": "Russia_5",
+        "protocol": "VC",
+        "n": 7,
+        "mean_d": -0.20588197067865455,
+        "lo": -0.3033140017454778,
+        "hi": -0.11438530523627115,
+        "verdict": "thua"
+      }
+    ],
+    "weighting": "equal"
+  },
+  "sensitivity": {
+    "by_protocol": {
+      "GOC": {
+        "verdicts": {
+          "Catalonia": "thua",
+          "Iran_5": "thua",
+          "Russia_5": "thua"
+        },
+        "n_eligible": 3,
+        "n_win": 0,
+        "n_lose": 3,
+        "supported": false
+      },
+      "VC": {
+        "verdicts": {
+          "Catalonia": "thua",
+          "Iran_5": "thua",
+          "Russia_5": "thua"
+        },
+        "n_eligible": 3,
+        "n_win": 0,
+        "n_lose": 3,
+        "supported": false
+      }
+    },
+    "win_share_min": "2/3",
+    "verdict": "bác",
+    "table": [
+      {
+        "campaign": "Catalonia",
+        "protocol": "GOC",
+        "n": 33,
+        "mean_d": -0.5672906999446944,
+        "lo": -0.6107334381327596,
+        "hi": -0.48569344515848417,
+        "verdict": "thua"
+      },
+      {
+        "campaign": "Iran_5",
+        "protocol": "GOC",
+        "n": 11,
+        "mean_d": -0.6848602163215648,
+        "lo": -0.7969188628522771,
+        "hi": -0.48187755183073466,
+        "verdict": "thua"
+      },
+      {
+        "campaign": "Russia_5",
+        "protocol": "GOC",
+        "n": 7,
+        "mean_d": -0.3246120448288805,
+        "lo": -0.3749632786222952,
+        "hi": -0.2586976315450155,
+        "verdict": "thua"
+      },
+      {
+        "campaign": "Catalonia",
+        "protocol": "VC",
+        "n": 33,
+        "mean_d": -0.26273152727277366,
+        "lo": -0.32293481224292425,
+        "hi": -0.149757177742363,
+        "verdict": "thua"
+      },
+      {
+        "campaign": "Iran_5",
+        "protocol": "VC",
+        "n": 11,
+        "mean_d": -0.5376111445266372,
+        "lo": -0.7164247780178106,
+        "hi": -0.24477722406418392,
+        "verdict": "thua"
+      },
+      {
+        "campaign": "Russia_5",
+        "protocol": "VC",
+        "n": 7,
+        "mean_d": -0.2318969582644969,
+        "lo": -0.3024807150153683,
+        "hi": -0.15406455570672004,
+        "verdict": "thua"
+      }
+    ],
+    "weighting": "io_actions_valid_days",
+    "note": "Chỉ báo kèm; R3 dùng trọng số đều."
+  },
+  "descriptive": {
+    "thailand_compare": [
+      {
+        "campaign": "Thailand",
+        "protocol": "GOC",
+        "role": "descriptive",
+        "mark": "tau_end",
+        "method": "B1_chuan",
+        "ref": "TRIV_LOCO_W1",
+        "ref_score": "actions_per_active_day",
+        "ref_direction": "low",
+        "weighting": "equal",
+        "primary": true,
+        "n": 3,
+        "mean_d": -0.4290883772785479,
+        "lo": NaN,
+        "hi": NaN,
+        "verdict": "chỉ mô tả",
+        "f1_median_M": 0.3608695652173913,
+        "f1_median_R": 0.7965579931040198,
+        "floor_median": 0.554478401789109,
+        "G_median_M": -0.42203827751196166,
+        "G_median_R": 0.5217321716362051,
+        "G_mean_M": -0.45659856751704225,
+        "G_mean_R": 0.511311294991295,
+        "v4_ref": "TRIV_days_history_high (q = 25%)",
+        "v4_mean_d": -0.27468487043145845,
+        "v4_verdict": "chỉ mô tả",
+        "v4_source": "reports/D1"
+      },
+      {
+        "campaign": "Thailand",
+        "protocol": "GOC",
+        "role": "descriptive",
+        "mark": "tau_end",
+        "method": "B1_chuan",
+        "ref": "TRIV_LOCO_W1",
+        "ref_score": "actions_per_active_day",
+        "ref_direction": "low",
+        "weighting": "io_actions_valid_days",
+        "primary": false,
+        "n": 3,
+        "mean_d": -0.4956758707404323,
+        "lo": NaN,
+        "hi": NaN,
+        "verdict": "chỉ mô tả",
+        "f1_median_M": 0.3608695652173913,
+        "f1_median_R": 0.7965579931040198,
+        "floor_median": 0.554478401789109,
+        "G_median_M": -0.42203827751196166,
+        "G_median_R": 0.5217321716362051,
+        "G_mean_M": -0.45659856751704225,
+        "G_mean_R": 0.511311294991295,
+        "v4_ref": "TRIV_days_history_high (q = 25%)",
+        "v4_mean_d": -0.47684587039771187,
+        "v4_verdict": "chỉ mô tả",
+        "v4_source": "reports/D1"
+      },
+      {
+        "campaign": "Thailand",
+        "protocol": "VC",
+        "role": "descriptive",
+        "mark": "tau_end",
+        "method": "B1_chuan",
+        "ref": "TRIV_LOCO_W1",
+        "ref_score": "actions_per_active_day",
+        "ref_direction": "low",
+        "weighting": "equal",
+        "primary": true,
+        "n": 3,
+        "mean_d": -0.3141163572730649,
+        "lo": NaN,
+        "hi": NaN,
+        "verdict": "chỉ mô tả",
+        "f1_median_M": 0.39408626247578915,
+        "f1_median_R": 0.7326194033791434,
+        "floor_median": 0.554478401789109,
+        "G_median_M": -0.3192050173743538,
+        "G_median_R": 0.4298190894040026,
+        "G_mean_M": -0.2658233156009619,
+        "G_mean_R": 0.42574240949634534,
+        "v4_ref": "TRIV_days_history_high (q = 25%)",
+        "v4_mean_d": -0.19948977514387153,
+        "v4_verdict": "chỉ mô tả",
+        "v4_source": "reports/D1"
+      },
+      {
+        "campaign": "Thailand",
+        "protocol": "VC",
+        "role": "descriptive",
+        "mark": "tau_end",
+        "method": "B1_chuan",
+        "ref": "TRIV_LOCO_W1",
+        "ref_score": "actions_per_active_day",
+        "ref_direction": "low",
+        "weighting": "io_actions_valid_days",
+        "primary": false,
+        "n": 3,
+        "mean_d": -0.3732592847488949,
+        "lo": NaN,
+        "hi": NaN,
+        "verdict": "chỉ mô tả",
+        "f1_median_M": 0.39408626247578915,
+        "f1_median_R": 0.7326194033791434,
+        "floor_median": 0.554478401789109,
+        "G_median_M": -0.3192050173743538,
+        "G_median_R": 0.4298190894040026,
+        "G_mean_M": -0.2658233156009619,
+        "G_mean_R": 0.42574240949634534,
+        "v4_ref": "TRIV_days_history_high (q = 25%)",
+        "v4_mean_d": -0.253033349229729,
+        "v4_verdict": "chỉ mô tả",
+        "v4_source": "reports/D1"
+      }
+    ],
+    "null_g": {
+      "Catalonia|GOC|B0_K2": {
+        "n_day_seed": 663,
+        "share_days_above_p95": 0.02865761689291101,
+        "n_episode_seed": 99,
+        "share_episodes_above_p95": 0.04040404040404041,
+        "g_median": -0.23529411764705863,
+        "g_null_mean_median": -0.18590588235294103,
+        "g_excess_median": -0.049388235294117594,
+        "floor_median": 0.6666666666666666
+      },
+      "Catalonia|GOC|B0_K3": {
+        "n_day_seed": 663,
+        "share_days_above_p95": 0.02865761689291101,
+        "n_episode_seed": 99,
+        "share_episodes_above_p95": 0.050505050505050504,
+        "g_median": -0.39999999999999986,
+        "g_null_mean_median": -0.3184999999999999,
+        "g_excess_median": -0.05358142857142861,
+        "floor_median": 0.6666666666666666
+      },
+      "Catalonia|GOC|B1_chuan": {
+        "n_day_seed": 663,
+        "share_days_above_p95": 0.10256410256410256,
+        "n_episode_seed": 99,
+        "share_episodes_above_p95": 0.13131313131313133,
+        "g_median": -1.0769230769230766,
+        "g_null_mean_median": -0.7192857142857142,
+        "g_excess_median": -0.2302200000000001,
+        "floor_median": 0.6666666666666666
+      },
+      "Catalonia|VC|B0_K2": {
+        "n_day_seed": 663,
+        "share_days_above_p95": 0.02865761689291101,
+        "n_episode_seed": 99,
+        "share_episodes_above_p95": 0.04040404040404041,
+        "g_median": -0.23529411764705863,
+        "g_null_mean_median": -0.18590588235294103,
+        "g_excess_median": -0.049388235294117594,
+        "floor_median": 0.6666666666666666
+      },
+      "Catalonia|VC|B0_K3": {
+        "n_day_seed": 663,
+        "share_days_above_p95": 0.02865761689291101,
+        "n_episode_seed": 99,
+        "share_episodes_above_p95": 0.050505050505050504,
+        "g_median": -0.39999999999999986,
+        "g_null_mean_median": -0.3184999999999999,
+        "g_excess_median": -0.05358142857142861,
+        "floor_median": 0.6666666666666666
+      },
+      "Catalonia|VC|B1_chuan": {
+        "n_day_seed": 663,
+        "share_days_above_p95": 0.6304675716440422,
+        "n_episode_seed": 99,
+        "share_episodes_above_p95": 0.8484848484848485,
+        "g_median": 0.0,
+        "g_null_mean_median": -0.7192857142857142,
+        "g_excess_median": 0.7587321708805577,
+        "floor_median": 0.6666666666666666
+      },
+      "Iran_5|GOC|B0_K2": {
+        "n_day_seed": 123,
+        "share_days_above_p95": 0.016260162601626018,
+        "n_episode_seed": 33,
+        "share_episodes_above_p95": 0.0,
+        "g_median": -0.17349970291146768,
+        "g_null_mean_median": -0.16276415094339633,
+        "g_excess_median": -0.040917537746806065,
+        "floor_median": 0.5789473684210527
+      },
+      "Iran_5|GOC|B0_K3": {
+        "n_day_seed": 123,
+        "share_days_above_p95": 0.056910569105691054,
+        "n_episode_seed": 33,
+        "share_episodes_above_p95": 0.030303030303030304,
+        "g_median": -0.2500000000000001,
+        "g_null_mean_median": -0.274650839404498,
+        "g_excess_median": -0.022195809445809456,
+        "floor_median": 0.5789473684210527
+      },
+      "Iran_5|GOC|B1_chuan": {
+        "n_day_seed": 123,
+        "share_days_above_p95": 0.04878048780487805,
+        "n_episode_seed": 33,
+        "share_episodes_above_p95": 0.2727272727272727,
+        "g_median": -0.9791666666666667,
+        "g_null_mean_median": -0.6165641194554237,
+        "g_excess_median": -0.22432102309646162,
+        "floor_median": 0.5789473684210527
+      },
+      "Iran_5|VC|B0_K2": {
+        "n_day_seed": 123,
+        "share_days_above_p95": 0.016260162601626018,
+        "n_episode_seed": 33,
+        "share_episodes_above_p95": 0.0,
+        "g_median": -0.17349970291146768,
+        "g_null_mean_median": -0.16276415094339633,
+        "g_excess_median": -0.040917537746806065,
+        "floor_median": 0.5789473684210527
+      },
+      "Iran_5|VC|B0_K3": {
+        "n_day_seed": 123,
+        "share_days_above_p95": 0.056910569105691054,
+        "n_episode_seed": 33,
+        "share_episodes_above_p95": 0.030303030303030304,
+        "g_median": -0.2500000000000001,
+        "g_null_mean_median": -0.274650839404498,
+        "g_excess_median": -0.022195809445809456,
+        "floor_median": 0.5789473684210527
+      },
+      "Iran_5|VC|B1_chuan": {
+        "n_day_seed": 123,
+        "share_days_above_p95": 0.23577235772357724,
+        "n_episode_seed": 33,
+        "share_episodes_above_p95": 0.42424242424242425,
+        "g_median": -0.8050000000000002,
+        "g_null_mean_median": -0.7394037365591397,
+        "g_excess_median": -0.09863134057971035,
+        "floor_median": 0.5789473684210527
+      },
+      "Russia_5|GOC|B0_K2": {
+        "n_day_seed": 975,
+        "share_days_above_p95": 0.013333333333333334,
+        "n_episode_seed": 21,
+        "share_episodes_above_p95": 0.0,
+        "g_median": 0.0,
+        "g_null_mean_median": 0.04788947368421056,
+        "g_excess_median": -0.035801960784313774,
+        "floor_median": 0.42857142857142855
+      },
+      "Russia_5|GOC|B0_K3": {
+        "n_day_seed": 975,
+        "share_days_above_p95": 0.017435897435897435,
+        "n_episode_seed": 21,
+        "share_episodes_above_p95": 0.0,
+        "g_median": 9.251858538542972e-17,
+        "g_null_mean_median": 0.0545606060606061,
+        "g_excess_median": -0.04515151515151518,
+        "floor_median": 0.42857142857142855
+      },
+      "Russia_5|GOC|B1_chuan": {
+        "n_day_seed": 975,
+        "share_days_above_p95": 0.24,
+        "n_episode_seed": 21,
+        "share_episodes_above_p95": 0.5714285714285714,
+        "g_median": -0.11111111111111109,
+        "g_null_mean_median": -0.07182539682539689,
+        "g_excess_median": -0.017249999999999988,
+        "floor_median": 0.42857142857142855
+      },
+      "Russia_5|VC|B0_K2": {
+        "n_day_seed": 975,
+        "share_days_above_p95": 0.013333333333333334,
+        "n_episode_seed": 21,
+        "share_episodes_above_p95": 0.0,
+        "g_median": 0.0,
+        "g_null_mean_median": 0.04788947368421056,
+        "g_excess_median": -0.035801960784313774,
+        "floor_median": 0.42857142857142855
+      },
+      "Russia_5|VC|B0_K3": {
+        "n_day_seed": 975,
+        "share_days_above_p95": 0.017435897435897435,
+        "n_episode_seed": 21,
+        "share_episodes_above_p95": 0.0,
+        "g_median": 9.251858538542972e-17,
+        "g_null_mean_median": 0.0545606060606061,
+        "g_excess_median": -0.04515151515151518,
+        "floor_median": 0.42857142857142855
+      },
+      "Russia_5|VC|B1_chuan": {
+        "n_day_seed": 975,
+        "share_days_above_p95": 0.4297435897435897,
+        "n_episode_seed": 21,
+        "share_episodes_above_p95": 0.7142857142857143,
+        "g_median": 0.2735042735042736,
+        "g_null_mean_median": -0.07224368686868685,
+        "g_excess_median": 0.3253968253968256,
+        "floor_median": 0.42857142857142855
+      },
+      "Thailand|GOC|B0_K2": {
+        "n_day_seed": 219,
+        "share_days_above_p95": 0.0410958904109589,
+        "n_episode_seed": 9,
+        "share_episodes_above_p95": 0.1111111111111111,
+        "g_median": -0.15555555555555547,
+        "g_null_mean_median": -0.11969606114050549,
+        "g_excess_median": -0.02240971659919025,
+        "floor_median": 0.5573770491803278
+      },
+      "Thailand|GOC|B0_K3": {
+        "n_day_seed": 219,
+        "share_days_above_p95": 0.045662100456621,
+        "n_episode_seed": 9,
+        "share_episodes_above_p95": 0.1111111111111111,
+        "g_median": -0.23267973856209143,
+        "g_null_mean_median": -0.20695429260678286,
+        "g_excess_median": -0.01470454545454547,
+        "floor_median": 0.5573770491803278
+      },
+      "Thailand|GOC|B1_chuan": {
+        "n_day_seed": 219,
+        "share_days_above_p95": 0.091324200913242,
+        "n_episode_seed": 9,
+        "share_episodes_above_p95": 0.1111111111111111,
+        "g_median": -0.5578947368421054,
+        "g_null_mean_median": -0.4904311554078998,
+        "g_excess_median": -0.11162665924069437,
+        "floor_median": 0.5573770491803278
+      },
+      "Thailand|VC|B0_K2": {
+        "n_day_seed": 219,
+        "share_days_above_p95": 0.0410958904109589,
+        "n_episode_seed": 9,
+        "share_episodes_above_p95": 0.1111111111111111,
+        "g_median": -0.15555555555555547,
+        "g_null_mean_median": -0.11969606114050549,
+        "g_excess_median": -0.02240971659919025,
+        "floor_median": 0.5573770491803278
+      },
+      "Thailand|VC|B0_K3": {
+        "n_day_seed": 219,
+        "share_days_above_p95": 0.045662100456621,
+        "n_episode_seed": 9,
+        "share_episodes_above_p95": 0.1111111111111111,
+        "g_median": -0.23267973856209143,
+        "g_null_mean_median": -0.20695429260678286,
+        "g_excess_median": -0.01470454545454547,
+        "floor_median": 0.5573770491803278
+      },
+      "Thailand|VC|B1_chuan": {
+        "n_day_seed": 219,
+        "share_days_above_p95": 0.4520547945205479,
+        "n_episode_seed": 9,
+        "share_episodes_above_p95": 0.8888888888888888,
+        "g_median": -0.33152173913043487,
+        "g_null_mean_median": -0.6387739106753811,
+        "g_excess_median": 0.17260000000000003,
+        "floor_median": 0.5573770491803278
+      }
+    },
+    "hashtag_edge_share": {
+      "Catalonia|GOC": {
+        "n_days": 221,
+        "unweighted_median": 1.0,
+        "weighted_median": 1.0
+      },
+      "Catalonia|VC": {
+        "n_days": 221,
+        "unweighted_median": 1.0,
+        "weighted_median": 1.0
+      },
+      "Iran_5|GOC": {
+        "n_days": 41,
+        "unweighted_median": 1.0,
+        "weighted_median": 1.0
+      },
+      "Iran_5|VC": {
+        "n_days": 41,
+        "unweighted_median": 1.0,
+        "weighted_median": 1.0
+      },
+      "Russia_5|GOC": {
+        "n_days": 325,
+        "unweighted_median": 0.8909090909090909,
+        "weighted_median": 0.5529341156426697
+      },
+      "Russia_5|VC": {
+        "n_days": 325,
+        "unweighted_median": 0.8,
+        "weighted_median": 0.3987347951144945
+      },
+      "Thailand|GOC": {
+        "n_days": 73,
+        "unweighted_median": 0.9354838709677419,
+        "weighted_median": 0.6175363454454169
+      },
+      "Thailand|VC": {
+        "n_days": 73,
+        "unweighted_median": 0.9,
+        "weighted_median": 0.5321936786290686
+      }
+    },
+    "ttd": {
+      "Catalonia|GOC": {
+        "n_episodes": 33,
+        "n_with_ttd_seed42": 16,
+        "ttd_day_median_seed42": 1.0,
+        "n_with_ttd_by_seed": {
+          "42": 16,
+          "43": 17,
+          "44": 18
+        }
+      },
+      "Catalonia|VC": {
+        "n_episodes": 33,
+        "n_with_ttd_seed42": 26,
+        "ttd_day_median_seed42": 1.0,
+        "n_with_ttd_by_seed": {
+          "42": 26,
+          "43": 25,
+          "44": 25
+        }
+      },
+      "Iran_5|GOC": {
+        "n_episodes": 11,
+        "n_with_ttd_seed42": 1,
+        "ttd_day_median_seed42": 1.0,
+        "n_with_ttd_by_seed": {
+          "42": 1,
+          "43": 1,
+          "44": 1
+        }
+      },
+      "Iran_5|VC": {
+        "n_episodes": 11,
+        "n_with_ttd_seed42": 4,
+        "ttd_day_median_seed42": 2.0,
+        "n_with_ttd_by_seed": {
+          "42": 4,
+          "43": 5,
+          "44": 3
+        }
+      },
+      "Russia_5|GOC": {
+        "n_episodes": 7,
+        "n_with_ttd_seed42": 4,
+        "ttd_day_median_seed42": 2.5,
+        "n_with_ttd_by_seed": {
+          "42": 4,
+          "43": 4,
+          "44": 4
+        }
+      },
+      "Russia_5|VC": {
+        "n_episodes": 7,
+        "n_with_ttd_seed42": 6,
+        "ttd_day_median_seed42": 1.0,
+        "n_with_ttd_by_seed": {
+          "42": 6,
+          "43": 6,
+          "44": 6
+        }
+      },
+      "Thailand|GOC": {
+        "n_episodes": 3,
+        "n_with_ttd_seed42": 1,
+        "ttd_day_median_seed42": 31.0,
+        "n_with_ttd_by_seed": {
+          "42": 1,
+          "43": 1,
+          "44": 1
+        }
+      },
+      "Thailand|VC": {
+        "n_episodes": 3,
+        "n_with_ttd_seed42": 2,
+        "ttd_day_median_seed42": 5.5,
+        "n_with_ttd_by_seed": {
+          "42": 2,
+          "43": 2,
+          "44": 2
+        }
+      }
+    },
+    "tau_q50": {
+      "Catalonia|GOC": {
+        "n_episodes": 22,
+        "n_valid_days": 117,
+        "b1_f1_median": 0.6001373626373626,
+        "loco_f1_median": 0.9053946053946055
+      },
+      "Catalonia|VC": {
+        "n_episodes": 21,
+        "n_valid_days": 114,
+        "b1_f1_median": 0.6944444444444443,
+        "loco_f1_median": 0.9016983016983018
+      },
+      "Iran_5|GOC": {
+        "n_episodes": 11,
+        "n_valid_days": 38,
+        "b1_f1_median": 0.2857142857142857,
+        "loco_f1_median": 0.8771151950426955
+      },
+      "Iran_5|VC": {
+        "n_episodes": 11,
+        "n_valid_days": 40,
+        "b1_f1_median": 0.2857142857142857,
+        "loco_f1_median": 0.8875099547997641
+      },
+      "Russia_5|GOC": {
+        "n_episodes": 7,
+        "n_valid_days": 145,
+        "b1_f1_median": 0.6026191269048412,
+        "loco_f1_median": 0.8541001654912979
+      },
+      "Russia_5|VC": {
+        "n_episodes": 7,
+        "n_valid_days": 140,
+        "b1_f1_median": 0.6536209821924107,
+        "loco_f1_median": 0.8551984957324852
+      },
+      "Thailand|GOC": {
+        "n_episodes": 3,
+        "n_valid_days": 61,
+        "b1_f1_median": 0.6291005291005292,
+        "loco_f1_median": 0.7582766364669219
+      },
+      "Thailand|VC": {
+        "n_episodes": 3,
+        "n_valid_days": 61,
+        "b1_f1_median": 0.5974891774891774,
+        "loco_f1_median": 0.7525899876202523
+      }
+    },
+    "loco_same_choice_false": [],
+    "note": "Chỉ mô tả; không đổi F, R3."
+  },
+  "conclusion": "W1 khả thi; đề xuất v5 = v4 + W1 làm giao thức chính của RQ2, chờ GVHD quyết ở review 07"
+}

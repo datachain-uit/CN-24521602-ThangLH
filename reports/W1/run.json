@@ -834,6 +834,238 @@
         "per_seed": "w1_sim_per_seed.csv",
         "null_g": "w1_null_g.csv"
       }
+    },
+    "w1_real": {
+      "part": "w1_real",
+      "started_utc": "2026-12-06T05:09:58+00:00",
+      "updated_utc": "2026-12-06T07:13:06+00:00",
+      "tag": "w1-real-v1",
+      "commit": "89183d5e78d83cfcbc767b80961dd3276e206430",
+      "code_dirty": false,
+      "git_diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "untracked_sha256": {},
+      "git_heads": [
+        "89183d5e78d83cfcbc767b80961dd3276e206430"
+      ],
+      "tags": [
+        "w1-real-v1"
+      ],
+      "packages": {
+        "numpy": "2.5.4",
+        "pandas": "3.1.1",
+        "networkx": "3.7",
+        "igraph": "1.0.0",
+        "leidenalg": "0.12.0",
+        "scipy": "1.18.1",
+        "scikit-learn": "1.9.1",
+        "time-aware-collaboration": "0.1.0"
+      },
+      "invocations": [
+        {
+          "started_utc": "2026-12-06T05:09:58+00:00",
+          "pid": 26852,
+          "runtime_s_by_run": {
+            "count": 34.9
+          },
+          "code_dirty": false,
+          "updated_utc": "2026-12-06T05:10:33+00:00",
+          "args": {
+            "command": "count",
+            "mark": null,
+            "campaign": null,
+            "protocol": null,
+            "episodes": null,
+            "output_dir": null,
+            "sample_quantiles": [
+              0.0,
+              0.5,
+              0.9,
+              1.0
+            ]
+          },
+          "git_head": "89183d5e78d83cfcbc767b80961dd3276e206430",
+          "tag": "w1-real-v1"
+        },
+        {
+          "started_utc": "2026-12-06T05:18:29+00:00",
+          "pid": 27380,
+          "runtime_s_by_run": {
+            "Iran_5|GOC|tau_end": 159.5,
+            "Catalonia|GOC|tau_end": 626.2,
+            "Thailand|GOC|tau_end": 711.3,
+            "Russia_5|GOC|tau_end": 1972.3,
+            "Iran_5|VC|tau_end": 142.1,
+            "Catalonia|VC|tau_end": 632.7,
+            "Thailand|VC|tau_end": 321.1,
+            "Russia_5|VC|tau_end": 898.7
+          },
+          "code_dirty": false,
+          "updated_utc": "2026-12-06T06:49:46+00:00",
+          "args": {
+            "command": "run",
+            "mark": "tau_end",
+            "campaign": null,
+            "protocol": null,
+            "episodes": null,
+            "output_dir": null,
+            "sample_quantiles": [
+              0.0,
+              0.5,
+              0.9,
+              1.0
+            ]
+          },
+          "git_head": "89183d5e78d83cfcbc767b80961dd3276e206430",
+          "tag": "w1-real-v1"
+        },
+        {
+          "started_utc": "2026-12-06T06:50:04+00:00",
+          "pid": 12204,
+          "runtime_s_by_run": {
+            "summarize": 2.3
+          },
+          "code_dirty": false,
+          "updated_utc": "2026-12-06T06:50:07+00:00",
+          "args": {
+            "command": "summarize",
+            "output_dir": null
+          },
+          "git_head": "89183d5e78d83cfcbc767b80961dd3276e206430",
+          "tag": "w1-real-v1"
+        },
+        {
+          "started_utc": "2026-12-06T06:50:13+00:00",
+          "pid": 7600,
+          "runtime_s_by_run": {
+            "Iran_5|GOC|tau_q50": 69.8,
+            "Catalonia|GOC|tau_q50": 305.5,
+            "Thailand|GOC|tau_q50": 143.4,
+            "Russia_5|GOC|tau_q50": 287.7,
+            "Iran_5|VC|tau_q50": 64.4,
+            "Catalonia|VC|tau_q50": 175.9,
+            "Thailand|VC|tau_q50": 125.7,
+            "Russia_5|VC|tau_q50": 183.8
+          },
+          "code_dirty": false,
+          "updated_utc": "2026-12-06T07:13:01+00:00",
+          "args": {
+            "command": "run",
+            "mark": "tau_q50",
+            "campaign": null,
+            "protocol": null,
+            "episodes": null,
+            "output_dir": null,
+            "sample_quantiles": [
+              0.0,
+              0.5,
+              0.9,
+              1.0
+            ]
+          },
+          "git_head": "89183d5e78d83cfcbc767b80961dd3276e206430",
+          "tag": "w1-real-v1"
+        },
+        {
+          "started_utc": "2026-12-06T07:13:05+00:00",
+          "pid": 25576,
+          "runtime_s_by_run": {
+            "summarize": 1.8
+          },
+          "code_dirty": false,
+          "updated_utc": "2026-12-06T07:13:06+00:00",
+          "args": {
+            "command": "summarize",
+            "output_dir": null
+          },
+          "git_head": "89183d5e78d83cfcbc767b80961dd3276e206430",
+          "tag": "w1-real-v1"
+        }
+      ],
+      "runtime_s_by_run": {
+        "count": 34.9,
+        "Iran_5|GOC|tau_end": 159.5,
+        "Catalonia|GOC|tau_end": 626.2,
+        "Thailand|GOC|tau_end": 711.3,
+        "Russia_5|GOC|tau_end": 1972.3,
+        "Iran_5|VC|tau_end": 142.1,
+        "Catalonia|VC|tau_end": 632.7,
+        "Thailand|VC|tau_end": 321.1,
+        "Russia_5|VC|tau_end": 898.7,
+        "summarize": 4.1,
+        "Iran_5|GOC|tau_q50": 69.8,
+        "Catalonia|GOC|tau_q50": 305.5,
+        "Thailand|GOC|tau_q50": 143.4,
+        "Russia_5|GOC|tau_q50": 287.7,
+        "Iran_5|VC|tau_q50": 64.4,
+        "Catalonia|VC|tau_q50": 175.9,
+        "Thailand|VC|tau_q50": 125.7,
+        "Russia_5|VC|tau_q50": 183.8
+      },
+      "task": "W1-real",
+      "review": "Review-2026-12-05",
+      "config_w1_tag": "w1-v1",
+      "config_w1_matches_tag": true,
+      "code_tag_expected": "w1-real-v1",
+      "data_source": {
+        "stream_config": "configs/t9c/t9.json",
+        "paths": "configs/t9c/paths.json",
+        "t9_output_dir": "reports/T9c/T9",
+        "k_c_file": "configs/t9c/vc.json"
+      },
+      "k_c_used": {
+        "Catalonia": 5,
+        "Iran_5": 3,
+        "Russia_5": 13,
+        "Thailand": 14
+      },
+      "sv_decisions_post_tag": {
+        "date": "2026-12-06",
+        "status": "chốt trước mọi kết quả W1-real; chờ GVHD xác nhận 12/12",
+        "items": {
+          "D1_episode_value": "Chỉ tính ngày hợp lệ tại τend; đợt không có ngày hợp lệ bị loại khỏi so sánh. B1_chuan: trung bình 3 seed Leiden trong từng ngày (seed_average), rồi trung bình các ngày trong đợt. TRIV: f1_mean20 mỗi ngày, rồi trung bình các ngày.",
+          "D2_io_actions_valid_days": "Trọng số độ nhạy = tổng số hành động IO trong DW1(τend) qua các ngày hợp lệ của đợt, đếm trên luồng của chính giao thức (VC: luồng đã cap).",
+          "D3_triv_loco_w1": "loco_choice(p5_w1, campaign, score_col='f1_mean20') trên dòng TRIV theo ngày (τend, ngày hợp lệ) của các chiến dịch còn lại trong pool 4 chiến dịch, cùng giao thức; loco_choice lấy trung bình theo ngày (mỗi ngày một dòng), như v4 lấy trung bình theo mốc.",
+          "D4_r3_reading": "Chiến dịch đủ điều kiện = chiến dịch chính có ≥ 5 đợt có ngày hợp lệ trong giao thức đó. Ủng hộ ở một giao thức khi n_vượt / n_đủ_điều_kiện ≥ 2/3 (phân số chính xác) và n_thua = 0. R3 = ủng hộ chỉ khi ủng hộ ở cả GOC và VC; bác khi có thua hoặc tỷ lệ vượt < 2/3 ở bất kỳ giao thức nào. Thailand không tính vào R3. F không đạt: R3 = không áp dụng.",
+          "D5_null_episode": "Mỗi ngày hợp lệ: g_permutation_null (1.000 hoán vị, seed 0) cho B1_chuan (Leiden 42, 43, 44), B0_K2, B0_K3. Null của đợt = trung bình theo chỉ số hoán vị các vector null của các ngày hợp lệ; G đợt = trung bình G các ngày; đợt vượt p95 khi G đợt > p95 null đợt. Báo tỷ lệ ngày và đợt vượt p95, g_null_mean và G_excess = G − g_null_mean. Chỉ mô tả.",
+          "D6_tau_q50": "Tại τq50 (tau_q50_index, luồng của chính giao thức) áp lại valid_day trên DW1(τq50), chạy B1_chuan (42–44), B0_K2/K3, TRIV; chỉ sau τend và khi SV đồng ý; không dùng cho F, R3, LOCO; không null, TTD, tỷ lệ cạnh hashtag (các mục này chốt ở τend).",
+          "D7_ttd_day": "ttd_hit mỗi (ngày, seed Leiden) = tồn tại cụm có Precision ≥ 0,8 và Recall ≥ 0,5 so với toàn bộ IO trong tập đánh giá; TTD của đợt = chỉ số ngày hợp lệ đầu tiên (thứ tự thời gian trong đợt, từ 1) có ttd_hit ở seed 42; NaN nếu không có. Seed 43–44 báo kèm.",
+          "D8_auc": "w1_auc.csv: mỗi (chiến dịch, giao thức, điểm, chiều): trung vị và trung bình AUC qua ngày hợp lệ tại τend, trung bình theo đợt; cột AUC v4 ở q = 25% (auc_mean của d1_p5_summary.csv, io_pct, q_main: trung bình AUC qua đợt eligible), đủ 5 điểm × 2 chiều: Catalonia, Iran_5, Thailand từ reports/D1/d1_p5_summary.csv; Russia_5 từ reports/T9c/russia5_summary.json khóa auc_q25 (cùng định nghĩa, sinh từ reports/T9c/D1/d1_p5_summary.csv); cột v4_source ghi nguồn (SV chọn 2026-12-06).",
+          "a_graphs_fn": "Đồ thị lớp hashtag lấy qua tham số tùy chọn graphs_fn=None mới của iter_campaign_rows (mặc định giữ hành vi cũ; test so dòng kết quả có/không graphs_fn).",
+          "b_null_files": "w1_null_g.csv chỉ chứa dòng cấp ngày (thêm cột episode, day ở cuối, để trống ở dòng DS2-v2); null cấp đợt ghi vào w1_real_per_episode.csv theo (method, leiden_seed): g_observed_episode, g_null_mean_episode, g_null_p95_episode, above_p95_episode, n_days. Đơn vị chạy tiếp là đợt; đợt dở dang xóa rồi chạy lại, số đợt chạy lại ghi log.",
+          "c_null_real_columns": "Dòng dataset = real của w1_null_g.csv: scenario = chiến dịch, mode = giao thức, p1_methods và data_seed để trống.",
+          "d_k_c_check": "count/run kiểm lại k_c = ceil(P90) hành động/tài khoản/ngày của IO trên covered_c1 (p2_account_day_activity.csv của T9c), như check_k; lệch thì dừng.",
+          "e_loco_descriptive": "w1_loco_choice.csv thêm phần chỉ mô tả: n_days theo từng chiến dịch trong pool, lựa chọn khi mỗi chiến dịch pool có trọng số bằng nhau (choice_campaign_equal) và cờ same_choice; không dùng cho compare hay R3.",
+          "runtime": "Ngoài runtime_s, ghi day_wall_s = thời gian thực của cả ngày (ghép cặp, B1, B0, TRIV, null)."
+        }
+      },
+      "deviations": [
+        "src/eval/t7_checkpoints.py: iter_campaign_rows thêm tham số tùy chọn graphs_fn=None (gọi sau build_b1_graphs, trước Leiden); mặc định hành vi cũ giữ nguyên (test tests/test_w1_real.py so dòng có/không graphs_fn).",
+        "runtime_s của B1_chuan bị ghi thấp: iter_campaign_rows chia thời gian ghép cặp cho 2 biến thể B1 × số seed, còn W1-real bỏ B1_goc (configs/w1.json chỉ yêu cầu B1_chuan, B0_K2, B0_K3). Dùng day_wall_s (thời gian thực cả ngày) cho runtime.",
+        "B1_goc và TRIV 3 điểm của T7 được bỏ qua bằng tập done của iter_campaign_rows (như W1-sim); TRIV của W1 là 5 điểm × 2 chiều (w1_trivial_table, mới, cùng assert AUC 0,5 như w1_trivial_rows).",
+        "run_w1_sim.py không chạy tiếp được trên w1_null_g.csv đã mở rộng cột; W1-sim đã xong, tái lập W1-sim dùng --output-dir mới.",
+        "Null cấp đợt chỉ tính được lúc chạy (phân hoạch không lưu): run_w1_real.py ghi dòng row_kind = seed (null cấp đợt theo method × Leiden seed) thẳng vào w1_real_per_episode.csv, không có tệp trung gian; summarize_w1_real.py đọc lại các dòng seed đó và ghi lại chính w1_real_per_episode.csv (giữ nguyên cột null, thêm F1, G theo seed, dòng seed_mean và triv). summarize không đọc, không ghi w1_null_g.csv (test kiểm byte không đổi); w1_null_g.csv chỉ có dòng cấp ngày.",
+        "Số dòng theo ngày trong w1_real_per_day.csv: ngày hợp lệ 20 dòng = B1_chuan, B0_K2, B0_K3 × Leiden seed 42–44 (9) + TRIV 5 điểm × 2 chiều (10) + TRIV_best (1); ngày không hợp lệ 14 dòng = B1_chuan, B0_K2, B0_K3 với leiden_seed trống (3, không chạy mô hình, như quy ước ngày/mốc không đạt của iter_campaign_rows và VC) + cùng 11 dòng TRIV (đã tách chiều, chỉ số trống). Khóa (campaign, protocol, mark, episode, day, method, direction, leiden_seed) duy nhất ở mọi dòng; TRIV_best mang chiều của điểm thắng ở ngày hợp lệ, trống ở ngày không hợp lệ.",
+        "AUC v4 trong w1_auc.csv: d1_auc_q25.csv chỉ có days_* (run_d1.auc_q25 lọc PRESENCE) cho mọi chiến dịch, nên đọc auc_mean của d1_p5_summary.csv (io_pct, q = 0,25) cho Catalonia, Iran_5, Thailand và russia5_summary.json (auc_q25) cho Russia_5; đã đối chiếu: trùng d1_auc_q25.csv ở mọi ô days_* (chênh 0,0), summarize assert lại mỗi lần chạy (SV chọn 2026-12-06).",
+        "Luồng dữ liệu: thư mục config dữ liệu = thư mục chứa data_source.stream_config (configs/t9c); dùng configs/t9c/paths.json (assert t9_config = configs/t9c/t9.json) cho load_campaign, như run_t9c --config-dir configs/t9c.",
+        "Điểm TRIV: presence_baseline_scores(DW1, DW1, τ); baseline_scores đếm theo bài đăng (không theo sự kiện của lớp) và zero_delta_repost chỉ dùng lớp retweet, nên không có trùng sự kiện giữa các lớp; giống D1.",
+        "Tỷ lệ cạnh hashtag tính trên đồ thị lớp hashtag của B1_chuan sau khi chọn β (seed community_seeds[0]), trước Leiden, chỉ gồm cạnh có trọng số > edge_tolerance; không phụ thuộc seed Leiden nên tính một lần mỗi ngày, ghi trên các dòng B1_chuan.",
+        "estimate: khớp runtime_fit (T9c) trên day_wall_s của các ngày mẫu W1 theo số dòng DW1(τend), gộp mọi chiến dịch × giao thức; τq50 dự báo bằng cùng hàm khớp với số dòng DW1(τq50).",
+        "Ngưỡng 2/3 của R3 đọc từ chuỗi r3.win_share_min của configs/w1.json (phần đầu '2/3'), so sánh bằng Fraction.",
+        "Chạy chính thức vào reports/W1 (không --output-dir) đòi code_dirty = False và HEAD có tag w1-real-v1."
+      ],
+      "outputs": {
+        "per_day": "w1_real_per_day.csv",
+        "per_episode": "w1_real_per_episode.csv",
+        "valid_days": "w1_valid_days.csv",
+        "f_r3": "w1_f_r3.json",
+        "null": "w1_null_g.csv",
+        "run": "run.json"
+      },
+      "ds2_null_sha256": "ab5934afff926eab70b6106567a4829f4e0c36f025447a12046ec7ea3fa7f70f",
+      "rerun_episodes_by_invocation": {
+        "2026-12-06T05:18:29+00:00": 0,
+        "2026-12-06T06:50:13+00:00": 0
+      }
     }
   }
 }
