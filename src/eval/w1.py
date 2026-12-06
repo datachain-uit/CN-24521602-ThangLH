@@ -12,6 +12,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 import numpy as np
+import pandas as pd
 
 from src.eval.presence import permutation_scores
 from src.eval.protocol_v3 import f1_floor, normalized_gain
@@ -157,3 +158,144 @@ def write_run_json(path, part, payload, args, runtimes, started_utc):
     temp = path.with_suffix(".json.tmp")
     temp.write_text(json.dumps(out, ensure_ascii=False, indent=2, default=str), encoding="utf-8")
     os.replace(temp, path)
+
+
+# --- W1-real (Review-2026-12-05 §6.2, §6.6): chỉ thêm, không đổi các hàm W1-sim ở trên ---
+R3_SUPPORT, R3_REJECT, R3_NA = "ủng hộ", "bác", "không áp dụng"
+
+
+def covered_days(daily, episodes, control_min=1):
+    """(episode, day) của mọi ngày phủ c = control_min thuộc đợt đạt (qualified), sắp theo ngày; day_index_in_episode tính từ 1."""
+    covered = daily.index[daily[f"covered_c{control_min}"]].sort_values()
+    rows = []
+    for episode, ep in episodes.loc[episodes["qualified"]].sort_index().iterrows():
+        days = covered[(covered >= ep["start"]) & (covered <= ep["end"])]
+        rows.extend(dict(episode=int(episode), day=day, day_index_in_episode=index) for index, day in enumerate(days, 1))
+    return pd.DataFrame(rows, columns=["episode", "day", "day_index_in_episode"])
+
+
+def tau_q50(stream_d, p=50):
+    """τq50 (sv_decisions.tau_q50_index): thời điểm hành động IO thứ k = (p·n + 99)//100 − 1 (từ 0) của ngày, xếp theo thời gian; n = số hành động IO của ngày trong luồng đang xét."""
+    times = stream_d.loc[~stream_d["is_control"], "t_min"].sort_values(kind="stable").reset_index(drop=True)
+    if times.empty:
+        raise ValueError("Ngày không có hành động IO nào: không có τq50.")
+    return times.iloc[(p * len(times) + 99) // 100 - 1]
+
+
+def w1_day_units(stream, units, min_io, min_ctrl, mark="tau_end"):
+    """Mỗi (đợt, ngày) của units: τ (τend hoặc τq50 trên chính luồng), n_io, n_ctrl, io_actions, ctrl_actions, valid trong DW1(τ). Assert ngày thuộc đúng đợt."""
+    rows = []
+    for unit in units.to_dict("records"):
+        stream_d = day_window(stream, unit["day"])
+        if stream_d.empty or not stream_d["episode"].eq(unit["episode"]).all():
+            raise AssertionError(f"Ngày {unit['day']} không thuộc trọn đợt {unit['episode']}.")
+        tau = tau_end(stream_d) if mark == "tau_end" else tau_q50(stream_d)
+        current = stream_d.loc[stream_d["t_min"].le(tau)]
+        check = valid_day(current, min_io, min_ctrl)
+        rows.append(dict(unit, tau=tau, n_io=check["n_io"], n_ctrl=check["n_ctrl"], io_actions=int((~current["is_control"]).sum()), ctrl_actions=int(current["is_control"].sum()), valid=check["eligible"]))
+    return pd.DataFrame(rows)
+
+
+def ttd_hit(partition, population, truth, precision_min, recall_min):
+    """sv_decisions.ttd_definition: True khi có cụm (giới hạn vào tập đánh giá) với Precision ≥ precision_min và Recall ≥ recall_min so với toàn bộ IO trong tập đánh giá."""
+    pop = set(population)
+    io = set(truth) & pop
+    if not io:
+        return False
+    for cluster in partition:
+        found = set(cluster) & pop
+        hit = len(found & io)
+        if found and hit / len(found) >= precision_min and hit / len(io) >= recall_min:
+            return True
+    return False
+
+
+def hashtag_edge_share(graph, truth):
+    """sv_decisions.hashtag_edge_share: số cạnh IO–control / số cạnh có ≥ 1 đầu IO (không trọng số, và theo tổng trọng số). NaN khi không có cạnh nào chạm IO."""
+    io = set(truth)
+    touch = mixed = touch_w = mixed_w = 0.0
+    for u, v, weight in graph.edges(data="weight", default=1.0):
+        a, b = u in io, v in io
+        if a or b:
+            touch, touch_w = touch + 1, touch_w + float(weight)
+            if a != b:
+                mixed, mixed_w = mixed + 1, mixed_w + float(weight)
+    return dict(unweighted=mixed / touch if touch else np.nan, weighted=mixed_w / touch_w if touch_w > 0 else np.nan, n_edges_io=int(touch))
+
+
+def episode_null(null_by_day):
+    """D5: null của đợt = trung bình theo chỉ số hoán vị các vector null của các ngày hợp lệ (cùng độ dài)."""
+    arrays = [np.asarray(null, dtype=float) for null in null_by_day]
+    if not arrays or len({len(a) for a in arrays}) != 1:
+        raise ValueError("Cần ≥ 1 vector null, cùng độ dài.")
+    return np.mean(np.vstack(arrays), axis=0)
+
+
+def loco_choice_campaign_equal(p5, campaign, score_col="f1_mean20"):
+    """Chỉ mô tả (w1_loco_choice.csv): như protocol_v3.loco_choice nhưng mỗi chiến dịch khác có trọng số bằng nhau (trung bình các trung bình theo chiến dịch)."""
+    other = p5[p5["campaign"].ne(campaign) & p5["eligible"].astype(bool)]
+    if other.empty:
+        raise ValueError(f"Không có dòng eligible nào ngoài {campaign}.")
+    mean_f1 = other.groupby(["campaign", "method", "direction"])[score_col].mean().groupby(["method", "direction"]).mean().unstack()
+    direction = mean_f1.idxmax(axis=1)
+    score = max(direction.index, key=lambda s: mean_f1.loc[s, direction[s]])
+    return str(score), str(direction[score])
+
+
+def f_verdict(counts, cfg):
+    """F (f_feasibility + sv_decisions.f_counting): counts = {giao thức: {chiến dịch: số đợt có ≥ 1 ngày hợp lệ tại τend}}. Đạt ở một giao thức khi ≥ min_campaigns chiến dịch chính có ≥ min_episodes_with_valid_day đợt; F đạt khi đạt ở mọi giao thức bắt buộc."""
+    rule, counting = cfg["f_feasibility"], cfg["sv_decisions"]["f_counting"]["params"]
+    by_protocol = {}
+    for protocol in counting["protocols_required"]:
+        found = counts.get(protocol, {})
+        ok = [c for c in rule["campaigns"] if int(found.get(c, 0)) >= int(rule["min_episodes_with_valid_day"])]
+        by_protocol[protocol] = dict(n_episodes_with_valid_day={c: int(found.get(c, 0)) for c in rule["campaigns"]}, campaigns_ok=ok, n_ok=len(ok), passed=len(ok) >= int(rule["min_campaigns"]))
+    return dict(by_protocol=by_protocol, passed=all(item["passed"] for item in by_protocol.values()), rule=rule["rule_text"])
+
+
+def r3_share(cfg):
+    """Ngưỡng tỷ lệ vượt của R3 đọc từ r3.win_share_min: chuỗi phải bắt đầu bằng phân số "a/b" (ví dụ "2/3 chiến dịch ..."), 0 < a/b ≤ 1; không tách được thì raise (không có giá trị mặc định)."""
+    import re
+    from fractions import Fraction
+    text = cfg.get("r3", {}).get("win_share_min")
+    found = re.match(r"\s*(\d+)\s*/\s*(\d+)(?!\d)", text) if isinstance(text, str) else None
+    if found is None or int(found.group(2)) == 0:
+        raise ValueError(f"r3.win_share_min = {text!r}: không tách được phân số a/b ở đầu chuỗi.")
+    share = Fraction(int(found.group(1)), int(found.group(2)))
+    if not 0 < share <= 1:
+        raise ValueError(f"r3.win_share_min = {text!r}: phân số {share} ngoài (0, 1].")
+    return share
+
+
+def r3_verdict(verdicts, eligible, cfg, f_passed=True):
+    """R3 (D4): verdicts = {giao thức: {chiến dịch: verdict của compare}}, eligible = {giao thức: chiến dịch chính có ≥ min_episodes đợt có ngày hợp lệ}.
+
+    Ủng hộ ở một giao thức khi n_vượt / n_đủ_điều_kiện ≥ win_share_min (phân số chính xác) và không thua ở chiến dịch đủ điều kiện nào. R3 = ủng hộ chỉ khi ủng hộ ở mọi giao thức bắt buộc; F không đạt → không áp dụng.
+    """
+    from fractions import Fraction
+    from src.eval.protocol_v3 import LOSE, WIN
+    share = r3_share(cfg)
+    table = {}
+    for protocol in cfg["r3"]["protocols_required"]:
+        found, ok = verdicts.get(protocol, {}), [c for c in cfg["f_feasibility"]["campaigns"] if c in set(eligible.get(protocol, ()))]
+        wins, loses = [c for c in ok if found.get(c) == WIN], [c for c in ok if found.get(c) == LOSE]
+        supported = bool(ok) and Fraction(len(wins), len(ok)) >= share and not loses
+        table[protocol] = dict(verdicts={c: found.get(c) for c in ok}, n_eligible=len(ok), n_win=len(wins), n_lose=len(loses), supported=supported)
+    if not f_passed:
+        verdict = R3_NA
+    else:
+        verdict = R3_SUPPORT if all(item["supported"] for item in table.values()) else R3_REJECT
+    return dict(by_protocol=table, win_share_min=str(share), verdict=verdict)
+
+
+def w1_trivial_table(current, scores_fn, permutation_seeds, half_scores=("days_episode", "days_history"), half_value=0.5, tolerance=1e-12):
+    """Như w1_trivial_rows nhưng trả đủ bảng permutation_scores (method = điểm, direction, auc, f1_mean20, f1_min, f1_max, f1_std, ...) cho W1-real; assert AUC của half_scores = half_value."""
+    labels = ~current.groupby("accountid")["is_control"].first()
+    scores = scores_fn(current)
+    if list(scores.columns) != list(W1_SCORES):
+        raise ValueError(f"Điểm W1 phải là {list(W1_SCORES)}, nhận {list(scores.columns)}.")
+    found = permutation_scores(scores, labels, list(permutation_seeds))
+    for row in found.loc[found["method"].isin(half_scores)].to_dict("records"):
+        if abs(row["auc"] - half_value) > tolerance:
+            raise AssertionError(f"W1: AUC của {row['method']}/{row['direction']} = {row['auc']} ≠ {half_value} (DW1 cắt sai?).")
+    return found

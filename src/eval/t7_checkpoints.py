@@ -257,13 +257,14 @@ def _row(base, method, seed, metrics=None, runtime=float("nan"), betas=None):
     return row
 
 
-def iter_campaign_rows(stream, marks, events_fn, campaign, cfg, layers, seeds, done=frozenset(), trivial_fn=trivial_rows, time_col="t_min", progress=print, partition_fn=None):
+def iter_campaign_rows(stream, marks, events_fn, campaign, cfg, layers, seeds, done=frozenset(), trivial_fn=trivial_rows, time_col="t_min", progress=print, partition_fn=None, graphs_fn=None):
     """Sinh từng dòng kết quả của một chiến dịch theo thứ tự marks; bỏ qua khóa đã có trong done.
 
     marks: episode, q, tau, n_io, n_ctrl, eligible và tùy chọn pre_t0 (mốc trước t0 của DS2: chạy B0/B1 để kiểm S3, TRIV ghi NaN).
     Mốc không đạt (không phải pre_t0): mỗi method một dòng, seed NaN, chỉ số NaN, không chạy mô hình.
     Suy luận chỉ dùng D(tau); nhãn (is_control) chỉ dùng cho tập đánh giá và chấm điểm.
     partition_fn(base, records) (tùy chọn, mặc định None): gọi một lần mỗi mốc đạt với danh sách dict(method, seed, accountid, cluster, in_eval) của B0/B1 trên toàn bộ nút được phân hoạch (B1: mọi tài khoản của D(tau); B0: tập đánh giá), để lưu phân hoạch; không ảnh hưởng chỉ số.
+    graphs_fn(base, method, graphs, info) (tùy chọn, mặc định None; W1-real): gọi một lần mỗi (mốc đạt, biến thể B1) với các đồ thị lớp (thứ tự layers, sau khi chọn β, trước Leiden) và info của build_b1_graphs; không ảnh hưởng chỉ số.
     runtime_s của B1 = ghép cặp tại tau chia đều cho 2 biến thể × len(seeds) + (Brent + dựng đồ thị của biến thể) / len(seeds) + Leiden của seed đó.
     """
     bounds, beta_seed = tuple(cfg["beta_bounds"]), cfg["community_seeds"][0]
@@ -307,6 +308,8 @@ def iter_campaign_rows(stream, marks, events_fn, campaign, cfg, layers, seeds, d
                 clock = perf_counter()
                 graphs, info = build_b1_graphs(pairs, nodes, keep_zero, mark["tau"], bounds, beta_seed, cfg["edge_tolerance"], cfg["brent_xatol"])
                 build_s = perf_counter() - clock
+                if graphs_fn is not None:
+                    graphs_fn(base, method, graphs, info)
                 betas = {f"beta_{layer}": info[layer]["beta"] for layer in layers}
                 weights = [info[layer]["edges_author"] for layer in layers]
                 for seed in variant_seeds:

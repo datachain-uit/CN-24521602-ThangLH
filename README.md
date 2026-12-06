@@ -189,6 +189,40 @@ Ra: `reports/W1/`
 | `w1_s4.json` | S4(i), S4(ii), mô tả kèm (`i.descriptive.floor_check`) và `conclusion` (`proceed_w1_real`) |
 | `run.json` | Chung cho W1, khóa `parts.w1_sim`: tag, commit, `code_dirty`, cấu hình, runtime theo lượt, `deviations` |
 
+### 5.7c. W1-real – W1 trên Catalonia, Iran_5, Russia_5, Thailand, GOC và VC (Review-2026-12-05 §6.2, §6.3, §6.6)
+
+```powershell
+.\.venv-kltn\Scripts\python.exe -m scripts.run_w1_real count
+.\.venv-kltn\Scripts\python.exe -m scripts.run_w1_real estimate
+.\.venv-kltn\Scripts\python.exe -m scripts.run_w1_real run --mark tau_end
+.\.venv-kltn\Scripts\python.exe -m scripts.summarize_w1_real
+# thăm dò, chỉ khi SV đồng ý: run --mark tau_q50 rồi summarize_w1_real lại
+```
+
+Cấu hình: `configs/w1.json` (tag `w1-v1`). Luồng D′ dựng bằng `load_campaign` với `configs/t9c/paths.json` (thư mục của `data_source.stream_config`); VC là `vc_stream` với `k_c` của `configs/t9c/vc.json` (kiểm lại `k_c` = ceil(P90), lệch thì dừng). Đơn vị là ngày phủ c = 1 của đợt đạt; tại τ, mọi phương pháp chỉ nhận DW1(τ) (history = current = các hành động của chính ngày đó, t ≤ τ). B1_chuan (Leiden 42–44), B0_K2/K3, TRIV 5 điểm × 2 chiều (20 hoán vị, assert AUC `days_*` = 0,5); tại τend thêm null hoán vị G (1.000 lần), `ttd_hit`, tỷ lệ cạnh IO–control lớp hashtag. Ghi vào `reports/W1/` chỉ khi code sạch và HEAD có tag `w1-real-v1`. Lần chạy bị ngắt thì chạy lại cùng lệnh: đơn vị chạy tiếp là đợt, đợt dở dang bị xóa rồi chạy lại. `count` ghi khóa `f` của `w1_f_r3.json`; F không đạt thì ghi luôn R3 = "không áp dụng" và dừng (không chạy B1). `estimate` không ghi tệp.
+
+Chạy khói (thư mục tạm ngoài `reports/`, không commit):
+
+```powershell
+.\.venv-kltn\Scripts\python.exe -m scripts.run_w1_real count --output-dir <thư mục tạm>
+.\.venv-kltn\Scripts\python.exe -m scripts.run_w1_real run --mark tau_end --campaign Iran_5 --episodes <đợt> --output-dir <thư mục tạm>
+.\.venv-kltn\Scripts\python.exe -m scripts.summarize_w1_real --output-dir <thư mục tạm>
+```
+
+Ra: `reports/W1/`
+
+| Tệp | Nội dung |
+|---|---|
+| `w1_valid_days.csv` | Mỗi (chiến dịch, giao thức, đợt, ngày phủ): τend, n_io, n_ctrl, số hành động, ngày hợp lệ, mức sàn |
+| `w1_real_per_day.csv` | Mỗi (chiến dịch, giao thức, mốc, đợt, ngày, phương pháp, chiều, Leiden seed): F1*, mức sàn, G, null (g_null_mean, p95, vượt p95), NMI, số cụm, `ttd_hit`, AUC và F1 20 hoán vị (TRIV), β, tỷ lệ cạnh hashtag, `runtime_s`, `day_wall_s`; ngày không hợp lệ ghi `eligible = False`, chỉ số trống |
+| `w1_real_per_episode.csv` | Theo đợt: `row_kind` = seed (theo Leiden seed, kèm null cấp đợt), seed_mean (B1/B0, trung bình 3 seed), triv (TRIV_LOCO_W1, TRIV_best); F1, G, mức sàn, `io_actions_valid_days`, TTD |
+| `w1_loco_choice.csv` | (điểm, chiều) TRIV_LOCO-W1 theo chiến dịch × giao thức, số ngày của pool, lựa chọn trọng số đều theo chiến dịch (chỉ mô tả), lựa chọn v4 |
+| `w1_compare.csv` | B1_chuan − TRIV_LOCO_W1 theo đợt (bootstrap 2.000, δ = 0,03), trọng số đều và `io_actions_valid_days`; cạnh hiệu v4 (q = 25%) |
+| `w1_auc.csv` | AUC 5 điểm × 2 chiều trong W1 (trung vị, trung bình theo ngày và theo đợt), cạnh AUC v4 ở q = 25% |
+| `w1_f_r3.json` | `f`, `r3`, `sensitivity`, `descriptive` (Thailand, null G, TTD, tỷ lệ cạnh hashtag, τq50), `conclusion` |
+| `w1_null_g.csv` | Thêm dòng `dataset` = real (cấp ngày; cột `episode`, `day` ở cuối, trống ở dòng DS2-v2) |
+| `run.json` | Khóa `parts.w1_real`: tag, commit, `code_dirty`, `k_c`, runtime, `sv_decisions_post_tag`, `deviations` |
+
 ### 5.8. T11b – Kiểm tra độ phủ tệp thử Russia_5_part_1
 
 ```powershell
