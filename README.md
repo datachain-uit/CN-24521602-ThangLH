@@ -223,6 +223,30 @@ Ra: `reports/W1/`
 | `w1_null_g.csv` | Thêm dòng `dataset` = real (cấp ngày; cột `episode`, `day` ở cuối, trống ở dòng DS2-v2) |
 | `run.json` | Khóa `parts.w1_real`: tag, commit, `code_dirty`, `k_c`, runtime, `sv_decisions_post_tag`, `deviations` |
 
+### 5.7d. NULL – Null hoán vị nhãn của G cho S3b và H1(c) của T13 (Review-2026-12-05 §6.3, §4 QT17)
+
+```powershell
+.\.venv-kltn\Scripts\python.exe -m scripts.run_null_t13
+.\.venv-kltn\Scripts\python.exe -m scripts.summarize_null_t13
+```
+
+Cấu hình: `configs/null.json` (tag `null-v1`, chốt trước khi tính); thế giới, mode, mốc và B0/B1 dùng đúng tham số `configs/t13.json` (tag `t13-v2b`, 30 data seed, `world_mean` = 8). Phân hoạch của T13 không được lưu nên B0_K2, B0_K3, B1_chuan (Leiden 42–44) được chạy lại ở các mốc: S3b = sim1–sim3, `day1`, `pre1440m`, `pre60m`, p1 = off (clean; seckin_h0 mô tả); H1(c) = sim0, `day7` (clean, seckin_u0; seckin_h0 mô tả) và `day3` (mô tả), p1 = on. Mỗi phân hoạch: G quan sát phải khớp F1* của dòng, rồi null hoán vị nhãn IO trong tập đánh giá 1.000 lần (`g_permutation_null` của `src/eval/w1.py`, seed 0). Seed hợp lệ = mốc eligible hoặc mốc pre_t0, như T13. Câu đọc S3b chỉ dùng B1_chuan, Leiden 42, clean: ô "trong dải" khi hơn 50% seed có G ≤ p95 của null (tối thiểu 20 seed), gộp cả 9 ô. S3b của T13 vẫn "không đạt". `summarize_null_t13` so từng dòng với `reports/T13/t13_results.csv` (tệp cục bộ); không tái lập được thì không ghi câu đọc. Phân hoạch chỉ giữ trong bộ nhớ. Lần chạy bị ngắt thì chạy lại cùng lệnh.
+
+Chạy khói (thư mục tạm ngoài `reports/`, không commit):
+
+```powershell
+.\.venv-kltn\Scripts\python.exe -m scripts.run_null_t13 --n-data-seeds 2 --output-dir <thư mục tạm>
+.\.venv-kltn\Scripts\python.exe -m scripts.summarize_null_t13 --input-dir <thư mục tạm>
+```
+
+Ra: `reports/NULL/`
+
+| Tệp | Nội dung |
+|---|---|
+| `null_t13_per_unit.csv` | Một dòng mỗi (scenario, mode, p1, mốc, data seed, phương pháp, Leiden seed): `role`, τ, `eligible`, `pre_t0`, n_io, n_ctrl, F1*, mức sàn, G quan sát, trung bình và p95 của null, `above_p95`, `in_band`, `g_excess`, mô tả cụm (cụm tốt nhất, số cụm ≥ 2, cụm đơn chứa IO), số hành động phối hợp trong D(τ) |
+| `null_s3b_h1c.json` | `t13_reproduction`; `s3b` (9 ô, `eligible_only`, `cluster_content`, `reading`, báo kèm seckin_h0, Leiden 43–44, B0); `h1c` (mô tả, hiệu ghép G_excess cạnh hiệu G của T13, `floor_differs`); `b0_calibration` |
+| `run.json` | Khóa `parts.null_t13`: tag, commit, `code_dirty`, interpreter, cấu hình, `config_t13_matches_tag`, runtime theo lượt, `deviations` |
+
 ### 5.8. T11b – Kiểm tra độ phủ tệp thử Russia_5_part_1
 
 ```powershell

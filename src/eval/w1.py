@@ -129,8 +129,10 @@ def config_matches_tag(path, tag):
     return bool(exists and not diff.strip())
 
 
-def write_run_json(path, part, payload, args, runtimes, started_utc):
+def write_run_json(path, part, payload, args, runtimes, started_utc, experiment="W1"):
     """Ghi run.json gộp theo lần chạy như T13, dưới parts[part]: mỗi lần gọi (started_utc, pid) là một mục trong invocations; runtime_s_by_run cộng qua các lần; code_dirty xét mọi lần.
+
+    experiment (tùy chọn, mặc định "W1" như cũ; NULL truyền "NULL"): giá trị khóa experiment ở gốc run.json.
 
     payload: các khóa cố định của phần (config, deviations, outputs...), ghi đè mỗi lần. Phần khác (ví dụ w1_real) giữ nguyên. Ghi qua tệp tạm.
     """
@@ -154,7 +156,7 @@ def write_run_json(path, part, payload, args, runtimes, started_utc):
         for name, seconds in run["runtime_s_by_run"].items():
             total[name] = round(total.get(name, 0.0) + seconds, 1)
     parts[part] = dict(part=part, started_utc=entry.get("started_utc", started_utc), updated_utc=now, tag=git_tag(), commit=git["git_head"], code_dirty=any(run["code_dirty"] for run in runs), git_diff_sha256=git["git_diff_sha256"], untracked_sha256=git["untracked_sha256"], git_heads=sorted({run["git_head"] for run in runs}, key=str), tags=sorted({run.get("tag") for run in runs}, key=str), packages=package_versions(), invocations=runs, runtime_s_by_run=total, **payload)
-    out = dict(experiment="W1", parts=parts)
+    out = dict(experiment=experiment, parts=parts)
     temp = path.with_suffix(".json.tmp")
     temp.write_text(json.dumps(out, ensure_ascii=False, indent=2, default=str), encoding="utf-8")
     os.replace(temp, path)

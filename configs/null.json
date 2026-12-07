@@ -1,0 +1,55 @@
+{
+  "experiment": "NULL",
+  "review": "Review-2026-12-05 §3.2, §4 (QT17), §6.3, §6.6",
+  "note": "Chốt trước khi tính (SV 2026-12-07), commit cùng mã dưới tag null-v1. Phân tích mô tả để đọc S3b; không đổi kết luận S3b, H1(c) của T13.",
+  "source_t13": {"config": "configs/t13.json", "tag": "t13-v2b", "criteria": "reports/T13/criteria.json"},
+  "null_g": {"fn": "src/eval/w1.py:g_permutation_null (đúng mã §6.3)", "n_perm": 1000, "seed": 0, "quantile": 0.95,
+             "above_rule": "g_observed > g_null_p95 (như w1.null_summary)", "in_band_rule": "g_observed <= g_null_p95"},
+  "valid_seed": "Seed hợp lệ = seed mà T13 có G: mốc eligible hoặc mốc pre_t0 (run_model = eligible or pre_t0 của iter_campaign_rows; như criteria.json của T13). Cột eligible giữ nguyên trong CSV; eligible_only chỉ mô tả.",
+  "s3b": {
+    "main": {"scenarios": ["sim1", "sim2", "sim3"], "mode": "clean", "p1_methods": "off", "method": "B1_chuan", "leiden_seed": 42,
+             "marks": "mọi mốc có tau_rel_t0 < 0 ở mọi seed (như criteria.s3b của T13): day1, pre1440m, pre60m. Mốc pre_t0 chạy B0/B1 cả khi chưa eligible, nên có G ở 30 seed; day1 chỉ có G ở seed eligible (28).",
+             "mark_ids": ["day1", "pre1440m", "pre60m"]},
+    "report_modes": ["seckin_h0"]
+  },
+  "h1c": {
+    "main": {"scenario": "sim0", "mark": "day7", "p1_methods": "on", "method": "B1_chuan", "leiden_seed": 42, "modes": ["clean", "seckin_u0"]},
+    "report_modes": ["seckin_h0"], "report_marks": ["day3"],
+    "mark_ids": ["day3", "day7"]
+  },
+  "report_extra": {
+    "leiden_seeds": [42, 43, 44],
+    "null_methods": ["B1_chuan", "B0_K2", "B0_K3"],
+    "note": "seckin_h0, day3, Leiden 43–44 và null của B0 chỉ mô tả; không đổi câu đọc S3b, không đổi kết luận S3b, H1(c) của T13."
+  },
+  "reading_s3b": {
+    "source": "Review-2026-12-05 §6.3, Cách đọc S3b",
+    "unit": "data seed hợp lệ (T13 có G: eligible hoặc mốc pre_t0), trong một ô (scenario × mốc) của s3b.main",
+    "cell_in_band": "share_in_band = tỷ lệ seed có g_observed <= g_null_p95; ô 'trong dải' khi share_in_band > 0.5",
+    "majority_threshold": 0.5,
+    "majority_strict": true,
+    "aggregate": "all_cells",
+    "min_seeds": 20,
+    "min_seeds_count": "đếm theo seed có G (seed hợp lệ); eligible_only có ngưỡng 20 riêng trên seed eligible, chỉ mô tả",
+    "verdict_in_band": "G của B1 trước t0 nằm trong dải 95% của null ở phần lớn seed, ở cả 9 ô: phần vượt ngưỡng 0,10 được giải thích bằng hiệu ứng lấy max trên nhiều cụm nhỏ.",
+    "verdict_out_of_band": "Có ô mà G của B1 trước t0 vượt p95 của null ở ít nhất một nửa số seed: B1 bắt được tín hiệu từ hoạt động nền ở các ô đó; cần kiểm tra nội dung các cụm.",
+    "verdict_missing": "không kết luận",
+    "s3b_t13_verdict_unchanged": "không đạt",
+    "status": "SV chốt 2026-12-07 (ngưỡng > 50%, gộp cả 9 ô), chờ GVHD xác nhận 12/12"
+  },
+  "h1c_descriptive": {
+    "report": ["g_observed", "g_null_mean", "g_null_p95", "share_above_p95", "g_excess = g_observed - g_null_mean"],
+    "paired": "hiệu G_excess(seckin_u0) - G_excess(clean) theo data seed, paired (summarize_t13), 2.000 bootstrap, seed 42; đặt cạnh +0,386 [0,328; 0,447] của T13",
+    "rule": "không có ngưỡng; chỉ mô tả",
+    "floor_differs_threshold": 0.05
+  },
+  "b0_calibration": {
+    "report": "tỷ lệ gộp (mọi ô chính, Leiden 42–44) số dòng B0_K2, B0_K3 có above_p95, kèm CI 95% Wilson",
+    "flag": "b0_calibration_flag = true nếu cận dưới CI > 0,05; khi đó báo SV, không đổi câu đọc",
+    "flag_lo_gt": 0.05,
+    "ci_level": 0.95
+  },
+  "reproduction": {"tolerance": 1e-12, "note": "So từng dòng với reports/T13/t13_results.csv (tệp cục bộ, không có trên GitHub): f1_star và G, theo (scenario, mode, p1_methods, mark, data_seed, method, leiden_seed); Leiden 42 mọi seed, 43, 44 ở seed kiểm mà T13 có."},
+  "outputs": {"dir_key": "null_output_dir", "per_unit": "null_t13_per_unit.csv", "summary": "null_s3b_h1c.json", "run": "run.json",
+              "privacy": "CSV chỉ chứa số tổng hợp: không accountid, không bí danh, không phân hoạch."}
+}

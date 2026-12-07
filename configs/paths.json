@@ -23,5 +23,7 @@
   "d2_config": "configs/d2.json",
   "d2_output_dir": "reports/D2",
   "w1_config": "configs/w1.json",
-  "w1_output_dir": "reports/W1"
+  "w1_output_dir": "reports/W1",
+  "null_config": "configs/null.json",
+  "null_output_dir": "reports/NULL"
 }
