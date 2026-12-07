@@ -8,7 +8,8 @@ import pytest
 import test_w1_sim as w1_tests
 from scripts.run_null_t13 import COLUMNS, load_null_config, null_stats, run_seed, run_specs
 from scripts.run_t13 import append_rows, load_config as load_t13
-from scripts.summarize_null_t13 import NOT_REPRODUCED, aggregate_reading, b0_calibration, cell_summary, final_reading, reproduction, wilson
+from scripts.run_null_t13 import load_criteria
+from scripts.summarize_null_t13 import NOT_REPRODUCED, aggregate_reading, b0_calibration, cell_summary, final_reading, h1c_t13_refs, reproduction, wilson
 from src.eval.protocol_v3 import f1_floor, normalized_gain
 
 NCFG = load_null_config()
@@ -187,3 +188,16 @@ def test_tat_dinh_mot_seed(tmp_path):
     pre = frame.loc[frame["role"].eq("s3b_main")]
     assert pre["n_coord_actions_in_D_tau"].eq(0).all()
     assert pre.loc[pre["pre_t0"]]["g_observed"].notna().all()
+
+
+# --- Tham chiếu T13 của H1(c) theo (mode, mark) (sửa lỗi null-v1) ---
+def test_tham_chieu_h1c_theo_mode_mark_khong_ghi_de():
+    refs = h1c_t13_refs(load_criteria(T13))
+    assert {("seckin_u0", "day7"), ("seckin_h0", "day7"), ("seckin_u0", "day3"), ("seckin_h0", "day3")} <= set(refs)
+    expected = {("seckin_u0", "day7"): (0.386, 0.328, 0.447), ("seckin_h0", "day7"): (0.298, 0.231, 0.368), ("seckin_u0", "day3"): (0.016, -0.048, 0.078), ("seckin_h0", "day3"): (0.049, -0.035, 0.128)}
+    for key, (mean, lo, hi) in expected.items():
+        assert refs[key]["mean_diff"] == pytest.approx(mean, abs=6e-4) and refs[key]["ci"] == pytest.approx([lo, hi], abs=6e-4)
+    assert refs[("seckin_h0", "day7")] != refs[("seckin_h0", "day3")]
+    fake = dict(H1c=dict(main=dict(mode="seckin_u0", mark="day7", paired_mean_diff=0.1, ci=[0, 0.2]), report=[dict(mode="seckin_u0", mark="day7", paired_mean_diff=0.2, ci=[0, 0.3])]))
+    with pytest.raises(ValueError):
+        h1c_t13_refs(fake)

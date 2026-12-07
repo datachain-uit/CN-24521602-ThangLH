@@ -6,8 +6,10 @@ Tái lập T13: so từng dòng với reports/T13/t13_results.csv (f1_star và G
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import sys
+from datetime import datetime, timezone
 from pathlib import Path
 from statistics import NormalDist
 
@@ -20,9 +22,11 @@ import pandas as pd  # noqa: E402
 from scripts.run_null_t13 import COLUMNS, check_s3b_marks, load_criteria, load_null_config, run_specs  # noqa: E402
 from scripts.run_t13 import PATHS, load_config as load_t13  # noqa: E402
 from scripts.summarize_t13 import paired, prepare_results  # noqa: E402
+from src.eval.w1 import write_run_json  # noqa: E402
 
 KEY = ["scenario", "mode", "p1_methods", "mark", "data_seed", "method", "leiden_seed"]
 NOT_REPRODUCED = "không đọc: không tái lập được T13"
+SUMMARIZE_DEVIATIONS = ["null-v1.1: summarize_null_t13.py lấy tham chiếu T13 của H1(c) (t13_g_diff) theo khóa (mode, mark) thay cho chỉ mode; ở null-v1 mục day3 của seckin_h0 ghi đè day7 và hai cặp day3 thiếu tham chiếu. Chỉ chạy lại summarize; không chạy lại B1/null, null_t13_per_unit.csv giữ nguyên (sha256 ghi trong per_unit_sha256)."]
 CLUSTER_FIELDS = ["best_cluster_size", "best_cluster_n_io", "best_cluster_n_ctrl", "n_clusters_ge2", "n_io_singletons"]
 
 
@@ -167,6 +171,17 @@ def s3b_block(frame, ncfg, t13, criteria, mode, leiden_seed, with_t13=True):
     return cells, aggregate_reading(flags, rd)
 
 
+def h1c_t13_refs(criteria):
+    """Hiệu G của T13 cho H1(c) theo khóa (mode, mark), từ H1c.main và H1c.report của criteria.json; trùng khóa thì raise (sửa lỗi null-v1: khóa chỉ theo mode làm day3 ghi đè day7)."""
+    refs = {}
+    for entry in [criteria["H1c"]["main"], *criteria["H1c"].get("report", [])]:
+        key = (entry["mode"], entry["mark"])
+        if key in refs:
+            raise ValueError(f"criteria.json H1c có hai mục cho {key}.")
+        refs[key] = dict(mean_diff=entry["paired_mean_diff"], ci=entry["ci"])
+    return refs
+
+
 def h1c_block(frame, ncfg, t13, criteria):
     """H1(c), chỉ mô tả: số của mỗi mode × mốc và hiệu ghép G_excess(test) − G_excess(clean), đặt cạnh hiệu G của T13."""
     h, rd = ncfg["h1c"], ncfg["reading_s3b"]
@@ -180,7 +195,7 @@ def h1c_block(frame, ncfg, t13, criteria):
             entry.pop("cell_in_band")
             entry.pop("reason", None)
             cells[f"{mode}/{mark}"] = entry
-    t13_main, t13_report = criteria["H1c"]["main"], {r["mode"]: r for r in criteria["H1c"].get("report", [])}
+    refs = h1c_t13_refs(criteria)
     pairs = {}
     for mode in modes[1:]:
         for mark in marks:
@@ -188,9 +203,8 @@ def h1c_block(frame, ncfg, t13, criteria):
             entry = paired_dict(by_seed(test, "g_excess"), by_seed(ref, "g_excess"), t13)
             floor_gap = abs(_median(test["floor"]) - _median(ref["floor"]))
             entry.update(floor_median_test=_median(test["floor"]), floor_median_clean=_median(ref["floor"]), floor_differs=bool(floor_gap > ncfg["h1c_descriptive"]["floor_differs_threshold"]))
-            source = t13_main if (mode == t13_main["mode"] and mark == t13_main["mark"]) else t13_report.get(mode) if mark == t13_main["mark"] else None
-            if source is not None:
-                entry["t13_g_diff"] = dict(mean_diff=source["paired_mean_diff"], ci=source["ci"])
+            if (mode, mark) in refs:
+                entry["t13_g_diff"] = refs[(mode, mark)]
             pairs[f"{mode}-{clean}/{mark}"] = entry
     return dict(scope=dict(scenario=scenario, method=method, leiden_seed=leiden, p1_methods=h["main"]["p1_methods"]), cells=cells, paired_g_excess=pairs, rule=ncfg["h1c_descriptive"]["rule"], t13_verdict=dict(passed=criteria["H1c"]["passed"]))
 
@@ -251,6 +265,7 @@ def main(argv=None):
     for console in (sys.stdout, sys.stderr):
         console.reconfigure(encoding="utf-8")
     args = parse_args(argv)
+    started_utc = datetime.now(timezone.utc).isoformat(timespec="seconds")
     ncfg, t13 = load_null_config(), load_t13()
     criteria = load_criteria(t13)
     check_s3b_marks(ncfg, criteria)
@@ -265,6 +280,9 @@ def main(argv=None):
     temp = path.with_suffix(".json.tmp")
     temp.write_text(json.dumps(to_json(out), ensure_ascii=False, indent=2), encoding="utf-8")
     temp.replace(path)
+    per_unit = in_dir / ncfg["outputs"]["per_unit"]
+    payload = dict(task="NULL summarize", interpreter=sys.executable, per_unit=per_unit.name, per_unit_sha256=hashlib.sha256(per_unit.read_bytes()).hexdigest(), summary=path.name, deviations=SUMMARIZE_DEVIATIONS)
+    write_run_json(in_dir / ncfg["outputs"]["run"], "null_t13_summarize", payload, args, {}, started_utc, experiment="NULL")
     print(f"Ghi {path}.", flush=True)
 
 
