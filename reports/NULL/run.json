@@ -1,0 +1,524 @@
+{
+  "experiment": "NULL",
+  "parts": {
+    "null_t13": {
+      "part": "null_t13",
+      "started_utc": "2026-12-07T06:40:22+00:00",
+      "updated_utc": "2026-12-07T07:01:01+00:00",
+      "tag": "null-v1",
+      "commit": "99b776816a69cf7b51386de5f40e8c64651731f5",
+      "code_dirty": false,
+      "git_diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "untracked_sha256": {},
+      "git_heads": [
+        "99b776816a69cf7b51386de5f40e8c64651731f5"
+      ],
+      "tags": [
+        "null-v1"
+      ],
+      "packages": {
+        "numpy": "2.5.4",
+        "pandas": "3.1.1",
+        "networkx": "3.7",
+        "igraph": "1.0.0",
+        "leidenalg": "0.12.0",
+        "scipy": "1.18.1",
+        "scikit-learn": "1.9.1",
+        "time-aware-collaboration": "0.1.0"
+      },
+      "invocations": [
+        {
+          "started_utc": "2026-12-07T06:40:22+00:00",
+          "pid": 23912,
+          "runtime_s_by_run": {
+            "sim1_clean_p1off": 149.6,
+            "sim1_seckin_h0_p1off": 88.6,
+            "sim2_clean_p1off": 147.7,
+            "sim2_seckin_h0_p1off": 93.3,
+            "sim3_clean_p1off": 148.7,
+            "sim3_seckin_h0_p1off": 95.6,
+            "sim0_clean_p1on": 197.0,
+            "sim0_seckin_u0_p1on": 96.4,
+            "sim0_seckin_h0_p1on": 108.2
+          },
+          "code_dirty": false,
+          "updated_utc": "2026-12-07T07:01:01+00:00",
+          "args": {
+            "n_data_seeds": null,
+            "output_dir": null
+          },
+          "git_head": "99b776816a69cf7b51386de5f40e8c64651731f5",
+          "tag": "null-v1"
+        }
+      ],
+      "runtime_s_by_run": {
+        "sim1_clean_p1off": 149.6,
+        "sim1_seckin_h0_p1off": 88.6,
+        "sim2_clean_p1off": 147.7,
+        "sim2_seckin_h0_p1off": 93.3,
+        "sim3_clean_p1off": 148.7,
+        "sim3_seckin_h0_p1off": 95.6,
+        "sim0_clean_p1on": 197.0,
+        "sim0_seckin_u0_p1on": 96.4,
+        "sim0_seckin_h0_p1on": 108.2
+      },
+      "task": "NULL",
+      "review": "Review-2026-12-05 §3.2, §4 (QT17), §6.3, §6.6",
+      "interpreter": "D:\\Cpp\\CN-24521602-ThangLH\\.venv-kltn\\Scripts\\python.exe",
+      "python_version": "3.13.15 (tags/v3.13.15:4061bc4, Aug  5 2026, 13:05:39) [MSC v.1944 64 bit (AMD64)]",
+      "config_null": {
+        "experiment": "NULL",
+        "review": "Review-2026-12-05 §3.2, §4 (QT17), §6.3, §6.6",
+        "note": "Chốt trước khi tính (SV 2026-12-07), commit cùng mã dưới tag null-v1. Phân tích mô tả để đọc S3b; không đổi kết luận S3b, H1(c) của T13.",
+        "source_t13": {
+          "config": "configs/t13.json",
+          "tag": "t13-v2b",
+          "criteria": "reports/T13/criteria.json"
+        },
+        "null_g": {
+          "fn": "src/eval/w1.py:g_permutation_null (đúng mã §6.3)",
+          "n_perm": 1000,
+          "seed": 0,
+          "quantile": 0.95,
+          "above_rule": "g_observed > g_null_p95 (như w1.null_summary)",
+          "in_band_rule": "g_observed <= g_null_p95"
+        },
+        "valid_seed": "Seed hợp lệ = seed mà T13 có G: mốc eligible hoặc mốc pre_t0 (run_model = eligible or pre_t0 của iter_campaign_rows; như criteria.json của T13). Cột eligible giữ nguyên trong CSV; eligible_only chỉ mô tả.",
+        "s3b": {
+          "main": {
+            "scenarios": [
+              "sim1",
+              "sim2",
+              "sim3"
+            ],
+            "mode": "clean",
+            "p1_methods": "off",
+            "method": "B1_chuan",
+            "leiden_seed": 42,
+            "marks": "mọi mốc có tau_rel_t0 < 0 ở mọi seed (như criteria.s3b của T13): day1, pre1440m, pre60m. Mốc pre_t0 chạy B0/B1 cả khi chưa eligible, nên có G ở 30 seed; day1 chỉ có G ở seed eligible (28).",
+            "mark_ids": [
+              "day1",
+              "pre1440m",
+              "pre60m"
+            ]
+          },
+          "report_modes": [
+            "seckin_h0"
+          ]
+        },
+        "h1c": {
+          "main": {
+            "scenario": "sim0",
+            "mark": "day7",
+            "p1_methods": "on",
+            "method": "B1_chuan",
+            "leiden_seed": 42,
+            "modes": [
+              "clean",
+              "seckin_u0"
+            ]
+          },
+          "report_modes": [
+            "seckin_h0"
+          ],
+          "report_marks": [
+            "day3"
+          ],
+          "mark_ids": [
+            "day3",
+            "day7"
+          ]
+        },
+        "report_extra": {
+          "leiden_seeds": [
+            42,
+            43,
+            44
+          ],
+          "null_methods": [
+            "B1_chuan",
+            "B0_K2",
+            "B0_K3"
+          ],
+          "note": "seckin_h0, day3, Leiden 43–44 và null của B0 chỉ mô tả; không đổi câu đọc S3b, không đổi kết luận S3b, H1(c) của T13."
+        },
+        "reading_s3b": {
+          "source": "Review-2026-12-05 §6.3, Cách đọc S3b",
+          "unit": "data seed hợp lệ (T13 có G: eligible hoặc mốc pre_t0), trong một ô (scenario × mốc) của s3b.main",
+          "cell_in_band": "share_in_band = tỷ lệ seed có g_observed <= g_null_p95; ô 'trong dải' khi share_in_band > 0.5",
+          "majority_threshold": 0.5,
+          "majority_strict": true,
+          "aggregate": "all_cells",
+          "min_seeds": 20,
+          "min_seeds_count": "đếm theo seed có G (seed hợp lệ); eligible_only có ngưỡng 20 riêng trên seed eligible, chỉ mô tả",
+          "verdict_in_band": "G của B1 trước t0 nằm trong dải 95% của null ở phần lớn seed, ở cả 9 ô: phần vượt ngưỡng 0,10 được giải thích bằng hiệu ứng lấy max trên nhiều cụm nhỏ.",
+          "verdict_out_of_band": "Có ô mà G của B1 trước t0 vượt p95 của null ở ít nhất một nửa số seed: B1 bắt được tín hiệu từ hoạt động nền ở các ô đó; cần kiểm tra nội dung các cụm.",
+          "verdict_missing": "không kết luận",
+          "s3b_t13_verdict_unchanged": "không đạt",
+          "status": "SV chốt 2026-12-07 (ngưỡng > 50%, gộp cả 9 ô), chờ GVHD xác nhận 12/12"
+        },
+        "h1c_descriptive": {
+          "report": [
+            "g_observed",
+            "g_null_mean",
+            "g_null_p95",
+            "share_above_p95",
+            "g_excess = g_observed - g_null_mean"
+          ],
+          "paired": "hiệu G_excess(seckin_u0) - G_excess(clean) theo data seed, paired (summarize_t13), 2.000 bootstrap, seed 42; đặt cạnh +0,386 [0,328; 0,447] của T13",
+          "rule": "không có ngưỡng; chỉ mô tả",
+          "floor_differs_threshold": 0.05
+        },
+        "b0_calibration": {
+          "report": "tỷ lệ gộp (mọi ô chính, Leiden 42–44) số dòng B0_K2, B0_K3 có above_p95, kèm CI 95% Wilson",
+          "flag": "b0_calibration_flag = true nếu cận dưới CI > 0,05; khi đó báo SV, không đổi câu đọc",
+          "flag_lo_gt": 0.05,
+          "ci_level": 0.95
+        },
+        "reproduction": {
+          "tolerance": 1e-12,
+          "note": "So từng dòng với reports/T13/t13_results.csv (tệp cục bộ, không có trên GitHub): f1_star và G, theo (scenario, mode, p1_methods, mark, data_seed, method, leiden_seed); Leiden 42 mọi seed, 43, 44 ở seed kiểm mà T13 có."
+        },
+        "outputs": {
+          "dir_key": "null_output_dir",
+          "per_unit": "null_t13_per_unit.csv",
+          "summary": "null_s3b_h1c.json",
+          "run": "run.json",
+          "privacy": "CSV chỉ chứa số tổng hợp: không accountid, không bí danh, không phân hoạch."
+        }
+      },
+      "config_null_tag": "null-v1",
+      "config_null_matches_tag": true,
+      "config_t13_tag": "t13-v2b",
+      "config_t13_matches_tag": true,
+      "config_t13_used": {
+        "ds_version": "v2",
+        "data_seeds": [
+          20261108,
+          20261109,
+          20261110,
+          20261111,
+          20261112,
+          20261113,
+          20261114,
+          20261115,
+          20261116,
+          20261117,
+          20261118,
+          20261119,
+          20261120,
+          20261121,
+          20261122,
+          20261123,
+          20261124,
+          20261125,
+          20261126,
+          20261127,
+          20261128,
+          20261129,
+          20261130,
+          20261131,
+          20261132,
+          20261133,
+          20261134,
+          20261135,
+          20261136,
+          20261137
+        ],
+        "world": {
+          "n_normal": 2000,
+          "n_coord": 6,
+          "days": 7,
+          "gamma_shape": 2.0,
+          "mean_actions_per_day": 8.0,
+          "layer_probs": {
+            "hashtag": 0.4,
+            "retweet": 0.3,
+            "mention": 0.2,
+            "url": 0.1
+          },
+          "catalog_sizes": {
+            "hashtag": 300,
+            "retweet": 1000,
+            "mention": 300,
+            "url": 300
+          },
+          "zipf_s": 1.1,
+          "sim_content_layers": {
+            "sim1": {
+              "hashtag": "hashtag",
+              "retweet": "retweet",
+              "mention": "mention"
+            },
+            "sim2": {
+              "hashtag": "hashtag",
+              "retweet": "retweet",
+              "mention": "mention"
+            },
+            "sim3": {
+              "hashtag": "hashtag",
+              "retweet": "retweet",
+              "mention": "mention"
+            }
+          }
+        },
+        "modes": {
+          "clean": {
+            "kind": "clean",
+            "round_io": false,
+            "ctrl_selection": "",
+            "ctrl_offset": null
+          },
+          "seckin_h0": {
+            "kind": "seckin",
+            "round_io": true,
+            "ctrl_selection": "hashtag",
+            "ctrl_offset": 0
+          },
+          "seckin_h10": {
+            "kind": "seckin",
+            "round_io": true,
+            "ctrl_selection": "hashtag",
+            "ctrl_offset": 10
+          },
+          "seckin_u0": {
+            "kind": "seckin",
+            "round_io": true,
+            "ctrl_selection": "uniform",
+            "ctrl_offset": 0
+          },
+          "sampling_only": {
+            "kind": "seckin",
+            "round_io": false,
+            "ctrl_selection": "hashtag",
+            "ctrl_offset": 0
+          },
+          "rounding_only": {
+            "kind": "clean",
+            "round_io": true,
+            "ctrl_selection": "",
+            "ctrl_offset": null
+          }
+        },
+        "ctrl_cap_per_day": 100,
+        "clean_sample_from": "seckin_h0",
+        "episode_control_min": 1,
+        "layers": [
+          "retweet",
+          "hashtag",
+          "mention",
+          "url"
+        ],
+        "t7_params": {
+          "beta_bounds": [
+            0.0,
+            10.0
+          ],
+          "community_seeds": [
+            42
+          ],
+          "brent_xatol": 1e-05,
+          "edge_tolerance": 1e-09,
+          "b0_clusters": [
+            2,
+            3
+          ]
+        },
+        "marks": {
+          "q_values": [
+            0.1,
+            0.25,
+            0.5,
+            1.0
+          ],
+          "q_main": 0.25,
+          "day_marks": [
+            1,
+            3,
+            7
+          ],
+          "pre_t0_offsets_minutes": [
+            1440,
+            60
+          ],
+          "min_accounts": 5,
+          "note": "q tính trên hành động phối hợp (is_coord_action) từ t0, không dùng make_checkpoints. sim0 (không có t0) chỉ có mốc ngày. Mốc ngày tính từ đầu đợt (P3), là thăm dò. Mốc full_7d chỉ để chẩn đoán AUC trên cả 7 ngày."
+        },
+        "stats": {
+          "n_boot": 2000,
+          "boot_seed": 42,
+          "delta": 0.03
+        },
+        "leiden_seeds_main": [
+          42
+        ],
+        "leiden_seeds_check": [
+          42,
+          43,
+          44
+        ],
+        "n_check_seeds": 5,
+        "check_runs": [
+          [
+            "clean",
+            "off"
+          ],
+          [
+            "seckin_h0",
+            "off"
+          ]
+        ]
+      },
+      "world_mean": 8.0,
+      "runs": [
+        {
+          "scenario": "sim1",
+          "mode": "clean",
+          "p1_methods": "off",
+          "marks": {
+            "day1": "s3b_main",
+            "pre1440m": "s3b_main",
+            "pre60m": "s3b_main"
+          }
+        },
+        {
+          "scenario": "sim1",
+          "mode": "seckin_h0",
+          "p1_methods": "off",
+          "marks": {
+            "day1": "s3b_report",
+            "pre1440m": "s3b_report",
+            "pre60m": "s3b_report"
+          }
+        },
+        {
+          "scenario": "sim2",
+          "mode": "clean",
+          "p1_methods": "off",
+          "marks": {
+            "day1": "s3b_main",
+            "pre1440m": "s3b_main",
+            "pre60m": "s3b_main"
+          }
+        },
+        {
+          "scenario": "sim2",
+          "mode": "seckin_h0",
+          "p1_methods": "off",
+          "marks": {
+            "day1": "s3b_report",
+            "pre1440m": "s3b_report",
+            "pre60m": "s3b_report"
+          }
+        },
+        {
+          "scenario": "sim3",
+          "mode": "clean",
+          "p1_methods": "off",
+          "marks": {
+            "day1": "s3b_main",
+            "pre1440m": "s3b_main",
+            "pre60m": "s3b_main"
+          }
+        },
+        {
+          "scenario": "sim3",
+          "mode": "seckin_h0",
+          "p1_methods": "off",
+          "marks": {
+            "day1": "s3b_report",
+            "pre1440m": "s3b_report",
+            "pre60m": "s3b_report"
+          }
+        },
+        {
+          "scenario": "sim0",
+          "mode": "clean",
+          "p1_methods": "on",
+          "marks": {
+            "day7": "h1c_main",
+            "day3": "h1c_report"
+          }
+        },
+        {
+          "scenario": "sim0",
+          "mode": "seckin_u0",
+          "p1_methods": "on",
+          "marks": {
+            "day7": "h1c_main",
+            "day3": "h1c_report"
+          }
+        },
+        {
+          "scenario": "sim0",
+          "mode": "seckin_h0",
+          "p1_methods": "on",
+          "marks": {
+            "day7": "h1c_report",
+            "day3": "h1c_report"
+          }
+        }
+      ],
+      "deviations": [
+        "configs/paths.json: thêm khóa null_config = configs/null.json và null_output_dir = reports/NULL.",
+        "src/eval/w1.py: write_run_json thêm tham số tùy chọn experiment (mặc định \"W1\", hành vi cũ giữ nguyên); NULL truyền \"NULL\".",
+        "Seed hợp lệ = mốc eligible hoặc mốc pre_t0 (run_model = eligible or pre_t0 của iter_campaign_rows, như criteria.json của T13), thay cho chữ 'eligible = False: NaN' của prompt (SV đồng ý 2026-12-07). Cột eligible giữ nguyên; summarize ghi thêm eligible_only (chỉ mô tả).",
+        "B1_goc không chạy: khóa của nó được đưa vào tập done của iter_campaign_rows; đồ thị và Leiden của B1_chuan dựng riêng theo biến thể nên không đổi.",
+        "Mốc ngày không eligible: một dòng NaN cho mỗi phương pháp × Leiden seed (T13 ghi một dòng seed NaN mỗi phương pháp); tái lập so dòng seed NaN của T13 với dòng Leiden 42.",
+        "Cụm tốt nhất của mô tả cụm = cụm của best_cluster_scores(return_index=True) trên phân hoạch đã cắt theo tập đánh giá (hòa giữ cụm đầu như F1*)."
+      ],
+      "outputs": {
+        "per_unit": "null_t13_per_unit.csv"
+      }
+    },
+    "null_t13_summarize": {
+      "part": "null_t13_summarize",
+      "started_utc": "2026-12-07T07:22:13+00:00",
+      "updated_utc": "2026-12-07T07:22:25+00:00",
+      "tag": "null-v1.1",
+      "commit": "afc76b9b824ccae6a95b016df4fa78a95ae5f798",
+      "code_dirty": false,
+      "git_diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "untracked_sha256": {},
+      "git_heads": [
+        "afc76b9b824ccae6a95b016df4fa78a95ae5f798"
+      ],
+      "tags": [
+        "null-v1.1"
+      ],
+      "packages": {
+        "numpy": "2.5.4",
+        "pandas": "3.1.1",
+        "networkx": "3.7",
+        "igraph": "1.0.0",
+        "leidenalg": "0.12.0",
+        "scipy": "1.18.1",
+        "scikit-learn": "1.9.1",
+        "time-aware-collaboration": "0.1.0"
+      },
+      "invocations": [
+        {
+          "started_utc": "2026-12-07T07:22:13+00:00",
+          "pid": 25148,
+          "runtime_s_by_run": {},
+          "code_dirty": false,
+          "updated_utc": "2026-12-07T07:22:25+00:00",
+          "args": {
+            "input_dir": null
+          },
+          "git_head": "afc76b9b824ccae6a95b016df4fa78a95ae5f798",
+          "tag": "null-v1.1"
+        }
+      ],
+      "runtime_s_by_run": {},
+      "task": "NULL summarize",
+      "interpreter": "D:\\Cpp\\CN-24521602-ThangLH\\.venv-kltn\\Scripts\\python.exe",
+      "per_unit": "null_t13_per_unit.csv",
+      "per_unit_sha256": "584bf73fc5c09b14439882151d69189260d2d60ff67127c6fc26d59f060bac3f",
+      "summary": "null_s3b_h1c.json",
+      "deviations": [
+        "null-v1.1: summarize_null_t13.py lấy tham chiếu T13 của H1(c) (t13_g_diff) theo khóa (mode, mark) thay cho chỉ mode; ở null-v1 mục day3 của seckin_h0 ghi đè day7 và hai cặp day3 thiếu tham chiếu. Chỉ chạy lại summarize; không chạy lại B1/null, null_t13_per_unit.csv giữ nguyên (sha256 ghi trong per_unit_sha256)."
+      ]
+    }
+  }
+}
