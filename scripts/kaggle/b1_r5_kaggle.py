@@ -142,6 +142,39 @@ def sh(command, **kwargs):
         raise RuntimeError(f"Lệnh lỗi (mã {done.returncode}): {command}")
 
 
+def tree_matches(folder, code_files):
+    """Thư mục chứa đúng các tệp của archive: đủ, không thừa, đúng sha256 từng tệp."""
+    present = {str(path.relative_to(folder)).replace("\\", "/") for path in Path(folder).rglob("*") if path.is_file()}
+    return present == set(code_files) and all(sha256(Path(folder) / name) == digest for name, digest in code_files.items())
+
+
+def extracted_code_dir(dataset, code_files):
+    """Thư mục con của dataset do Kaggle tự giải nén archive mã, khớp tree_matches; None nếu không có."""
+    return next((folder for folder in sorted(path for path in Path(dataset).iterdir() if path.is_dir()) if tree_matches(folder, code_files)), None)
+
+
+def prepare_code(dataset, upload, code):
+    """Mã ở tag vào code/: archive còn nguyên thì kiểm sha256 rồi giải nén và kiểm từng tệp; Kaggle đã tự giải nén thì kiểm từng tệp đã giải nén (đủ, không thừa, đúng sha256) rồi chép. Sai thì raise."""
+    archive = Path(dataset) / upload["code_archive"]
+    if code.exists():
+        shutil.rmtree(code)
+    if archive.is_file():
+        entry = next(item for item in upload["files"] if item["name"] == upload["code_archive"])
+        if sha256(archive) != entry["sha256"]:
+            raise RuntimeError("Archive mã sai sha256.")
+        code.mkdir(parents=True)
+        with tarfile.open(archive) as handle:
+            handle.extractall(code, filter="data")
+        if not tree_matches(code, upload["code_files"]):
+            raise RuntimeError("Archive mã giải nén khác code_files.")
+        return "archive"
+    folder = extracted_code_dir(dataset, upload["code_files"])
+    if folder is None:
+        raise RuntimeError("Không có archive mã và không có thư mục giải nén khớp code_files (đủ tệp, đúng sha256).")
+    shutil.copytree(folder, code)
+    return f"kaggle_extracted:{folder.name}"
+
+
 def orchestrate(mode, dataset):
     if mode not in ("crosscheck", "run"):
         raise ValueError(f"MODE = {mode!r}; cần crosscheck hoặc run.")
@@ -152,16 +185,15 @@ def orchestrate(mode, dataset):
     upload = json.loads((dataset / "upload_manifest.json").read_text(encoding="utf-8"))
     for entry in upload["files"]:
         path = dataset / entry["name"]
+        if entry["name"] == upload["code_archive"]:
+            continue  # kiểm trong prepare_code (Kaggle có thể tự giải nén archive)
         if not path.is_file() or sha256(path) != entry["sha256"]:
             raise RuntimeError(f"Tệp {entry['name']} thiếu hoặc sai sha256.")
     if sys.version_info[:2] != tuple(upload["python_minor"]):
         raise RuntimeError(f"Python {sys.version.split()[0]} khác minor của wheel {upload['python_minor']}.")
     code = WORK / "b1r5_code"
-    if code.exists():
-        shutil.rmtree(code)
-    code.mkdir(parents=True)
-    with tarfile.open(dataset / upload["code_archive"]) as archive:
-        archive.extractall(code, filter="data")
+    code_source = prepare_code(dataset, upload, code)
+    print(f"Mã: {code_source}, {len(upload['code_files'])} tệp đúng sha256.", flush=True)
     venv = WORK / "b1r5_venv"
     if not (venv / "bin" / "python").is_file():
         sh(f"{sys.executable} -m venv {venv}")
@@ -179,7 +211,7 @@ def orchestrate(mode, dataset):
     sh(f"{python} {code / 'scripts' / 'kaggle' / 'b1_r5_kaggle.py'} --worker --mode {mode} --data {dataset} --out {out}", env=env, cwd=code)
     import platform
     import psutil
-    (out / "env.json").write_text(json.dumps(dict(mode=mode, python=sys.version.split()[0], platform=platform.platform(), nproc=os.cpu_count(), ram_total_mb=round(psutil.virtual_memory().total / 2**20), venv_packages={name: versions.get(name.lower()) for name in upload["packages"]}, upload_manifest_sha256=sha256(dataset / "upload_manifest.json"), code_archive_sha256=sha256(dataset / upload["code_archive"]), offline=True, finished_utc=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())), indent=1) + "\n", encoding="utf-8")
+    (out / "env.json").write_text(json.dumps(dict(mode=mode, python=sys.version.split()[0], platform=platform.platform(), nproc=os.cpu_count(), ram_total_mb=round(psutil.virtual_memory().total / 2**20), venv_packages={name: versions.get(name.lower()) for name in upload["packages"]}, upload_manifest_sha256=sha256(dataset / "upload_manifest.json"), code_source=code_source, code_files_verified=len(upload["code_files"]), offline=True, finished_utc=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())), indent=1) + "\n", encoding="utf-8")
     archive = WORK / f"b1r5_out_{mode}"
     shutil.make_archive(str(archive), "zip", out)
     metrics = json.loads((out / "metrics.json").read_text(encoding="utf-8"))

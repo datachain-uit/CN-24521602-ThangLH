@@ -1440,6 +1440,17 @@ def save_manifest(cfgs, manifest):
     target.write_text(text, encoding="utf-8")
 
 
+CODE_ARCHIVE = "code.tar.b1r5"
+
+
+def archive_members(archive):
+    """sha256 của từng tệp trong archive mã (để kiểm cả khi Kaggle tự giải nén)."""
+    import hashlib
+    import tarfile
+    with tarfile.open(archive) as handle:
+        return {member.name: hashlib.sha256(handle.extractfile(member).read()).hexdigest() for member in handle.getmembers() if member.isfile()}
+
+
 def cmd_kaggle_pack(args):
     """Thư mục tải lên Kaggle: tệp trích, mã ở tag (git archive: src, configs/t7.json, scripts/kaggle), wheel đúng phiên bản local, b1_r5_kaggle.py, upload_manifest.json; ghi phần tải lên vào kaggle_manifest.json."""
     import shutil
@@ -1454,7 +1465,7 @@ def cmd_kaggle_pack(args):
     out.mkdir(parents=True, exist_ok=True)
     for name in ("events.parquet", "nodes.parquet", "marks.json"):
         shutil.copy2(data / name, out / name)
-    archive = out / "code.tar"
+    archive = out / CODE_ARCHIVE  # đuôi lạ để Kaggle không tự giải nén (Kaggle đã giải nén code.tar ở lần tải 2026-12-10)
     found = subprocess.run(["git", "archive", "--format=tar", "-o", str(archive), "HEAD", "src", "configs/t7.json", "scripts/kaggle"], cwd=ROOT, capture_output=True, text=True)
     if found.returncode:
         raise SystemExit(f"git archive lỗi: {found.stderr}")
@@ -1476,11 +1487,11 @@ def cmd_kaggle_pack(args):
             frame = pd.read_parquet(path)
             entry.update(rows=len(frame), columns=list(frame.columns))
         files.append(entry)
-    upload = dict(files=files, code_archive="code.tar", python_minor=list(sys.version_info[:2]), packages=packages, labels_included=False)
+    upload = dict(files=files, code_archive=CODE_ARCHIVE, code_files=archive_members(archive), python_minor=list(sys.version_info[:2]), packages=packages, labels_included=False)
     (out / "upload_manifest.json").write_text(json.dumps(upload, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     marks = json.loads((data / "marks.json").read_text(encoding="utf-8"))
     manifest = load_manifest(cfgs)
-    manifest.update(created_utc=manifest.get("created_utc") or now(), review="Review-2026-12-07 §6.2", episodes=spec["episodes"], crosscheck_episode=spec["crosscheck_episode"], code=dict(commit=state["commit"], tags=state["tags"], code_dirty=state["code_dirty"], archive_sha256=file_sha256(archive), archive_paths=["src", "configs/t7.json", "scripts/kaggle"]), key_sha256=marks["key_sha256"], pseudonym=spec["pseudonym"], uploaded_files=[f for f in files if not f["name"].endswith(".whl")], wheels=[dict(name=f["name"], sha256=f["sha256"]) for f in files if f["name"].endswith(".whl")], upload_manifest_sha256=file_sha256(out / "upload_manifest.json"), extract_checks=marks["extract_checks"], labels_uploaded=False, smoke=bool(args.smoke))
+    manifest.update(created_utc=manifest.get("created_utc") or now(), review="Review-2026-12-07 §6.2", episodes=spec["episodes"], crosscheck_episode=spec["crosscheck_episode"], code=dict(commit=state["commit"], tags=state["tags"], code_dirty=state["code_dirty"], archive_name=CODE_ARCHIVE, archive_sha256=file_sha256(archive), archive_files=len(archive_members(archive)), archive_paths=["src", "configs/t7.json", "scripts/kaggle"]), key_sha256=marks["key_sha256"], pseudonym=spec["pseudonym"], uploaded_files=[f for f in files if not f["name"].endswith(".whl")], wheels=[dict(name=f["name"], sha256=f["sha256"]) for f in files if f["name"].endswith(".whl")], upload_manifest_sha256=file_sha256(out / "upload_manifest.json"), extract_checks=marks["extract_checks"], labels_uploaded=False, smoke=bool(args.smoke))
     save_manifest(cfgs, manifest)
     print(f"[B1-R5] kaggle-pack: {len(files)} tệp → {out}; manifest {spec['manifest']}", flush=True)
 

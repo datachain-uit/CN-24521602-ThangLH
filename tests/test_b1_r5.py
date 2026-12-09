@@ -566,3 +566,35 @@ def test_manifest_khong_chua_khoa_hay_bi_danh_va_xoa_can_anh(monkeypatch, tmp_pa
     run_b1_r5.cmd_kaggle_manifest(types.SimpleNamespace(kaggle=None, uploaded_at="2026-12-14T09:00:00Z", deleted_at="2026-12-15T10:00:00Z", screenshot=str(tmp_path / "shot.png")))
     saved = json.loads((tmp_path / "kaggle_manifest.json").read_text(encoding="utf-8"))
     assert saved["deleted_at"] and saved["deletion_screenshot"]["sha256"] and KEY.hex() not in json.dumps(saved)
+
+
+def test_script_kaggle_kiem_ma_ca_khi_kaggle_tu_giai_nen(tmp_path):
+    import hashlib
+    import tarfile
+    worker = run_b1_r5.load_kaggle_worker()
+    source = tmp_path / "src_tree"
+    (source / "src" / "a").mkdir(parents=True)
+    (source / "src" / "a" / "x.py").write_text("x = 1\n", encoding="utf-8")
+    (source / "configs").mkdir()
+    (source / "configs" / "t7.json").write_text("{}\n", encoding="utf-8")
+    dataset = tmp_path / "dataset"
+    dataset.mkdir()
+    archive = dataset / run_b1_r5.CODE_ARCHIVE
+    with tarfile.open(archive, "w") as handle:
+        handle.add(source / "src", arcname="src")
+        handle.add(source / "configs", arcname="configs")
+    files = run_b1_r5.archive_members(archive)
+    assert set(files) == {"src/a/x.py", "configs/t7.json"}
+    upload = dict(code_archive=run_b1_r5.CODE_ARCHIVE, code_files=files, files=[dict(name=run_b1_r5.CODE_ARCHIVE, sha256=hashlib.sha256(archive.read_bytes()).hexdigest())])
+    assert worker.prepare_code(dataset, upload, tmp_path / "code1") == "archive" and (tmp_path / "code1" / "src" / "a" / "x.py").is_file()
+    archive.unlink()
+    import shutil
+    shutil.copytree(source, dataset / "code")
+    assert worker.prepare_code(dataset, upload, tmp_path / "code2").startswith("kaggle_extracted")
+    (dataset / "code" / "src" / "a" / "x.py").write_text("x = 2\n", encoding="utf-8")
+    with pytest.raises(RuntimeError, match="code_files"):
+        worker.prepare_code(dataset, upload, tmp_path / "code3")
+    (dataset / "code" / "src" / "a" / "x.py").write_text("x = 1\n", encoding="utf-8")
+    (dataset / "code" / "extra.py").write_text("", encoding="utf-8")
+    with pytest.raises(RuntimeError, match="code_files"):
+        worker.prepare_code(dataset, upload, tmp_path / "code4")
