@@ -164,12 +164,18 @@ def select_beta_brent(pairs: pd.DataFrame, tau, bounds: tuple[float, float], see
     Một RNG random.Random(seed) dùng xuyên suốt mọi lần gọi Louvain, tương đương random.seed(seed) trước mã gốc.
     Lớp không có cặp: trả (nan, nan, 0) và không gọi Louvain.
     """
-    from src.eval.t7_checkpoints import assert_not_future, tau_minutes  # import muộn để tránh vòng import với t7_checkpoints
-    if "t" not in pairs.columns:
-        raise ValueError("pairs cần cột t (thời điểm muộn hơn của cặp, phút) để kiểm U2.")
-    assert_not_future(pairs["t"], tau_minutes(tau), "select_beta_brent")
-    if (pairs["dd"] < 0).any():
-        raise ValueError("Có Δt âm: cặp không theo quy ước T10.")
+    from src.eval.t7_checkpoints import assert_not_future, pair_times, tau_minutes  # import muộn để tránh vòng import với t7_checkpoints
+    from src.graph.time_aware import EdgePairs
+    if isinstance(pairs, EdgePairs):  # B1-R5: cặp gom theo cạnh (chỉ đổi cách lưu)
+        assert_not_future(pair_times(pairs), tau_minutes(tau), "select_beta_brent")
+        if pairs.has_negative():
+            raise ValueError("Có Δt âm: cặp không theo quy ước T10.")
+    else:
+        if "t" not in pairs.columns:
+            raise ValueError("pairs cần cột t (thời điểm muộn hơn của cặp, phút) để kiểm U2.")
+        assert_not_future(pairs["t"], tau_minutes(tau), "select_beta_brent")
+        if (pairs["dd"] < 0).any():
+            raise ValueError("Có Δt âm: cặp không theo quy ước T10.")
     if pairs.empty:
         return float("nan"), float("nan"), 0
     rng = random.Random(seed)

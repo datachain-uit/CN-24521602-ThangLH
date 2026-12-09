@@ -316,6 +316,33 @@ Remove-Item Env:KLTN_CONFIG_DIR
 
 Ra `reports/T9c/`: `manifest_russia5.json`, `T9/`, `VC/`, `D1/`, `presence_table.csv`, `russia5_criteria.csv`, `loco_7_vs_8.csv`, `compare_7_vs_8_q25.csv`, `russia5_summary.json`, `runtime_estimate.csv` (nếu có Bước 6), `run.json` (git, tag, `code_dirty`, sha256 config theo từng bước, `deviations`). Chỉ số tổng hợp (CC BY-NC-ND), không accountid; `tests/test_t9c.py` kiểm điều này.
 
+### 5.11b. B1-R5 – B1-chuẩn GOC và VC trên Russia_5, q = 25% (Review-2026-12-05 §6.1, §6.6; Review-2026-12-07 §6.1, §6.2; null G theo §6.3, QT17)
+
+Chỉ B1-chuẩn (Leiden 42–44) của Russia_5 ở q = 25%. GOC = job P6 biến thể `main` (nguồn `p6_main` của D1, như Thailand), VC = `B1_chuan` của job VC. Không P6 nào khác, không B1-gốc, không chạy lại P5/TRIV. Config ở `configs/t9c_b1/` (chép `configs/t9c/`; khóa khác ghi ở `b1_r5.diff_vs_t9c` của `d1.json`). K_c = 13, K = 3 được assert trùng `configs/t9c/` tại tag `t9c-k`. Lượt chính thức chạy từ tag `b1-r5-v1*` với cây sạch: mọi đợt trừ GOC 16, 24 chạy local; GOC 16, 24 chạy trên Kaggle theo đủ 8 điều kiện của Review-2026-12-07 §6.2 (điều kiện 8 không đạt: hai đợt này vượt 70% RAM trống của máy 16 GB).
+
+```powershell
+$env:PYTHONHASHSEED = '0'
+$py = '.\.venv-kltn\Scripts\python.exe'
+& $py -m scripts.run_b1_r5 crosscheck --shard-dir D:\Cpp\b1r5_shards\local --host-label local       # so với tests/fixtures/b1r5_crosshost_ref.json
+& $py -m scripts.run_b1_r5 run --protocol GOC --exclude-episodes 16 24 --shard-dir D:\Cpp\b1r5_shards\local --host-label local
+& $py -m scripts.run_b1_r5 run --protocol VC --shard-dir D:\Cpp\b1r5_shards\local --host-label local
+# Kaggle (GOC 16, 24): kaggle-extract → kaggle-pack → (Kaggle: MODE=crosscheck rồi MODE=run) → kaggle-local → kaggle-crosscheck → kaggle-import → kaggle-manifest
+& $py -m scripts.run_b1_r5 merge --from D:\Cpp\b1r5_shards\local
+& $py -m scripts.run_b1_r5 merge --from D:\Cpp\b1r5_shards\kaggle
+& $py -m scripts.run_b1_r5 summarize
+& $py -m scripts.run_b1_r5 verify
+```
+
+- **Lưu cặp (điều kiện 8: chỉ đổi cách lưu).** `checkpoint_pairs` trả `EdgePairs`: cặp gom theo cạnh (thứ tự dòng trong cạnh giữ nguyên), mỗi cặp chỉ Δt và n_users (int32); trọng số cạnh float64 cộng bù Kahan theo khối cạnh bằng cùng `groupby().sum()` của pandas (nhãn giảm dần + dòng giả để pandas dùng nhánh Kahan). β, đồ thị, Leiden trùng từng bit bản bảng cặp: `tests/test_b1_r5.py` (so với Kahan viết tay) và `tests/fixtures/b1r5_equivalence.json` (37 mốc dữ liệu thật: Catalonia, Iran_5 mọi mốc P6 main q = 25%, Russia_5 GOC/VC 12–13; F1* trùng `reports/P6/results_<c>.csv`). Bộ nhớ còn lại theo số cạnh duy nhất (`memory_model`, `pair_counts.json`).
+- **Tùy chọn của `run_p6_vc`** (mặc định tắt; kế hoạch khóa và `config_hash` mặc định không đổi, test so với bản ở tag `null-v1.1`): `--only P6|VC`; khóa `b1_only` của `vc.json` (chỉ kèm `--config-dir`, không cùng `--no-b1`); `main(..., partition_fn=...)`; `KLTN_SECKIN_DIR` ghi đè thư mục parquet (không vào `config_hash`).
+- **Shard.** `run` ghi vào `--shard-dir` ngoài `reports/` (`shard.json`: máy, CPU, RAM, Python, gói, đường dẫn dữ liệu thật). Mỗi (giao thức, đợt) là một lượt `run_p6_vc --resume`, ghi ngay từng dòng (fsync); bảo vệ bộ nhớ dừng trước khi ghép cặp nếu dự kiến vượt 70% RAM trống. `merge` từ chối khi khác tag/commit/`config_hash`, trùng khóa, có accountid hoặc thiếu crosscheck đạt.
+- **Kaggle (Review-2026-12-07 §6.2).** `kaggle-extract` (máy SV): sự kiện B1 của D(τ24) (⊇ D(τ16), D(τ13)) chỉ gồm `user`, `t_min`, `action_type`, `content`, kèm bảng nút có cờ theo đợt và `marks.json`; assert D(τ16) ⊆ D(τ24) và sự kiện cắt tại mỗi τ trùng `build_events`. Bí danh giữ thứ tự `<thứ hạng>_<HMAC-SHA256>` cho tài khoản và mọi ID nội dung; khóa ở `D:\Cpp\secrets\b1r5_hmac.key` (ngoài repo); không bảng ánh xạ, không nhãn. `kaggle-pack`: tệp trích, mã ở tag (`git archive`), wheel đúng phiên bản local, `b1_r5_kaggle.py`, `upload_manifest.json`; ghi `reports/T9c/B1/kaggle_manifest.json`. Trên Kaggle (Internet OFF), `scripts/kaggle/b1_r5_kaggle.py` assert không có mạng, kiểm sha256, cài wheel offline trong venv và assert phiên bản, chạy Kahan self-check, rồi chỉ dựng đồ thị, chọn β và Leiden (GOC 13 kiểm chéo; MODE = run thêm GOC 16, 24). `kaggle-local` + `kaggle-crosscheck`: Kaggle ↔ local trên cùng tệp băm (β, trọng số cạnh, F1* ≤ 1e-9) và bản băm ↔ ID gốc trên máy SV. `kaggle-import` ánh xạ ngược, tính F1*, mức sàn, G, null; `kaggle-manifest` ghi môi trường, thời gian, RAM đỉnh, thời điểm tải lên và xóa (cần ảnh); `kaggle-cleanup-check` in việc phải xóa. Phân hoạch (bí danh hay ID gốc) chỉ ở ngoài repo, không commit.
+- **Null G.** Callback trong cùng lượt chạy B1 (và `kaggle-import`) ghi `r5_null_g.csv`, gồm B1-chuẩn và B0_K2/K3 (`random_partition` của T7, cùng seed), dùng `null_stats` của NULL (1.000 hoán vị, seed 0).
+- **`summarize`.** Dùng P5 đã commit `reports/T9c/D1/d1_p5_presence.csv` (trùng commit `fc473f8`) và gọi nguyên trạng `loco_tables`, `b1_tables`, `compare_table` của `run_d1`. Từ chối khi thiếu đơn vị (không ra kết luận); dừng nếu lệch: (a) 3 chiến dịch cũ trùng `reports/D1/d1_compare_q25.csv` và bản T9c; (b) LOCO Russia_5 trùng `loco_7_vs_8.csv`; (c) n ≥ 5; (d) cột mốc B1 trùng `reports/T9c/VC/results_Russia_5.csv`; (e) f1_star null = B1.
+- **Không dùng nữa (2026-12-09):** `plan-split`, `pack-inputs`, `check-inputs`, `kaggle_inputs.json`, `requirements-b1r5.lock.txt` và bản script Kaggle cũ (tải parquet gốc, clone/pip online).
+
+Ra `reports/T9c/B1/`: `P6/`, `VC/` (`results_Russia_5.csv`), `r5_null_g.csv`, `shards/<nhãn>/` (`shard.json`, `crosscheck_<nhãn>.json`, `run.json`, `run.log`), `D1/` (`d1_compare_q25.csv`, `d1_loco_v4_choice.csv`, `run.json`), `r5_summary.json`, `kaggle_manifest.json`. Không accountid, không bí danh, không phân hoạch; `verify` quét mọi tệp.
+
 ## 6. Cấu trúc mã nguồn
 
 ```text

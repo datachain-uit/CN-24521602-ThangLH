@@ -14,7 +14,7 @@ import pandas as pd
 from src.community.modularity import select_beta_brent
 from src.eval.metrics import partition_metrics
 from src.eval.seckin_protocol import baseline_scores, oracle_top_k, zero_delta_share
-from src.graph.time_aware import build_layer_graph_from_pairs, prepare_action_pairs
+from src.graph.time_aware import EdgePairs, build_layer_graph_from_pairs, prepare_action_pairs, prepare_action_pairs_edges
 
 EPOCH = pd.Timestamp("1970-01-01", tz="UTC")
 
@@ -43,13 +43,25 @@ def observe(stream, tau, episode=None, time_col="t_min"):
 
 
 def checkpoint_pairs(events, layers, tau):
-    """Ghép cặp một lần tại tau cho mỗi lớp (keep_zero=True, có cột t); lớp là giá trị cột action_type, n_k tính trên D(tau)."""
+    """Ghép cặp một lần tại tau cho mỗi lớp (keep_zero=True); lớp là giá trị cột action_type, n_k tính trên D(tau).
+
+    B1-R5 (Review-2026-12-07 §6.2 điều kiện 8): trả EdgePairs — cặp gom theo cạnh, chỉ Δt và n_users mỗi cặp, trọng số cạnh cộng theo khối; chỉ đổi cách lưu, β, đồ thị và Leiden trùng từng bit bản bảng (tests/test_b1_r5.py).
+    """
     assert_not_future(events["timestamp"], tau_minutes(tau), "checkpoint_pairs")
-    return {layer: prepare_action_pairs(events, layer, keep_zero=True, with_time=True) for layer in layers}
+    return {layer: prepare_action_pairs_edges(events, layer, keep_zero=True) for layer in layers}
+
+
+def pair_times(pairs):
+    """Thời điểm để kiểm U2: cột t của bảng cặp, hoặc max t của EdgePairs."""
+    if isinstance(pairs, EdgePairs):
+        return [] if pairs.empty else [pairs.max_t]
+    return pairs["t"]
 
 
 def variant_pairs(pairs, keep_zero):
     """B1-chuẩn giữ Δt = 0; B1-gốc bỏ Δt = 0 sau khi ghép, trùng prepare_action_pairs(keep_zero=False)."""
+    if isinstance(pairs, EdgePairs):
+        return pairs if keep_zero else pairs.nonzero()
     return pairs if keep_zero else pairs.loc[pairs["dd"].ne(0)].reset_index(drop=True)
 
 
@@ -59,8 +71,11 @@ def layer_diagnostics(pairs, used, graph):
     Tác giả sinh cạnh cho mọi cặp tài khoản có chung nội dung (models.py:283-315), kể cả cạnh trọng số 0 khi mọi Δt = 0;
     mỗi cặp như vậy luôn có ít nhất một lần ghép khi keep_zero=True, nên số cạnh của tác giả = số cặp (u, v) khác nhau trong pairs.
     """
-    zero_only = pairs["dd"].eq(0).groupby([pairs["u"], pairs["v"]]).all() if len(pairs) else pd.Series(dtype=bool)
-    before = len(used[["u", "v"]].drop_duplicates())
+    if isinstance(pairs, EdgePairs):
+        zero_only, before = pairs.zero_only(), used.n_edges
+    else:
+        zero_only = pairs["dd"].eq(0).groupby([pairs["u"], pairs["v"]]).all() if len(pairs) else pd.Series(dtype=bool)
+        before = len(used[["u", "v"]].drop_duplicates())
     return dict(edges_author=len(zero_only), zero_only_pairs=int(zero_only.sum()), edges_before_tolerance=before, dropped_by_tolerance=before - graph.number_of_edges(), edges=graph.number_of_edges())
 
 
@@ -69,7 +84,7 @@ def build_b1_graphs(pairs_by_layer, nodes, keep_zero, tau, bounds, beta_seed, to
     graphs, info = [], {}
     for layer, pairs in pairs_by_layer.items():
         used = variant_pairs(pairs, keep_zero)
-        assert_not_future(used["t"], tau_minutes(tau), "build_b1_graphs")
+        assert_not_future(pair_times(used), tau_minutes(tau), "build_b1_graphs")
         started = perf_counter()
         beta, q, nfev = select_beta_brent(used, tau, bounds, beta_seed, tolerance)
         brent_s = perf_counter() - started

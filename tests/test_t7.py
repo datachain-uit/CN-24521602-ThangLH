@@ -221,10 +221,12 @@ def test_with_time_mac_dinh_giu_pair_columns():
 @pytest.mark.parametrize("seed", range(4))
 def test_b1_goc_loc_lai_trung_keep_zero_false(seed):
     events = tied_events(seed)
+    # B1-R5 (Review-2026-12-07 §6.2 điều kiện 8): checkpoint_pairs trả EdgePairs (gom theo cạnh); so với bảng cặp: cùng cạnh, cùng dãy (dd, w0) trong mỗi cạnh theo thứ tự dòng.
+    from src.graph.time_aware import EdgePairs
     for layer, pairs in checkpoint_pairs(events, LAYERS, events.timestamp.max()).items():
-        assert pairs["dd"].eq(0).any()
-        assert_frame_equal(variant_pairs(pairs, True), prepare_action_pairs(events, layer, keep_zero=True, with_time=True))
-        assert_frame_equal(variant_pairs(pairs, False), prepare_action_pairs(events, layer, keep_zero=False, with_time=True))
+        assert isinstance(pairs, EdgePairs) and (pairs.dd(0, len(pairs)) == 0).any()
+        assert variant_pairs(pairs, True).matches_frame(prepare_action_pairs(events, layer, keep_zero=True, with_time=True))
+        assert variant_pairs(pairs, False).matches_frame(prepare_action_pairs(events, layer, keep_zero=False, with_time=True))
 
 
 @pytest.mark.parametrize("seed", range(4))
@@ -292,7 +294,8 @@ def test_build_b1_graphs_u2_va_nut_ngoai_d_tau():
     events = tied_events(2)
     tau = events.timestamp.max()
     pairs = checkpoint_pairs(events, LAYERS, tau)
-    latest_pair = max(part["t"].max() for part in pairs.values())
+    from src.eval.t7_checkpoints import pair_times  # B1-R5: checkpoint_pairs trả EdgePairs, thời điểm muộn nhất là max_t
+    latest_pair = max(max(pair_times(part)) for part in pairs.values() if len(part))
     assert latest_pair < tau  # sự kiện cuối (solo) không tạo cặp, nên phải đặt tau dưới cặp muộn nhất
     with pytest.raises(AssertionError, match="build_b1_graphs"):
         build_b1_graphs(pairs, sorted(events.user_id.unique()), True, latest_pair - 1, BOUNDS, 42)

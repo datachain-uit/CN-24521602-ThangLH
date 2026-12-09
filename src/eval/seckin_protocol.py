@@ -147,7 +147,8 @@ def extract_items(value):
     return [str(item).strip() for item in value if pd.notna(item) and str(item).strip()]
 
 
-def build_events(posts, layers=LAYERS):
+def build_events(posts, layers=LAYERS, keep_time=False):
+    """keep_time=True (B1-R5, mặc định False): giữ thêm cột t_min (thời điểm đủ giây) để cắt D(tau) đúng như observe trên tệp trích."""
     base = posts.rename(columns={"accountid": "user_id"})
     epoch = pd.Timestamp("1970-01-01", tz="UTC")
     base = base.assign(timestamp=(base["t_min"] - epoch) // pd.Timedelta(minutes=1))
@@ -155,7 +156,7 @@ def build_events(posts, layers=LAYERS):
     for column, layer in {"reposted_postid": "retweet", **ARRAY_LAYERS}.items():
         if layer not in layers:
             continue
-        part = base[["user_id", "timestamp", column]].rename(columns={column: "content_id"})
+        part = base[["user_id", "timestamp", column, *(["t_min"] if keep_time else [])]].rename(columns={column: "content_id"})
         if layer == "retweet":
             part = part.loc[base["is_repost"]]
             part["content_id"] = part["content_id"].astype("string").str.strip()

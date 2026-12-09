@@ -1,0 +1,17 @@
+{
+    "experiment": "P6",
+    "review": "Review-2026-11-21 §6.3–6.5; Review-2026-11-22; B1-R5: Review-2026-12-05 §6.1 (Russia_5), §6.6",
+    "note": "Giao thức gốc (P1–P5 của T9, control_min của configs/t7.json). Chỉ B1-chuẩn (keep_zero = True). β chọn một lần mỗi (mốc, biến thể, lớp) bằng community_seeds[0] của configs/t7.json; seed chỉ dùng cho Leiden.",
+    "output_dir": "reports/T9c/B1/P6",
+    "campaigns": ["Russia_5"],
+    "q_values": [0.25],
+    "seeds": [42, 43, 44],
+    "method": "B1_chuan",
+    "variants": ["main"],
+    "reset_state_campaigns": [],
+    "cap_k_p6": {"Catalonia": 2, "Iran_5": 1, "Thailand": 3, "Russia_5": 3},
+    "cap_k_rule": "ceil(median) hành động/tài khoản/ngày của IO trên ngày covered_c1, đối chiếu reports/T9c/T9/p2_account_day_activity.csv (scope = covered_c1, label = IO); lệch thì dừng.",
+    "interpretation": {"q_main": 0.25, "q_exploratory": [1.0], "min_episodes": 5, "strong_drop": 0.1, "strong_min_share": 0.6666666666666666, "n_boot": 2000, "bootstrap_seed": 42, "weighting_main": "equal", "weighting_sensitivity": "io_actions_episode", "rule": "d_e = F1*(biến thể) − F1*(main), F1* trung bình 3 seed trong từng đợt; compare(variant, main, delta = strong_drop): 'thua' ⇔ mean ≤ −0,10 và cận trên CI 95% < 0. Phụ thuộc mạnh ⇔ 'thua' ở ≥ 2/3 chiến dịch đủ điều kiện (≥ 5 đợt hợp lệ ở q_main, biến thể main), tại q_main.", "factors": {"cap_account_day": "khối lượng", "shuffle_account_day": "thời gian trong ngày", "without_hashtag": "lớp hashtag", "reset_state": "trạng thái tích lũy"}},
+    "qualitative": {"campaigns": ["Catalonia", "Iran_5"], "q": 1.0, "variant": "main", "seed": 42, "top": 10, "ranking": "Không áp dụng cho Russia_5 (không nằm trong campaigns của qualitative); giữ nguyên khóa của configs/t9c/p6.json."},
+    "b1_r5_note": "B1-R5 (Review-2026-12-05 §6.1, §6.6): chép configs/t9c/p6.json, chỉ đổi output_dir, campaigns = [Russia_5], q_values = [0.25], variants = [main], reset_state_campaigns = []. Job P6 main chỉ sinh dòng B1_chuan GOC (nguồn p6_main của D1, như Thailand). Không chạy biến thể P6 nào khác trên Russia_5 (§6.1). cap_k_p6 của Russia_5 = 3 phải trùng configs/t9c/p6.json tại tag t9c-k (assert trong scripts/run_b1_r5.py)."
+}

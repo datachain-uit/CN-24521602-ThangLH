@@ -1,0 +1,169 @@
+{
+ "note": "Tham chiếu crosscheck B1-R5: chỉ số tổng hợp (số cặp, sha256 danh sách cạnh theo mã nội bộ, β, số cụm, F1*, G, thời gian, bộ nhớ); không accountid.",
+ "created_utc": "2026-12-07T13:16:16+00:00",
+ "commit_base": "cedd14189fb86454f572b83c79321d2bb6694d18",
+ "host": {
+  "label": "THANG",
+  "hostname": "THANG",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "processor": "Intel64 Family 6 Model 154 Stepping 4, GenuineIntel",
+  "python": "3.13.15",
+  "cpu_logical": 12,
+  "cpu_physical": 10,
+  "ram_total_mb": 16052,
+  "ram_available_mb": 5034,
+  "packages": {
+   "numpy": "2.5.4",
+   "pandas": "3.1.1",
+   "pyarrow": "26.0.1",
+   "scipy": "1.18.1",
+   "networkx": "3.7",
+   "igraph": "1.0.0",
+   "leidenalg": "0.12.0",
+   "psutil": "7.2.2",
+   "time-aware-collaboration": "0.1.0"
+  },
+  "seckin_dir": "D:\\Cpp\\CN-24521602-ThangLH\\data\\Seckin",
+  "extra_input_dir": null,
+  "pythonhashseed": "0"
+ },
+ "config_hash": "6a3982536800bf1c7e457e9e5ffbfe0b40476e79ca9af785c84f5b4df00c2441",
+ "load_s": 2.7,
+ "units": [
+  {
+   "protocol": "GOC",
+   "episode": 12,
+   "seed": 42,
+   "n_rows_D_tau": 26745,
+   "pairs_by_layer": {
+    "retweet": 337,
+    "hashtag": 200959,
+    "mention": 46402,
+    "url": 353
+   },
+   "pairs": 248051,
+   "edges_by_layer": {
+    "retweet": 196,
+    "hashtag": 7664,
+    "mention": 1562,
+    "url": 184
+   },
+   "edges_sha256_by_layer": {
+    "retweet": "c2ce52caffd66b1f30821fe201687318e1175026733ed2dc4fb7134b38098fac",
+    "hashtag": "0a293cb154befd2d3288a6c24faccfe258b0a936f415a248b9a2aac2dde813c9",
+    "mention": "1c65e87e5a4125b92561b844441743e1cb1d7212126145dcd9d6ae4b6322bb64",
+    "url": "8df71723226641ebcdecd46185d4847b4cd4afe1e8c9b34cd5e4e2e1d60f100e"
+   },
+   "beta_by_layer": {
+    "retweet": "9.999993767980934",
+    "hashtag": "2.2619244119494435",
+    "mention": "4.316486064243836",
+    "url": "3.932821414273307"
+   },
+   "n_clusters": 384,
+   "n_clusters_ge2": 33,
+   "f1_star": 0.4000000000000001,
+   "G": 0.3729729729729731,
+   "timing": {
+    "events_s": 0.24,
+    "pairs_s": 38.1,
+    "graphs_s": 5.0,
+    "leiden_s": 0.19,
+    "total_s": 43.53,
+    "rss_before_mb": 956,
+    "peak_mb": 957,
+    "bytes_per_pair": 0.5
+   }
+  },
+  {
+   "protocol": "GOC",
+   "episode": 13,
+   "seed": 42,
+   "n_rows_D_tau": 143289,
+   "pairs_by_layer": {
+    "retweet": 2501,
+    "hashtag": 9860702,
+    "mention": 1333114,
+    "url": 4134
+   },
+   "pairs": 11200451,
+   "edges_by_layer": {
+    "retweet": 1151,
+    "hashtag": 26909,
+    "mention": 13514,
+    "url": 1159
+   },
+   "edges_sha256_by_layer": {
+    "retweet": "41b4ebc243288c257c294e7ec71dad749f2b4930e40c3dcf964b29de78871259",
+    "hashtag": "6d2e04915ad34f46313aafa6d452a30175d5e2c0e4c496fa29e15302812079e4",
+    "mention": "4a5625206a054a5876a7fa738daf4e12b6f96fd6aa407608ed8f0c991ca719de",
+    "url": "fb602e8520d63f8b0202dc018c12451add4db9a235ca1655d6cc4f2767c021fd"
+   },
+   "beta_by_layer": {
+    "retweet": "0.851829682740148",
+    "hashtag": "9.001608805307864",
+    "mention": "3.871703074230663",
+    "url": "0.6525191224869101"
+   },
+   "n_clusters": 2186,
+   "n_clusters_ge2": 168,
+   "f1_star": 0.18181818181818182,
+   "G": 0.16202766043631736,
+   "timing": {
+    "events_s": 1.12,
+    "pairs_s": 228.15,
+    "graphs_s": 53.09,
+    "leiden_s": 0.8,
+    "total_s": 283.16,
+    "rss_before_mb": 1048,
+    "peak_mb": 1802,
+    "bytes_per_pair": 70.6
+   }
+  },
+  {
+   "protocol": "VC",
+   "episode": 13,
+   "seed": 42,
+   "n_rows_D_tau": 35575,
+   "pairs_by_layer": {
+    "retweet": 303,
+    "hashtag": 1162975,
+    "mention": 125773,
+    "url": 504
+   },
+   "pairs": 1289555,
+   "edges_by_layer": {
+    "retweet": 213,
+    "hashtag": 8914,
+    "mention": 7595,
+    "url": 244
+   },
+   "edges_sha256_by_layer": {
+    "retweet": "c1d79b48a4ebd08dd6d8df6d01d320256ca43d8f58fcb74dbc4147fea2a3f038",
+    "hashtag": "6def9f22275ff96e49959e7ea7276c1131b65c1d4d14e5e91d0e0288de58c767",
+    "mention": "f34a8c24ffe1402c9b28f2b01f658ed9761fe7948197d566b2fa2a5f3567a0e1",
+    "url": "725f5159c46789936fb6267efa651d0bfc5e9c9a837ec29a6e4ba63f7266509e"
+   },
+   "beta_by_layer": {
+    "retweet": "5.363445511637438e-06",
+    "hashtag": "9.868061283046135",
+    "mention": "1.47001583026737",
+    "url": "0.06132634017422551"
+   },
+   "n_clusters": 2229,
+   "n_clusters_ge2": 138,
+   "f1_star": 0.19999999999999998,
+   "G": 0.1805010155721056,
+   "timing": {
+    "events_s": 0.23,
+    "pairs_s": 58.37,
+    "graphs_s": 16.96,
+    "leiden_s": 0.76,
+    "total_s": 76.32,
+    "rss_before_mb": 997,
+    "peak_mb": 1054,
+    "bytes_per_pair": 46.0
+   }
+  }
+ ]
+}

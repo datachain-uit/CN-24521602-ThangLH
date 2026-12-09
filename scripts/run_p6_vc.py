@@ -261,10 +261,16 @@ def base_run(task, state, digest, cfgs, args):
     return dict(task=task, review="Review-2026-11-21 §6.3–6.5; Review-2026-11-22", created_utc=now(), **state, config_hash=digest, configs=cfgs, packages=package_versions(), python=sys.version.split()[0], platform=platform.platform(), cpu_count=os.cpu_count(), notes=NOTES, sessions=[], campaigns={}, **extra)
 
 
+def seckin_dir(paths):
+    """Thư mục parquet Seckin: biến môi trường KLTN_SECKIN_DIR (B1-R5, chạy trên máy khác như Kaggle) nếu có, ngược lại ROOT / seckin_dir của paths.json. Không vào config_hash."""
+    override = os.environ.get("KLTN_SECKIN_DIR")
+    return Path(override) if override else ROOT / paths["seckin_dir"]
+
+
 def load_campaign(campaign, paths, t7):
     """P1–P4 bằng hàm T9 (như load_ds1 của T7) và đối chiếu mốc với p4_checkpoints.csv của T9; trả stream, daily, episodes, checkpoints."""
     rules = EpisodeRules()
-    files = campaign_files(ROOT / paths["seckin_dir"], campaign)
+    files = campaign_files(seckin_dir(paths), campaign)
     parts = expected_parts(ROOT, paths)
     if campaign in parts:
         check_parts(files, campaign, parts[campaign])
@@ -297,42 +303,56 @@ def ordered(marks, q_main):
     return pd.concat([marks.loc[first], marks.loc[~first].sort_values(["q", "episode"], kind="stable")], ignore_index=True)
 
 
-def plan_jobs(campaign, data, t7, p6, vc, args):
-    """Danh sách việc (protocol, thư mục, mốc, hàm sinh dòng, hàm liệt kê khóa) của một chiến dịch, mốc q_main trước."""
+def wrap_partition_fn(partition_fn, protocol, campaign, source, mark):
+    """partition_fn(protocol, campaign, source, mark, method, seed, partition) → callback 3 tham số của p6_rows/method_rows; None giữ None (B1-R5)."""
+    if partition_fn is None:
+        return None
+    return lambda method, seed, partition: partition_fn(protocol, campaign, source, mark, method, seed, partition)
+
+
+def plan_jobs(campaign, data, t7, p6, vc, args, partition_fn=None):
+    """Danh sách việc (protocol, thư mục, mốc, hàm sinh dòng, hàm liệt kê khóa) của một chiến dịch, mốc q_main trước.
+
+    Tùy chọn (B1-R5, mặc định tắt, kế hoạch không đổi): args.only ∈ {None, "P6", "VC"} chỉ giữ job của phần đó; vc["b1_only"] = True bỏ job GOC của VC và TRIV/P5 (chỉ B1); partition_fn(protocol, campaign, source, mark, method, seed, partition) truyền vào p6_rows/method_rows.
+    """
     stream, daily, episodes, checkpoints, rules = data
     seeds_p6 = args.seeds or p6["seeds"]
     seeds_vc = args.seeds or vc["seeds"]
     jobs = []
     no_b1 = bool(getattr(args, "no_b1", False))  # --no-b1: không job P6, không B1 ở VC; chỉ TRIV và P5
-    if campaign in p6["campaigns"] and not no_b1:
+    only = getattr(args, "only", None)
+    b1_only = bool(vc.get("b1_only", False))
+    if campaign in p6["campaigns"] and not no_b1 and only in (None, "P6"):
         variants = [*p6["variants"], *(["reset_state"] if campaign in p6["reset_state_campaigns"] else [])]
         cap_k = int(p6["cap_k_p6"][campaign])
         qual = p6["qualitative"]
         for mark in ordered(select(io_marks(checkpoints, p6["q_values"]), args), p6["interpretation"]["q_main"]).to_dict("records"):
             keys = [mark_key("P6", campaign, variant, p6["method"], mark, seed, args.config_hash) for variant, seed in p6_units(mark, variants, seeds_p6)]
             wants_qual = campaign in qual["campaigns"] and np.isclose(mark["q"], qual["q"]) and qual["seed"] in seeds_p6
-            jobs.append(dict(protocol="P6", mark=mark, keys=keys, run=lambda done, mark=mark, variants=variants, cap_k=cap_k, qualitative=None: p6_rows(stream, mark, campaign, variants, seeds_p6, cap_k, t7, args.config_hash, done, qualitative), qual=wants_qual))
-    if campaign in vc["p5_campaigns"]:
+            jobs.append(dict(protocol="P6", mark=mark, keys=keys, run=lambda done, mark=mark, variants=variants, cap_k=cap_k, qualitative=None: p6_rows(stream, mark, campaign, variants, seeds_p6, cap_k, t7, args.config_hash, done, qualitative, partition_fn=wrap_partition_fn(partition_fn, "P6", campaign, stream, mark)), qual=wants_qual))
+    if campaign in vc["p5_campaigns"] and only in (None, "VC"):
         goc = io_marks(checkpoints, vc["q_values"], vc["day_values"])
         capped = vc_stream(stream, daily, episodes, vc["k_c"][campaign], rules, t7["control_min"])
         vcm = vc_marks(capped, episodes, rules, vc["q_values"], goc, vc["day_values"])
         has_methods = campaign in vc["method_campaigns"]
-        for protocol, variant, source, marks, b1 in (("GOC", "main", stream, goc, []), ("VC", "vc", capped, vcm, vc["b1_methods"] if has_methods and not no_b1 else [])):
+        triv, p5 = has_methods and not b1_only, not b1_only  # b1_only: không TRIV/P5 (đã có ở lần chạy trước)
+        protocols = (("GOC", "main", stream, goc, []), ("VC", "vc", capped, vcm, vc["b1_methods"] if has_methods and not no_b1 else []))
+        for protocol, variant, source, marks, b1 in (protocols[1:] if b1_only else protocols):
             for mark in ordered(select(marks, args), vc["comparison"]["q_main"]).to_dict("records"):
                 b1_mark = b1 if mark["checkpoint_type"] == "io_pct" else []
-                keys = [mark_key(protocol, campaign, variant, method, mark, seed, args.config_hash) for method, seed in method_units(mark, b1_mark, seeds_vc, has_methods, True)]
-                jobs.append(dict(protocol=protocol, mark=mark, keys=keys, run=lambda done, protocol=protocol, variant=variant, source=source, mark=mark, b1=b1_mark: method_rows(protocol, variant, source, mark, campaign, b1, seeds_vc, has_methods, True, t7, args.config_hash, done), qual=False))
+                keys = [mark_key(protocol, campaign, variant, method, mark, seed, args.config_hash) for method, seed in method_units(mark, b1_mark, seeds_vc, triv, p5)]
+                jobs.append(dict(protocol=protocol, mark=mark, keys=keys, run=lambda done, protocol=protocol, variant=variant, source=source, mark=mark, b1=b1_mark: method_rows(protocol, variant, source, mark, campaign, b1, seeds_vc, triv, p5, t7, args.config_hash, done, partition_fn=wrap_partition_fn(partition_fn, protocol, campaign, source, mark)), qual=False))
     order = {"GOC": 0, "VC": 1, "P6": 2}
     q_main = p6["interpretation"]["q_main"]
     return sorted(jobs, key=lambda job: (not np.isclose(job["mark"]["q"], q_main), order[job["protocol"]]))
 
 
-def run_campaign(campaign, dirs, cfgs, paths, args, session):
-    """Chạy một chiến dịch; trả (số dòng mới, số khóa dự kiến, số khóa đã có) theo thư mục."""
+def run_campaign(campaign, dirs, cfgs, paths, args, session, partition_fn=None):
+    """Chạy một chiến dịch; trả (số dòng mới, số khóa dự kiến, số khóa đã có) theo thư mục. partition_fn: xem plan_jobs (mặc định None)."""
     t7, p6, vc = cfgs["t7"], cfgs["p6"], cfgs["vc"]
     clock = perf_counter()
     data = load_campaign(campaign, paths, t7)
-    jobs = plan_jobs(campaign, data, t7, p6, vc, args)
+    jobs = plan_jobs(campaign, data, t7, p6, vc, args, partition_fn)
     shard = {protocol: dirs["P6" if protocol == "P6" else "VC"] / f"results_{campaign}.csv" for protocol in ("P6", "VC", "GOC")}
     qual_path = dirs["P6"] / f"control_clusters_{campaign}.csv"
     warn = lambda directory: (lambda text: (print(text, flush=True), None if args.check else log_line(directory, f"{campaign}\t{text}")))
@@ -368,12 +388,15 @@ def run_campaign(campaign, dirs, cfgs, paths, args, session):
             log_line(path.parent, f"{campaign}\tunit\t{'|'.join(key[:-1])}\truntime_s={row['runtime_s'] if not pd.isna(row['runtime_s']) else ''}")
         print(f"[{campaign}] {job['protocol']} episode={job['mark']['episode']} {job['mark']['checkpoint_type']}={job['mark']['checkpoint_value']}: {sum(len(done[p]) for p in done)} dòng | {perf_counter() - clock:.0f}s", flush=True)
     summary = {}
+    only = getattr(args, "only", None)
     for path, keys in expected.items():
         if not keys and not done[path]:
             continue
+        if only is not None and path.parent != dirs[only]:  # --only: phần còn lại không được chạy lần này, không đối chiếu
+            continue
         missing, extra = keys - done[path], done[path] - keys
         summary[path] = dict(expected_units=len(keys), done_units=len(done[path] & keys), missing_units=len(missing), extra_units=len(extra), complete=not missing and not extra)
-        if extra:
+        if extra and not (args.episodes or args.q or args.seeds):  # chọn đợt/seed (chạy thử, shard B1-R5): khóa của lượt trước trong cùng shard là hợp lệ
             raise AssertionError(f"{path.name} có {len(extra)} khóa ngoài kế hoạch.")
     return written, summary, perf_counter() - clock
 
@@ -391,6 +414,7 @@ def parse_args(argv):
     parser.add_argument("--seeds", nargs="+", type=int, default=None, help="Chạy thử: seed thay cho config.")
     parser.add_argument("--config-dir", default=None, help="Bộ config khác (vd. configs/t9c): paths.json, p6.json, vc.json trong thư mục này; mặc định configs/.")
     parser.add_argument("--no-b1", action="store_true", help="Chỉ dùng kèm --config-dir: không chạy B1 (không job P6, không B1 ở VC), chỉ P5 và TRIV.")
+    parser.add_argument("--only", choices=["P6", "VC"], default=None, help="Chỉ chạy job của một phần (P6 hoặc VC) và chỉ ghi run.json của phần đó; mặc định cả hai (B1-R5).")
     args = parser.parse_args(argv)
     if args.no_b1 and not args.config_dir:
         raise SystemExit("--no-b1 chỉ dùng kèm --config-dir.")
@@ -399,11 +423,14 @@ def parse_args(argv):
     return args
 
 
-def main(argv=None):
+def main(argv=None, partition_fn=None):
+    """partition_fn (tùy chọn, mặc định None; B1-R5): xem plan_jobs; không đổi dòng kết quả."""
     for console in (sys.stdout, sys.stderr):
         console.reconfigure(encoding="utf-8")
     args = parse_args(argv)
     paths, t7, p6, vc = load_all(args.config_dir)
+    if vc.get("b1_only") and (not args.config_dir or args.no_b1):
+        raise SystemExit("b1_only của vc.json chỉ dùng kèm --config-dir và không dùng cùng --no-b1.")
     p2_path = ROOT / paths["t9_output_dir"] / P2_FILE
     check_k(p6, vc, p2_path, t7["control_min"])
     args.config_hash = config_hash(t7, p6, vc, p2_path)
@@ -425,8 +452,10 @@ def main(argv=None):
     state = git_state()
     if args.config_dir and not args.output_root and not args.check and not state["tags"]:
         raise SystemExit("TỪ CHỐI: chạy với --config-dir vào reports/ cần HEAD có tag (vd. t9c-k).")
-    active = {task: directory for task, directory in dirs.items() if not (args.no_b1 and task == "P6")}  # --no-b1: không ghi run.json/run.log vào thư mục P6
+    active = {task: directory for task, directory in dirs.items() if not (args.no_b1 and task == "P6") and args.only in (None, task)}  # --no-b1: không ghi run.json/run.log vào thư mục P6; --only: chỉ phần đó
     session = dict(session_id=uuid.uuid4().hex[:8], pid=os.getpid(), campaigns=args.campaigns, started_utc=now(), ended_utc=None, status="running", units_written=0, n_processes=args.n_processes, threads={name: os.environ.get(name) for name in THREAD_VARS}, args={k: v for k, v in vars(args).items() if k != "config_hash"}, peak_memory_mb=None)
+    if args.only or vc.get("b1_only") or partition_fn is not None:  # chỉ ghi khi có tùy chọn B1-R5, run.json mặc định giữ nguyên
+        session["options"] = dict(only=args.only, b1_only=bool(vc.get("b1_only", False)), partition_fn=None if partition_fn is None else f"{getattr(partition_fn, '__module__', '')}.{getattr(partition_fn, '__qualname__', type(partition_fn).__name__)}")
     for task, directory in active.items():
         if args.check:
             guard(directory / "run.json", state, args.config_hash, args)
@@ -444,7 +473,7 @@ def main(argv=None):
     total = 0
     try:
         for campaign in args.campaigns:
-            written, summary, seconds = run_campaign(campaign, dirs, cfgs, paths, args, session)
+            written, summary, seconds = run_campaign(campaign, dirs, cfgs, paths, args, session, partition_fn)
             total += written
             for path, info in summary.items():
                 task = "P6" if path.parent == dirs["P6"] else "VC"

@@ -1,0 +1,346 @@
+{
+ "note": "Số cặp find_next_action_pairs (keep_zero=True) và số cạnh duy nhất mỗi (giao thức, đợt) q = 25% của Russia_5 trên D(tau), đếm bằng run_b1_r5 estimate --count-pairs (không dựng bảng cặp, không dựng đồ thị); real_pairs_by_layer, real_edges_by_layer, count_matches: kiểm bằng EdgePairs thật ở GOC 12–13, VC 12–13. Chỉ số tổng hợp.",
+ "created_utc": "2026-12-10",
+ "rows": [
+  {
+   "campaign": "Russia_5",
+   "protocol": "GOC",
+   "episode": 12,
+   "q": 0.25,
+   "n_rows_D_tau": 26745,
+   "n_events": 98513,
+   "pairs": 248051,
+   "pairs_by_layer": {
+    "retweet": 337,
+    "hashtag": 200959,
+    "mention": 46402,
+    "url": 353
+   },
+   "edges": 34188,
+   "edges_by_layer": {
+    "retweet": 198,
+    "hashtag": 24682,
+    "mention": 9120,
+    "url": 188
+   },
+   "count_s": 0.4,
+   "real_edges_by_layer": {
+    "retweet": 198,
+    "hashtag": 24682,
+    "mention": 9120,
+    "url": 188
+   },
+   "real_pairs_by_layer": {
+    "retweet": 337,
+    "hashtag": 200959,
+    "mention": 46402,
+    "url": 353
+   },
+   "count_matches": true,
+   "peak_delta_mb": 0.2,
+   "bytes_per_pair": 0.7,
+   "rss_before_mb": 937
+  },
+  {
+   "campaign": "Russia_5",
+   "protocol": "GOC",
+   "episode": 13,
+   "q": 0.25,
+   "n_rows_D_tau": 143289,
+   "n_events": 623031,
+   "pairs": 11200451,
+   "pairs_by_layer": {
+    "retweet": 2501,
+    "hashtag": 9860702,
+    "mention": 1333114,
+    "url": 4134
+   },
+   "edges": 1039148,
+   "edges_by_layer": {
+    "retweet": 1162,
+    "hashtag": 771489,
+    "mention": 265154,
+    "url": 1343
+   },
+   "count_s": 2.6,
+   "real_edges_by_layer": {
+    "retweet": 1162,
+    "hashtag": 771489,
+    "mention": 265154,
+    "url": 1343
+   },
+   "real_pairs_by_layer": {
+    "retweet": 2501,
+    "hashtag": 9860702,
+    "mention": 1333114,
+    "url": 4134
+   },
+   "count_matches": true,
+   "peak_delta_mb": 357.0,
+   "bytes_per_pair": 33.4,
+   "rss_before_mb": 1028
+  },
+  {
+   "campaign": "Russia_5",
+   "protocol": "GOC",
+   "episode": 14,
+   "q": 0.25,
+   "n_rows_D_tau": 331917,
+   "n_events": 1490767,
+   "pairs": 49773381,
+   "pairs_by_layer": {
+    "retweet": 6977,
+    "hashtag": 40580669,
+    "mention": 9175645,
+    "url": 10090
+   },
+   "edges": 5638222,
+   "edges_by_layer": {
+    "retweet": 3281,
+    "hashtag": 3889445,
+    "mention": 1741490,
+    "url": 4006
+   },
+   "count_s": 8.4
+  },
+  {
+   "campaign": "Russia_5",
+   "protocol": "GOC",
+   "episode": 15,
+   "q": 0.25,
+   "n_rows_D_tau": 407746,
+   "n_events": 1816817,
+   "pairs": 74399149,
+   "pairs_by_layer": {
+    "retweet": 8793,
+    "hashtag": 60436334,
+    "mention": 13941473,
+    "url": 12549
+   },
+   "edges": 8684267,
+   "edges_by_layer": {
+    "retweet": 4299,
+    "hashtag": 6038120,
+    "mention": 2636576,
+    "url": 5272
+   },
+   "count_s": 11.6
+  },
+  {
+   "campaign": "Russia_5",
+   "protocol": "GOC",
+   "episode": 16,
+   "q": 0.25,
+   "n_rows_D_tau": 485873,
+   "n_events": 2187486,
+   "pairs": 99193666,
+   "pairs_by_layer": {
+    "retweet": 10369,
+    "hashtag": 79142849,
+    "mention": 20025797,
+    "url": 14651
+   },
+   "edges": 12037406,
+   "edges_by_layer": {
+    "retweet": 5251,
+    "hashtag": 8188849,
+    "mention": 3836938,
+    "url": 6368
+   },
+   "count_s": 14.6
+  },
+  {
+   "campaign": "Russia_5",
+   "protocol": "GOC",
+   "episode": 24,
+   "q": 0.25,
+   "n_rows_D_tau": 594484,
+   "n_events": 2642913,
+   "pairs": 141377227,
+   "pairs_by_layer": {
+    "retweet": 12885,
+    "hashtag": 113067537,
+    "mention": 28278646,
+    "url": 18159
+   },
+   "edges": 17434549,
+   "edges_by_layer": {
+    "retweet": 6517,
+    "hashtag": 12007994,
+    "mention": 5411981,
+    "url": 8057
+   },
+   "count_s": 19.9
+  },
+  {
+   "campaign": "Russia_5",
+   "protocol": "VC",
+   "episode": 12,
+   "q": 0.25,
+   "n_rows_D_tau": 6314,
+   "n_events": 22636,
+   "pairs": 32858,
+   "pairs_by_layer": {
+    "retweet": 30,
+    "hashtag": 29101,
+    "mention": 3690,
+    "url": 37
+   },
+   "edges": 9541,
+   "edges_by_layer": {
+    "retweet": 25,
+    "hashtag": 7538,
+    "mention": 1954,
+    "url": 24
+   },
+   "count_s": 0.1,
+   "real_edges_by_layer": {
+    "retweet": 25,
+    "hashtag": 7538,
+    "mention": 1954,
+    "url": 24
+   },
+   "real_pairs_by_layer": {
+    "retweet": 30,
+    "hashtag": 29101,
+    "mention": 3690,
+    "url": 37
+   },
+   "count_matches": true,
+   "peak_delta_mb": 0.0,
+   "bytes_per_pair": 0.7,
+   "rss_before_mb": 1463
+  },
+  {
+   "campaign": "Russia_5",
+   "protocol": "VC",
+   "episode": 13,
+   "q": 0.25,
+   "n_rows_D_tau": 35575,
+   "n_events": 146954,
+   "pairs": 1289555,
+   "pairs_by_layer": {
+    "retweet": 303,
+    "hashtag": 1162975,
+    "mention": 125773,
+    "url": 504
+   },
+   "edges": 276164,
+   "edges_by_layer": {
+    "retweet": 213,
+    "hashtag": 210677,
+    "mention": 65028,
+    "url": 246
+   },
+   "count_s": 0.6,
+   "real_edges_by_layer": {
+    "retweet": 213,
+    "hashtag": 210677,
+    "mention": 65028,
+    "url": 246
+   },
+   "real_pairs_by_layer": {
+    "retweet": 303,
+    "hashtag": 1162975,
+    "mention": 125773,
+    "url": 504
+   },
+   "count_matches": true,
+   "peak_delta_mb": 19.4,
+   "bytes_per_pair": 15.8,
+   "rss_before_mb": 1009
+  },
+  {
+   "campaign": "Russia_5",
+   "protocol": "VC",
+   "episode": 14,
+   "q": 0.25,
+   "n_rows_D_tau": 89546,
+   "n_events": 378528,
+   "pairs": 6439629,
+   "pairs_by_layer": {
+    "retweet": 735,
+    "hashtag": 5528577,
+    "mention": 909306,
+    "url": 1011
+   },
+   "edges": 1537845,
+   "edges_by_layer": {
+    "retweet": 536,
+    "hashtag": 1077763,
+    "mention": 458959,
+    "url": 587
+   },
+   "count_s": 2.2
+  },
+  {
+   "campaign": "Russia_5",
+   "protocol": "VC",
+   "episode": 15,
+   "q": 0.25,
+   "n_rows_D_tau": 109895,
+   "n_events": 464315,
+   "pairs": 10063584,
+   "pairs_by_layer": {
+    "retweet": 962,
+    "hashtag": 8680732,
+    "mention": 1380609,
+    "url": 1281
+   },
+   "edges": 2361845,
+   "edges_by_layer": {
+    "retweet": 721,
+    "hashtag": 1674907,
+    "mention": 685423,
+    "url": 794
+   },
+   "count_s": 2.9
+  },
+  {
+   "campaign": "Russia_5",
+   "protocol": "VC",
+   "episode": 16,
+   "q": 0.25,
+   "n_rows_D_tau": 131175,
+   "n_events": 561216,
+   "pairs": 13382984,
+   "pairs_by_layer": {
+    "retweet": 1143,
+    "hashtag": 11366256,
+    "mention": 2014079,
+    "url": 1506
+   },
+   "edges": 3208463,
+   "edges_by_layer": {
+    "retweet": 876,
+    "hashtag": 2202657,
+    "mention": 1003976,
+    "url": 954
+   },
+   "count_s": 3.9
+  },
+  {
+   "campaign": "Russia_5",
+   "protocol": "VC",
+   "episode": 24,
+   "q": 0.25,
+   "n_rows_D_tau": 158671,
+   "n_events": 673570,
+   "pairs": 19746576,
+   "pairs_by_layer": {
+    "retweet": 1393,
+    "hashtag": 16883961,
+    "mention": 2859343,
+    "url": 1879
+   },
+   "edges": 4634965,
+   "edges_by_layer": {
+    "retweet": 1074,
+    "hashtag": 3221496,
+    "mention": 1411195,
+    "url": 1200
+   },
+   "count_s": 4.9
+  }
+ ]
+}
