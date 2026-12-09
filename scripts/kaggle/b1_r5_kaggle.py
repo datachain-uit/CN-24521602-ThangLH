@@ -195,11 +195,17 @@ def orchestrate(mode, dataset):
     code_source = prepare_code(dataset, upload, code)
     print(f"Mã: {code_source}, {len(upload['code_files'])} tệp đúng sha256.", flush=True)
     venv = WORK / "b1r5_venv"
-    if not (venv / "bin" / "python").is_file():
-        sh(f"{sys.executable} -m venv {venv}")
+    if venv.exists():
+        shutil.rmtree(venv)
+    # Python của Kaggle không có ensurepip (2026-12-10): venv không kèm pip, pip của hệ thống cài wheel offline vào site-packages của venv; venv không thấy gói hệ thống.
+    sh(f"{sys.executable} -m venv --without-pip {venv}")
     python = venv / "bin" / "python"
+    site = subprocess.run([str(python), "-c", "import sysconfig; print(sysconfig.get_paths()['purelib'])"], capture_output=True, text=True, check=True).stdout.strip()
     wheels = [str(dataset / entry["name"]) for entry in upload["files"] if entry["name"].endswith(".whl")]
-    sh(f"{python} -m pip install --quiet --no-index --no-deps " + " ".join(wheels))
+    sh(f"{sys.executable} -m pip install --quiet --no-index --no-deps --no-compile --target {site} " + " ".join(wheels))
+    leaked = subprocess.run([str(python), "-c", f"import sys; print([p for p in sys.path if ('site-packages' in p or 'dist-packages' in p) and not p.startswith({str(venv)!r})])"], capture_output=True, text=True, check=True).stdout.strip()
+    if leaked != "[]":
+        raise RuntimeError(f"venv còn thấy thư mục gói ngoài venv: {leaked}")
     versions = json.loads(subprocess.run([str(python), "-c", "import json, importlib.metadata as m; print(json.dumps({d.metadata['Name'].lower(): d.version for d in m.distributions()}))"], capture_output=True, text=True, check=True).stdout)
     for name, version in upload["packages"].items():
         if versions.get(name.lower()) != version:
