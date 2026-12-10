@@ -247,6 +247,29 @@ Ra: `reports/NULL/`
 | `null_s3b_h1c.json` | `t13_reproduction`; `s3b` (9 ô, `eligible_only`, `cluster_content`, `reading`, báo kèm seckin_h0, Leiden 43–44, B0); `h1c` (mô tả, hiệu ghép G_excess cạnh hiệu G của T13, `floor_differs`); `b0_calibration` |
 | `run.json` | Khóa `parts.null_t13`: tag, commit, `code_dirty`, interpreter, cấu hình, `config_t13_matches_tag`, runtime theo lượt, `deviations` |
 
+### 5.7e. QT19 – Tổng hợp G vượt null (Review-2026-12-07 §3.1, §3.2, §4 QT19, §6.1, §6.4)
+
+```powershell
+.\.venv-kltn\Scripts\python.exe -m scripts.summarize_qt19
+```
+
+Chỉ đọc kết quả đã commit (`reports/W1`, `reports/NULL`, `reports/T13/criteria.json`); không chạy lại B1, B0, TRIV hay null. G vượt null (G_excess) = G − trung bình G của null hoán vị nhãn; là chỉ số chính khi so giữa chế độ, giao thức, chiến dịch; G thô và mức sàn báo kèm. Tham số bootstrap đọc từ `configs/w1.json` → `comparison` (2.000 lần, seed 42). S4(i) báo với cả G thô và G_excess; quy tắc đã chốt (`s4_w1.i`: mean < 0,10 HOẶC CI 95% chứa 0) là quy tắc một phía, `passes_locked_rule` áp đủ hai vế; các cờ khác chỉ mô tả. Không đổi kết luận S4(i), S4(ii), F, R3, S3b, H1(c). Script dừng nếu không tái lập được số của Review-2026-12-07 §3.1, §3.2 tới 3 chữ số, hoặc nếu SHA-256 tệp nguồn đổi.
+
+Phạm vi null: `w1_null_g.csv` chỉ có sim0–sim2 (không có sim3); sim0 chỉ có p1 = on; B1_goc không có null (`null_available = false`). Gộp Leiden 42–44 trên DS2-v2 = trung vị trên mọi cặp (data seed, Leiden seed). Cột G vượt null của §3.2 được tái lập theo (ngày hợp lệ × Leiden 42–44); `qt19_w1_real.csv` ghi thêm theo ngày L42, theo đợt L42 và theo đợt (trung bình 3 seed).
+
+Chạy khói: thêm `--output-dir <thư mục tạm>`.
+
+Ra: `reports/QT19/`
+
+| Tệp | Nội dung |
+|---|---|
+| `qt19_ds2_table.csv` | Bảng như §3.1 theo (scenario, mode, p1, phương pháp, nhóm Leiden): số seed, n_eval, n_io, n_ctrl, mức sàn, G thô, G null trung bình, G_excess, tỷ lệ > P95; `role = main` cho 5 dòng của §3.1 |
+| `qt19_mode_diff.csv` | Hiệu ghép cặp theo data seed giữa mode (u0 − clean, h0 − clean) theo G thô, G_excess, mức sàn, Leiden 42/43/44; `role = main` cho S4(i) |
+| `qt19_s4.json` | S4(i) (quy tắc nguyên văn, một phía, từng vế, hai metric, Leiden 43–44, số liệu vì sao G thô không so được); S4(ii) kèm G_excess; H1(c), S3b (B1 − B0_K2) đọc từ NULL; `w1_real_unit_sensitivity`; các chỗ G thô và G_excess khác chiều |
+| `qt19_w1_real.csv` | Bảng như §3.2 theo (chiến dịch, giao thức, phương pháp): G thô, G null, G_excess theo 4 cách gộp, tỷ lệ > P95 theo đợt và theo ngày, hiệu B1 − TRIV_LOCO-W1, AUC khối lượng |
+| `qt19_protocol_diff.csv` | Hiệu VC − GOC của B1 ghép cặp theo đợt (L42, pool) và theo ngày (L42, mô tả), G thô và G_excess; chỉ mô tả |
+| `run.json` | Khóa `parts.qt19`: tag, commit, `code_dirty`, SHA-256 tệp nguồn trước/sau, cách gộp Leiden, null đợt, phạm vi null, `review_match`, `deviations` |
+
 ### 5.8. T11b – Kiểm tra độ phủ tệp thử Russia_5_part_1
 
 ```powershell
