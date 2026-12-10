@@ -1,0 +1,25 @@
+campaign,campaign_role,method,leiden,unit,metric,diff,n,mean,lo,hi,descriptive_only_lt_min_episodes,floor_equal_goc_vc,role
+Catalonia,main,B1_chuan,42,episode,g_raw,VC − GOC,33,0.8701211119136872,0.6873028402012357,1.0567909664308204,False,True,main
+Catalonia,main,B1_chuan,42,episode,g_excess,VC − GOC,33,0.8316057521278499,0.7016153501314506,0.9654950194236774,False,True,main
+Catalonia,main,B1_chuan,42-44,episode,g_raw,VC − GOC,33,0.8719681796836463,0.7012649081741653,1.0479580558490886,False,True,main
+Catalonia,main,B1_chuan,42-44,episode,g_excess,VC − GOC,33,0.831411710647185,0.7107883802593438,0.9547972047473755,False,True,main
+Catalonia,main,B1_chuan,42,day,g_raw,VC − GOC,221,0.8346573729447765,0.7394912211430389,0.9307776649362719,False,True,descriptive
+Catalonia,main,B1_chuan,42,day,g_excess,VC − GOC,221,0.8417612261820814,0.7684919971087254,0.9143355513330239,False,True,descriptive
+Iran_5,main,B1_chuan,42,episode,g_raw,VC − GOC,11,0.22799819900482368,0.09842390118004364,0.3724884025746598,False,True,main
+Iran_5,main,B1_chuan,42,episode,g_excess,VC − GOC,11,0.2657918680012707,0.16687043284748607,0.37636784656172206,False,True,main
+Iran_5,main,B1_chuan,42-44,episode,g_raw,VC − GOC,11,0.2416753315559905,0.12127386653918228,0.37708773548069635,False,True,main
+Iran_5,main,B1_chuan,42-44,episode,g_excess,VC − GOC,11,0.27231232543536854,0.17805422963314282,0.38192873701883445,False,True,main
+Iran_5,main,B1_chuan,42,day,g_raw,VC − GOC,41,0.19895797229118056,0.10296857159255217,0.3255229976836157,False,True,descriptive
+Iran_5,main,B1_chuan,42,day,g_excess,VC − GOC,41,0.2902294067110936,0.1965865852878812,0.39205625098368496,False,True,descriptive
+Russia_5,main,B1_chuan,42,episode,g_raw,VC − GOC,7,0.19339200683923513,0.09249826891431762,0.3129511057264322,False,True,main
+Russia_5,main,B1_chuan,42,episode,g_excess,VC − GOC,7,0.18048644030188724,0.09036919478345976,0.2749654293926514,False,True,main
+Russia_5,main,B1_chuan,42-44,episode,g_raw,VC − GOC,7,0.19308876944369752,0.09250191682293436,0.31279617781288016,False,True,main
+Russia_5,main,B1_chuan,42-44,episode,g_excess,VC − GOC,7,0.17991488586975585,0.08946889990233237,0.27493442491053055,False,True,main
+Russia_5,main,B1_chuan,42,day,g_raw,VC − GOC,325,0.16654787718286965,0.13538133183502715,0.19717262793378137,False,True,descriptive
+Russia_5,main,B1_chuan,42,day,g_excess,VC − GOC,325,0.16972233236313808,0.14196849803577083,0.1984928216347567,False,True,descriptive
+Thailand,descriptive,B1_chuan,42,episode,g_raw,VC − GOC,3,0.17252282804504024,,,True,True,main
+Thailand,descriptive,B1_chuan,42,episode,g_excess,VC − GOC,3,0.21443726957821432,,,True,True,main
+Thailand,descriptive,B1_chuan,42-44,episode,g_raw,VC − GOC,3,0.19077525191608036,,,True,True,main
+Thailand,descriptive,B1_chuan,42-44,episode,g_excess,VC − GOC,3,0.257882456999931,,,True,True,main
+Thailand,descriptive,B1_chuan,42,day,g_raw,VC − GOC,73,0.2245025245011274,0.16367976082146443,0.2880872453939988,False,True,descriptive
+Thailand,descriptive,B1_chuan,42,day,g_excess,VC − GOC,73,0.3339244077083023,0.2719117524031364,0.39521172052041376,False,True,descriptive

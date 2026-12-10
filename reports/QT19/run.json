@@ -1,0 +1,726 @@
+{
+  "experiment": "QT19",
+  "parts": {
+    "qt19": {
+      "part": "qt19",
+      "started_utc": "2026-12-10T12:30:47+00:00",
+      "updated_utc": "2026-12-10T12:30:58+00:00",
+      "tag": "qt19-v1",
+      "commit": "4bde0d8257fd85bc7b649a9ef081efb23f3f08aa",
+      "code_dirty": false,
+      "git_diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "untracked_sha256": {},
+      "git_heads": [
+        "4bde0d8257fd85bc7b649a9ef081efb23f3f08aa"
+      ],
+      "tags": [
+        "qt19-v1"
+      ],
+      "packages": {
+        "numpy": "2.5.4",
+        "pandas": "3.1.1",
+        "networkx": "3.7",
+        "igraph": "1.0.0",
+        "leidenalg": "0.12.0",
+        "scipy": "1.18.1",
+        "scikit-learn": "1.9.1",
+        "time-aware-collaboration": "0.1.0"
+      },
+      "invocations": [
+        {
+          "started_utc": "2026-12-10T12:30:47+00:00",
+          "pid": 13380,
+          "runtime_s_by_run": {},
+          "code_dirty": false,
+          "updated_utc": "2026-12-10T12:30:58+00:00",
+          "args": {
+            "output_dir": null
+          },
+          "git_head": "4bde0d8257fd85bc7b649a9ef081efb23f3f08aa",
+          "tag": "qt19-v1"
+        }
+      ],
+      "runtime_s_by_run": {},
+      "task": "QT19 summarize",
+      "review": "Review-2026-12-07 §4 QT19, §6.4",
+      "interpreter": "D:\\Cpp\\CN-24521602-ThangLH\\.venv-kltn\\Scripts\\python.exe",
+      "sources_sha256_before": {
+        "reports/W1/w1_sim_per_seed.csv": "abe14d384445d4dae3679f42e09cb40a88714eb17abb41ef1ff0956774a7c30d",
+        "reports/W1/w1_s4.json": "e23fe480522b41d4281fc43a95d9e5a56fa9e345c49bb75f1ec6d1df419a4a18",
+        "reports/W1/w1_null_g.csv": "94e907e3728cf59a1b4d53c9db77b8986079164f879e1ddd38b0c2f9c7226120",
+        "reports/W1/w1_real_per_day.csv": "4c55e4f7ff711d4b0d73f1965a4e458a6b7b95ea4983d2c45e2f1778b71ac347",
+        "reports/W1/w1_real_per_episode.csv": "a07b399670dc4398a0dd96105d496e36662367e8ebd2780c65e460c0d9eabac6",
+        "reports/W1/w1_compare.csv": "4ef07a698a773c97be23d68f4220198931b9f55b8a5ddc324917dea57f35a41b",
+        "reports/W1/w1_auc.csv": "20dc5dc9347d0484ab4abd2d8f7a5d4703205053cc31c807940aa436980d9db9",
+        "reports/W1/w1_f_r3.json": "23680b19d0a0420d6d66ae55009221b73164cc319d9c239f4bdc228bcf0ab002",
+        "reports/W1/run.json": "99e61a4e666812f2f52be6ba7464d3e5edefff673ebd11b67e7583e43d25ca46",
+        "reports/NULL/null_t13_per_unit.csv": "584bf73fc5c09b14439882151d69189260d2d60ff67127c6fc26d59f060bac3f",
+        "reports/NULL/null_s3b_h1c.json": "f599596ecf102c615fa78e0c456f1306c0e851948bf108a4f7f6e4b2f0c777cc",
+        "reports/T13/criteria.json": "b3f4ef25e5b30e9603db63f896e8122113951735c90cb7f20d7597ba3d8a3987"
+      },
+      "sources_sha256_after": {
+        "reports/W1/w1_sim_per_seed.csv": "abe14d384445d4dae3679f42e09cb40a88714eb17abb41ef1ff0956774a7c30d",
+        "reports/W1/w1_s4.json": "e23fe480522b41d4281fc43a95d9e5a56fa9e345c49bb75f1ec6d1df419a4a18",
+        "reports/W1/w1_null_g.csv": "94e907e3728cf59a1b4d53c9db77b8986079164f879e1ddd38b0c2f9c7226120",
+        "reports/W1/w1_real_per_day.csv": "4c55e4f7ff711d4b0d73f1965a4e458a6b7b95ea4983d2c45e2f1778b71ac347",
+        "reports/W1/w1_real_per_episode.csv": "a07b399670dc4398a0dd96105d496e36662367e8ebd2780c65e460c0d9eabac6",
+        "reports/W1/w1_compare.csv": "4ef07a698a773c97be23d68f4220198931b9f55b8a5ddc324917dea57f35a41b",
+        "reports/W1/w1_auc.csv": "20dc5dc9347d0484ab4abd2d8f7a5d4703205053cc31c807940aa436980d9db9",
+        "reports/W1/w1_f_r3.json": "23680b19d0a0420d6d66ae55009221b73164cc319d9c239f4bdc228bcf0ab002",
+        "reports/W1/run.json": "99e61a4e666812f2f52be6ba7464d3e5edefff673ebd11b67e7583e43d25ca46",
+        "reports/NULL/null_t13_per_unit.csv": "584bf73fc5c09b14439882151d69189260d2d60ff67127c6fc26d59f060bac3f",
+        "reports/NULL/null_s3b_h1c.json": "f599596ecf102c615fa78e0c456f1306c0e851948bf108a4f7f6e4b2f0c777cc",
+        "reports/T13/criteria.json": "b3f4ef25e5b30e9603db63f896e8122113951735c90cb7f20d7597ba3d8a3987"
+      },
+      "sources_unchanged": true,
+      "comparison": {
+        "n_boot": 2000,
+        "bootstrap_seed": 42,
+        "delta": 0.03,
+        "min_episodes": 5,
+        "source": "configs/w1.json → comparison"
+      },
+      "leiden_pool_method": "A: trung vị trên mọi cặp (data seed, Leiden seed) hợp lệ, 87 dòng (sim0) hoặc 90 dòng (sim1, sim2) mỗi ô ở pool 42-44; G_excess = trung vị của (g − g_null_mean) theo từng dòng.",
+      "leiden_pool_reason": "Cách A khớp cả 5 dòng bảng Review-2026-12-07 §3.1 tới 3 chữ số. Cách B (trung bình 3 Leiden seed trong từng data seed rồi lấy trung vị) cho G_excess của sim0 seckin_h0 là −0,181, không khớp −0,216 của review.",
+      "episode_null": "Null của đợt = w1_real_per_episode.csv (row_kind = seed): g_null_mean_episode, above_p95_episode, tính theo D5 của W1-real (src/eval/w1.py:episode_null, trung bình theo chỉ số hoán vị các vector null của các ngày hợp lệ). G_excess đợt = g_observed_episode − g_null_mean_episode. Pool 42-44 theo đợt = trung bình 3 seed trong mỗi đợt rồi lấy trung vị theo đợt.",
+      "coverage": "w1_null_g.csv chỉ có sim0–sim2 (không có sim3); sim0 chỉ có p1 = on; B1_goc không có null (null_available = false).",
+      "review_match": [
+        {
+          "item": "§3.1.sim0.clean.n_eval",
+          "value": 45.0,
+          "review": 45,
+          "match": true
+        },
+        {
+          "item": "§3.1.sim0.clean.g_raw",
+          "value": 0.08163265306122448,
+          "review": 0.082,
+          "match": true
+        },
+        {
+          "item": "§3.1.sim0.clean.g_null_mean",
+          "value": 0.13756892230576442,
+          "review": 0.138,
+          "match": true
+        },
+        {
+          "item": "§3.1.sim0.clean.g_excess",
+          "value": -0.04792653061224483,
+          "review": -0.048,
+          "match": true
+        },
+        {
+          "item": "§3.1.sim0.clean.share_above_p95",
+          "value": 0.0,
+          "review": 0.0,
+          "match": true
+        },
+        {
+          "item": "§3.1.sim0.seckin_u0.n_eval",
+          "value": 12.0,
+          "review": 12,
+          "match": true
+        },
+        {
+          "item": "§3.1.sim0.seckin_u0.g_raw",
+          "value": -0.49999999999999983,
+          "review": -0.5,
+          "match": true
+        },
+        {
+          "item": "§3.1.sim0.seckin_u0.g_null_mean",
+          "value": -0.4711523809523808,
+          "review": -0.471,
+          "match": true
+        },
+        {
+          "item": "§3.1.sim0.seckin_u0.g_excess",
+          "value": -0.027071428571428524,
+          "review": -0.027,
+          "match": true
+        },
+        {
+          "item": "§3.1.sim0.seckin_u0.share_above_p95",
+          "value": 0.0,
+          "review": 0.0,
+          "match": true
+        },
+        {
+          "item": "§3.1.sim0.seckin_h0.n_eval",
+          "value": 12.0,
+          "review": 12,
+          "match": true
+        },
+        {
+          "item": "§3.1.sim0.seckin_h0.g_raw",
+          "value": -0.6666666666666665,
+          "review": -0.667,
+          "match": true
+        },
+        {
+          "item": "§3.1.sim0.seckin_h0.g_null_mean",
+          "value": -0.4673571428571427,
+          "review": -0.467,
+          "match": true
+        },
+        {
+          "item": "§3.1.sim0.seckin_h0.g_excess",
+          "value": -0.21585,
+          "review": -0.216,
+          "match": true
+        },
+        {
+          "item": "§3.1.sim0.seckin_h0.share_above_p95",
+          "value": 0.0,
+          "review": 0.0,
+          "match": true
+        },
+        {
+          "item": "§3.1.sim1.clean.n_eval",
+          "value": 44.0,
+          "review": 44,
+          "match": true
+        },
+        {
+          "item": "§3.1.sim1.clean.g_raw",
+          "value": 0.8824833702882482,
+          "review": 0.882,
+          "match": true
+        },
+        {
+          "item": "§3.1.sim1.clean.g_null_mean",
+          "value": 0.13123992063492063,
+          "review": 0.131,
+          "match": true
+        },
+        {
+          "item": "§3.1.sim1.clean.g_excess",
+          "value": 0.7595426616817524,
+          "review": 0.76,
+          "match": true
+        },
+        {
+          "item": "§3.1.sim1.clean.share_above_p95",
+          "value": 1.0,
+          "review": 1.0,
+          "match": true
+        },
+        {
+          "item": "§3.1.sim2.clean.n_eval",
+          "value": 45.0,
+          "review": 45,
+          "match": true
+        },
+        {
+          "item": "§3.1.sim2.clean.g_raw",
+          "value": 0.9502814258911818,
+          "review": 0.95,
+          "match": true
+        },
+        {
+          "item": "§3.1.sim2.clean.g_null_mean",
+          "value": 0.1344937671831093,
+          "review": 0.134,
+          "match": true
+        },
+        {
+          "item": "§3.1.sim2.clean.g_excess",
+          "value": 0.8147495319495319,
+          "review": 0.815,
+          "match": true
+        },
+        {
+          "item": "§3.1.sim2.clean.share_above_p95",
+          "value": 0.9,
+          "review": 0.9,
+          "match": true
+        },
+        {
+          "item": "§3.1.S4i.g_raw.mean",
+          "value": -0.61823480992212,
+          "review": -0.618,
+          "match": true
+        },
+        {
+          "item": "§3.1.S4i.g_raw.lo",
+          "value": -0.7262258700572666,
+          "review": -0.726,
+          "match": true
+        },
+        {
+          "item": "§3.1.S4i.g_raw.hi",
+          "value": -0.5124532368093951,
+          "review": -0.512,
+          "match": true
+        },
+        {
+          "item": "§3.1.S4i.g_excess.mean",
+          "value": 0.0073492224816444195,
+          "review": 0.007,
+          "match": true
+        },
+        {
+          "item": "§3.1.S4i.g_excess.lo",
+          "value": -0.09129998872393111,
+          "review": -0.091,
+          "match": true
+        },
+        {
+          "item": "§3.1.S4i.g_excess.hi",
+          "value": 0.10478925360595756,
+          "review": 0.105,
+          "match": true
+        },
+        {
+          "item": "§3.1.H1c.seckin_u0.day7.g_excess.mean",
+          "value": 0.3594792721369779,
+          "review": 0.359,
+          "match": true
+        },
+        {
+          "item": "§3.1.H1c.seckin_u0.day7.g_excess.lo",
+          "value": 0.29733206524639066,
+          "review": 0.297,
+          "match": true
+        },
+        {
+          "item": "§3.1.H1c.seckin_u0.day7.g_excess.hi",
+          "value": 0.423526627771445,
+          "review": 0.424,
+          "match": true
+        },
+        {
+          "item": "§3.1.H1c.seckin_u0.day3.g_raw.mean",
+          "value": 0.015563984297068477,
+          "review": 0.016,
+          "match": true
+        },
+        {
+          "item": "§3.1.H1c.seckin_u0.day3.g_raw.lo",
+          "value": -0.04792332982703316,
+          "review": -0.048,
+          "match": true
+        },
+        {
+          "item": "§3.1.H1c.seckin_u0.day3.g_raw.hi",
+          "value": 0.07807546123429238,
+          "review": 0.078,
+          "match": true
+        },
+        {
+          "item": "§3.1.H1c.seckin_u0.day3.g_excess.mean",
+          "value": 0.17505916813210487,
+          "review": 0.175,
+          "match": true
+        },
+        {
+          "item": "§3.1.H1c.seckin_u0.day3.g_excess.lo",
+          "value": 0.11121255871486385,
+          "review": 0.111,
+          "match": true
+        },
+        {
+          "item": "§3.1.H1c.seckin_u0.day3.g_excess.hi",
+          "value": 0.2386407634074257,
+          "review": 0.239,
+          "match": true
+        },
+        {
+          "item": "§3.2.Catalonia.GOC.n_valid_days",
+          "value": 221,
+          "review": 221,
+          "match": true
+        },
+        {
+          "item": "§3.2.Catalonia.GOC.n_episodes",
+          "value": 33,
+          "review": 33,
+          "match": true
+        },
+        {
+          "item": "§3.2.Catalonia.GOC.auc_volume",
+          "value": 0.9308030117431105,
+          "review": 0.931,
+          "match": true
+        },
+        {
+          "item": "§3.2.Catalonia.GOC.diff",
+          "value": -0.5176362997687491,
+          "review": -0.518,
+          "match": true
+        },
+        {
+          "item": "§3.2.Catalonia.GOC.lo",
+          "value": -0.5672410942529393,
+          "review": -0.567,
+          "match": true
+        },
+        {
+          "item": "§3.2.Catalonia.GOC.hi",
+          "value": -0.46923074418040767,
+          "review": -0.469,
+          "match": true
+        },
+        {
+          "item": "§3.2.Catalonia.GOC.g_excess_day_pool",
+          "value": -0.2302200000000001,
+          "review": -0.23,
+          "match": true
+        },
+        {
+          "item": "§3.2.Catalonia.GOC.share_episode_pct",
+          "value": 13,
+          "review": 13,
+          "match": true
+        },
+        {
+          "item": "§3.2.Catalonia.VC.n_valid_days",
+          "value": 221,
+          "review": 221,
+          "match": true
+        },
+        {
+          "item": "§3.2.Catalonia.VC.n_episodes",
+          "value": 33,
+          "review": 33,
+          "match": true
+        },
+        {
+          "item": "§3.2.Catalonia.VC.auc_volume",
+          "value": 0.8809617397984199,
+          "review": 0.881,
+          "match": true
+        },
+        {
+          "item": "§3.2.Catalonia.VC.diff",
+          "value": -0.18967648127621706,
+          "review": -0.19,
+          "match": true
+        },
+        {
+          "item": "§3.2.Catalonia.VC.lo",
+          "value": -0.26222698937167294,
+          "review": -0.262,
+          "match": true
+        },
+        {
+          "item": "§3.2.Catalonia.VC.hi",
+          "value": -0.12049425477772789,
+          "review": -0.12,
+          "match": true
+        },
+        {
+          "item": "§3.2.Catalonia.VC.g_excess_day_pool",
+          "value": 0.7587321708805577,
+          "review": 0.759,
+          "match": true
+        },
+        {
+          "item": "§3.2.Catalonia.VC.share_episode_pct",
+          "value": 85,
+          "review": 85,
+          "match": true
+        },
+        {
+          "item": "§3.2.Iran_5.GOC.n_valid_days",
+          "value": 41,
+          "review": 41,
+          "match": true
+        },
+        {
+          "item": "§3.2.Iran_5.GOC.n_episodes",
+          "value": 11,
+          "review": 11,
+          "match": true
+        },
+        {
+          "item": "§3.2.Iran_5.GOC.auc_volume",
+          "value": 0.8910749132378342,
+          "review": 0.891,
+          "match": true
+        },
+        {
+          "item": "§3.2.Iran_5.GOC.diff",
+          "value": -0.6341115381983777,
+          "review": -0.634,
+          "match": true
+        },
+        {
+          "item": "§3.2.Iran_5.GOC.lo",
+          "value": -0.7396192701414188,
+          "review": -0.74,
+          "match": true
+        },
+        {
+          "item": "§3.2.Iran_5.GOC.hi",
+          "value": -0.5104364064506729,
+          "review": -0.51,
+          "match": true
+        },
+        {
+          "item": "§3.2.Iran_5.GOC.g_excess_day_pool",
+          "value": -0.22432102309646162,
+          "review": -0.224,
+          "match": true
+        },
+        {
+          "item": "§3.2.Iran_5.GOC.share_episode_pct",
+          "value": 27,
+          "review": 27,
+          "match": true
+        },
+        {
+          "item": "§3.2.Iran_5.VC.n_valid_days",
+          "value": 41,
+          "review": 41,
+          "match": true
+        },
+        {
+          "item": "§3.2.Iran_5.VC.n_episodes",
+          "value": 11,
+          "review": 11,
+          "match": true
+        },
+        {
+          "item": "§3.2.Iran_5.VC.auc_volume",
+          "value": 0.8178201331860738,
+          "review": 0.818,
+          "match": true
+        },
+        {
+          "item": "§3.2.Iran_5.VC.diff",
+          "value": -0.4644156688799216,
+          "review": -0.464,
+          "match": true
+        },
+        {
+          "item": "§3.2.Iran_5.VC.lo",
+          "value": -0.6414185306314714,
+          "review": -0.641,
+          "match": true
+        },
+        {
+          "item": "§3.2.Iran_5.VC.hi",
+          "value": -0.2764754317131383,
+          "review": -0.276,
+          "match": true
+        },
+        {
+          "item": "§3.2.Iran_5.VC.g_excess_day_pool",
+          "value": -0.09863134057971035,
+          "review": -0.099,
+          "match": true
+        },
+        {
+          "item": "§3.2.Iran_5.VC.share_episode_pct",
+          "value": 42,
+          "review": 42,
+          "match": true
+        },
+        {
+          "item": "§3.2.Russia_5.GOC.n_valid_days",
+          "value": 325,
+          "review": 325,
+          "match": true
+        },
+        {
+          "item": "§3.2.Russia_5.GOC.n_episodes",
+          "value": 7,
+          "review": 7,
+          "match": true
+        },
+        {
+          "item": "§3.2.Russia_5.GOC.auc_volume",
+          "value": 0.8859105168117711,
+          "review": 0.886,
+          "match": true
+        },
+        {
+          "item": "§3.2.Russia_5.GOC.diff",
+          "value": -0.3194908529958229,
+          "review": -0.319,
+          "match": true
+        },
+        {
+          "item": "§3.2.Russia_5.GOC.lo",
+          "value": -0.3836504832335961,
+          "review": -0.384,
+          "match": true
+        },
+        {
+          "item": "§3.2.Russia_5.GOC.hi",
+          "value": -0.23926489844498075,
+          "review": -0.239,
+          "match": true
+        },
+        {
+          "item": "§3.2.Russia_5.GOC.g_excess_day_pool",
+          "value": -0.017249999999999988,
+          "review": -0.017,
+          "match": true
+        },
+        {
+          "item": "§3.2.Russia_5.GOC.share_episode_pct",
+          "value": 57,
+          "review": 57,
+          "match": true
+        },
+        {
+          "item": "§3.2.Russia_5.VC.n_valid_days",
+          "value": 325,
+          "review": 325,
+          "match": true
+        },
+        {
+          "item": "§3.2.Russia_5.VC.n_episodes",
+          "value": 7,
+          "review": 7,
+          "match": true
+        },
+        {
+          "item": "§3.2.Russia_5.VC.auc_volume",
+          "value": 0.8765707496487852,
+          "review": 0.877,
+          "match": true
+        },
+        {
+          "item": "§3.2.Russia_5.VC.diff",
+          "value": -0.20588197067865455,
+          "review": -0.206,
+          "match": true
+        },
+        {
+          "item": "§3.2.Russia_5.VC.lo",
+          "value": -0.3033140017454778,
+          "review": -0.303,
+          "match": true
+        },
+        {
+          "item": "§3.2.Russia_5.VC.hi",
+          "value": -0.11438530523627115,
+          "review": -0.114,
+          "match": true
+        },
+        {
+          "item": "§3.2.Russia_5.VC.g_excess_day_pool",
+          "value": 0.3253968253968256,
+          "review": 0.325,
+          "match": true
+        },
+        {
+          "item": "§3.2.Russia_5.VC.share_episode_pct",
+          "value": 71,
+          "review": 71,
+          "match": true
+        },
+        {
+          "item": "§3.2.Thailand.GOC.n_valid_days",
+          "value": 73,
+          "review": 73,
+          "match": true
+        },
+        {
+          "item": "§3.2.Thailand.GOC.n_episodes",
+          "value": 3,
+          "review": 3,
+          "match": true
+        },
+        {
+          "item": "§3.2.Thailand.GOC.auc_volume",
+          "value": 0.82262953091482,
+          "review": 0.823,
+          "match": true
+        },
+        {
+          "item": "§3.2.Thailand.GOC.diff",
+          "value": -0.4290883772785479,
+          "review": -0.429,
+          "match": true
+        },
+        {
+          "item": "§3.2.Thailand.GOC.lo",
+          "value": null,
+          "review": null,
+          "match": true
+        },
+        {
+          "item": "§3.2.Thailand.GOC.hi",
+          "value": null,
+          "review": null,
+          "match": true
+        },
+        {
+          "item": "§3.2.Thailand.GOC.g_excess_day_pool",
+          "value": -0.11162665924069437,
+          "review": -0.112,
+          "match": true
+        },
+        {
+          "item": "§3.2.Thailand.GOC.share_episode_pct",
+          "value": 11,
+          "review": 11,
+          "match": true
+        },
+        {
+          "item": "§3.2.Thailand.VC.n_valid_days",
+          "value": 73,
+          "review": 73,
+          "match": true
+        },
+        {
+          "item": "§3.2.Thailand.VC.n_episodes",
+          "value": 3,
+          "review": 3,
+          "match": true
+        },
+        {
+          "item": "§3.2.Thailand.VC.auc_volume",
+          "value": 0.7797640947077484,
+          "review": 0.78,
+          "match": true
+        },
+        {
+          "item": "§3.2.Thailand.VC.diff",
+          "value": -0.3141163572730649,
+          "review": -0.314,
+          "match": true
+        },
+        {
+          "item": "§3.2.Thailand.VC.lo",
+          "value": null,
+          "review": null,
+          "match": true
+        },
+        {
+          "item": "§3.2.Thailand.VC.hi",
+          "value": null,
+          "review": null,
+          "match": true
+        },
+        {
+          "item": "§3.2.Thailand.VC.g_excess_day_pool",
+          "value": 0.17260000000000003,
+          "review": 0.173,
+          "match": true
+        },
+        {
+          "item": "§3.2.Thailand.VC.share_episode_pct",
+          "value": 89,
+          "review": 89,
+          "match": true
+        }
+      ],
+      "deviations": [
+        "Cột G vượt null của Review-2026-12-07 §3.2 được tái lập theo đơn vị (ngày hợp lệ × Leiden 42–44) (g_excess_median_day_pool); cột (đợt × seed) > P95 theo đợt. Cả bốn cách (day_pool, day_L42, episode_L42, episode_pool) đều ghi trong qt19_w1_real.csv; đơn vị chính cần GVHD xác nhận 12/12.",
+        "S4(i): quy tắc chốt có hai vế nối bằng HOẶC (mean < 0,10 hoặc CI 95% chứa 0); passes_locked_rule áp đủ hai vế như summarize_w1_sim.s4_i_decision. Các cờ ci_contains_0, ci_within_pm_0_10 chỉ mô tả, không phải tiêu chí."
+      ],
+      "outputs": [
+        "qt19_ds2_table.csv",
+        "qt19_mode_diff.csv",
+        "qt19_s4.json",
+        "qt19_w1_real.csv",
+        "qt19_protocol_diff.csv"
+      ]
+    }
+  }
+}

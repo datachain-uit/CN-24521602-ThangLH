@@ -1,0 +1,762 @@
+{
+  "task": "QT19",
+  "review": "Review-2026-12-07 §3.1, §3.2, §4 QT19, §6.1, §6.4",
+  "definition": "G_excess = G − trung bình G của null hoán vị nhãn (Review-2026-12-05 §6.3)",
+  "main_metric_note": "G_excess là chỉ số chính khi so giữa chế độ, giao thức hoặc chiến dịch; G thô và mức sàn báo kèm (Review-2026-12-07 §6.1). Không đổi kết luận đã chốt.",
+  "s4_i": {
+    "rule_as_locked": {
+      "text": "S4 (DS2-v2, chạy trước). (i) Kịch bản sim0, cửa sổ là ngày 7, mốc τend, p1 = on: W1 loại được hiệu ứng lấy mẫu theo ngày khi hiệu G(seckin_u0) − G(clean) theo data seed có trung bình < 0,10, hoặc CI 95% chứa 0. (ii) Sim1, sim2 ở chế độ clean, cửa sổ là ngày chứa t0, mốc τend: B1-chuẩn “vượt” TRIV_LOCO, tức W1 vẫn giữ được khả năng phát hiện. Nếu (i) không đạt, W1 không loại được thiên lệch: dừng và báo GVHD trước khi chạy trên dữ liệu thật.",
+      "source": "configs/w1.json → s4_w1.rule_text",
+      "pass_if_mean_diff_lt": 0.1,
+      "pass_if_ci95_contains_zero": true,
+      "pass_logic": "đạt khi mean(G(seckin_u0) − G(clean)) < 0,10 HOẶC CI 95% chứa 0",
+      "keys_source": "configs/w1.json → s4_w1.i.{pass_if_mean_diff_lt, pass_if_ci95_contains_zero, pass_logic}",
+      "rule_sidedness": "một phía",
+      "sidedness": {
+        "clauses_joined_by": "OR",
+        "clause_mean": "mean < 0.1",
+        "clause_mean_lower_bound_checked": false,
+        "clause_ci": "CI 95% chứa 0",
+        "consequence": "Vế 1 không có cận dưới, nên mọi hiệu âm đều qua dù vế 2 sai.",
+        "example_g_raw": {
+          "mean": -0.61823480992212,
+          "ci": [
+            -0.7262258700572666,
+            -0.5124532368093951
+          ],
+          "pass_clause_mean": true,
+          "pass_clause_ci": false,
+          "passes_locked_rule": true
+        }
+      },
+      "source_review": "Review-2026-12-05 §6.2; cách đọc: Review-2026-12-07 §1, §4 QT19"
+    },
+    "verdict_as_locked": {
+      "source": "reports/W1/w1_s4.json → i",
+      "n_pairs": 29,
+      "mean_diff": -0.61823480992212,
+      "ci": [
+        -0.7262258700572666,
+        -0.5124532368093951
+      ],
+      "mean_lt_0_10": true,
+      "ci_contains_0": false,
+      "passed": true,
+      "verdict": "đạt"
+    },
+    "by_metric": {
+      "g_raw": {
+        "n_pairs": 29,
+        "mean": -0.61823480992212,
+        "ci": [
+          -0.7262258700572666,
+          -0.5124532368093951
+        ],
+        "pass_clause_mean": true,
+        "pass_clause_ci": false,
+        "passes_locked_rule": true,
+        "ci_contains_0": false,
+        "ci_within_pm_0_10": {
+          "value": false,
+          "bound": 0.1,
+          "descriptive_only": true,
+          "note": "không phải quy tắc đã chốt; chỉ số đọc tham khảo"
+        }
+      },
+      "g_excess": {
+        "n_pairs": 29,
+        "mean": 0.0073492224816444195,
+        "ci": [
+          -0.09129998872393111,
+          0.10478925360595756
+        ],
+        "pass_clause_mean": true,
+        "pass_clause_ci": true,
+        "passes_locked_rule": true,
+        "ci_contains_0": true,
+        "ci_within_pm_0_10": {
+          "value": false,
+          "bound": 0.1,
+          "descriptive_only": true,
+          "note": "không phải quy tắc đã chốt; chỉ số đọc tham khảo"
+        }
+      }
+    },
+    "leiden_main": 42,
+    "leiden_sensitivity": {
+      "43": {
+        "g_raw": {
+          "n_pairs": 29,
+          "mean": -0.6382593871511307,
+          "ci": [
+            -0.7442256731321071,
+            -0.5312879833204697
+          ]
+        },
+        "g_excess": {
+          "n_pairs": 29,
+          "mean": 0.009273715476383951,
+          "ci": [
+            -0.09240804187453144,
+            0.10375049114461021
+          ]
+        }
+      },
+      "44": {
+        "g_raw": {
+          "n_pairs": 29,
+          "mean": -0.641725565233362,
+          "ci": [
+            -0.7363005768702615,
+            -0.5438637723280285
+          ]
+        },
+        "g_excess": {
+          "n_pairs": 29,
+          "mean": -0.015167550691445524,
+          "ci": [
+            -0.11616090411352013,
+            0.0836821874839247
+          ]
+        }
+      }
+    },
+    "reason_raw_not_comparable": {
+      "clean": {
+        "n_seeds": 29,
+        "n_eval_median": 45.0,
+        "n_io_median": 6.0,
+        "n_ctrl_median": 39.0,
+        "floor_median": 0.23076923076923078,
+        "g_raw_median": 0.08163265306122448,
+        "g_null_mean_median": 0.13756892230576442,
+        "g_excess_median": -0.04640059015059016
+      },
+      "seckin_u0": {
+        "n_seeds": 29,
+        "n_eval_median": 12.0,
+        "n_io_median": 6.0,
+        "n_ctrl_median": 6.0,
+        "floor_median": 0.6666666666666666,
+        "g_raw_median": -0.49999999999999983,
+        "g_null_mean_median": -0.4711523809523808,
+        "g_excess_median": -0.027071428571428524
+      }
+    },
+    "h1c_v4_t13": {
+      "source": "reports/T13/criteria.json → world_mean=8.H1c.main",
+      "paired_mean_diff": 0.38565160880928684,
+      "ci": [
+        0.3275994574019424,
+        0.4466879038794204
+      ]
+    }
+  },
+  "s4_ii": {
+    "by_scenario": {
+      "sim1": {
+        "source": "reports/W1/w1_s4.json → ii.by_scenario.sim1",
+        "ref": "TRIV_LOCO",
+        "n_pairs": 30,
+        "mean_diff": 0.5516239378321548,
+        "ci": [
+          0.5161683335467493,
+          0.5883766171370125
+        ],
+        "verdict": "vượt",
+        "b1_null_by_leiden_pool": {
+          "42": {
+            "g_excess_median": 0.7560837180280036,
+            "share_above_p95": 1.0,
+            "g_raw_median": 0.882150776053215,
+            "floor": 0.24
+          },
+          "42-44": {
+            "g_excess_median": 0.7595426616817524,
+            "share_above_p95": 1.0,
+            "g_raw_median": 0.8824833702882482,
+            "floor": 0.24
+          }
+        }
+      },
+      "sim2": {
+        "source": "reports/W1/w1_s4.json → ii.by_scenario.sim2",
+        "ref": "TRIV_LOCO",
+        "n_pairs": 30,
+        "mean_diff": 0.5555426391011624,
+        "ci": [
+          0.4891021237245423,
+          0.6134281020787153
+        ],
+        "verdict": "vượt",
+        "b1_null_by_leiden_pool": {
+          "42": {
+            "g_excess_median": 0.8157513281065912,
+            "share_above_p95": 0.9333333333333333,
+            "g_raw_median": 0.9502814258911818,
+            "floor": 0.23529411764705882
+          },
+          "42-44": {
+            "g_excess_median": 0.8147495319495319,
+            "share_above_p95": 0.9,
+            "g_raw_median": 0.9502814258911818,
+            "floor": 0.23529411764705882
+          }
+        }
+      }
+    },
+    "verdict_as_locked": "đạt",
+    "note": "S4(ii) so B1 với TRIV_LOCO trong cùng tập đánh giá (cùng ngày, cùng tài khoản) nên G thô so được; G_excess chỉ báo kèm; verdict không đổi."
+  },
+  "h1c": {
+    "source": "reports/NULL/null_s3b_h1c.json → h1c (đọc, không tính lại)",
+    "scope": {
+      "scenario": "sim0",
+      "method": "B1_chuan",
+      "leiden_seed": 42,
+      "p1_methods": "on"
+    },
+    "pairs": {
+      "seckin_u0 − clean/day7": {
+        "mode": "seckin_u0",
+        "mark": "day7",
+        "n_pairs": 30,
+        "g_raw": {
+          "mean": 0.38565160880928684,
+          "ci": [
+            0.3275994574019424,
+            0.4466879038794204
+          ],
+          "source": "t13_g_diff (G của T13, như NULL)"
+        },
+        "g_excess": {
+          "mean": 0.3594792721369779,
+          "ci": [
+            0.29733206524639066,
+            0.423526627771445
+          ]
+        },
+        "floor_a": 0.23076923076923078,
+        "floor_b": 0.23076923076923078,
+        "floor_differs": false,
+        "g_null_mean_median_a": 0.12044763377145729,
+        "g_null_mean_median_b": 0.09767269163763063,
+        "g_excess_median_a": 0.3302111903002147,
+        "g_excess_median_b": -0.024696341147954062
+      },
+      "seckin_u0 − clean/day3": {
+        "mode": "seckin_u0",
+        "mark": "day3",
+        "n_pairs": 30,
+        "g_raw": {
+          "mean": 0.015563984297068477,
+          "ci": [
+            -0.04792332982703316,
+            0.07807546123429238
+          ],
+          "source": "t13_g_diff (G của T13, như NULL)"
+        },
+        "g_excess": {
+          "mean": 0.17505916813210487,
+          "ci": [
+            0.11121255871486385,
+            0.2386407634074257
+          ]
+        },
+        "floor_a": 0.41379310344827586,
+        "floor_b": 0.23076923076923078,
+        "floor_differs": true,
+        "g_null_mean_median_a": -0.04375532212885157,
+        "g_null_mean_median_b": 0.1184030008733956,
+        "g_excess_median_a": 0.1322022985664854,
+        "g_excess_median_b": -0.045832703514571305
+      },
+      "seckin_h0 − clean/day7": {
+        "mode": "seckin_h0",
+        "mark": "day7",
+        "n_pairs": 30,
+        "g_raw": {
+          "mean": 0.2978326942503356,
+          "ci": [
+            0.2308935571209361,
+            0.36792484160825406
+          ],
+          "source": "t13_g_diff (G của T13, như NULL)"
+        },
+        "g_excess": {
+          "mean": 0.26207087333223,
+          "ci": [
+            0.19414798817193654,
+            0.33417808606073834
+          ]
+        },
+        "floor_a": 0.23076923076923078,
+        "floor_b": 0.23076923076923078,
+        "floor_differs": false,
+        "g_null_mean_median_a": 0.1387381650095936,
+        "g_null_mean_median_b": 0.09767269163763063,
+        "g_excess_median_a": 0.20412436749903218,
+        "g_excess_median_b": -0.024696341147954062
+      },
+      "seckin_h0 − clean/day3": {
+        "mode": "seckin_h0",
+        "mark": "day3",
+        "n_pairs": 30,
+        "g_raw": {
+          "mean": 0.048660943251438035,
+          "ci": [
+            -0.03479576192323336,
+            0.12833093382997943
+          ],
+          "source": "t13_g_diff (G của T13, như NULL)"
+        },
+        "g_excess": {
+          "mean": 0.1979490161422743,
+          "ci": [
+            0.11504404222712508,
+            0.2773959146125786
+          ]
+        },
+        "floor_a": 0.41379310344827586,
+        "floor_b": 0.23076923076923078,
+        "floor_differs": true,
+        "g_null_mean_median_a": -0.02227769289533995,
+        "g_null_mean_median_b": 0.1184030008733956,
+        "g_excess_median_a": 0.1692164643635232,
+        "g_excess_median_b": -0.045832703514571305
+      }
+    }
+  },
+  "s3b_vs_b0": {
+    "source": "reports/NULL/null_s3b_h1c.json → s3b.cells.*.g_excess_b1_minus_b0_k2 (đọc, không tính lại)",
+    "diff": "B1_chuan − B0_K2, trước t0",
+    "scope": {
+      "scenarios": [
+        "sim1",
+        "sim2",
+        "sim3"
+      ],
+      "mode": "clean",
+      "p1_methods": "off",
+      "method": "B1_chuan",
+      "leiden_seed": 42,
+      "marks": [
+        "day1",
+        "pre1440m",
+        "pre60m"
+      ]
+    },
+    "cells": {
+      "sim1/day1": {
+        "n_pairs": 28,
+        "g_raw": {
+          "mean": 0.09108518307255464,
+          "ci": [
+            0.050897464680240076,
+            0.13264280994211752
+          ]
+        },
+        "g_excess": {
+          "mean": -0.0034318199835122556,
+          "ci": [
+            -0.04307897816158529,
+            0.039052190017412794
+          ]
+        },
+        "b0_share_above_p95": {
+          "B0_K2": 0.0357142857142857,
+          "B0_K3": 0.0357142857142857
+        }
+      },
+      "sim1/pre1440m": {
+        "n_pairs": 30,
+        "g_raw": {
+          "mean": 0.09880513398966187,
+          "ci": [
+            0.05505525653252052,
+            0.14842223192475754
+          ]
+        },
+        "g_excess": {
+          "mean": -0.0281570532750019,
+          "ci": [
+            -0.05867296976598213,
+            0.0007170226854141751
+          ]
+        },
+        "b0_share_above_p95": {
+          "B0_K2": 0.0,
+          "B0_K3": 0.0
+        }
+      },
+      "sim1/pre60m": {
+        "n_pairs": 30,
+        "g_raw": {
+          "mean": 0.10129596019624013,
+          "ci": [
+            0.05238480174105807,
+            0.15195155537172628
+          ]
+        },
+        "g_excess": {
+          "mean": 0.0051756484625759104,
+          "ci": [
+            -0.03956799884684779,
+            0.05400612224024216
+          ]
+        },
+        "b0_share_above_p95": {
+          "B0_K2": 0.06666666666666665,
+          "B0_K3": 0.033333333333333326
+        }
+      },
+      "sim2/day1": {
+        "n_pairs": 28,
+        "g_raw": {
+          "mean": 0.1250751348218398,
+          "ci": [
+            0.06759950396804498,
+            0.18858797744096836
+          ]
+        },
+        "g_excess": {
+          "mean": 0.038664172861446966,
+          "ci": [
+            -0.016369189932513063,
+            0.09719733549396954
+          ]
+        },
+        "b0_share_above_p95": {
+          "B0_K2": 0.0,
+          "B0_K3": 0.1428571428571429
+        }
+      },
+      "sim2/pre1440m": {
+        "n_pairs": 30,
+        "g_raw": {
+          "mean": 0.14476839336576586,
+          "ci": [
+            0.10272512279171411,
+            0.19179772443170776
+          ]
+        },
+        "g_excess": {
+          "mean": 0.016337427897635245,
+          "ci": [
+            -0.017264808877894368,
+            0.05163876739207077
+          ]
+        },
+        "b0_share_above_p95": {
+          "B0_K2": 0.0,
+          "B0_K3": 0.0
+        }
+      },
+      "sim2/pre60m": {
+        "n_pairs": 30,
+        "g_raw": {
+          "mean": 0.1145323332964278,
+          "ci": [
+            0.058751842105152094,
+            0.17725702075136515
+          ]
+        },
+        "g_excess": {
+          "mean": 0.015797514835729498,
+          "ci": [
+            -0.03626913880425043,
+            0.0751006842043865
+          ]
+        },
+        "b0_share_above_p95": {
+          "B0_K2": 0.0,
+          "B0_K3": 0.16666666666666663
+        }
+      },
+      "sim3/day1": {
+        "n_pairs": 28,
+        "g_raw": {
+          "mean": 0.09991478494831287,
+          "ci": [
+            0.05774853391655574,
+            0.1436206047096768
+          ]
+        },
+        "g_excess": {
+          "mean": 0.010014461347652052,
+          "ci": [
+            -0.029317443854210354,
+            0.04934474649488884
+          ]
+        },
+        "b0_share_above_p95": {
+          "B0_K2": 0.0,
+          "B0_K3": 0.0357142857142857
+        }
+      },
+      "sim3/pre1440m": {
+        "n_pairs": 30,
+        "g_raw": {
+          "mean": 0.11248617297053531,
+          "ci": [
+            0.0673129499332275,
+            0.15762472476371303
+          ]
+        },
+        "g_excess": {
+          "mean": -0.014374992735705258,
+          "ci": [
+            -0.05168450801615644,
+            0.022544502037564623
+          ]
+        },
+        "b0_share_above_p95": {
+          "B0_K2": 0.033333333333333326,
+          "B0_K3": 0.033333333333333326
+        }
+      },
+      "sim3/pre60m": {
+        "n_pairs": 30,
+        "g_raw": {
+          "mean": 0.06938531750160011,
+          "ci": [
+            0.027584364255832113,
+            0.11428730211050686
+          ]
+        },
+        "g_excess": {
+          "mean": -0.021865851463800327,
+          "ci": [
+            -0.061850954025927524,
+            0.024002745187112956
+          ]
+        },
+        "b0_share_above_p95": {
+          "B0_K2": 0.033333333333333326,
+          "B0_K3": 0.09999999999999998
+        }
+      }
+    }
+  },
+  "w1_real_floor_equal_goc_vc": true,
+  "w1_real_unit_sensitivity": {
+    "method": "B1_chuan",
+    "sign_flips_vs_day_pool": [
+      {
+        "campaign": "Iran_5",
+        "protocol": "VC",
+        "role": "main",
+        "day_pool": -0.09863134057971035,
+        "other_column": "g_excess_median_episode_L42",
+        "other": 0.1771043062200958
+      },
+      {
+        "campaign": "Iran_5",
+        "protocol": "VC",
+        "role": "main",
+        "day_pool": -0.09863134057971035,
+        "other_column": "g_excess_median_episode_pool",
+        "other": 0.14270102312941726
+      },
+      {
+        "campaign": "Russia_5",
+        "protocol": "GOC",
+        "role": "main",
+        "day_pool": -0.017249999999999988,
+        "other_column": "g_excess_median_episode_L42",
+        "other": 0.15377905005312098
+      },
+      {
+        "campaign": "Russia_5",
+        "protocol": "GOC",
+        "role": "main",
+        "day_pool": -0.017249999999999988,
+        "other_column": "g_excess_median_episode_pool",
+        "other": 0.15721320443467154
+      },
+      {
+        "campaign": "Thailand",
+        "protocol": "GOC",
+        "role": "descriptive",
+        "day_pool": -0.11162665924069437,
+        "other_column": "g_excess_median_episode_L42",
+        "other": 0.08153909924601394
+      },
+      {
+        "campaign": "Thailand",
+        "protocol": "GOC",
+        "role": "descriptive",
+        "day_pool": -0.11162665924069437,
+        "other_column": "g_excess_median_episode_pool",
+        "other": 0.09153858143362582
+      }
+    ],
+    "n_main_campaigns_g_excess_positive": {
+      "g_excess_median_day_pool": {
+        "GOC": 0,
+        "VC": 2
+      },
+      "g_excess_median_day_L42": {
+        "GOC": 0,
+        "VC": 2
+      },
+      "g_excess_median_episode_L42": {
+        "GOC": 1,
+        "VC": 3
+      },
+      "g_excess_median_episode_pool": {
+        "GOC": 1,
+        "VC": 3
+      }
+    },
+    "n_main_campaigns": 3,
+    "note": "Chỉ mô tả; không gắn verdict; không đổi F, R3. day_pool = cách tính của Review-2026-12-07 §3.2; episode = đơn vị chốt trước ở W1-real D1/D5 và đơn vị của cột > P95"
+  },
+  "direction_differences_raw_vs_excess": [
+    {
+      "where": "qt19_mode_diff.csv",
+      "key": {
+        "scenario": "sim0",
+        "mode_pair": "seckin_h0 − clean",
+        "p1_methods": "on",
+        "method": "B0_K2",
+        "leiden_seed": 42
+      },
+      "g_raw": -0.09636758692407979,
+      "g_excess": 0.11553809163934411
+    },
+    {
+      "where": "qt19_mode_diff.csv",
+      "key": {
+        "scenario": "sim0",
+        "mode_pair": "seckin_h0 − clean",
+        "p1_methods": "on",
+        "method": "B0_K2",
+        "leiden_seed": 43
+      },
+      "g_raw": -0.18435991695891354,
+      "g_excess": 0.01016963599222339
+    },
+    {
+      "where": "qt19_mode_diff.csv",
+      "key": {
+        "scenario": "sim0",
+        "mode_pair": "seckin_h0 − clean",
+        "p1_methods": "on",
+        "method": "B0_K2",
+        "leiden_seed": 44
+      },
+      "g_raw": -0.11185479537175973,
+      "g_excess": 0.05744501566324761
+    },
+    {
+      "where": "qt19_mode_diff.csv",
+      "key": {
+        "scenario": "sim0",
+        "mode_pair": "seckin_h0 − clean",
+        "p1_methods": "on",
+        "method": "B0_K3",
+        "leiden_seed": 44
+      },
+      "g_raw": -0.270010825515833,
+      "g_excess": 0.07204336794034948
+    },
+    {
+      "where": "qt19_mode_diff.csv",
+      "key": {
+        "scenario": "sim0",
+        "mode_pair": "seckin_u0 − clean",
+        "p1_methods": "on",
+        "method": "B0_K2",
+        "leiden_seed": 42
+      },
+      "g_raw": -0.17160269664194808,
+      "g_excess": 0.04030298192147579
+    },
+    {
+      "where": "qt19_mode_diff.csv",
+      "key": {
+        "scenario": "sim0",
+        "mode_pair": "seckin_u0 − clean",
+        "p1_methods": "on",
+        "method": "B0_K2",
+        "leiden_seed": 44
+      },
+      "g_raw": -0.14744678958444363,
+      "g_excess": 0.021853021450563684
+    },
+    {
+      "where": "qt19_mode_diff.csv",
+      "key": {
+        "scenario": "sim0",
+        "mode_pair": "seckin_u0 − clean",
+        "p1_methods": "on",
+        "method": "B0_K3",
+        "leiden_seed": 43
+      },
+      "g_raw": -0.2451812371419085,
+      "g_excess": 0.07041758369058575
+    },
+    {
+      "where": "qt19_mode_diff.csv",
+      "key": {
+        "scenario": "sim0",
+        "mode_pair": "seckin_u0 − clean",
+        "p1_methods": "on",
+        "method": "B0_K3",
+        "leiden_seed": 44
+      },
+      "g_raw": -0.27377258100172647,
+      "g_excess": 0.06828161245445602
+    },
+    {
+      "where": "qt19_mode_diff.csv",
+      "key": {
+        "scenario": "sim0",
+        "mode_pair": "seckin_u0 − clean",
+        "p1_methods": "on",
+        "method": "B1_chuan",
+        "leiden_seed": 42
+      },
+      "g_raw": -0.61823480992212,
+      "g_excess": 0.0073492224816444195
+    },
+    {
+      "where": "qt19_mode_diff.csv",
+      "key": {
+        "scenario": "sim0",
+        "mode_pair": "seckin_u0 − clean",
+        "p1_methods": "on",
+        "method": "B1_chuan",
+        "leiden_seed": 43
+      },
+      "g_raw": -0.6382593871511307,
+      "g_excess": 0.009273715476383951
+    },
+    {
+      "where": "s3b_vs_b0",
+      "key": "sim1/day1",
+      "g_raw": 0.09108518307255464,
+      "g_excess": -0.0034318199835122556
+    },
+    {
+      "where": "s3b_vs_b0",
+      "key": "sim1/pre1440m",
+      "g_raw": 0.09880513398966187,
+      "g_excess": -0.0281570532750019
+    },
+    {
+      "where": "s3b_vs_b0",
+      "key": "sim3/pre1440m",
+      "g_raw": 0.11248617297053531,
+      "g_excess": -0.014374992735705258
+    },
+    {
+      "where": "s3b_vs_b0",
+      "key": "sim3/pre60m",
+      "g_raw": 0.06938531750160011,
+      "g_excess": -0.021865851463800327
+    }
+  ],
+  "coverage": "w1_null_g.csv chỉ có sim0–sim2 (không có sim3); sim0 chỉ có p1 = on; B1_goc không có null (null_available = false)."
+}
