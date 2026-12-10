@@ -1,0 +1,814 @@
+{
+  "task": "B1-R5",
+  "review": "Review 05 §6.2 (điểm số ngày hiện diện trong P5); Review 04 §6.4; Review 05 §3.1, §6.4, §6.7; B1-R5: Review-2026-12-05 §6.1 (Russia_5), §6.6, §6.3 (null G, mô tả), §4 QT17, NH19",
+  "started_utc": "2026-12-10T10:00:55+00:00",
+  "ended_utc": "2026-12-10T10:00:57+00:00",
+  "runtime_s": 2.2,
+  "peak_memory_mb": 224.6,
+  "commit": "922d319aab0c9b8216e9dcb4e12d43332685eb95",
+  "tags": [
+    "b1-r5-v1d"
+  ],
+  "code_dirty": false,
+  "smoke": false,
+  "packages": {
+    "numpy": "2.5.4",
+    "pandas": "3.1.1",
+    "networkx": "3.7",
+    "igraph": "1.0.0",
+    "leidenalg": "0.12.0",
+    "scipy": "1.18.1",
+    "scikit-learn": "1.9.1",
+    "time-aware-collaboration": "0.1.0"
+  },
+  "python": "3.13.15",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "config_dir": "configs/t9c_b1",
+  "config_sha256": {
+    "configs/t9c_b1/paths.json": "b14b838f257626632b7016c48fedf540aea32121796658374e4400e1333e8f8c",
+    "configs/t9c_b1/p6.json": "7c6ecbb33cda517398af00c2624c438c45596d43eeabd0c3f61dd8f465584bfc",
+    "configs/t9c_b1/vc.json": "c1c314d232eb00678cf5857163a81770db290ca49babf923cad966b5fb4671ad",
+    "configs/t7.json": "05a0c31859e617e661c668dbc23115c7e01ff79826f68b20de33901378252ad0",
+    "configs/t9c_b1/d1.json": "b0481920b108a4cfc77bb02ad73bf03f6055490c16508276a86bac825ea1d482",
+    "configs/null.json": "8ce4c716f1a8bac2f2ebb1dc4954ca8504bf57c71d5728268f9174b2efaf6ae4"
+  },
+  "config": {
+    "experiment": "D1",
+    "review": "Review 05 §6.2 (điểm số ngày hiện diện trong P5); Review 04 §6.4; Review 05 §3.1, §6.4, §6.7; B1-R5: Review-2026-12-05 §6.1 (Russia_5), §6.6, §6.3 (null G, mô tả), §4 QT17, NH19",
+    "note": "Chốt trước khi tính (tag d1-v1). Không chạy lại B1: B1-chuẩn lấy từ CSV đã commit. P5 tính lại trên D(tau) bằng hàm T9/VC (load_campaign, io_marks, vc_stream, vc_marks); thêm chiến dịch (vd. Russia_5) = thêm vào campaigns và k_c, không sửa mã.",
+    "campaigns": [
+      "Catalonia",
+      "Iran_5",
+      "Thailand",
+      "Ghana_Nigeria",
+      "Bangladesh",
+      "Spain",
+      "Armenia",
+      "Russia_5"
+    ],
+    "method_campaigns": [
+      "Catalonia",
+      "Iran_5",
+      "Thailand",
+      "Russia_5"
+    ],
+    "k_c": {
+      "Catalonia": 5,
+      "Iran_5": 3,
+      "Thailand": 14,
+      "Ghana_Nigeria": 16,
+      "Bangladesh": 19,
+      "Spain": 62,
+      "Armenia": 64,
+      "Russia_5": 13
+    },
+    "k_c_rule": "ceil(P90) hành động/tài khoản/ngày của IO trên ngày covered_c{control_min}, đối chiếu reports/T9_EDA_Seckin/p2_account_day_activity.csv (như check_k của run_p6_vc.py); với chiến dịch có trong configs/vc.json phải bằng k_c của VC; lệch thì dừng.",
+    "protocols": [
+      "GOC",
+      "VC"
+    ],
+    "q_values": [
+      0.1,
+      0.25,
+      0.5,
+      1.0
+    ],
+    "day_values": [
+      1,
+      3,
+      7
+    ],
+    "scores": [
+      "first_seen",
+      "actions_per_active_day",
+      "zero_delta_repost",
+      "days_episode",
+      "days_history"
+    ],
+    "scores_v3": [
+      "first_seen",
+      "actions_per_active_day",
+      "zero_delta_repost"
+    ],
+    "directions": [
+      "high",
+      "low"
+    ],
+    "presence_definition": {
+      "days_episode": "số ngày (day) khác nhau có hành động của tài khoản trong current (đợt hiện tại đến tau)",
+      "days_history": "số ngày khác nhau có hành động của tài khoản trong history (toàn bộ luồng đến tau, đúng phần dữ liệu B1 nhận); tập tài khoản = tập đánh giá (current)",
+      "vc": "Dưới VC: tính trên luồng đã cap (vc_stream) tại tau_vc, dùng eligible_vc. Cap giữ ≥ 1 hành động mỗi tài khoản–ngày nên số ngày không đổi theo cap, nhưng tau và tập đánh giá thì khác (NH18)."
+    },
+    "primary_ref": {
+      "score": "days_history",
+      "direction": "high",
+      "method": "TRIV_days_history_high",
+      "reason": "Chốt trước theo docstring 'high -> IO' của mã tham chiếu GVHD; chiều low chỉ báo cáo mô tả."
+    },
+    "tiebreak": {
+      "permutation_seeds": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19
+      ],
+      "rule": "Mỗi seed đổi ID bằng _alias_ids(index, seed) rồi chấm bằng oracle_top_k (như _rows_from_scores); giá trị chính f1_mean20; AUC phải giống hệt qua 20 seed.",
+      "best_v4": "TRIV_best_v4 = max f1_mean20 trên 10 tổ hợp (5 điểm × 2 chiều) tại từng mốc; chỉ là cận trên tham chiếu, không dùng làm tiêu chí."
+    },
+    "scoring_ineligible": "Mốc không đạt vẫn chấm nếu có ≥ 1 IO và ≥ 1 control (eligible = False); chỉ dòng eligible vào LOCO và so sánh.",
+    "loco": {
+      "v4": "loco_choice(p5_v4, c, score_col='f1_mean20'); p5_v4 = mọi dòng eligible (io_pct và mốc ngày) của các chiến dịch khác trong campaigns, cùng giao thức, 5 điểm × 2 chiều.",
+      "v3": "Như v4 nhưng chỉ 3 điểm scores_v3 (tính lại trên f1_mean20); đối chiếu GOC với reports/T12/t12_loco_choice.csv, VC với reports/VC/vc_loco_choice.csv."
+    },
+    "comparison": {
+      "q_main": 0.25,
+      "method": "B1_chuan",
+      "refs": [
+        {
+          "name": "TRIV_days_history_high",
+          "role": "R1 (chốt trước)"
+        },
+        {
+          "name": "TRIV_LOCO_v4",
+          "role": "H2 (đối thủ chính)"
+        },
+        {
+          "name": "TRIV_LOCO_v3",
+          "role": "đối chiếu (f1_mean20)"
+        },
+        {
+          "name": "TRIV_days_history_low",
+          "role": "mô tả"
+        }
+      ],
+      "delta": 0.03,
+      "n_boot": 2000,
+      "bootstrap_seed": 42,
+      "min_episodes": 5,
+      "weightings": {
+        "equal": null,
+        "io_actions_episode": "io_actions_episode"
+      },
+      "primary_weighting": "equal",
+      "pairing": "Ghép theo (đợt, tau) cùng giao thức; chỉ đợt eligible ở cả M và R; assert tau, n_io, n_ctrl, io_actions_episode khớp.",
+      "weights_note": "Trọng số GOC dùng io_actions_episode của mốc GOC; trọng số VC dùng io_actions_episode của mốc VC (luồng đã cap, vc_marks), assert khớp reports/VC/results_<campaign>.csv (protocol = VC) (NH18)."
+    },
+    "b1_sources": {
+      "GOC": {
+        "Catalonia": "t12",
+        "Iran_5": "t12",
+        "Thailand": "p6_main",
+        "Russia_5": "p6_main"
+      },
+      "VC": {
+        "Catalonia": "vc",
+        "Iran_5": "vc",
+        "Thailand": "vc",
+        "Russia_5": "vc"
+      },
+      "t12": "reports/T12/t12_per_episode.csv, method = B1_chuan, q = 0,25 (đã trung bình 5 seed; số chính thức theo Review 05 §3.1).",
+      "p6_main": "reports/P6/results_<campaign>.csv, protocol = P6, variant = main, method = B1_chuan, q = 0,25, seed 42–44, eligible; trung bình seed bằng seed_average (như goc_reference của configs/vc.json).",
+      "vc": "reports/VC/results_<campaign>.csv, protocol = VC, method = B1_chuan, q = 0,25, eligible_vc; trung bình seed bằng seed_average.",
+      "t12_vs_p6": "Catalonia, Iran_5: đối chiếu T12 với P6 main theo từng đợt, ghi max |ΔF1*| vào run.json; lệch chỉ báo cáo, không dừng (T12 5 seed, P6 3 seed).",
+      "russia_5_note": "B1-R5: Russia_5 GOC = p6_main (như Thailand), VC = vc; đọc từ reports/T9c/B1/{P6,VC} theo b1_inputs.campaign_dirs."
+    },
+    "inputs": {
+      "t12_per_episode": [
+        "t12_output_dir",
+        "t12_per_episode.csv"
+      ],
+      "t12_triv_tiebreak": [
+        "t12_output_dir",
+        "t12_triv_tiebreak.csv"
+      ],
+      "t12_loco_choice": [
+        "t12_output_dir",
+        "t12_loco_choice.csv"
+      ],
+      "p5_baselines": [
+        "t9_output_dir",
+        "p5_baselines.csv"
+      ],
+      "p4_checkpoints": [
+        "t9_output_dir",
+        "p4_checkpoints.csv"
+      ],
+      "p2_account_day_activity": [
+        "t9_output_dir",
+        "p2_account_day_activity.csv"
+      ],
+      "p5_vc_all_campaigns": [
+        "vc_output_dir",
+        "p5_vc_all_campaigns.csv"
+      ],
+      "vc_loco_choice": [
+        "vc_output_dir",
+        "vc_loco_choice.csv"
+      ],
+      "vc_compare_q25": [
+        "vc_output_dir",
+        "vc_compare_q25.csv"
+      ],
+      "vc_results": [
+        "vc_output_dir",
+        "results_<campaign>.csv"
+      ],
+      "p6_results": [
+        "p6_output_dir",
+        "results_<campaign>.csv"
+      ],
+      "note": "Thư mục t12_output_dir, t9_output_dir lấy từ configs/paths.json; vc_output_dir, p6_output_dir = output_dir của configs/vc.json, configs/p6.json."
+    },
+    "checks": {
+      "tolerance": 1e-12,
+      "triv_reproduction": "f1_mean20 của actions_per_active_day_low tại mọi (đợt, q) của Catalonia, Iran_5 (GOC) khớp f1_mean của t12_triv_tiebreak.csv",
+      "auc_goc": "AUC 3 điểm cũ GOC khớp p5_baselines.csv theo từng mốc",
+      "auc_vc": "AUC 3 điểm cũ VC khớp auc_vc của p5_vc_all_campaigns.csv (trung bình mốc eligible) và auc theo từng mốc của reports/VC/results_<campaign>.csv",
+      "marks": "Mốc GOC/VC (tau, n_io, n_ctrl, io_actions_episode, eligible) khớp reports/VC/results_<campaign>.csv; dừng nếu lệch."
+    },
+    "r1": {
+      "rule_1": "Ở chiến dịch nào B1-chuẩn không \"vượt\" TRIV_days_history (theo từng giao thức, trọng số đều, q = 25%), báo cáo ghi: \"lợi thế của B1 không phân biệt được với tín hiệu số ngày hiện diện\".",
+      "rule_2": "Kết quả \"vượt TRIV_LOCO\" của VC ở Catalonia (vc_compare_q25.csv: +0,102 [+0,036; +0,166]) chỉ được dùng làm bằng chứng phát hiện phối hợp khi B1 cũng vượt TRIV_days_history ở Catalonia dưới VC.",
+      "rule_3": "H2 từ nay dùng TRIV_LOCO-v4 làm đối thủ chính; kết quả v3 vẫn báo cáo song song.",
+      "implementation": "r1_statements (src/eval/presence.py): verdict ≠ \"vượt\" (kể cả \"chỉ mô tả\") với TRIV_days_history_high trọng số đều → câu của rule_1; mọi dòng \"vượt\" TRIV_LOCO (v3, v4) trọng số đều chỉ là bằng chứng khi cùng (giao thức, chiến dịch) vượt TRIV_days_history_high; rule_2 còn được áp trực tiếp lên dòng VC Catalonia của vc_compare_q25.csv trong run.json."
+    },
+    "outputs": {
+      "compare": "d1_compare_q25.csv",
+      "loco": "d1_loco_v4_choice.csv",
+      "run": "run.json",
+      "note": "B1-R5 chỉ ghi so sánh q = 25% và lựa chọn LOCO (8 chiến dịch, từ P5 đã commit); không ghi lại d1_p5_presence, d1_p5_summary, d1_auc_q25."
+    },
+    "t9c_note": "B1-R5: chép configs/t9c/d1.json; khác ở review, method_campaigns (+Russia_5), b1_sources (+Russia_5), b1_inputs.campaign_dirs, input_dirs, p5_committed, outputs, null_g, b1_r5 (liệt kê ở b1_r5.diff_vs_t9c).",
+    "b1_inputs": {
+      "dirs": {
+        "vc_output_dir": "reports/VC",
+        "p6_output_dir": "reports/P6"
+      },
+      "files": [
+        "vc_results",
+        "p6_results",
+        "vc_compare_q25"
+      ],
+      "note": "B1-chuẩn (b1_sources) và vc_compare_q25 (r1 rule_2) lấy từ reports/VC, reports/P6 đã commit (tag p6-v2); không chạy lại B1.",
+      "campaign_dirs": {
+        "Russia_5": {
+          "vc_output_dir": "reports/T9c/B1/VC",
+          "p6_output_dir": "reports/T9c/B1/P6"
+        }
+      },
+      "campaign_dirs_note": "B1-R5: kết quả B1 của Russia_5 đọc từ thư mục riêng; 3 chiến dịch cũ vẫn đọc từ reports/VC, reports/P6 (tag p6-v2). Áp trong scripts/run_b1_r5.py summarize; scripts/run_d1.py không đổi."
+    },
+    "t9c_k_note": "K_c, K của chiến dịch mới ghi bằng run_t9c k --write từ reports/T9c/T9/p2_account_day_activity.csv (ceil_k của IO trên covered_c1), chốt trước mọi lần chạy B1 (Review-2026-11-28 §6.4); kiểm bằng run_t9c k --verify.",
+    "input_dirs": {
+      "vc_output_dir": "reports/T9c/VC",
+      "p6_output_dir": "reports/T9c/P6",
+      "note": "B1-R5: thư mục đầu vào P5/LOCO như lần chạy D1 của T9c (configs/t9c); vc.json/p6.json của configs/t9c_b1 có output_dir là reports/T9c/B1/* nên không dùng cho đầu vào."
+    },
+    "p5_committed": {
+      "path": "reports/T9c/D1/d1_p5_presence.csv",
+      "commit": "fc473f8",
+      "run_json": "reports/T9c/D1/run.json",
+      "run_tag": "t9c-k",
+      "rule": "Không tính lại P5/TRIV: đọc P5 đã commit, assert trùng từng byte bản tại commit kết quả T9c fc473f8 (tệp không có trong tag t9c-v2; lần chạy D1 của T9c ghi tag t9c-k, code_dirty = false); ghi sha256 vào run.json."
+    },
+    "null_g": {
+      "source": "configs/null.json (null_g, b0_calibration, reproduction.tolerance; assert trùng trong scripts/run_b1_r5.py)",
+      "fn": "src/eval/w1.py:g_permutation_null, g_observed, null_summary qua scripts/run_null_t13.py:null_stats",
+      "n_perm": 1000,
+      "seed": 0,
+      "quantile": 0.95,
+      "tolerance": 1e-12,
+      "methods": [
+        "B1_chuan",
+        "B0_K2",
+        "B0_K3"
+      ],
+      "b0": "src/eval/t7_checkpoints.py:random_partition trên tập đánh giá của mốc, K theo b0_clusters của configs/t7.json, seed = Leiden seed 42–44 (như iter_campaign_rows của T7/NULL)",
+      "b0_calibration": {
+        "flag_lo_gt": 0.05,
+        "ci_level": 0.95,
+        "ci": "Wilson (scripts/summarize_null_t13.py:wilson)",
+        "pool": "mọi dòng B0_K2, B0_K3 eligible của Russia_5, cả GOC và VC, Leiden 42–44"
+      },
+      "episode_rule": "Đợt 'vượt p95' khi ≥ 2/3 seed B1-chuẩn của đợt có above_p95 (chỉ mô tả)",
+      "reading": "Chỉ mô tả (QT17). B0 chỉ để hiệu chỉnh null: không vào bảng so sánh, không vào R1."
+    },
+    "b1_r5": {
+      "campaign": "Russia_5",
+      "q": 0.25,
+      "protocols": [
+        "GOC",
+        "VC"
+      ],
+      "leiden_seeds": [
+        42,
+        43,
+        44
+      ],
+      "output_root": "reports/T9c/B1",
+      "null_file": "r5_null_g.csv",
+      "summary_file": "r5_summary.json",
+      "tag": "b1-r5-v1",
+      "k_tag": "t9c-k",
+      "k_tag_files": {
+        "vc": "configs/t9c/vc.json",
+        "p6": "configs/t9c/p6.json"
+      },
+      "expected": {
+        "n_marks_q25": 9,
+        "n_eligible_q25": 6,
+        "b1_rows_per_protocol": 21,
+        "null_rows": 108
+      },
+      "d1_reference": [
+        "reports/D1/d1_compare_q25.csv",
+        "reports/T9c/D1/d1_compare_q25.csv"
+      ],
+      "loco_reference": "reports/T9c/loco_7_vs_8.csv",
+      "marks_reference": "reports/T9c/VC/results_Russia_5.csv",
+      "runtime_estimate": "reports/T9c/runtime_estimate.csv (P6 main, VC B1_chuan); hiệu chỉnh bằng lệnh estimate",
+      "limits": {
+        "memory_share_of_available": 0.7,
+        "hours_p90_total": 16
+      },
+      "usable_as_coordination_evidence": "Theo R1 (rule_2, rule_3) cho Russia_5 từng giao thức, trọng số đều: true ⇔ B1-chuẩn 'vượt' TRIV_LOCO_v4 VÀ 'vượt' TRIV_days_history_high.",
+      "sv_decisions": {
+        "date": "2026-12-07",
+        "status": "SV chốt trước mọi kết quả B1-R5",
+        "items": [
+          "1. B0_K2/K3 có, chỉ để hiệu chỉnh null: random_partition của T7 trên tập đánh giá, seed 42–44; chỉ ở r5_null_g.csv và r5_summary.json (tỷ lệ vượt p95, CI Wilson, b0_calibration_flag theo configs/null.json); không vào so sánh, không vào R1.",
+          "2. Log để ngoài repo: D:\\Cpp\\logs_b1_r5\\; không sửa .gitignore.",
+          "3. summarize dùng P5 đã commit reports/T9c/D1/d1_p5_presence.csv, không sửa run_d1; import nguyên trạng loco_tables, b1_tables, compare_table; 4 kiểm tra (a) 3 chiến dịch cũ trùng reports/D1 và bản T9c, (b) LOCO của Russia_5 trùng loco_7_vs_8.csv, (c) n ≥ 5 ở GOC và VC, (d) cột mốc của B1 trùng reports/T9c/VC/results_Russia_5.csv; lệch thì dừng.",
+          "4. run_p6_vc: b1_only (vc.json, chỉ kèm --config-dir, cấm cùng --no-b1), partition_fn, --only P6|VC; mặc định không đổi kế hoạch khóa và config_hash (test so với run_p6_vc.py tại tag null-v1.1); ghi cả ba vào sessions[].options của run.json.",
+          "5. Job P6 main chỉ sinh B1_chuan GOC; dòng thừa (nếu có) lọc ở summarize và ghi deviations, không sửa p6_rows.",
+          "6. estimate chạy thật đợt lớn nhất và nhỏ nhất, 1 seed, GOC và VC; báo giờ p50, p90 sau hiệu chỉnh và bộ nhớ đỉnh so với RAM trống; vượt 70% RAM trống hoặc p90 tổng > 16 giờ thì không đề xuất tag.",
+          "7. Null ghi trước B1; resume: mốc có null mà thiếu B1 thì B1 chạy lại, f1_star phải trùng null (1e-12), verify bắt mọi lệch.",
+          "8. PowerShell: run --protocol GOC (chỉ P6) rồi --protocol VC (chỉ VC); GOC lỗi thì dừng toàn bộ; mỗi phần in giờ dự kiến cạnh giờ thật."
+        ]
+      },
+      "deviations": [
+        "P5 đã commit đối chiếu với commit kết quả T9c fc473f8 thay vì tag t9c-v2 như SV yêu cầu: tệp không có trong tag t9c-v2; run.json D1 của T9c ghi tag t9c-k, code_dirty = false.",
+        "scripts/run_p6_vc.py: thêm wrap_partition_fn, tham số partition_fn (plan_jobs, run_campaign, main), --only P6|VC, khóa b1_only của vc.json; mặc định không đổi.",
+        "Nhãn giao thức trong r5_null_g.csv: job P6 main ghi protocol = GOC (B1-chuẩn giao thức gốc).",
+        "ASSUMPTION (r5_summary): đợt 'vượt p95' khi ≥ 2/3 seed B1-chuẩn vượt; usable_as_coordination_evidence như khóa usable_as_coordination_evidence ở trên.",
+        "Phương án 2 (SV duyệt 2026-12-07): src/graph/time_aware.py thêm find_next_action_pairs_compact và prepare_action_pairs(compact=...) (mặc định False); checkpoint_pairs (đường B1 của T7, P6/VC, W1, NULL, T13) dùng compact=True: chỉ đổi cách lưu cặp (u, v Categorical theo thứ tự ID gốc, mảng số), cùng giá trị và thứ tự dòng; test tương đương trong tests/test_b1_r5.py và lệnh equivalence trên dữ liệu thật.",
+        "scripts/run_p6_vc.py: khi chọn --episodes/--seeds/--q, khóa của lượt trước trong cùng shard không còn bị coi là 'ngoài kế hoạch' (cần để chạy từng đợt vào một shard); seckin_dir() đọc KLTN_SECKIN_DIR.",
+        "Bảo vệ bộ nhớ: run dừng trước khi ghép cặp nếu bộ nhớ dự kiến (memory_model × pair_counts hoặc mem_mb của plan) > 70% RAM trống.",
+        "Điều kiện 8 (Review-2026-12-07 §6.2) KHÔNG ĐẠT (SV chốt 2026-12-09/10): lưu cặp int32 + cộng trọng số theo khối (EdgePairs: Δt, n_users int32; trọng số float64 cộng bù Kahan theo khối cạnh, trùng từng bit bản đã duyệt, 37/37 mốc; không dùng float32; không dùng np.bincount cho trọng số vì lệch ~3e-13 so với groupby().sum() của pandas) chạy được GOC 12–15 và mọi đợt VC trên máy 16 GB (RSS đỉnh 1 seed: GOC 14 3.074 MB, GOC 15 4.292 MB), nhưng GOC 16 (~6,2 GB) và GOC 24 (~8,5 GB) vượt 70% RAM trống (~6,5 GB): phần lớn bộ nhớ nằm ở đồ thị networkx theo cạnh duy nhất (12,0 và 17,4 triệu cạnh). GOC 16, 24 chạy trên Kaggle theo đủ 8 điều kiện §6.2.",
+        "Kaggle (Review-2026-12-07 §6.1, §6.2): chỉ GOC 16, 24 (seed 42–44) và đợt kiểm chéo GOC 13 (seed 42); bí danh giữ thứ tự (b1_r5.kaggle.pseudonym) — thứ hạng chỉ tiết lộ thứ tự tương đối của ID vốn đã được Seckin băm, không tiết lộ ID; nếu bản băm trùng bản ID gốc ở GOC 13 (β, cạnh, phân hoạch, F1*, G, G vượt null) thì cả 6 đợt GOC cùng điều kiện; nếu khác, kaggle-import từ chối cho tới khi GVHD quyết.",
+        "Bỏ khỏi luồng (2026-12-09): plan-split, pack-inputs (tải 15 parquet gốc), check-inputs, kaggle_inputs.json, requirements-b1r5.lock.txt, script Kaggle bản cũ (clone + pip online, GITHUB_TOKEN). seckin_protocol.build_events thêm keep_time=False (mặc định không đổi) để tệp trích giữ t_min đủ giây.",
+        "Tag b1-r5-v1b (2026-12-10): Kaggle tự giải nén code.tar trong dataset thành thư mục code/ (17 tệp) nên không kiểm được sha256 của archive; kaggle-pack đổi tên archive thành code.tar.b1r5 và ghi sha256 từng tệp (code_files) vào upload_manifest.json; script Kaggle kiểm archive hoặc thư mục đã giải nén (đủ tệp, không thừa, đúng sha256). Đóng gói và tải lại; dataset cũ (mọi phiên bản) xóa theo điều kiện 5. Không đổi phần tính toán.",
+        "Tag b1-r5-v1c (2026-12-10): Python của Kaggle không có ensurepip nên 'python -m venv' lỗi; script tạo venv --without-pip, dùng pip của hệ thống cài wheel offline (--no-index --no-deps --target site-packages của venv), assert venv không thấy thư mục gói ngoài venv, rồi assert phiên bản như trước. Không đổi phần tính toán.",
+        "Tag b1-r5-v1d (2026-12-10): worker trên Kaggle thiếu scikit-learn (src.eval.t7_checkpoints → src.eval.metrics); danh sách wheel mở rộng thành toàn bộ 27 gói worker nạp khi chạy, kiểm bằng test chạy worker trong tiến trình chặn mọi gói ngoài danh sách; worker chạy với MPLBACKEND=Agg vì notebook Kaggle đặt backend inline (matplotlib_inline không có trong venv), worker không vẽ. Bản thử trên Kaggle (2026-12-10, crosscheck GOC 13 seed 42): Kaggle↔local đạt (β, phân hoạch, F1* trùng; trọng số lệch ≤ 8,9e-16), băm↔gốc trùng. Không đổi phần tính toán."
+      ],
+      "diff_vs_t9c": [
+        "review",
+        "method_campaigns",
+        "b1_sources.GOC.Russia_5",
+        "b1_sources.VC.Russia_5",
+        "b1_sources.russia_5_note",
+        "b1_inputs.campaign_dirs",
+        "b1_inputs.campaign_dirs_note",
+        "input_dirs",
+        "p5_committed",
+        "outputs",
+        "t9c_note",
+        "null_g",
+        "b1_r5"
+      ],
+      "pair_counts": "configs/t9c_b1/pair_counts.json",
+      "memory_model": {
+        "base_mb": 800,
+        "bytes_per_pair": 8,
+        "bytes_per_edge": 400,
+        "measured": {
+          "GOC14": {
+            "peak_rss_mb": 3074,
+            "pairs": 49773381,
+            "edges": 5638222,
+            "seconds_1seed": 521.2
+          },
+          "GOC15": {
+            "peak_rss_mb": 4292,
+            "pairs": 74399149,
+            "edges": 8684267,
+            "seconds_1seed": 829.2
+          },
+          "note": "RSS đỉnh của riêng tiến trình (1 seed, chạy lần lượt, 2026-12-10); runtime chỉ tham khảo (ứng dụng khác vẫn chạy)."
+        },
+        "rule": "đỉnh ≈ base_mb + bytes_per_pair × số cặp + bytes_per_edge × số cạnh duy nhất (pair_counts.json); khớp trên GOC 14, 15: base ≈ 788 MB, ≈ 355 byte/cạnh với 8 byte/cặp; làm tròn lên (ASSUMPTION) → 800 MB, 400 byte/cạnh. Bảo vệ bộ nhớ: dừng trước khi ghép cặp nếu dự kiến > memory_share_of_available × RAM trống.",
+        "estimates_mb": {
+          "GOC16": 6150,
+          "GOC24": 8530
+        }
+      },
+      "crosscheck": {
+        "units": [
+          [
+            "GOC",
+            12,
+            42
+          ],
+          [
+            "GOC",
+            13,
+            42
+          ],
+          [
+            "VC",
+            13,
+            42
+          ]
+        ],
+        "tolerance": 1e-12,
+        "exact": [
+          "n_rows_D_tau",
+          "pairs_by_layer",
+          "edges_by_layer",
+          "edges_sha256_by_layer",
+          "beta_by_layer",
+          "n_clusters",
+          "n_clusters_ge2"
+        ],
+        "tol_fields": [
+          "f1_star",
+          "G"
+        ],
+        "ref": "tests/fixtures/b1r5_crosshost_ref.json",
+        "note": "GOC 12, GOC 13 theo SV; VC 13 thêm để có điểm hiệu chuẩn thời gian cho VC (cũng được so). Lệch thì không chạy chính thức trên máy đó."
+      },
+      "shards": {
+        "layout": "Mỗi máy chạy vào một shard ngoài reports/ (run --shard-dir); merge chép dòng vào reports/T9c/B1/{P6,VC}/results_Russia_5.csv, r5_null_g.csv và shard.json, crosscheck_<nhãn>.json, run.json, run.log vào reports/T9c/B1/shards/<nhãn>/.",
+        "summarize": "Thiếu đơn vị nào (đợt × giao thức × seed, dòng null) thì summarize từ chối, không ra kết luận.",
+        "kaggle": "Kaggle không có shard run_p6_vc: kaggle-import ghi shard nhãn kaggle (dòng P6 bằng make_row như p6_rows, dòng null bằng NullRecorder, shard.json có môi trường Kaggle, crosscheck_kaggle.json); merge như shard local."
+      },
+      "kaggle": {
+        "episodes": [
+          16,
+          24
+        ],
+        "crosscheck_episode": 13,
+        "crosscheck_seed": 42,
+        "tolerance": 1e-09,
+        "key_path": "../secrets/b1r5_hmac.key",
+        "manifest": "reports/T9c/B1/kaggle_manifest.json",
+        "event_columns": [
+          "user",
+          "t_min",
+          "action_type",
+          "content"
+        ],
+        "packages": [
+          "charset-normalizer",
+          "cloudpickle",
+          "contourpy",
+          "cycler",
+          "fonttools",
+          "igraph",
+          "joblib",
+          "kiwisolver",
+          "leidenalg",
+          "matplotlib",
+          "narwhals",
+          "networkx",
+          "numpy",
+          "packaging",
+          "pandas",
+          "pillow",
+          "psutil",
+          "pyarrow",
+          "pyparsing",
+          "python-dateutil",
+          "scikit-learn",
+          "scipy",
+          "six",
+          "texttable",
+          "threadpoolctl",
+          "tzdata",
+          "wcwidth"
+        ],
+        "pseudonym": "Bí danh giữ thứ tự cho tài khoản và mọi ID nội dung: <thứ hạng của giá trị gốc trong thứ tự sắp xếp, đệm 0>_<HMAC-SHA256(khóa, 'account:'|'content:' + giá trị)>. Thứ hạng và HMAC tính trên máy SV; khóa 32 byte (secrets) ở ../secrets/b1r5_hmac.key, ngoài repo; không có bảng ánh xạ (ánh xạ ngược bằng cách băm lại ID gốc trên máy SV). Thứ hạng chỉ tiết lộ thứ tự tương đối của ID vốn đã được Seckin băm, không tiết lộ ID.",
+        "minimal_data": "Chỉ sự kiện B1 của D(τ24) (⊇ D(τ16), ⊇ D(τ13) kiểm chéo): cột user, t_min (đủ giây, để cắt D(τ) như observe), action_type, content; bảng nút user + cờ in_<đợt> (Leiden cần cả tài khoản không có sự kiện); marks.json chỉ mã đợt, τ, lớp, tham số B1. Không nhãn IO/control, không văn bản, không tệp gốc.",
+        "label_free": "Chọn β (select_beta_brent), dựng đồ thị (build_b1_graphs) và Leiden chỉ nhận cặp, τ, danh sách nút, seed: không nhãn. F1*, mức sàn, G, null tính trên máy SV (kaggle-import).",
+        "offline": "Notebook Internet OFF (script assert không kết nối được); mã từ git archive ở tag; wheel đúng phiên bản local cài bằng pip --no-index trong venv rồi assert phiên bản; Kahan self-check chạy trên Kaggle.",
+        "packages_note": "Toàn bộ gói worker nạp khi chạy (src.eval.t7_checkpoints → src.eval.metrics kéo scikit-learn, matplotlib…) và phụ thuộc; kiểm bằng tests/test_b1_r5.py::test_worker_kaggle_chi_can_goi_trong_danh_sach (chạy worker trong tiến trình chặn mọi gói ngoài danh sách)."
+      },
+      "table_file": "r5_compare_q25.csv",
+      "table_note": "Bảng so sánh B1-R5 theo Review-2026-12-07 §6.1 (QT19): G vượt null của B1-chuẩn (cột đầu), G thô, mức sàn, F1*; rồi so với TRIV_days_history (R1), TRIV_LOCO-v4, v3, trọng số đều và io_actions_episode."
+    }
+  },
+  "k_check": {
+    "k_tag": "t9c-k",
+    "k_c": 13,
+    "cap_k_p6": 3,
+    "k_c_matches_tag": true,
+    "cap_k_matches_tag": true,
+    "null_matches_configs_null": true
+  },
+  "p5_committed": {
+    "path": "reports/T9c/D1/d1_p5_presence.csv",
+    "sha256": "63e838aaa5f3819ca51f3cc08babb74067dd5af7c82c7e67228ee8b00e9e2e05",
+    "commit": "fc473f8",
+    "matches_commit": true,
+    "run_tag": "t9c-k",
+    "run_commit": "69ff0dea6ba9af5e5196516626ccebfac4579f15"
+  },
+  "inputs": {
+    "p2_account_day_activity": {
+      "path": "reports/T9c/T9/p2_account_day_activity.csv",
+      "sha256": "43860df226ee675ca9a7344ca7524b44af93e7960cfeaf99f741d2d492e14baf"
+    },
+    "p4_checkpoints": {
+      "path": "reports/T9c/T9/p4_checkpoints.csv",
+      "sha256": "fc76a79759b3de61e40ba4bb5ca08d0c16c75451d3ef6ab07fa1e2e708be2d25"
+    },
+    "p5_baselines": {
+      "path": "reports/T9c/T9/p5_baselines.csv",
+      "sha256": "8e9c92df1a1b31a1f0ea1ba7111120c13db96209cea26254d30aec88c3a1aefd"
+    },
+    "p5_vc_all_campaigns": {
+      "path": "reports/T9c/VC/p5_vc_all_campaigns.csv",
+      "sha256": "e1924e40d1b6edd4c63030c84eae157abe889baf41a6276b9fdc78b47d9068ed"
+    },
+    "p6_results:Catalonia": {
+      "path": "reports/P6/results_Catalonia.csv",
+      "sha256": "e6491fb8b88c41aaa78cdc4aa0ddd4c82cb9e89d50bb522add1c9e45004a7906"
+    },
+    "p6_results:Iran_5": {
+      "path": "reports/P6/results_Iran_5.csv",
+      "sha256": "6c048409fd23c7bb1590a63879d90d904d27b0e33ae79c6f04037909ec89cd50"
+    },
+    "p6_results:Russia_5": {
+      "path": "reports/T9c/B1/P6/results_Russia_5.csv",
+      "sha256": "3aefdacb079f1e028cb9b8e9f324d7ad500bb2db2a51b622365954d0683bc0a6"
+    },
+    "p6_results:Thailand": {
+      "path": "reports/P6/results_Thailand.csv",
+      "sha256": "5629c2ca17b9c623c6e10a5dbdb35f1110b4431527389202ff670e4d423de3c6"
+    },
+    "t12_loco_choice": {
+      "path": "reports/T12/t12_loco_choice.csv",
+      "sha256": "ef2cc6add137447b03f4c24b8db5fb981bd73c60beeaa1d8bfe455301b888166"
+    },
+    "t12_per_episode": {
+      "path": "reports/T12/t12_per_episode.csv",
+      "sha256": "4aa30fc2d7549baab3bcb57b3b4f108e87192d833e56e81487f3119eae6e2122"
+    },
+    "t12_triv_tiebreak": {
+      "path": "reports/T12/t12_triv_tiebreak.csv",
+      "sha256": "fc4ec81492f23479810d71a9f8af3891e90cb96e32846c435a6f8573ccdf7381"
+    },
+    "vc_compare_q25": {
+      "path": "reports/VC/vc_compare_q25.csv",
+      "sha256": "cf0037c14f0f4bd2a6669d65b62f26026ba5c0d3fd3083dad0a319aeaa5925c1"
+    },
+    "vc_loco_choice": {
+      "path": "reports/T9c/VC/vc_loco_choice.csv",
+      "sha256": "a38a2fda08967de457c97c60ecb9b8f4b465ff6f3281c299002a00e12614ec94"
+    },
+    "vc_results:Armenia": {
+      "path": "reports/VC/results_Armenia.csv",
+      "sha256": "6a193ff7a0f822f0678e74f9c63aa2ae688c751156a210afb11587a999be15aa"
+    },
+    "vc_results:Bangladesh": {
+      "path": "reports/VC/results_Bangladesh.csv",
+      "sha256": "0ab1c595201809c095ec405efd11e20180f8a5e62d4393ee75f019dc7e38543a"
+    },
+    "vc_results:Catalonia": {
+      "path": "reports/VC/results_Catalonia.csv",
+      "sha256": "63a963621b3132cdf07f6e7e04e31b8fba98b1f0bc0acd1c35a85d576b9d075b"
+    },
+    "vc_results:Ghana_Nigeria": {
+      "path": "reports/VC/results_Ghana_Nigeria.csv",
+      "sha256": "163c1f94c9ed19ecc2b31ce7acdfeac1362f8dd28e7e301a943772fc48e073d6"
+    },
+    "vc_results:Iran_5": {
+      "path": "reports/VC/results_Iran_5.csv",
+      "sha256": "00594ab180e1cec7fafc0ef89dfdf5bc661e577d3da20659f3a55103c619d6d2"
+    },
+    "vc_results:Russia_5": {
+      "path": "reports/T9c/B1/VC/results_Russia_5.csv",
+      "sha256": "ad1975400bed150a3dab19da3f0124efd6eec3f0f59337c52b3fb701aaf0e336"
+    },
+    "vc_results:Spain": {
+      "path": "reports/VC/results_Spain.csv",
+      "sha256": "dc62c311a765c3e49ba8b6bed1ef6042223ea9320482f28b6ae60ff610559fe3"
+    },
+    "vc_results:Thailand": {
+      "path": "reports/VC/results_Thailand.csv",
+      "sha256": "562f79c67959f1618510da634b227537172dfb436b4a6460aa88fdc3a8dc46ea"
+    }
+  },
+  "checks": {
+    "completeness": {
+      "complete": true,
+      "missing": []
+    },
+    "shards": {
+      "kaggle": {
+        "commit": "922d319aab0c9b8216e9dcb4e12d43332685eb95",
+        "tags": [
+          "b1-r5-v1d"
+        ],
+        "host": "THANG",
+        "python": "3.13.15",
+        "units": 6
+      },
+      "local": {
+        "commit": "922d319aab0c9b8216e9dcb4e12d43332685eb95",
+        "tags": [
+          "b1-r5-v1d"
+        ],
+        "host": "THANG",
+        "python": "3.13.15",
+        "units": 16
+      }
+    },
+    "b1_rows_only_b1_chuan": {
+      "GOC": {
+        "n_rows": 21,
+        "values": {
+          "protocol": [
+            "P6"
+          ],
+          "variant": [
+            "main"
+          ],
+          "method": [
+            "B1_chuan"
+          ]
+        },
+        "extra_rows": 0,
+        "passed": true
+      },
+      "VC": {
+        "n_rows": 21,
+        "values": {
+          "protocol": [
+            "VC"
+          ],
+          "variant": [
+            "vc"
+          ],
+          "method": [
+            "B1_chuan"
+          ]
+        },
+        "extra_rows": 0,
+        "passed": true
+      }
+    },
+    "a_old_campaigns": {
+      "reports/D1/d1_compare_q25.csv": {
+        "n_rows": 48,
+        "passed": true,
+        "first_diff": null
+      },
+      "reports/T9c/D1/d1_compare_q25.csv": {
+        "n_rows": 48,
+        "passed": true,
+        "first_diff": null
+      }
+    },
+    "b_loco_russia5": {
+      "GOC:v3": {
+        "score": "actions_per_active_day",
+        "direction": "low",
+        "passed": true
+      },
+      "GOC:v4": {
+        "score": "days_history",
+        "direction": "high",
+        "passed": true
+      },
+      "VC:v3": {
+        "score": "actions_per_active_day",
+        "direction": "low",
+        "passed": true
+      },
+      "VC:v4": {
+        "score": "days_history",
+        "direction": "high",
+        "passed": true
+      }
+    },
+    "c_min_episodes": {
+      "GOC": {
+        "n": 6,
+        "min_episodes": 5,
+        "passed": true
+      },
+      "VC": {
+        "n": 6,
+        "min_episodes": 5,
+        "passed": true
+      }
+    },
+    "d_marks": {
+      "GOC": {
+        "n_rows": 21,
+        "n_episodes": 9,
+        "passed": true,
+        "columns_diff": []
+      },
+      "VC": {
+        "n_rows": 21,
+        "n_episodes": 9,
+        "passed": true,
+        "columns_diff": []
+      }
+    },
+    "e_null_vs_b1": {
+      "GOC": {
+        "n_b1": 18,
+        "n_null_rows": 54,
+        "max_abs_diff": 5.551115123125783e-17,
+        "passed": true
+      },
+      "VC": {
+        "n_b1": 18,
+        "n_null_rows": 54,
+        "max_abs_diff": 5.551115123125783e-17,
+        "passed": true
+      }
+    },
+    "loco_table_matches_t9c": {
+      "passed": true
+    }
+  },
+  "t12_vs_p6_main": {
+    "Catalonia": {
+      "n_t12": 23,
+      "n_p6": 23,
+      "n_paired": 23,
+      "marks_match": true,
+      "max_abs_diff_f1": 0.009420289855072594,
+      "mean_abs_diff_f1": 0.0004095778197858036,
+      "n_seeds_t12": 5,
+      "n_seeds_p6": 3,
+      "note": "Lệch chỉ báo cáo, không dừng: T12 trung bình 5 seed (42–46), P6 main 3 seed (42–44)."
+    },
+    "Iran_5": {
+      "n_t12": 10,
+      "n_p6": 10,
+      "n_paired": 10,
+      "marks_match": true,
+      "max_abs_diff_f1": 1.1102230246251565e-16,
+      "mean_abs_diff_f1": 1.3877787807814457e-17,
+      "n_seeds_t12": 5,
+      "n_seeds_p6": 3,
+      "note": "Lệch chỉ báo cáo, không dừng: T12 trung bình 5 seed (42–46), P6 main 3 seed (42–44)."
+    }
+  },
+  "sv_decisions": {
+    "date": "2026-12-07",
+    "status": "SV chốt trước mọi kết quả B1-R5",
+    "items": [
+      "1. B0_K2/K3 có, chỉ để hiệu chỉnh null: random_partition của T7 trên tập đánh giá, seed 42–44; chỉ ở r5_null_g.csv và r5_summary.json (tỷ lệ vượt p95, CI Wilson, b0_calibration_flag theo configs/null.json); không vào so sánh, không vào R1.",
+      "2. Log để ngoài repo: D:\\Cpp\\logs_b1_r5\\; không sửa .gitignore.",
+      "3. summarize dùng P5 đã commit reports/T9c/D1/d1_p5_presence.csv, không sửa run_d1; import nguyên trạng loco_tables, b1_tables, compare_table; 4 kiểm tra (a) 3 chiến dịch cũ trùng reports/D1 và bản T9c, (b) LOCO của Russia_5 trùng loco_7_vs_8.csv, (c) n ≥ 5 ở GOC và VC, (d) cột mốc của B1 trùng reports/T9c/VC/results_Russia_5.csv; lệch thì dừng.",
+      "4. run_p6_vc: b1_only (vc.json, chỉ kèm --config-dir, cấm cùng --no-b1), partition_fn, --only P6|VC; mặc định không đổi kế hoạch khóa và config_hash (test so với run_p6_vc.py tại tag null-v1.1); ghi cả ba vào sessions[].options của run.json.",
+      "5. Job P6 main chỉ sinh B1_chuan GOC; dòng thừa (nếu có) lọc ở summarize và ghi deviations, không sửa p6_rows.",
+      "6. estimate chạy thật đợt lớn nhất và nhỏ nhất, 1 seed, GOC và VC; báo giờ p50, p90 sau hiệu chỉnh và bộ nhớ đỉnh so với RAM trống; vượt 70% RAM trống hoặc p90 tổng > 16 giờ thì không đề xuất tag.",
+      "7. Null ghi trước B1; resume: mốc có null mà thiếu B1 thì B1 chạy lại, f1_star phải trùng null (1e-12), verify bắt mọi lệch.",
+      "8. PowerShell: run --protocol GOC (chỉ P6) rồi --protocol VC (chỉ VC); GOC lỗi thì dừng toàn bộ; mỗi phần in giờ dự kiến cạnh giờ thật."
+    ]
+  },
+  "deviations": [
+    "P5 đã commit đối chiếu với commit kết quả T9c fc473f8 thay vì tag t9c-v2 như SV yêu cầu: tệp không có trong tag t9c-v2; run.json D1 của T9c ghi tag t9c-k, code_dirty = false.",
+    "scripts/run_p6_vc.py: thêm wrap_partition_fn, tham số partition_fn (plan_jobs, run_campaign, main), --only P6|VC, khóa b1_only của vc.json; mặc định không đổi.",
+    "Nhãn giao thức trong r5_null_g.csv: job P6 main ghi protocol = GOC (B1-chuẩn giao thức gốc).",
+    "ASSUMPTION (r5_summary): đợt 'vượt p95' khi ≥ 2/3 seed B1-chuẩn vượt; usable_as_coordination_evidence như khóa usable_as_coordination_evidence ở trên.",
+    "Phương án 2 (SV duyệt 2026-12-07): src/graph/time_aware.py thêm find_next_action_pairs_compact và prepare_action_pairs(compact=...) (mặc định False); checkpoint_pairs (đường B1 của T7, P6/VC, W1, NULL, T13) dùng compact=True: chỉ đổi cách lưu cặp (u, v Categorical theo thứ tự ID gốc, mảng số), cùng giá trị và thứ tự dòng; test tương đương trong tests/test_b1_r5.py và lệnh equivalence trên dữ liệu thật.",
+    "scripts/run_p6_vc.py: khi chọn --episodes/--seeds/--q, khóa của lượt trước trong cùng shard không còn bị coi là 'ngoài kế hoạch' (cần để chạy từng đợt vào một shard); seckin_dir() đọc KLTN_SECKIN_DIR.",
+    "Bảo vệ bộ nhớ: run dừng trước khi ghép cặp nếu bộ nhớ dự kiến (memory_model × pair_counts hoặc mem_mb của plan) > 70% RAM trống.",
+    "Điều kiện 8 (Review-2026-12-07 §6.2) KHÔNG ĐẠT (SV chốt 2026-12-09/10): lưu cặp int32 + cộng trọng số theo khối (EdgePairs: Δt, n_users int32; trọng số float64 cộng bù Kahan theo khối cạnh, trùng từng bit bản đã duyệt, 37/37 mốc; không dùng float32; không dùng np.bincount cho trọng số vì lệch ~3e-13 so với groupby().sum() của pandas) chạy được GOC 12–15 và mọi đợt VC trên máy 16 GB (RSS đỉnh 1 seed: GOC 14 3.074 MB, GOC 15 4.292 MB), nhưng GOC 16 (~6,2 GB) và GOC 24 (~8,5 GB) vượt 70% RAM trống (~6,5 GB): phần lớn bộ nhớ nằm ở đồ thị networkx theo cạnh duy nhất (12,0 và 17,4 triệu cạnh). GOC 16, 24 chạy trên Kaggle theo đủ 8 điều kiện §6.2.",
+    "Kaggle (Review-2026-12-07 §6.1, §6.2): chỉ GOC 16, 24 (seed 42–44) và đợt kiểm chéo GOC 13 (seed 42); bí danh giữ thứ tự (b1_r5.kaggle.pseudonym) — thứ hạng chỉ tiết lộ thứ tự tương đối của ID vốn đã được Seckin băm, không tiết lộ ID; nếu bản băm trùng bản ID gốc ở GOC 13 (β, cạnh, phân hoạch, F1*, G, G vượt null) thì cả 6 đợt GOC cùng điều kiện; nếu khác, kaggle-import từ chối cho tới khi GVHD quyết.",
+    "Bỏ khỏi luồng (2026-12-09): plan-split, pack-inputs (tải 15 parquet gốc), check-inputs, kaggle_inputs.json, requirements-b1r5.lock.txt, script Kaggle bản cũ (clone + pip online, GITHUB_TOKEN). seckin_protocol.build_events thêm keep_time=False (mặc định không đổi) để tệp trích giữ t_min đủ giây.",
+    "Tag b1-r5-v1b (2026-12-10): Kaggle tự giải nén code.tar trong dataset thành thư mục code/ (17 tệp) nên không kiểm được sha256 của archive; kaggle-pack đổi tên archive thành code.tar.b1r5 và ghi sha256 từng tệp (code_files) vào upload_manifest.json; script Kaggle kiểm archive hoặc thư mục đã giải nén (đủ tệp, không thừa, đúng sha256). Đóng gói và tải lại; dataset cũ (mọi phiên bản) xóa theo điều kiện 5. Không đổi phần tính toán.",
+    "Tag b1-r5-v1c (2026-12-10): Python của Kaggle không có ensurepip nên 'python -m venv' lỗi; script tạo venv --without-pip, dùng pip của hệ thống cài wheel offline (--no-index --no-deps --target site-packages của venv), assert venv không thấy thư mục gói ngoài venv, rồi assert phiên bản như trước. Không đổi phần tính toán.",
+    "Tag b1-r5-v1d (2026-12-10): worker trên Kaggle thiếu scikit-learn (src.eval.t7_checkpoints → src.eval.metrics); danh sách wheel mở rộng thành toàn bộ 27 gói worker nạp khi chạy, kiểm bằng test chạy worker trong tiến trình chặn mọi gói ngoài danh sách; worker chạy với MPLBACKEND=Agg vì notebook Kaggle đặt backend inline (matplotlib_inline không có trong venv), worker không vẽ. Bản thử trên Kaggle (2026-12-10, crosscheck GOC 13 seed 42): Kaggle↔local đạt (β, phân hoạch, F1* trùng; trọng số lệch ≤ 8,9e-16), băm↔gốc trùng. Không đổi phần tính toán."
+  ],
+  "outputs": [
+    "../r5_compare_q25.csv",
+    "../r5_summary.json",
+    "d1_compare_q25.csv",
+    "d1_loco_v4_choice.csv"
+  ]
+}

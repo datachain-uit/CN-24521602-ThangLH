@@ -1,0 +1,572 @@
+{
+ "created_utc": "2026-12-09T18:22:14+00:00",
+ "review": "Review-2026-12-07 §6.2",
+ "episodes": [
+  16,
+  24
+ ],
+ "crosscheck_episode": 13,
+ "code": {
+  "commit": "922d319aab0c9b8216e9dcb4e12d43332685eb95",
+  "tags": [
+   "b1-r5-v1d"
+  ],
+  "code_dirty": false,
+  "archive_name": "code.tar.b1r5",
+  "archive_sha256": "246ff151c4386657d44386a71ae88e50e0b32730b2cf6f64ac41bcedb6fb8953",
+  "archive_files": 17,
+  "archive_paths": [
+   "src",
+   "configs/t7.json",
+   "scripts/kaggle"
+  ]
+ },
+ "key_sha256": "b9efe34a42fd4c22aadbd0675af4f41650f380f1cf9c940ec858be0a51044ca1",
+ "pseudonym": "Bí danh giữ thứ tự cho tài khoản và mọi ID nội dung: <thứ hạng của giá trị gốc trong thứ tự sắp xếp, đệm 0>_<HMAC-SHA256(khóa, 'account:'|'content:' + giá trị)>. Thứ hạng và HMAC tính trên máy SV; khóa 32 byte (secrets) ở ../secrets/b1r5_hmac.key, ngoài repo; không có bảng ánh xạ (ánh xạ ngược bằng cách băm lại ID gốc trên máy SV). Thứ hạng chỉ tiết lộ thứ tự tương đối của ID vốn đã được Seckin băm, không tiết lộ ID.",
+ "uploaded_files": [
+  {
+   "name": "b1_r5_kaggle.py",
+   "bytes": 15041,
+   "sha256": "9170b9ef60dd4fc564f8b7c179a81f9f5531c78f66f510ca81f45add87defc3b"
+  },
+  {
+   "name": "code.tar.b1r5",
+   "bytes": 245760,
+   "sha256": "246ff151c4386657d44386a71ae88e50e0b32730b2cf6f64ac41bcedb6fb8953"
+  },
+  {
+   "name": "events.parquet",
+   "bytes": 140023389,
+   "sha256": "a79cbede11c1c39c70471a743fd1b800efbb18ecb949aa4785b8f123fb983a13",
+   "rows": 2642913,
+   "columns": [
+    "user",
+    "t_min",
+    "action_type",
+    "content"
+   ]
+  },
+  {
+   "name": "marks.json",
+   "bytes": 1441,
+   "sha256": "f2582d61351345d24ac3c1d8030c37d98a91d02f78a7d335f4084ed6e34019d0"
+  },
+  {
+   "name": "nodes.parquet",
+   "bytes": 771499,
+   "sha256": "591a84f04a65a3c19032179c5a726076dca9b7e00d559640ffef4700074c3a38",
+   "rows": 11209,
+   "columns": [
+    "user",
+    "in_13",
+    "in_16",
+    "in_24"
+   ]
+  }
+ ],
+ "wheels": [
+  {
+   "name": "charset_normalizer-3.5.2-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl",
+   "sha256": "7218e8f32b0956cfcd048fd42d9d5779809745ca1d86113ca56f66e7ae1549c4"
+  },
+  {
+   "name": "cloudpickle-3.1.2-py3-none-any.whl",
+   "sha256": "9acb47f6afd73f60dc1df93bb801b472f05ff42fa6c84167d25cb206be1fbf4a"
+  },
+  {
+   "name": "contourpy-1.4.0-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+   "sha256": "f1219a8898523cba821085f2da8a1b962cc696325763f09d7f93538ba43b2d70"
+  },
+  {
+   "name": "cycler-0.12.1-py3-none-any.whl",
+   "sha256": "85cef7cff222d8644161529808465972e51340599459b8ac3ccbac5a854e0d30"
+  },
+  {
+   "name": "fonttools-4.68.0-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+   "sha256": "08851f7d2b983412f490b73a7c56f17cbda1d4d85d2ad3f857564bf15b5d9475"
+  },
+  {
+   "name": "igraph-1.0.0-cp39-abi3-manylinux_2_28_x86_64.whl",
+   "sha256": "2d04c2c76f686fb1f554ee35dfd3085f5e73b7965ba6b4cf06d53e66b1955522"
+  },
+  {
+   "name": "joblib-1.6.0-py3-none-any.whl",
+   "sha256": "3dbbf9f6e4b592a2357b854608e980fe6390d131d7a82f011a377ef2ebef7aba"
+  },
+  {
+   "name": "kiwisolver-1.5.1-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+   "sha256": "74ad5c3dad54a4641b4c28cd15ded70899d04459c6c7aeacafea716be97cce6d"
+  },
+  {
+   "name": "leidenalg-0.12.0-cp38-abi3-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+   "sha256": "fcbd89655243cc739d28ba23fe894587d8d7235124a9248ba375819585e70090"
+  },
+  {
+   "name": "matplotlib-3.11.2-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+   "sha256": "1944895967f87c84c9b4bad29a707b31f5b36df4a3a2339ea1f8ea3ce5105539"
+  },
+  {
+   "name": "narwhals-2.28.0-py3-none-any.whl",
+   "sha256": "1f69d6385ec30e2fa6e1fdeb37c562ecabd0f713f6f3e3b58a668c5c9df9567f"
+  },
+  {
+   "name": "networkx-3.7-py3-none-any.whl",
+   "sha256": "e3fd2c13a7814cee3746340d8d7f8598a67f16a58bf47fb7f8793fab6efca1b0"
+  },
+  {
+   "name": "numpy-2.5.4-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+   "sha256": "6ffa07666f8da0eef81d149934a626d0d95fbd6838432a33e66245423a9062c0"
+  },
+  {
+   "name": "packaging-26.3-py3-none-any.whl",
+   "sha256": "d7193f7c8e4e93f444fde0262bf90af30e16fa0ad0ad44cb553c87339b23cd1c"
+  },
+  {
+   "name": "pandas-3.1.1-cp313-cp313-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl",
+   "sha256": "645fa00fd85cfced2d2c09dc116d3694f578501b1ce4899153fbe64788ecda98"
+  },
+  {
+   "name": "pillow-13.0.0-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+   "sha256": "5f56499c1a74d2b862beb0c33b8016f99d095858455df9d21583bbbc1c15b582"
+  },
+  {
+   "name": "psutil-7.2.2-cp36-abi3-manylinux2010_x86_64.manylinux_2_12_x86_64.manylinux_2_28_x86_64.whl",
+   "sha256": "076a2d2f923fd4821644f5ba89f059523da90dc9014e85f8e45a5774ca5bc6f9"
+  },
+  {
+   "name": "pyarrow-26.0.1-cp313-cp313-manylinux_2_28_x86_64.whl",
+   "sha256": "f71221bbc7707e3fad920d0478db9350791d4714ec445299ee0d56559fbc156c"
+  },
+  {
+   "name": "pyparsing-3.3.3-py3-none-any.whl",
+   "sha256": "ece8c00a69cf01b45d0b1dedabb469c90d8caf996d4fda40f147627a122849a4"
+  },
+  {
+   "name": "python_dateutil-4.0.0-py3-none-any.whl",
+   "sha256": "a5e246f79eb80475e691bf93862cead98decd8a498cf53ba0516fcdc0f50dc1c"
+  },
+  {
+   "name": "scikit_learn-1.9.1-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+   "sha256": "55e79d6e9b0923f1a978179822bd43d7f5543f45e970a00fe861f43486380aba"
+  },
+  {
+   "name": "scipy-1.18.1-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+   "sha256": "fdaf5ea890a6183d0565f51a61799d67081bd5b1cf03c5f4b3fd3732108625c9"
+  },
+  {
+   "name": "six-1.17.0-py2.py3-none-any.whl",
+   "sha256": "4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274"
+  },
+  {
+   "name": "texttable-1.7.2-py2.py3-none-any.whl",
+   "sha256": "a381e1ed30e4d4bd24cdacabe26463b7a570c0e964fc0b35d8d9276b2fcbe252"
+  },
+  {
+   "name": "threadpoolctl-3.8.0-py3-none-any.whl",
+   "sha256": "f1b49c82704d50f13ffae019c727b0fa4f6791a58f48f06a09c45face1be66da"
+  },
+  {
+   "name": "tzdata-2026.6-py2.py3-none-any.whl",
+   "sha256": "0a10eec6e13ef16b627fabed9a5f2ba61a62b1c67f327305f4e7e412a70b4aec"
+  },
+  {
+   "name": "wcwidth-0.9.4-cp310-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+   "sha256": "b185c8b927b23af2721be1783499d1cfa5c028b098b0858951b4ae224477f1c2"
+  }
+ ],
+ "upload_manifest_sha256": "e83b60cd1ff93b99c9bf95283fab27c1c3809332cd164eb4b0cb6f93527e49a0",
+ "extract_checks": {
+  "13": {
+   "n_rows_D_tau": 143289,
+   "n_events": 623031,
+   "subset_of_last": true,
+   "events_match_build_events": true
+  },
+  "16": {
+   "n_rows_D_tau": 485873,
+   "n_events": 2187486,
+   "subset_of_last": true,
+   "events_match_build_events": true
+  },
+  "24": {
+   "n_rows_D_tau": 594484,
+   "n_events": 2642913,
+   "subset_of_last": true,
+   "events_match_build_events": true
+  }
+ },
+ "labels_uploaded": false,
+ "smoke": false,
+ "crosscheck": {
+  "episode": 13,
+  "seed": 42,
+  "tolerance": 1e-09,
+  "kaggle_vs_local": {
+   "kahan_selfcheck_kaggle": true,
+   "beta_max_abs_diff": 0.0,
+   "beta_exact": true,
+   "weights_same_shape": true,
+   "weights_max_abs_diff": 8.881784197001252e-16,
+   "weights_exact": false,
+   "f1_abs_diff": 0.0,
+   "partition_equal": true,
+   "python_kaggle": "3.13.18",
+   "python_local": "3.13.15",
+   "passed": true
+  },
+  "hashed_vs_original": {
+   "beta_exact": true,
+   "beta_max_abs_diff": 0.0,
+   "weights_same_shape": true,
+   "weights_max_abs_diff": 0.0,
+   "weights_exact": true,
+   "partition_equal": true,
+   "n_clusters_original": 2186,
+   "n_clusters_hashed": 2186,
+   "f1_star_abs_diff": 0.0,
+   "G_abs_diff": 0.0,
+   "G_excess_abs_diff": 0.0,
+   "identical": true
+  },
+  "created_utc": "2026-12-10T10:00:16+00:00",
+  "note": "Chỉ cờ và độ lệch; không ID, không giá trị F1*."
+ },
+ "kaggle_runs": {
+  "crosscheck": {
+   "env": {
+    "mode": "crosscheck",
+    "python": "3.13.18",
+    "platform": "Linux-6.18.55+-x86_64-with-glibc2.39",
+    "nproc": 4,
+    "ram_total_mb": 32099,
+    "venv_packages": {
+     "charset-normalizer": "3.5.2",
+     "cloudpickle": "3.1.2",
+     "contourpy": "1.4.0",
+     "cycler": "0.12.1",
+     "fonttools": "4.68.0",
+     "igraph": "1.0.0",
+     "joblib": "1.6.0",
+     "kiwisolver": "1.5.1",
+     "leidenalg": "0.12.0",
+     "matplotlib": "3.11.2",
+     "narwhals": "2.28.0",
+     "networkx": "3.7",
+     "numpy": "2.5.4",
+     "packaging": "26.3",
+     "pandas": "3.1.1",
+     "pillow": "13.0.0",
+     "psutil": "7.2.2",
+     "pyarrow": "26.0.1",
+     "pyparsing": "3.3.3",
+     "python-dateutil": "4.0.0",
+     "scikit-learn": "1.9.1",
+     "scipy": "1.18.1",
+     "six": "1.17.0",
+     "texttable": "1.7.2",
+     "threadpoolctl": "3.8.0",
+     "tzdata": "2026.6",
+     "wcwidth": "0.9.4"
+    },
+    "upload_manifest_sha256": "e83b60cd1ff93b99c9bf95283fab27c1c3809332cd164eb4b0cb6f93527e49a0",
+    "code_source": "archive",
+    "code_files_verified": 17,
+    "offline": true,
+    "finished_utc": "2026-12-10T07:17:08Z"
+   },
+   "units": [
+    {
+     "episode": 13,
+     "seed": 42,
+     "n_nodes": 2681,
+     "n_events": 623031,
+     "pairs_by_layer": {
+      "retweet": 2501,
+      "hashtag": 9860702,
+      "mention": 1333114,
+      "url": 4134
+     },
+     "edges_by_layer": {
+      "retweet": 1151,
+      "hashtag": 26909,
+      "mention": 13514,
+      "url": 1159
+     },
+     "beta_by_layer": {
+      "retweet": "0.851829682740148",
+      "hashtag": "9.001608805307864",
+      "mention": "3.871703074230663",
+      "url": "0.6525191224869101"
+     },
+     "n_clusters": 2186,
+     "pairs_s": 300.49,
+     "graphs_s": 52.87,
+     "leiden_s": 4.14,
+     "peak_rss_mb": 1676.6
+    }
+   ],
+   "kahan_selfcheck": {
+    "passed": true,
+    "cases": 9
+   }
+  },
+  "run": {
+   "env": {
+    "mode": "run",
+    "python": "3.13.18",
+    "platform": "Linux-6.18.55+-x86_64-with-glibc2.39",
+    "nproc": 4,
+    "ram_total_mb": 32099,
+    "venv_packages": {
+     "charset-normalizer": "3.5.2",
+     "cloudpickle": "3.1.2",
+     "contourpy": "1.4.0",
+     "cycler": "0.12.1",
+     "fonttools": "4.68.0",
+     "igraph": "1.0.0",
+     "joblib": "1.6.0",
+     "kiwisolver": "1.5.1",
+     "leidenalg": "0.12.0",
+     "matplotlib": "3.11.2",
+     "narwhals": "2.28.0",
+     "networkx": "3.7",
+     "numpy": "2.5.4",
+     "packaging": "26.3",
+     "pandas": "3.1.1",
+     "pillow": "13.0.0",
+     "psutil": "7.2.2",
+     "pyarrow": "26.0.1",
+     "pyparsing": "3.3.3",
+     "python-dateutil": "4.0.0",
+     "scikit-learn": "1.9.1",
+     "scipy": "1.18.1",
+     "six": "1.17.0",
+     "texttable": "1.7.2",
+     "threadpoolctl": "3.8.0",
+     "tzdata": "2026.6",
+     "wcwidth": "0.9.4"
+    },
+    "upload_manifest_sha256": "e83b60cd1ff93b99c9bf95283fab27c1c3809332cd164eb4b0cb6f93527e49a0",
+    "code_source": "archive",
+    "code_files_verified": 17,
+    "offline": true,
+    "finished_utc": "2026-12-10T08:52:10Z"
+   },
+   "units": [
+    {
+     "episode": 13,
+     "seed": 42,
+     "n_nodes": 2681,
+     "n_events": 623031,
+     "pairs_by_layer": {
+      "retweet": 2501,
+      "hashtag": 9860702,
+      "mention": 1333114,
+      "url": 4134
+     },
+     "edges_by_layer": {
+      "retweet": 1151,
+      "hashtag": 26909,
+      "mention": 13514,
+      "url": 1159
+     },
+     "beta_by_layer": {
+      "retweet": "0.851829682740148",
+      "hashtag": "9.001608805307864",
+      "mention": "3.871703074230663",
+      "url": "0.6525191224869101"
+     },
+     "n_clusters": 2186,
+     "pairs_s": 299.31,
+     "graphs_s": 54.96,
+     "leiden_s": 4.23,
+     "peak_rss_mb": 1714.3
+    },
+    {
+     "episode": 16,
+     "seed": 42,
+     "n_nodes": 9268,
+     "n_events": 2187486,
+     "pairs_by_layer": {
+      "retweet": 10369,
+      "hashtag": 79142849,
+      "mention": 20025797,
+      "url": 14651
+     },
+     "edges_by_layer": {
+      "retweet": 4931,
+      "hashtag": 100553,
+      "mention": 32050,
+      "url": 4374
+     },
+     "beta_by_layer": {
+      "retweet": "8.716197114271939",
+      "hashtag": "8.268749976468836",
+      "mention": "8.94947424140399",
+      "url": "9.40297928000856"
+     },
+     "n_clusters": 7899,
+     "pairs_s": 1392.54,
+     "graphs_s": 533.5,
+     "leiden_s": 21.25,
+     "peak_rss_mb": 6373.0
+    },
+    {
+     "episode": 16,
+     "seed": 43,
+     "n_nodes": 9268,
+     "n_events": 2187486,
+     "pairs_by_layer": {
+      "retweet": 10369,
+      "hashtag": 79142849,
+      "mention": 20025797,
+      "url": 14651
+     },
+     "edges_by_layer": {
+      "retweet": 4931,
+      "hashtag": 100553,
+      "mention": 32050,
+      "url": 4374
+     },
+     "beta_by_layer": {
+      "retweet": "8.716197114271939",
+      "hashtag": "8.268749976468836",
+      "mention": "8.94947424140399",
+      "url": "9.40297928000856"
+     },
+     "n_clusters": 7900,
+     "pairs_s": 1392.54,
+     "graphs_s": 533.5,
+     "leiden_s": 24.26,
+     "peak_rss_mb": 6373.0
+    },
+    {
+     "episode": 16,
+     "seed": 44,
+     "n_nodes": 9268,
+     "n_events": 2187486,
+     "pairs_by_layer": {
+      "retweet": 10369,
+      "hashtag": 79142849,
+      "mention": 20025797,
+      "url": 14651
+     },
+     "edges_by_layer": {
+      "retweet": 4931,
+      "hashtag": 100553,
+      "mention": 32050,
+      "url": 4374
+     },
+     "beta_by_layer": {
+      "retweet": "8.716197114271939",
+      "hashtag": "8.268749976468836",
+      "mention": "8.94947424140399",
+      "url": "9.40297928000856"
+     },
+     "n_clusters": 7900,
+     "pairs_s": 1392.54,
+     "graphs_s": 533.5,
+     "leiden_s": 18.58,
+     "peak_rss_mb": 6373.0
+    },
+    {
+     "episode": 24,
+     "seed": 42,
+     "n_nodes": 11209,
+     "n_events": 2642913,
+     "pairs_by_layer": {
+      "retweet": 12885,
+      "hashtag": 113067537,
+      "mention": 28278646,
+      "url": 18159
+     },
+     "edges_by_layer": {
+      "retweet": 6096,
+      "hashtag": 125659,
+      "mention": 43036,
+      "url": 5495
+     },
+     "beta_by_layer": {
+      "retweet": "9.493783597316924",
+      "hashtag": "8.662996487339985",
+      "mention": "7.883341660582309",
+      "url": "9.574716746059908"
+     },
+     "n_clusters": 9460,
+     "pairs_s": 1823.41,
+     "graphs_s": 705.88,
+     "leiden_s": 35.13,
+     "peak_rss_mb": 8336.3
+    },
+    {
+     "episode": 24,
+     "seed": 43,
+     "n_nodes": 11209,
+     "n_events": 2642913,
+     "pairs_by_layer": {
+      "retweet": 12885,
+      "hashtag": 113067537,
+      "mention": 28278646,
+      "url": 18159
+     },
+     "edges_by_layer": {
+      "retweet": 6096,
+      "hashtag": 125659,
+      "mention": 43036,
+      "url": 5495
+     },
+     "beta_by_layer": {
+      "retweet": "9.493783597316924",
+      "hashtag": "8.662996487339985",
+      "mention": "7.883341660582309",
+      "url": "9.574716746059908"
+     },
+     "n_clusters": 9461,
+     "pairs_s": 1823.41,
+     "graphs_s": 705.88,
+     "leiden_s": 25.13,
+     "peak_rss_mb": 8336.3
+    },
+    {
+     "episode": 24,
+     "seed": 44,
+     "n_nodes": 11209,
+     "n_events": 2642913,
+     "pairs_by_layer": {
+      "retweet": 12885,
+      "hashtag": 113067537,
+      "mention": 28278646,
+      "url": 18159
+     },
+     "edges_by_layer": {
+      "retweet": 6096,
+      "hashtag": 125659,
+      "mention": 43036,
+      "url": 5495
+     },
+     "beta_by_layer": {
+      "retweet": "9.493783597316924",
+      "hashtag": "8.662996487339985",
+      "mention": "7.883341660582309",
+      "url": "9.574716746059908"
+     },
+     "n_clusters": 9460,
+     "pairs_s": 1823.41,
+     "graphs_s": 705.88,
+     "leiden_s": 40.14,
+     "peak_rss_mb": 8336.3
+    }
+   ],
+   "kahan_selfcheck": {
+    "passed": true,
+    "cases": 9
+   }
+  }
+ },
+ "uploaded_at": "2026-12-10T07:04:00Z",
+ "deleted_at": "2026-12-10T10:05:00Z",
+ "deletion_screenshot": {
+  "path": "reports/T9c/B1/Kaggle_datasets.png",
+  "sha256": "01f59cfdcbedd4a3f40e0ac80ddc6f52385f5a7419a3539a1417e4b2a0685ecd"
+ }
+}

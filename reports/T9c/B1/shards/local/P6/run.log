@@ -1,0 +1,29 @@
+2026-12-10T07:35:56+00:00	session 0a0de477 start pid=20416 campaigns=['Russia_5'] commit=922d319aab0c9b8216e9dcb4e12d43332685eb95 dirty=False
+2026-12-10T07:35:58+00:00	Russia_5	unit	P6|Russia_5|main|B1_chuan|4|io_pct|25|0.2500|nan	runtime_s=
+2026-12-10T07:35:58+00:00	session 0a0de477 end status=finished units_written=1 peak_memory_mb=1113.6
+2026-12-10T07:35:58+00:00	session 0fa965f0 start pid=20416 campaigns=['Russia_5'] commit=922d319aab0c9b8216e9dcb4e12d43332685eb95 dirty=False
+2026-12-10T07:36:24+00:00	Russia_5	unit	P6|Russia_5|main|B1_chuan|12|io_pct|25|0.2500|42	runtime_s=8.275916733332451
+2026-12-10T07:36:25+00:00	Russia_5	unit	P6|Russia_5|main|B1_chuan|12|io_pct|25|0.2500|43	runtime_s=8.270207433332871
+2026-12-10T07:36:25+00:00	Russia_5	unit	P6|Russia_5|main|B1_chuan|12|io_pct|25|0.2500|44	runtime_s=8.30551103333346
+2026-12-10T07:36:25+00:00	session 0fa965f0 end status=finished units_written=3 peak_memory_mb=1170.2
+2026-12-10T07:36:25+00:00	session 43c98bba start pid=20416 campaigns=['Russia_5'] commit=922d319aab0c9b8216e9dcb4e12d43332685eb95 dirty=False
+2026-12-10T07:41:56+00:00	Russia_5	unit	P6|Russia_5|main|B1_chuan|13|io_pct|25|0.2500|42	runtime_s=109.95560930000102
+2026-12-10T07:42:00+00:00	Russia_5	unit	P6|Russia_5|main|B1_chuan|13|io_pct|25|0.2500|43	runtime_s=109.73156390000076
+2026-12-10T07:42:03+00:00	Russia_5	unit	P6|Russia_5|main|B1_chuan|13|io_pct|25|0.2500|44	runtime_s=109.85235460000058
+2026-12-10T07:42:04+00:00	session 43c98bba end status=finished units_written=3 peak_memory_mb=1435.1
+2026-12-10T07:42:04+00:00	session 62138f0a start pid=20416 campaigns=['Russia_5'] commit=922d319aab0c9b8216e9dcb4e12d43332685eb95 dirty=False
+2026-12-10T08:02:14+00:00	Russia_5	unit	P6|Russia_5|main|B1_chuan|14|io_pct|25|0.2500|42	runtime_s=404.0974951333337
+2026-12-10T08:02:18+00:00	Russia_5	unit	P6|Russia_5|main|B1_chuan|14|io_pct|25|0.2500|43	runtime_s=404.80243723333297
+2026-12-10T08:02:22+00:00	Russia_5	unit	P6|Russia_5|main|B1_chuan|14|io_pct|25|0.2500|44	runtime_s=404.7291182333329
+2026-12-10T08:02:22+00:00	session 62138f0a end status=finished units_written=3 peak_memory_mb=3099.7
+2026-12-10T08:02:22+00:00	session bd77c726 start pid=20416 campaigns=['Russia_5'] commit=922d319aab0c9b8216e9dcb4e12d43332685eb95 dirty=False
+2026-12-10T08:32:08+00:00	Russia_5	unit	P6|Russia_5|main|B1_chuan|15|io_pct|25|0.2500|42	runtime_s=597.740871
+2026-12-10T08:32:15+00:00	Russia_5	unit	P6|Russia_5|main|B1_chuan|15|io_pct|25|0.2500|43	runtime_s=595.6434513000004
+2026-12-10T08:32:24+00:00	Russia_5	unit	P6|Russia_5|main|B1_chuan|15|io_pct|25|0.2500|44	runtime_s=597.9114540999999
+2026-12-10T08:32:24+00:00	session bd77c726 end status=finished units_written=3 peak_memory_mb=4299.8
+2026-12-10T08:32:24+00:00	session c87f705a start pid=20416 campaigns=['Russia_5'] commit=922d319aab0c9b8216e9dcb4e12d43332685eb95 dirty=False
+2026-12-10T08:32:27+00:00	Russia_5	unit	P6|Russia_5|main|B1_chuan|17|io_pct|25|0.2500|nan	runtime_s=
+2026-12-10T08:32:27+00:00	session c87f705a end status=finished units_written=1 peak_memory_mb=4299.8
+2026-12-10T08:32:27+00:00	session d9ff90a0 start pid=20416 campaigns=['Russia_5'] commit=922d319aab0c9b8216e9dcb4e12d43332685eb95 dirty=False
+2026-12-10T08:32:30+00:00	Russia_5	unit	P6|Russia_5|main|B1_chuan|23|io_pct|25|0.2500|nan	runtime_s=
+2026-12-10T08:32:30+00:00	session d9ff90a0 end status=finished units_written=1 peak_memory_mb=4299.8

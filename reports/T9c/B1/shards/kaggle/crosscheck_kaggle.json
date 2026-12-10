@@ -1,0 +1,34 @@
+{
+  "label": "kaggle",
+  "passed": true,
+  "commit": "922d319aab0c9b8216e9dcb4e12d43332685eb95",
+  "smoke": false,
+  "source": "kaggle_crosscheck.json (Review-2026-12-07 §6.2 điều kiện 7)",
+  "kaggle_vs_local": {
+    "kahan_selfcheck_kaggle": true,
+    "beta_max_abs_diff": 0.0,
+    "beta_exact": true,
+    "weights_same_shape": true,
+    "weights_max_abs_diff": 8.881784197001252e-16,
+    "weights_exact": false,
+    "f1_abs_diff": 0.0,
+    "partition_equal": true,
+    "python_kaggle": "3.13.18",
+    "python_local": "3.13.15",
+    "passed": true
+  },
+  "hashed_vs_original": {
+    "beta_exact": true,
+    "beta_max_abs_diff": 0.0,
+    "weights_same_shape": true,
+    "weights_max_abs_diff": 0.0,
+    "weights_exact": true,
+    "partition_equal": true,
+    "n_clusters_original": 2186,
+    "n_clusters_hashed": 2186,
+    "f1_star_abs_diff": 0.0,
+    "G_abs_diff": 0.0,
+    "G_excess_abs_diff": 0.0,
+    "identical": true
+  }
+}

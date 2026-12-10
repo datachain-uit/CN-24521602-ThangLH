@@ -1,0 +1,358 @@
+{
+  "label": "local",
+  "commit": "922d319aab0c9b8216e9dcb4e12d43332685eb95",
+  "tags": [
+    "b1-r5-v1d"
+  ],
+  "code_dirty": false,
+  "config_hash": "6a3982536800bf1c7e457e9e5ffbfe0b40476e79ca9af785c84f5b4df00c2441",
+  "smoke": false,
+  "created_utc": "2026-12-10T07:35:56+00:00",
+  "host": {
+    "label": "local",
+    "hostname": "THANG",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "processor": "Intel64 Family 6 Model 154 Stepping 4, GenuineIntel",
+    "python": "3.13.15",
+    "cpu_logical": 12,
+    "cpu_physical": 10,
+    "ram_total_mb": 16052,
+    "ram_available_mb": 8533,
+    "packages": {
+      "numpy": "2.5.4",
+      "pandas": "3.1.1",
+      "pyarrow": "26.0.1",
+      "scipy": "1.18.1",
+      "networkx": "3.7",
+      "igraph": "1.0.0",
+      "leidenalg": "0.12.0",
+      "psutil": "7.2.2",
+      "time-aware-collaboration": "0.1.0"
+    },
+    "seckin_dir": "D:\\Cpp\\CN-24521602-ThangLH\\data\\Seckin",
+    "extra_input_dir": null,
+    "pythonhashseed": null
+  },
+  "invocations": [
+    {
+      "protocol": "GOC",
+      "episode": 4,
+      "seeds": [
+        42,
+        43,
+        44
+      ],
+      "eligible": false,
+      "started_utc": "2026-12-10T07:35:56+00:00",
+      "ended_utc": "2026-12-10T07:35:58+00:00",
+      "seconds": 1.8,
+      "null_seconds": 0.0,
+      "expected_mem_mb": 800,
+      "available_ram_mb_before": 8531,
+      "peak_memory_mb_process": 1113.6,
+      "expected_p50_h": null,
+      "expected_p90_h": null,
+      "status": "finished"
+    },
+    {
+      "protocol": "GOC",
+      "episode": 12,
+      "seeds": [
+        42,
+        43,
+        44
+      ],
+      "eligible": true,
+      "started_utc": "2026-12-10T07:35:58+00:00",
+      "ended_utc": "2026-12-10T07:36:25+00:00",
+      "seconds": 27.0,
+      "null_seconds": 0.3,
+      "expected_mem_mb": 815,
+      "available_ram_mb_before": 8081,
+      "peak_memory_mb_process": 1170.2,
+      "expected_p50_h": null,
+      "expected_p90_h": null,
+      "status": "finished"
+    },
+    {
+      "protocol": "GOC",
+      "episode": 13,
+      "seeds": [
+        42,
+        43,
+        44
+      ],
+      "eligible": true,
+      "started_utc": "2026-12-10T07:36:25+00:00",
+      "ended_utc": "2026-12-10T07:42:04+00:00",
+      "seconds": 338.8,
+      "null_seconds": 7.2,
+      "expected_mem_mb": 1282,
+      "available_ram_mb_before": 8112,
+      "peak_memory_mb_process": 1435.1,
+      "expected_p50_h": null,
+      "expected_p90_h": null,
+      "status": "finished"
+    },
+    {
+      "protocol": "GOC",
+      "episode": 14,
+      "seeds": [
+        42,
+        43,
+        44
+      ],
+      "eligible": true,
+      "started_utc": "2026-12-10T07:42:04+00:00",
+      "ended_utc": "2026-12-10T08:02:22+00:00",
+      "seconds": 1218.1,
+      "null_seconds": 1.4,
+      "expected_mem_mb": 3331,
+      "available_ram_mb_before": 7561,
+      "peak_memory_mb_process": 3099.7,
+      "expected_p50_h": null,
+      "expected_p90_h": null,
+      "status": "finished"
+    },
+    {
+      "protocol": "GOC",
+      "episode": 15,
+      "seeds": [
+        42,
+        43,
+        44
+      ],
+      "eligible": true,
+      "started_utc": "2026-12-10T08:02:22+00:00",
+      "ended_utc": "2026-12-10T08:32:24+00:00",
+      "seconds": 1802.2,
+      "null_seconds": 7.5,
+      "expected_mem_mb": 4680,
+      "available_ram_mb_before": 7746,
+      "peak_memory_mb_process": 4299.8,
+      "expected_p50_h": null,
+      "expected_p90_h": null,
+      "status": "finished"
+    },
+    {
+      "protocol": "GOC",
+      "episode": 17,
+      "seeds": [
+        42,
+        43,
+        44
+      ],
+      "eligible": false,
+      "started_utc": "2026-12-10T08:32:24+00:00",
+      "ended_utc": "2026-12-10T08:32:27+00:00",
+      "seconds": 2.9,
+      "null_seconds": 0.0,
+      "expected_mem_mb": 800,
+      "available_ram_mb_before": 7596,
+      "peak_memory_mb_process": 4299.8,
+      "expected_p50_h": null,
+      "expected_p90_h": null,
+      "status": "finished"
+    },
+    {
+      "protocol": "GOC",
+      "episode": 23,
+      "seeds": [
+        42,
+        43,
+        44
+      ],
+      "eligible": false,
+      "started_utc": "2026-12-10T08:32:27+00:00",
+      "ended_utc": "2026-12-10T08:32:30+00:00",
+      "seconds": 3.1,
+      "null_seconds": 0.0,
+      "expected_mem_mb": 800,
+      "available_ram_mb_before": 7606,
+      "peak_memory_mb_process": 4299.8,
+      "expected_p50_h": null,
+      "expected_p90_h": null,
+      "status": "finished"
+    },
+    {
+      "protocol": "VC",
+      "episode": 4,
+      "seeds": [
+        42,
+        43,
+        44
+      ],
+      "eligible": false,
+      "started_utc": "2026-12-10T08:32:36+00:00",
+      "ended_utc": "2026-12-10T08:32:40+00:00",
+      "seconds": 3.7,
+      "null_seconds": 0.0,
+      "expected_mem_mb": 800,
+      "available_ram_mb_before": 8165,
+      "peak_memory_mb_process": 1116.1,
+      "expected_p50_h": null,
+      "expected_p90_h": null,
+      "status": "finished"
+    },
+    {
+      "protocol": "VC",
+      "episode": 12,
+      "seeds": [
+        42,
+        43,
+        44
+      ],
+      "eligible": true,
+      "started_utc": "2026-12-10T08:32:40+00:00",
+      "ended_utc": "2026-12-10T08:33:01+00:00",
+      "seconds": 21.1,
+      "null_seconds": 0.7,
+      "expected_mem_mb": 804,
+      "available_ram_mb_before": 7843,
+      "peak_memory_mb_process": 1171.2,
+      "expected_p50_h": null,
+      "expected_p90_h": null,
+      "status": "finished"
+    },
+    {
+      "protocol": "VC",
+      "episode": 13,
+      "seeds": [
+        42,
+        43,
+        44
+      ],
+      "eligible": true,
+      "started_utc": "2026-12-10T08:33:01+00:00",
+      "ended_utc": "2026-12-10T08:35:04+00:00",
+      "seconds": 123.4,
+      "null_seconds": 6.9,
+      "expected_mem_mb": 915,
+      "available_ram_mb_before": 7714,
+      "peak_memory_mb_process": 1171.2,
+      "expected_p50_h": null,
+      "expected_p90_h": null,
+      "status": "finished"
+    },
+    {
+      "protocol": "VC",
+      "episode": 14,
+      "seeds": [
+        42,
+        43,
+        44
+      ],
+      "eligible": true,
+      "started_utc": "2026-12-10T08:35:04+00:00",
+      "ended_utc": "2026-12-10T08:40:48+00:00",
+      "seconds": 343.4,
+      "null_seconds": 1.7,
+      "expected_mem_mb": 1436,
+      "available_ram_mb_before": 7882,
+      "peak_memory_mb_process": 1484.0,
+      "expected_p50_h": null,
+      "expected_p90_h": null,
+      "status": "finished"
+    },
+    {
+      "protocol": "VC",
+      "episode": 15,
+      "seeds": [
+        42,
+        43,
+        44
+      ],
+      "eligible": true,
+      "started_utc": "2026-12-10T08:40:48+00:00",
+      "ended_utc": "2026-12-10T08:48:32+00:00",
+      "seconds": 464.4,
+      "null_seconds": 6.8,
+      "expected_mem_mb": 1778,
+      "available_ram_mb_before": 8087,
+      "peak_memory_mb_process": 1798.5,
+      "expected_p50_h": null,
+      "expected_p90_h": null,
+      "status": "finished"
+    },
+    {
+      "protocol": "VC",
+      "episode": 16,
+      "seeds": [
+        42,
+        43,
+        44
+      ],
+      "eligible": true,
+      "started_utc": "2026-12-10T08:48:32+00:00",
+      "ended_utc": "2026-12-10T08:58:16+00:00",
+      "seconds": 583.5,
+      "null_seconds": 4.4,
+      "expected_mem_mb": 2126,
+      "available_ram_mb_before": 8144,
+      "peak_memory_mb_process": 2045.1,
+      "expected_p50_h": null,
+      "expected_p90_h": null,
+      "status": "finished"
+    },
+    {
+      "protocol": "VC",
+      "episode": 17,
+      "seeds": [
+        42,
+        43,
+        44
+      ],
+      "eligible": false,
+      "started_utc": "2026-12-10T08:58:16+00:00",
+      "ended_utc": "2026-12-10T08:58:19+00:00",
+      "seconds": 3.5,
+      "null_seconds": 0.0,
+      "expected_mem_mb": 800,
+      "available_ram_mb_before": 7993,
+      "peak_memory_mb_process": 2045.1,
+      "expected_p50_h": null,
+      "expected_p90_h": null,
+      "status": "finished"
+    },
+    {
+      "protocol": "VC",
+      "episode": 23,
+      "seeds": [
+        42,
+        43,
+        44
+      ],
+      "eligible": false,
+      "started_utc": "2026-12-10T08:58:19+00:00",
+      "ended_utc": "2026-12-10T08:58:23+00:00",
+      "seconds": 3.5,
+      "null_seconds": 0.0,
+      "expected_mem_mb": 800,
+      "available_ram_mb_before": 7977,
+      "peak_memory_mb_process": 2045.1,
+      "expected_p50_h": null,
+      "expected_p90_h": null,
+      "status": "finished"
+    },
+    {
+      "protocol": "VC",
+      "episode": 24,
+      "seeds": [
+        42,
+        43,
+        44
+      ],
+      "eligible": true,
+      "started_utc": "2026-12-10T08:58:23+00:00",
+      "ended_utc": "2026-12-10T09:11:08+00:00",
+      "seconds": 765.2,
+      "null_seconds": 3.2,
+      "expected_mem_mb": 2719,
+      "available_ram_mb_before": 7872,
+      "peak_memory_mb_process": 2603.5,
+      "expected_p50_h": null,
+      "expected_p90_h": null,
+      "status": "finished"
+    }
+  ]
+}

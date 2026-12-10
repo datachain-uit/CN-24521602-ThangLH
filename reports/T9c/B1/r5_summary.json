@@ -1,0 +1,312 @@
+{
+  "campaign": "Russia_5",
+  "q": 0.25,
+  "protocols": {
+    "GOC": {
+      "G_excess_b1": 0.1629075266470632,
+      "G_excess_b1_median": 0.09870056556102502,
+      "G_excess_n_episodes": 6,
+      "G_b1": 0.30051780021208807,
+      "floor": 0.0580377532274432,
+      "n_episodes": 6,
+      "f1_b1_seed_mean": 0.34054834054834054,
+      "refs": {
+        "TRIV_days_history_high": {
+          "ref_score": "days_history",
+          "ref_direction": "high",
+          "f1_ref": 0.8379948608543137,
+          "floor_ref": 0.0580377532274432,
+          "G_ref": 0.8289575673109173,
+          "equal": {
+            "n": 6,
+            "mean_d": -0.4974465203059731,
+            "lo": -0.6022526460798409,
+            "hi": -0.39395545475974925,
+            "verdict": "thua"
+          },
+          "io_actions_episode": {
+            "n": 6,
+            "mean_d": -0.4851416547922273,
+            "lo": -0.5650883480697595,
+            "hi": -0.4040018882981022,
+            "verdict": "thua"
+          }
+        },
+        "TRIV_LOCO_v4": {
+          "ref_score": "days_history",
+          "ref_direction": "high",
+          "f1_ref": 0.8379948608543137,
+          "floor_ref": 0.0580377532274432,
+          "G_ref": 0.8289575673109173,
+          "equal": {
+            "n": 6,
+            "mean_d": -0.4974465203059731,
+            "lo": -0.6022526460798409,
+            "hi": -0.39395545475974925,
+            "verdict": "thua"
+          },
+          "io_actions_episode": {
+            "n": 6,
+            "mean_d": -0.4851416547922273,
+            "lo": -0.5650883480697595,
+            "hi": -0.4040018882981022,
+            "verdict": "thua"
+          }
+        },
+        "TRIV_LOCO_v3": {
+          "ref_score": "actions_per_active_day",
+          "ref_direction": "low",
+          "f1_ref": 0.34758535484215036,
+          "floor_ref": 0.0580377532274432,
+          "G_ref": 0.3111355465113063,
+          "equal": {
+            "n": 6,
+            "mean_d": -0.007037014293809846,
+            "lo": -0.18429637294027534,
+            "hi": 0.1616788243820583,
+            "verdict": "không kết luận"
+          },
+          "io_actions_episode": {
+            "n": 6,
+            "mean_d": 0.011591587328567432,
+            "lo": -0.07128664593372944,
+            "hi": 0.15265287598901384,
+            "verdict": "không kết luận"
+          }
+        },
+        "TRIV_days_history_low": {
+          "ref_score": "days_history",
+          "ref_direction": "low",
+          "f1_ref": 0.06257618821850555,
+          "floor_ref": 0.0580377532274432,
+          "G_ref": 0.004790574327127404,
+          "equal": {
+            "n": 6,
+            "mean_d": 0.277972152329835,
+            "lo": 0.18218734923150895,
+            "hi": 0.39731726814237206,
+            "verdict": "vượt"
+          },
+          "io_actions_episode": {
+            "n": 6,
+            "mean_d": 0.22186525498212084,
+            "lo": 0.16433997428021732,
+            "hi": 0.41901087602961645,
+            "verdict": "vượt"
+          }
+        }
+      },
+      "b1_beats_days_history": false,
+      "b1_beats_loco_v4": false,
+      "usable_as_coordination_evidence": false
+    },
+    "VC": {
+      "G_excess_b1": 0.27794982446155353,
+      "G_excess_b1_median": 0.27882504706432154,
+      "G_excess_n_episodes": 6,
+      "G_b1": 0.4073426503618199,
+      "floor": 0.0580905226416254,
+      "n_episodes": 6,
+      "f1_b1_seed_mean": 0.4400475341651813,
+      "refs": {
+        "TRIV_days_history_high": {
+          "ref_score": "days_history",
+          "ref_direction": "high",
+          "f1_ref": 0.8390081919060352,
+          "floor_ref": 0.0580905226416254,
+          "G_ref": 0.8299931604579873,
+          "equal": {
+            "n": 6,
+            "mean_d": -0.3989606577408538,
+            "lo": -0.48148148148148157,
+            "hi": -0.3279549356399451,
+            "verdict": "thua"
+          },
+          "io_actions_episode": {
+            "n": 6,
+            "mean_d": -0.4294467506281924,
+            "lo": -0.4803487835775095,
+            "hi": -0.32400757327428037,
+            "verdict": "thua"
+          }
+        },
+        "TRIV_LOCO_v4": {
+          "ref_score": "days_history",
+          "ref_direction": "high",
+          "f1_ref": 0.8390081919060352,
+          "floor_ref": 0.0580905226416254,
+          "G_ref": 0.8299931604579873,
+          "equal": {
+            "n": 6,
+            "mean_d": -0.3989606577408538,
+            "lo": -0.48148148148148157,
+            "hi": -0.3279549356399451,
+            "verdict": "thua"
+          },
+          "io_actions_episode": {
+            "n": 6,
+            "mean_d": -0.4294467506281924,
+            "lo": -0.4803487835775095,
+            "hi": -0.32400757327428037,
+            "verdict": "thua"
+          }
+        },
+        "TRIV_LOCO_v3": {
+          "ref_score": "actions_per_active_day",
+          "ref_direction": "low",
+          "f1_ref": 0.34445500444452254,
+          "floor_ref": 0.0580905226416254,
+          "G_ref": 0.30769080445766733,
+          "equal": {
+            "n": 6,
+            "mean_d": 0.09559252972065864,
+            "lo": -0.039879724679576824,
+            "hi": 0.2160688352336633,
+            "verdict": "không kết luận"
+          },
+          "io_actions_episode": {
+            "n": 6,
+            "mean_d": 0.07589748659318656,
+            "lo": 0.014759065294018296,
+            "hi": 0.21562534879862263,
+            "verdict": "vượt"
+          }
+        },
+        "TRIV_days_history_low": {
+          "ref_score": "days_history",
+          "ref_direction": "low",
+          "f1_ref": 0.062364559262254836,
+          "floor_ref": 0.0580905226416254,
+          "G_ref": 0.004522563691478913,
+          "equal": {
+            "n": 6,
+            "mean_d": 0.3776829749029264,
+            "lo": 0.2788492058003453,
+            "hi": 0.46614036818195626,
+            "verdict": "vượt"
+          },
+          "io_actions_episode": {
+            "n": 6,
+            "mean_d": 0.2868901358151598,
+            "lo": 0.20087452334984995,
+            "hi": 0.48149476340950464,
+            "verdict": "vượt"
+          }
+        }
+      },
+      "b1_beats_days_history": false,
+      "b1_beats_loco_v4": false,
+      "usable_as_coordination_evidence": false
+    }
+  },
+  "null_g": {
+    "GOC": {
+      "B0_K2": {
+        "n_units": 18,
+        "n_episodes": 6,
+        "share_units_above_p95": 0.05555555555555555,
+        "median_g": 0.004946142643999665,
+        "median_g_null_mean": 0.013845047619656298,
+        "median_g_null_p95": 0.035515504903260005,
+        "median_g_excess": -0.0016361600805917815,
+        "mean_floor": 0.058037753227443215
+      },
+      "B0_K3": {
+        "n_units": 18,
+        "n_episodes": 6,
+        "share_units_above_p95": 0.0,
+        "median_g": 0.015196787979046056,
+        "median_g_null_mean": 0.02431885133516717,
+        "median_g_null_p95": 0.05403287221282711,
+        "median_g_excess": -0.0057531779149841075,
+        "mean_floor": 0.058037753227443215
+      },
+      "B1_chuan": {
+        "n_units": 18,
+        "n_episodes": 6,
+        "share_units_above_p95": 0.6666666666666666,
+        "median_g": 0.2361748114104894,
+        "median_g_null_mean": 0.07594567493437587,
+        "median_g_null_p95": 0.17496031746031745,
+        "median_g_excess": 0.09870056556102502,
+        "mean_floor": 0.058037753227443215,
+        "n_episodes_above_p95": 4,
+        "share_episodes_above_p95": 0.6666666666666666
+      }
+    },
+    "VC": {
+      "B0_K2": {
+        "n_units": 18,
+        "n_episodes": 6,
+        "share_units_above_p95": 0.05555555555555555,
+        "median_g": 0.007592432858345365,
+        "median_g_null_mean": 0.01440085020333138,
+        "median_g_null_p95": 0.035515504903260005,
+        "median_g_excess": -0.006697483261069262,
+        "mean_floor": 0.0580905226416254
+      },
+      "B0_K3": {
+        "n_units": 18,
+        "n_episodes": 6,
+        "share_units_above_p95": 0.0,
+        "median_g": 0.009500348024090652,
+        "median_g_null_mean": 0.02522219241261303,
+        "median_g_null_p95": 0.05497327752811877,
+        "median_g_excess": -0.0037477771825146214,
+        "mean_floor": 0.0580905226416254
+      },
+      "B1_chuan": {
+        "n_units": 18,
+        "n_episodes": 6,
+        "share_units_above_p95": 1.0,
+        "median_g": 0.41574790064343914,
+        "median_g_null_mean": 0.0747668161149452,
+        "median_g_null_p95": 0.13062194574130487,
+        "median_g_excess": 0.27882504706432154,
+        "mean_floor": 0.0580905226416254,
+        "n_episodes_above_p95": 6,
+        "share_episodes_above_p95": 1.0
+      }
+    },
+    "b0_calibration": {
+      "n": 72,
+      "n_above_p95": 2,
+      "share_above_p95": 0.027777777777777776,
+      "ci": [
+        0.007651021904494577,
+        0.09574175221438222
+      ],
+      "ci_level": 0.95,
+      "b0_calibration_flag": false,
+      "flag_lo_gt": 0.05,
+      "by_method": {
+        "B0_K2": {
+          "n": 36,
+          "share_above_p95": 0.05555555555555555
+        },
+        "B0_K3": {
+          "n": 36,
+          "share_above_p95": 0.0
+        }
+      },
+      "by_protocol": {
+        "GOC": {
+          "n": 36,
+          "share_above_p95": 0.027777777777777776
+        },
+        "VC": {
+          "n": 36,
+          "share_above_p95": 0.027777777777777776
+        }
+      }
+    }
+  },
+  "metric_order": "Review-2026-12-07 §6.1 (QT19): G vượt null (G − trung bình G của null hoán vị nhãn) là chỉ số chính khi so giữa giao thức/chiến dịch; G thô và mức sàn báo kèm. So sánh F1* với TRIV_days_history (R1), TRIV_LOCO-v4, v3 giữ như đã duyệt.",
+  "sources": {
+    "G_excess": "r5_null_g.csv (method = B1_chuan, g_excess; trung bình seed trong đợt rồi trung bình/trung vị theo đợt)",
+    "compare": "D1/d1_compare_q25.csv (campaign = Russia_5; f1_M, floor_M, G_M, f1_R, floor_R, G_R, n, mean_d, lo, hi, verdict)",
+    "null": "r5_null_g.csv (g, g_null_mean, g_null_p95, above_p95, g_excess, floor)",
+    "usable_as_coordination_evidence": "Theo R1 (rule_2, rule_3) cho Russia_5 từng giao thức, trọng số đều: true ⇔ B1-chuẩn 'vượt' TRIV_LOCO_v4 VÀ 'vượt' TRIV_days_history_high.",
+    "episode_rule": "Đợt 'vượt p95' khi ≥ 2/3 seed B1-chuẩn của đợt có above_p95 (chỉ mô tả)"
+  }
+}
