@@ -598,3 +598,39 @@ def test_script_kaggle_kiem_ma_ca_khi_kaggle_tu_giai_nen(tmp_path):
     (dataset / "code" / "extra.py").write_text("", encoding="utf-8")
     with pytest.raises(RuntimeError, match="code_files"):
         worker.prepare_code(dataset, upload, tmp_path / "code4")
+
+
+BLOCKER = r'''
+import importlib.abc, importlib.metadata as md, json, sys
+allowed = set(json.loads(sys.argv[2]))
+dist = md.packages_distributions()
+class Blocker(importlib.abc.MetaPathFinder):
+    def find_spec(self, name, path, target=None):
+        top = name.split(".")[0]
+        if top in sys.stdlib_module_names or top == "src" or top.startswith("_"):
+            return None
+        owners = {d.lower() for d in dist.get(top, [])}
+        if owners and not owners & allowed:
+            raise ImportError(f"BLOCKED {name} {sorted(owners)}")
+sys.meta_path.insert(0, Blocker())
+sys.path.insert(0, sys.argv[3])
+import importlib.util
+spec = importlib.util.spec_from_file_location("w", sys.argv[3] + "/scripts/kaggle/b1_r5_kaggle.py")
+w = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(w)
+report = w.worker(sys.argv[1], sys.argv[1] + "/out", "run")
+print("UNITS", len(report["results"]), report["kahan_selfcheck"]["passed"])
+'''
+
+
+def test_worker_kaggle_chi_can_goi_trong_danh_sach(tmp_path):
+    """Worker chạy trọn (kiểm chéo + đợt chạy) trong tiến trình chặn mọi gói ngoài b1_r5.kaggle.packages: danh sách wheel đủ cho Kaggle."""
+    stream, chosen, cfgs, data, nodes, payload, _ = synthetic_extract()
+    data.to_parquet(tmp_path / "events.parquet", index=False)
+    nodes.to_parquet(tmp_path / "nodes.parquet", index=False)
+    payload.update(crosscheck_episode=2, run_episodes=[3])
+    (tmp_path / "marks.json").write_text(json.dumps(payload), encoding="utf-8")
+    packages = [p.lower() for p in cfgs["d1"]["b1_r5"]["kaggle"]["packages"]]
+    import sys
+    done = subprocess.run([sys.executable, "-c", BLOCKER, str(tmp_path), json.dumps(packages), str(ROOT)], capture_output=True, text=True, env={**__import__("os").environ, "PYTHONHASHSEED": "0"})
+    assert done.returncode == 0 and "UNITS 4 True" in done.stdout, done.stderr[-2000:]

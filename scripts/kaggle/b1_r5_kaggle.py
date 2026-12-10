@@ -213,7 +213,7 @@ def orchestrate(mode, dataset):
     out = WORK / "b1r5_out"
     if out.exists():
         shutil.rmtree(out)
-    env = dict(os.environ, PYTHONHASHSEED="0", PYTHONPATH=str(code), PYTHONIOENCODING="utf-8")
+    env = dict(os.environ, PYTHONHASHSEED="0", PYTHONPATH=str(code), PYTHONIOENCODING="utf-8", MPLBACKEND="Agg")  # notebook Kaggle đặt MPLBACKEND inline (matplotlib_inline không có trong venv); worker không vẽ
     sh(f"{python} {code / 'scripts' / 'kaggle' / 'b1_r5_kaggle.py'} --worker --mode {mode} --data {dataset} --out {out}", env=env, cwd=code)
     import platform
     import psutil
