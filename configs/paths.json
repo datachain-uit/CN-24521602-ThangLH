@@ -28,5 +28,7 @@
   "null_output_dir": "reports/NULL",
   "b2_config": "configs/b2.json",
   "b2_output_dir": "reports/B2",
-  "qt19_output_dir": "reports/QT19"
+  "qt19_output_dir": "reports/QT19",
+  "nh22_config": "configs/nh22.json",
+  "nh22_output_dir": "reports/NH22"
 }

@@ -270,6 +270,26 @@ Ra: `reports/QT19/`
 | `qt19_protocol_diff.csv` | Hiệu VC − GOC của B1 ghép cặp theo đợt (L42, pool) và theo ngày (L42, mô tả), G thô và G_excess; chỉ mô tả |
 | `run.json` | Khóa `parts.qt19`: tag, commit, `code_dirty`, SHA-256 tệp nguồn trước/sau, cách gộp Leiden, null đợt, phạm vi null, `review_match`, `deviations` |
 
+### 5.7f. NH22 – Đếm cặp Δt = 0 trong T13 (Review-2026-12-05 §4 NH22, §6.6)
+
+```powershell
+.\.venv-kltn\Scripts\python.exe -m scripts.diagnose_nh22
+```
+
+Cấu hình: `configs/nh22.json`; thế giới, chế độ, lớp và mốc đọc từ `configs/t13.json` (tag `t13-v2b`). Script tái tạo luồng của T13, ghép cặp như B1 (`checkpoint_pairs`) rồi đếm cặp Δt = 0 theo lớp và nhãn; không chạy lại B1, β, Leiden, B0, TRIV hay null. Cần tệp cục bộ `reports/T13/t13_results.csv`; mốc tái tạo không khớp 100% thì dừng. "Trùng" giữa B1-gốc và B1-chuẩn chỉ là trùng chỉ số, vì T13 không lưu phân hoạch. Chẩn đoán mô tả, không có tiêu chí đạt/không đạt, không đổi kết luận của T13.
+
+Chạy khói: thêm `--n-data-seeds 1 --output-dir <thư mục tạm>`.
+
+Ra: `reports/NH22/`
+
+| Tệp | Nội dung |
+|---|---|
+| `nh22_pairs_by_mark.csv` | Một dòng mỗi (kịch bản, chế độ, p1, data seed, mốc, lớp): số cặp, số cặp Δt = 0 (tổng và theo nhãn IO–IO, IO–control, control–control), số cạnh, số cạnh chỉ có Δt = 0, số cạnh có ít nhất một Δt = 0 |
+| `nh22_identity.csv` | Một dòng mỗi mốc B1 đã chạy (Leiden 42): có cặp Δt = 0 hay không, `f1_identical`, `b1_identical` (10 chỉ số), `metrics_beta_identical` (thêm β), F1* và G của hai biến thể |
+| `nh22_summary.csv` | Cột `table`: `scenario_mode`, `mode`, `mode_day7`, `mode_q25` (mốc eligible), `pre_t0_not_eligible`; tổng qua mốc có đếm lặp, số chính là trung vị theo mốc |
+| `nh22.json` | Bảng chéo 2 × 2, `anomalies`, các mốc (clean, off) không trùng, ví dụ sim2/seckin_u0, kiểm tái tạo |
+| `run.json` | Tag, commit, `code_dirty`, SHA-256 của `configs/t13.json` và `t13_results.csv`, runtime, `deviations` |
+
 ### 5.8. T11b – Kiểm tra độ phủ tệp thử Russia_5_part_1
 
 ```powershell

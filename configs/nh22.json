@@ -1,0 +1,30 @@
+{
+  "experiment": "NH22",
+  "review": "Review-2026-12-05 §3.2, §4 (NH22), §6.6; Review-2026-12-07 giữ nguyên",
+  "note": "Chốt trước khi chạy (SV 2026-12-12), commit cùng mã dưới tag nh22-v1. Chẩn đoán mô tả: đếm cặp Δt = 0 trên các luồng của T13, không chạy lại B1, β, Leiden, B0, TRIV hay null.",
+  "source_t13": {"config": "configs/t13.json", "tag": "t13-v2b", "results": "t13_results.csv", "note": "Tham số thế giới, mode, lớp, mốc đọc trực tiếp từ configs/t13.json, không chép lại ở đây."},
+  "scope": {
+    "combos": "runs.b1 của configs/t13.json",
+    "scenarios": "scenarios của configs/t13.json",
+    "data_seeds": "data_seeds của configs/t13.json",
+    "layers": "layers của configs/t13.json",
+    "marks": "Mọi mốc B1 đã chạy trong T13: checkpoint_type khác full_7d và (eligible hoặc pre_t0), như run_model của iter_campaign_rows. Bảng chính chỉ dùng mốc eligible; mốc pre_t0 không eligible báo riêng.",
+    "leiden_seed": 42,
+    "expected_marks": {"eligible": 5998, "pre_t0_not_eligible": 237, "total": 6235}
+  },
+  "zero_definition": "Δt == 0 theo đơn vị của events (phút nguyên ở p1 = on, phút số thực ở p1 = off).",
+  "zero_tolerance": {"main": 0, "check_p1_off_minutes": 1e-3, "note": "1e-3 phút < 1/60 phút (bước nhỏ nhất của Δt ở độ phân giải giây) và > bước số thực tại mốc 2020 (3,7e-9 phút). Số cặp theo hai cách phải bằng nhau, lệch thì dừng."},
+  "identity": {
+    "tolerance": 1e-12,
+    "nan_rule": "Hai giá trị cùng NaN coi là trùng.",
+    "f1_identical": ["f1_star"],
+    "b1_identical": ["f1_star", "precision_star", "recall_star", "wp", "homogeneity", "nmi", "nmi50", "n_clusters_ge2", "n_io_clusters_ge2", "largest_io_cluster_share"],
+    "metrics_beta_identical_extra": ["beta_retweet", "beta_hashtag", "beta_mention", "beta_url"],
+    "note": "\"Trùng\" chỉ là trùng chỉ số: t13_results.csv không lưu phân hoạch."
+  },
+  "anomaly_rule": "Mốc không có cặp Δt = 0 ở mọi lớp mà metrics_beta_identical = false, hoặc có β không trùng từng bit. Chỉ liệt kê, không diễn giải.",
+  "sum_note": "Các mốc của một thế giới lồng nhau (D(τ) sau chứa D(τ) trước), nên tổng qua mốc có đếm lặp cặp. Số chính là trung vị theo mốc; bảng day7 và q25 chỉ có một mốc mỗi thế giới.",
+  "example_t13": {"scenario": "sim2", "mode": "seckin_u0", "p1_methods": "on", "q": 0.25, "note": "G 0,159 (B1-chuẩn) và 0,085 (B1-gốc) trong báo cáo T13 là trung vị qua 30 data seed, không phải một mốc."},
+  "focus_combo": {"mode": "clean", "p1_methods": "off"},
+  "reading_note": "Nếu không có cặp Δt = 0 ở mọi lớp thì B1-gốc và B1-chuẩn nhận cùng tập cặp, nên β và mọi chỉ số phải trùng; chiều ngược lại (có Δt = 0 mà vẫn trùng) chỉ mô tả. Không có ngưỡng đạt/không đạt; không đổi kết luận nào của T13."
+}
