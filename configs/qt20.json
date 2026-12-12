@@ -1,0 +1,62 @@
+{
+  "experiment": "QT20",
+  "review": "Review-2026-12-12 §6.2, §4 QT20",
+  "locked_note": "Quy tắc chốt ngày 12/12/2026, sau khi đã thấy kết quả theo ngày và theo trung vị đợt. Lý do chọn đợt: thống nhất với đơn vị đợt đã chốt trước ở W1-real (D1, D5) và ở cột > P95; các ngày trong cùng đợt dùng chung tài khoản IO và control nên không độc lập.",
+  "unit": "Đợt có ít nhất một ngày hợp lệ.",
+  "episode_value": "Giá trị của đợt = trung bình trên các ngày hợp lệ; mỗi ngày lấy trung bình 3 Leiden seed trước (AUC của điểm TRIV: một giá trị mỗi ngày).",
+  "stat": "mean",
+  "n_boot": 2000,
+  "bootstrap_seed": 42,
+  "rng_reset_per_cell": true,
+  "ci": 0.95,
+  "min_episodes": 5,
+  "reading": {
+    "above": "vượt: cận dưới > 0",
+    "below": "dưới: cận trên < 0",
+    "otherwise": "chưa kết luận",
+    "lt_min_episodes": "chỉ mô tả: chiến dịch dưới min_episodes đợt, áp cho mọi cột verdict kể cả verdict_day"
+  },
+  "report_extra": ["trung vị theo đợt", "n_pos/n", "tỷ lệ (đợt × seed) > P95", "sign-flip chính xác hai phía (p thô, chưa Holm)"],
+  "sensitivity": {
+    "day": "Cùng quy tắc, đơn vị ngày (verdict_day kèm n_days, mean_day, lo_day, hi_day). CI hẹp giả tạo vì các ngày trong đợt không độc lập.",
+    "median": "Bootstrap trung vị theo đợt (lo_median, hi_median, verdict_median)."
+  },
+  "scope": {
+    "g_methods": ["B1_chuan", "B0_K2", "B0_K3"],
+    "g_methods_later": ["B2"],
+    "auc_scores": ["first_seen", "actions_per_active_day", "zero_delta_repost", "days_episode", "days_history"],
+    "auc_excluded": "TRIV_best: điểm tốt nhất chọn theo nhãn từng ngày, không có trong w1_auc.csv.",
+    "mark": "tau_end",
+    "unchanged": "Hiệu B1 − TRIV giữ nguyên w1_compare.csv (§6.2)."
+  },
+  "share_p95_source": "w1_real_per_episode.csv, above_p95_episode (null cấp đợt, D5). Cột above_p95 của w1_null_g.csv là cờ theo ngày, không dùng.",
+  "auc_rule": {
+    "center": 0.5,
+    "text": "Áp quy tắc lên AUC − 0,5: vượt khi cận dưới của AUC > 0,5; dưới khi cận trên < 0,5.",
+    "status": "cách hiểu của SV, chờ GVHD xác nhận qua email trước 16/12",
+    "mirror_note": "Hai chiều high/low là ảnh gương (AUC_low = 1 − AUC_high), mỗi điểm chỉ tính một lần. days_episode, days_history = 0,5 theo thiết kế; \"chưa kết luận\" ở đó không phải kết quả thống kê.",
+    "direction_rule": "Chiều chính là chiều TRIV_LOCO-W1 đã chọn trong w1_loco_choice.csv (hiện là actions_per_active_day/low ở mọi ô). Các điểm khác không có chiều chốt trước, nên chỉ mô tả, không đếm vào kết luận.",
+    "direction_roles": {"chosen": "chọn bởi TRIV_LOCO-W1", "mirror": "đối xứng", "none": "chưa chọn chiều trước"}
+  },
+  "unit_comparison": {
+    "primary": "b",
+    "note": "Review-2026-12-12 §6.6 câu 1; cách đọc chính (b) do SV chốt 12/12/2026.",
+    "a": "Cùng quy tắc §6.2, đơn vị ngày, có CI (verdict_day); độ nhạy.",
+    "b": "Bảng theo ngày của review bổ sung 06: dấu của g_excess_median_day_pool (qt19_w1_real.csv); dương = vượt, âm = không vượt; không có CI.",
+    "c": "Dấu của trung vị theo đợt g_excess_median_episode_pool (qt19_w1_real.csv), câu \"3/3\" của email SV; không có CI."
+  },
+  "notes_cells": {
+    "g": [["Russia_5", "GOC", "B0_K3"], ["Russia_5", "VC", "B0_K3"], ["Russia_5", "GOC", "B1_chuan"]],
+    "auc": [["Iran_5", "GOC", "zero_delta_repost", "low"], ["Russia_5", "VC", "zero_delta_repost", "low"]]
+  },
+  "sources": {
+    "null_g": {"dir_key": "w1_output_dir", "file": "w1_null_g.csv"},
+    "per_day": {"dir_key": "w1_output_dir", "file": "w1_real_per_day.csv"},
+    "per_episode": {"dir_key": "w1_output_dir", "file": "w1_real_per_episode.csv"},
+    "auc": {"dir_key": "w1_output_dir", "file": "w1_auc.csv"},
+    "loco_choice": {"dir_key": "w1_output_dir", "file": "w1_loco_choice.csv"},
+    "qt19_real": {"dir_key": "qt19_output_dir", "file": "qt19_w1_real.csv"}
+  },
+  "outputs": {"dir_key": "qt20_output_dir", "g_excess": "qt20_w1_g_excess.csv", "auc": "qt20_w1_auc.csv", "summary": "qt20_summary.json", "run": "run.json"},
+  "tag": "qt20-v1"
+}

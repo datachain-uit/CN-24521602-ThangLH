@@ -30,5 +30,7 @@
   "b2_output_dir": "reports/B2",
   "qt19_output_dir": "reports/QT19",
   "nh22_config": "configs/nh22.json",
-  "nh22_output_dir": "reports/NH22"
+  "nh22_output_dir": "reports/NH22",
+  "qt20_config": "configs/qt20.json",
+  "qt20_output_dir": "reports/QT20"
 }
