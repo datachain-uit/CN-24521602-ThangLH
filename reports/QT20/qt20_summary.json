@@ -1,0 +1,692 @@
+{
+  "task": "QT20",
+  "review": "Review-2026-12-12 §6.2, §4 QT20",
+  "locked_note": "Quy tắc chốt ngày 12/12/2026, sau khi đã thấy kết quả theo ngày và theo trung vị đợt. Lý do chọn đợt: thống nhất với đơn vị đợt đã chốt trước ở W1-real (D1, D5) và ở cột > P95; các ngày trong cùng đợt dùng chung tài khoản IO và control nên không độc lập.",
+  "headline": {
+    "protocol": "W1 + VC",
+    "method": "B1_chuan",
+    "n_above": 2,
+    "n_main": 3,
+    "by_verdict": {
+      "vượt": [
+        "Catalonia",
+        "Russia_5"
+      ],
+      "chưa kết luận": [
+        "Iran_5"
+      ],
+      "dưới": []
+    }
+  },
+  "unit_comparison": {
+    "primary": "b",
+    "definitions": {
+      "a": "Cùng quy tắc §6.2, đơn vị ngày, có CI (verdict_day); độ nhạy.",
+      "b": "Bảng theo ngày của review bổ sung 06: dấu của g_excess_median_day_pool (qt19_w1_real.csv); dương = vượt, âm = không vượt; không có CI.",
+      "c": "Dấu của trung vị theo đợt g_excess_median_episode_pool (qt19_w1_real.csv), câu \"3/3\" của email SV; không có CI."
+    },
+    "changed_rule": {
+      "a": "Ba mức kết luận (vượt, dưới, chưa kết luận): ô đổi khi hai kết luận khác nhau ở bất kỳ mức nào; \"dưới\" thành \"chưa kết luận\" là đổi.",
+      "b_c": "Chỉ có dấu, không có CI: ô đổi khi một bên \"vượt\", bên kia \"không vượt\". Kết luận theo đợt \"chưa kết luận\" hoặc \"dưới\" được gộp thành \"không vượt\" khi so."
+    },
+    "changed_cells": {
+      "a": [
+        "Catalonia/GOC",
+        "Iran_5/GOC"
+      ],
+      "b": [
+        "Russia_5/GOC"
+      ],
+      "c": [
+        "Iran_5/VC"
+      ]
+    },
+    "n_main_above_w1_vc": {
+      "n_main": 3,
+      "episode_rule": 2,
+      "a": 2,
+      "b": 2,
+      "c": 3
+    },
+    "old_3_of_4": {
+      "n_positive": 3,
+      "n_campaigns": 4,
+      "note": "Câu \"3/4\" cũ (review bổ sung 06, trung vị theo ngày, W1 + VC) có đếm Thailand; Thailand dưới 5 đợt nên nay chỉ mô tả."
+    },
+    "cells": [
+      {
+        "campaign": "Catalonia",
+        "protocol": "GOC",
+        "verdict_episode": "chưa kết luận",
+        "a": {
+          "n_days": 221,
+          "mean": -0.08700709442885915,
+          "ci": [
+            -0.15306149192630197,
+            -0.018209890023624414
+          ],
+          "reading": "dưới",
+          "changed": true
+        },
+        "b": {
+          "median": -0.2302200000000001,
+          "reading": "không vượt",
+          "changed": false
+        },
+        "c": {
+          "median": -0.1195324675324676,
+          "reading": "không vượt",
+          "changed": false
+        }
+      },
+      {
+        "campaign": "Catalonia",
+        "protocol": "VC",
+        "verdict_episode": "vượt",
+        "a": {
+          "n_days": 221,
+          "mean": 0.7542396620470599,
+          "ci": [
+            0.6980450923526016,
+            0.8086676828969134
+          ],
+          "reading": "vượt",
+          "changed": false
+        },
+        "b": {
+          "median": 0.7587321708805577,
+          "reading": "vượt",
+          "changed": false
+        },
+        "c": {
+          "median": 0.8576393270944742,
+          "reading": "vượt",
+          "changed": false
+        }
+      },
+      {
+        "campaign": "Iran_5",
+        "protocol": "GOC",
+        "verdict_episode": "chưa kết luận",
+        "a": {
+          "n_days": 41,
+          "mean": -0.20908297490093677,
+          "ci": [
+            -0.31186652647339674,
+            -0.08345397635081313
+          ],
+          "reading": "dưới",
+          "changed": true
+        },
+        "b": {
+          "median": -0.22432102309646162,
+          "reading": "không vượt",
+          "changed": false
+        },
+        "c": {
+          "median": -0.22432102309646162,
+          "reading": "không vượt",
+          "changed": false
+        }
+      },
+      {
+        "campaign": "Iran_5",
+        "protocol": "VC",
+        "verdict_episode": "chưa kết luận",
+        "a": {
+          "n_days": 41,
+          "mean": 0.09362692157607048,
+          "ci": [
+            -0.0468180675671224,
+            0.25174002239524856
+          ],
+          "reading": "chưa kết luận",
+          "changed": false
+        },
+        "b": {
+          "median": -0.09863134057971035,
+          "reading": "không vượt",
+          "changed": false
+        },
+        "c": {
+          "median": 0.1427010231294171,
+          "reading": "vượt",
+          "changed": true
+        }
+      },
+      {
+        "campaign": "Russia_5",
+        "protocol": "GOC",
+        "verdict_episode": "vượt",
+        "a": {
+          "n_days": 325,
+          "mean": 0.1514458696248563,
+          "ci": [
+            0.11791839238042265,
+            0.1879533056818806
+          ],
+          "reading": "vượt",
+          "changed": false
+        },
+        "b": {
+          "median": -0.017249999999999988,
+          "reading": "không vượt",
+          "changed": true
+        },
+        "c": {
+          "median": 0.15721320443467154,
+          "reading": "vượt",
+          "changed": false
+        }
+      },
+      {
+        "campaign": "Russia_5",
+        "protocol": "VC",
+        "verdict_episode": "vượt",
+        "a": {
+          "n_days": 325,
+          "mean": 0.31990792534319595,
+          "ci": [
+            0.28181258301529494,
+            0.35819529869039685
+          ],
+          "reading": "vượt",
+          "changed": false
+        },
+        "b": {
+          "median": 0.3253968253968256,
+          "reading": "vượt",
+          "changed": false
+        },
+        "c": {
+          "median": 0.41981300139929334,
+          "reading": "vượt",
+          "changed": false
+        }
+      }
+    ]
+  },
+  "notes_for_review08": {
+    "g_cells": [
+      {
+        "cell": "Russia_5/GOC/B0_K3",
+        "n_episodes": 7,
+        "n_pos": 1,
+        "mean": -0.01705040919339786,
+        "lo": -0.031895205882303705,
+        "hi": -0.0033574093326487688,
+        "verdict": "dưới",
+        "p_sign_flip": 0.078125
+      },
+      {
+        "cell": "Russia_5/VC/B0_K3",
+        "n_episodes": 7,
+        "n_pos": 1,
+        "mean": -0.01705040919339786,
+        "lo": -0.031895205882303705,
+        "hi": -0.0033574093326487688,
+        "verdict": "dưới",
+        "p_sign_flip": 0.078125
+      },
+      {
+        "cell": "Russia_5/GOC/B1_chuan",
+        "n_episodes": 7,
+        "n_pos": 5,
+        "mean": 0.17034352640094869,
+        "lo": 0.03448883157062845,
+        "hi": 0.31748604033975436,
+        "verdict": "vượt",
+        "p_sign_flip": 0.078125
+      }
+    ],
+    "auc_cells": [
+      {
+        "cell": "Iran_5/GOC/zero_delta_repost/low",
+        "n_episodes": 11,
+        "n_pos": 10,
+        "mean": 0.5386003094970371,
+        "lo": 0.5000404458837916,
+        "hi": 0.570043140394739,
+        "verdict": "vượt",
+        "p_sign_flip": 0.068359375,
+        "direction_role": "chưa chọn chiều trước"
+      },
+      {
+        "cell": "Russia_5/VC/zero_delta_repost/low",
+        "n_episodes": 7,
+        "n_pos": 4,
+        "mean": 0.5036158785140731,
+        "lo": 0.5008424464862345,
+        "hi": 0.5077973864802411,
+        "verdict": "vượt",
+        "p_sign_flip": 0.125,
+        "direction_role": "chưa chọn chiều trước"
+      }
+    ],
+    "cells_note": "B0_K3 × Russia_5 ra \"dưới\" là kết quả thật của quy tắc. Ở các ô \"vượt\" liệt kê đây, CI bootstrap không chứa mốc nhưng p sign-flip chính xác lớn (NH23: CI bootstrap hẹp khi ít đợt); kết luận giữ theo bootstrap, p báo kèm.",
+    "b0_goc_equals_vc": true,
+    "b0_note": "So từng dòng g_observed, g_null_mean của B0 giữa GOC và VC trong w1_null_g.csv; ghi nhận, không sửa.",
+    "auc_threshold_status": "cách hiểu của SV, chờ GVHD xác nhận qua email trước 16/12",
+    "p_note": "p_sign_flip là p thô, chưa hiệu chỉnh Holm; họ Holm cho G vượt null: chưa rõ — hỏi GVHD ở review 08."
+  },
+  "review_match": [
+    {
+      "item": "Catalonia/GOC.median_day_pool",
+      "value": -0.2302200000000001,
+      "review": -0.23,
+      "match": true
+    },
+    {
+      "item": "Catalonia/GOC.median_episode",
+      "value": -0.1195324675324676,
+      "review": -0.12,
+      "match": true
+    },
+    {
+      "item": "Catalonia/GOC.mean",
+      "value": -0.03959594169981498,
+      "review": -0.04,
+      "match": true
+    },
+    {
+      "item": "Catalonia/GOC.lo",
+      "value": -0.14560352640846475,
+      "review": -0.146,
+      "match": true
+    },
+    {
+      "item": "Catalonia/GOC.hi",
+      "value": 0.07217950332259969,
+      "review": 0.072,
+      "match": true
+    },
+    {
+      "item": "Catalonia/GOC.n_pos",
+      "value": 12,
+      "review": 12,
+      "match": true
+    },
+    {
+      "item": "Catalonia/GOC.n_episodes",
+      "value": 33,
+      "review": 33,
+      "match": true
+    },
+    {
+      "item": "Catalonia/GOC.verdict",
+      "value": "chưa kết luận",
+      "review": "chưa kết luận",
+      "match": true
+    },
+    {
+      "item": "Catalonia/VC.median_day_pool",
+      "value": 0.7587321708805577,
+      "review": 0.759,
+      "match": true
+    },
+    {
+      "item": "Catalonia/VC.median_episode",
+      "value": 0.8576393270944742,
+      "review": 0.858,
+      "match": true
+    },
+    {
+      "item": "Catalonia/VC.mean",
+      "value": 0.79181576894737,
+      "review": 0.792,
+      "match": true
+    },
+    {
+      "item": "Catalonia/VC.lo",
+      "value": 0.6482484655789298,
+      "review": 0.648,
+      "match": true
+    },
+    {
+      "item": "Catalonia/VC.hi",
+      "value": 0.9261514178385821,
+      "review": 0.926,
+      "match": true
+    },
+    {
+      "item": "Catalonia/VC.n_pos",
+      "value": 32,
+      "review": 32,
+      "match": true
+    },
+    {
+      "item": "Catalonia/VC.n_episodes",
+      "value": 33,
+      "review": 33,
+      "match": true
+    },
+    {
+      "item": "Catalonia/VC.verdict",
+      "value": "vượt",
+      "review": "vượt",
+      "match": true
+    },
+    {
+      "item": "Iran_5/GOC.median_day_pool",
+      "value": -0.22432102309646162,
+      "review": -0.224,
+      "match": true
+    },
+    {
+      "item": "Iran_5/GOC.median_episode",
+      "value": -0.22432102309646162,
+      "review": -0.224,
+      "match": true
+    },
+    {
+      "item": "Iran_5/GOC.mean",
+      "value": -0.09526583106769992,
+      "review": -0.095,
+      "match": true
+    },
+    {
+      "item": "Iran_5/GOC.lo",
+      "value": -0.27165341851058944,
+      "review": -0.272,
+      "match": true
+    },
+    {
+      "item": "Iran_5/GOC.hi",
+      "value": 0.12707060483676183,
+      "review": 0.127,
+      "match": true
+    },
+    {
+      "item": "Iran_5/GOC.n_pos",
+      "value": 3,
+      "review": 3,
+      "match": true
+    },
+    {
+      "item": "Iran_5/GOC.n_episodes",
+      "value": 11,
+      "review": 11,
+      "match": true
+    },
+    {
+      "item": "Iran_5/GOC.verdict",
+      "value": "chưa kết luận",
+      "review": "chưa kết luận",
+      "match": true
+    },
+    {
+      "item": "Iran_5/VC.median_day_pool",
+      "value": -0.09863134057971035,
+      "review": -0.099,
+      "match": true
+    },
+    {
+      "item": "Iran_5/VC.median_episode",
+      "value": 0.1427010231294171,
+      "review": 0.143,
+      "match": true
+    },
+    {
+      "item": "Iran_5/VC.mean",
+      "value": 0.17704649436766864,
+      "review": 0.177,
+      "match": true
+    },
+    {
+      "item": "Iran_5/VC.lo",
+      "value": -0.009456765916044938,
+      "review": -0.009,
+      "match": true
+    },
+    {
+      "item": "Iran_5/VC.hi",
+      "value": 0.3865944429378692,
+      "review": 0.387,
+      "match": true
+    },
+    {
+      "item": "Iran_5/VC.n_pos",
+      "value": 7,
+      "review": 7,
+      "match": true
+    },
+    {
+      "item": "Iran_5/VC.n_episodes",
+      "value": 11,
+      "review": 11,
+      "match": true
+    },
+    {
+      "item": "Iran_5/VC.verdict",
+      "value": "chưa kết luận",
+      "review": "chưa kết luận",
+      "match": true
+    },
+    {
+      "item": "Russia_5/GOC.median_day_pool",
+      "value": -0.017249999999999988,
+      "review": -0.017,
+      "match": true
+    },
+    {
+      "item": "Russia_5/GOC.median_episode",
+      "value": 0.15721320443467154,
+      "review": 0.157,
+      "match": true
+    },
+    {
+      "item": "Russia_5/GOC.mean",
+      "value": 0.17034352640094869,
+      "review": 0.17,
+      "match": true
+    },
+    {
+      "item": "Russia_5/GOC.lo",
+      "value": 0.03448883157062845,
+      "review": 0.034,
+      "match": true
+    },
+    {
+      "item": "Russia_5/GOC.hi",
+      "value": 0.31748604033975436,
+      "review": 0.317,
+      "match": true
+    },
+    {
+      "item": "Russia_5/GOC.n_pos",
+      "value": 5,
+      "review": 5,
+      "match": true
+    },
+    {
+      "item": "Russia_5/GOC.n_episodes",
+      "value": 7,
+      "review": 7,
+      "match": true
+    },
+    {
+      "item": "Russia_5/GOC.verdict",
+      "value": "vượt",
+      "review": "vượt",
+      "match": true
+    },
+    {
+      "item": "Russia_5/VC.median_day_pool",
+      "value": 0.3253968253968256,
+      "review": 0.325,
+      "match": true
+    },
+    {
+      "item": "Russia_5/VC.median_episode",
+      "value": 0.41981300139929334,
+      "review": 0.42,
+      "match": true
+    },
+    {
+      "item": "Russia_5/VC.mean",
+      "value": 0.3502584122707044,
+      "review": 0.35,
+      "match": true
+    },
+    {
+      "item": "Russia_5/VC.lo",
+      "value": 0.1417913707779902,
+      "review": 0.142,
+      "match": true
+    },
+    {
+      "item": "Russia_5/VC.hi",
+      "value": 0.5466706582036149,
+      "review": 0.547,
+      "match": true
+    },
+    {
+      "item": "Russia_5/VC.n_pos",
+      "value": 6,
+      "review": 6,
+      "match": true
+    },
+    {
+      "item": "Russia_5/VC.n_episodes",
+      "value": 7,
+      "review": 7,
+      "match": true
+    },
+    {
+      "item": "Russia_5/VC.verdict",
+      "value": "vượt",
+      "review": "vượt",
+      "match": true
+    },
+    {
+      "item": "Thailand/GOC.median_day_pool",
+      "value": -0.11162665924069437,
+      "review": -0.112,
+      "match": true
+    },
+    {
+      "item": "Thailand/GOC.median_episode",
+      "value": 0.09153858143362584,
+      "review": 0.092,
+      "match": true
+    },
+    {
+      "item": "Thailand/GOC.mean",
+      "value": 0.06264947770228632,
+      "review": 0.063,
+      "match": true
+    },
+    {
+      "item": "Thailand/GOC.lo",
+      "value": -0.09939342688036001,
+      "review": -0.099,
+      "match": true
+    },
+    {
+      "item": "Thailand/GOC.hi",
+      "value": 0.19580327855359314,
+      "review": 0.196,
+      "match": true
+    },
+    {
+      "item": "Thailand/GOC.n_pos",
+      "value": 2,
+      "review": 2,
+      "match": true
+    },
+    {
+      "item": "Thailand/GOC.n_episodes",
+      "value": 3,
+      "review": 3,
+      "match": true
+    },
+    {
+      "item": "Thailand/GOC.verdict",
+      "value": "chỉ mô tả",
+      "review": "chỉ mô tả",
+      "match": true
+    },
+    {
+      "item": "Thailand/VC.median_day_pool",
+      "value": 0.17260000000000003,
+      "review": 0.173,
+      "match": true
+    },
+    {
+      "item": "Thailand/VC.median_episode",
+      "value": 0.2428699727544909,
+      "review": 0.243,
+      "match": true
+    },
+    {
+      "item": "Thailand/VC.mean",
+      "value": 0.32053193470221736,
+      "review": 0.321,
+      "match": true
+    },
+    {
+      "item": "Thailand/VC.lo",
+      "value": 0.16446624788263067,
+      "review": 0.164,
+      "match": true
+    },
+    {
+      "item": "Thailand/VC.hi",
+      "value": 0.5542595834695305,
+      "review": 0.554,
+      "match": true
+    },
+    {
+      "item": "Thailand/VC.n_pos",
+      "value": 3,
+      "review": 3,
+      "match": true
+    },
+    {
+      "item": "Thailand/VC.n_episodes",
+      "value": 3,
+      "review": 3,
+      "match": true
+    },
+    {
+      "item": "Thailand/VC.verdict",
+      "value": "chỉ mô tả",
+      "review": "chỉ mô tả",
+      "match": true
+    },
+    {
+      "item": "Russia_5/GOC.lo_median",
+      "value": -0.048741798311228636,
+      "review": -0.049,
+      "match": true
+    },
+    {
+      "item": "Russia_5/GOC.hi_median",
+      "value": 0.3352794565881205,
+      "review": 0.335,
+      "match": true
+    },
+    {
+      "item": "Russia_5/GOC.verdict_median",
+      "value": "chưa kết luận",
+      "review": "chưa kết luận",
+      "match": true
+    }
+  ],
+  "sources_sha256_before": {
+    "reports/W1/w1_null_g.csv": "94e907e3728cf59a1b4d53c9db77b8986079164f879e1ddd38b0c2f9c7226120",
+    "reports/W1/w1_real_per_day.csv": "4c55e4f7ff711d4b0d73f1965a4e458a6b7b95ea4983d2c45e2f1778b71ac347",
+    "reports/W1/w1_real_per_episode.csv": "a07b399670dc4398a0dd96105d496e36662367e8ebd2780c65e460c0d9eabac6",
+    "reports/W1/w1_auc.csv": "20dc5dc9347d0484ab4abd2d8f7a5d4703205053cc31c807940aa436980d9db9",
+    "reports/W1/w1_loco_choice.csv": "ef8b943faec57ec3f380c33d84c39044186cba9f685abbd6745c11ef8dc3396a",
+    "reports/QT19/qt19_w1_real.csv": "779dfcc809af720ef5ba3726eed56a4c7aafe56b93f9067fbbb73b2ae802cf59"
+  },
+  "sources_sha256_after": {
+    "reports/W1/w1_null_g.csv": "94e907e3728cf59a1b4d53c9db77b8986079164f879e1ddd38b0c2f9c7226120",
+    "reports/W1/w1_real_per_day.csv": "4c55e4f7ff711d4b0d73f1965a4e458a6b7b95ea4983d2c45e2f1778b71ac347",
+    "reports/W1/w1_real_per_episode.csv": "a07b399670dc4398a0dd96105d496e36662367e8ebd2780c65e460c0d9eabac6",
+    "reports/W1/w1_auc.csv": "20dc5dc9347d0484ab4abd2d8f7a5d4703205053cc31c807940aa436980d9db9",
+    "reports/W1/w1_loco_choice.csv": "ef8b943faec57ec3f380c33d84c39044186cba9f685abbd6745c11ef8dc3396a",
+    "reports/QT19/qt19_w1_real.csv": "779dfcc809af720ef5ba3726eed56a4c7aafe56b93f9067fbbb73b2ae802cf59"
+  }
+}

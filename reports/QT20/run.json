@@ -1,0 +1,93 @@
+{
+  "experiment": "QT20",
+  "parts": {
+    "qt20": {
+      "part": "qt20",
+      "started_utc": "2026-12-12T13:53:14+00:00",
+      "updated_utc": "2026-12-12T13:53:24+00:00",
+      "tag": "qt20-v1",
+      "commit": "41d7b209afcae0c897969d29d00ca2e3820b6c06",
+      "code_dirty": false,
+      "git_diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "untracked_sha256": {},
+      "git_heads": [
+        "41d7b209afcae0c897969d29d00ca2e3820b6c06"
+      ],
+      "tags": [
+        "qt20-v1"
+      ],
+      "packages": {
+        "numpy": "2.5.4",
+        "pandas": "3.1.1",
+        "networkx": "3.7",
+        "igraph": "1.0.0",
+        "leidenalg": "0.12.0",
+        "scipy": "1.18.1",
+        "scikit-learn": "1.9.1",
+        "time-aware-collaboration": "0.1.0"
+      },
+      "invocations": [
+        {
+          "started_utc": "2026-12-12T13:53:14+00:00",
+          "pid": 30344,
+          "runtime_s_by_run": {},
+          "code_dirty": false,
+          "updated_utc": "2026-12-12T13:53:24+00:00",
+          "args": {
+            "output_dir": null
+          },
+          "git_head": "41d7b209afcae0c897969d29d00ca2e3820b6c06",
+          "tag": "qt20-v1"
+        }
+      ],
+      "runtime_s_by_run": {},
+      "task": "QT20 summarize",
+      "review": "Review-2026-12-12 §6.2, §4 QT20",
+      "interpreter": "D:\\Cpp\\CN-24521602-ThangLH\\.venv-kltn\\Scripts\\python.exe",
+      "config": "configs/qt20.json",
+      "config_tag": "qt20-v1",
+      "config_matches_tag": true,
+      "rule": {
+        "stat": "mean",
+        "n_boot": 2000,
+        "bootstrap_seed": 42,
+        "ci": 0.95,
+        "min_episodes": 5
+      },
+      "auc_rule": {
+        "center": 0.5,
+        "text": "Áp quy tắc lên AUC − 0,5: vượt khi cận dưới của AUC > 0,5; dưới khi cận trên < 0,5.",
+        "status": "cách hiểu của SV, chờ GVHD xác nhận qua email trước 16/12",
+        "mirror_note": "Hai chiều high/low là ảnh gương (AUC_low = 1 − AUC_high), mỗi điểm chỉ tính một lần. days_episode, days_history = 0,5 theo thiết kế; \"chưa kết luận\" ở đó không phải kết quả thống kê.",
+        "direction_rule": "Chiều chính là chiều TRIV_LOCO-W1 đã chọn trong w1_loco_choice.csv (hiện là actions_per_active_day/low ở mọi ô). Các điểm khác không có chiều chốt trước, nên chỉ mô tả, không đếm vào kết luận.",
+        "direction_roles": {
+          "chosen": "chọn bởi TRIV_LOCO-W1",
+          "mirror": "đối xứng",
+          "none": "chưa chọn chiều trước"
+        }
+      },
+      "sources_sha256_before": {
+        "reports/W1/w1_null_g.csv": "94e907e3728cf59a1b4d53c9db77b8986079164f879e1ddd38b0c2f9c7226120",
+        "reports/W1/w1_real_per_day.csv": "4c55e4f7ff711d4b0d73f1965a4e458a6b7b95ea4983d2c45e2f1778b71ac347",
+        "reports/W1/w1_real_per_episode.csv": "a07b399670dc4398a0dd96105d496e36662367e8ebd2780c65e460c0d9eabac6",
+        "reports/W1/w1_auc.csv": "20dc5dc9347d0484ab4abd2d8f7a5d4703205053cc31c807940aa436980d9db9",
+        "reports/W1/w1_loco_choice.csv": "ef8b943faec57ec3f380c33d84c39044186cba9f685abbd6745c11ef8dc3396a",
+        "reports/QT19/qt19_w1_real.csv": "779dfcc809af720ef5ba3726eed56a4c7aafe56b93f9067fbbb73b2ae802cf59"
+      },
+      "sources_sha256_after": {
+        "reports/W1/w1_null_g.csv": "94e907e3728cf59a1b4d53c9db77b8986079164f879e1ddd38b0c2f9c7226120",
+        "reports/W1/w1_real_per_day.csv": "4c55e4f7ff711d4b0d73f1965a4e458a6b7b95ea4983d2c45e2f1778b71ac347",
+        "reports/W1/w1_real_per_episode.csv": "a07b399670dc4398a0dd96105d496e36662367e8ebd2780c65e460c0d9eabac6",
+        "reports/W1/w1_auc.csv": "20dc5dc9347d0484ab4abd2d8f7a5d4703205053cc31c807940aa436980d9db9",
+        "reports/W1/w1_loco_choice.csv": "ef8b943faec57ec3f380c33d84c39044186cba9f685abbd6745c11ef8dc3396a",
+        "reports/QT19/qt19_w1_real.csv": "779dfcc809af720ef5ba3726eed56a4c7aafe56b93f9067fbbb73b2ae802cf59"
+      },
+      "sources_unchanged": true,
+      "outputs": [
+        "qt20_w1_g_excess.csv",
+        "qt20_w1_auc.csv",
+        "qt20_summary.json"
+      ]
+    }
+  }
+}
