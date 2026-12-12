@@ -1,0 +1,215 @@
+{
+  "task": "NH22",
+  "review": "Review-2026-12-05 §3.2, §4 (NH22), §6.6; Review-2026-12-07 giữ nguyên",
+  "started_utc": "2026-12-12T08:40:59+00:00",
+  "runtime_s": 618.2,
+  "git_head": "ca00e4cb39c176fa5c728072e976dd9048d71435",
+  "code_dirty": false,
+  "git_diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "untracked_sha256": {},
+  "git_tags": [
+    "nh22-v1"
+  ],
+  "python_version": "3.13.15 (tags/v3.13.15:4061bc4, Aug  5 2026, 13:05:39) [MSC v.1944 64 bit (AMD64)]",
+  "packages": {
+    "numpy": "2.5.4",
+    "pandas": "3.1.1",
+    "networkx": "3.7",
+    "igraph": "1.0.0",
+    "leidenalg": "0.12.0",
+    "scipy": "1.18.1",
+    "scikit-learn": "1.9.1",
+    "time-aware-collaboration": "0.1.0"
+  },
+  "args": {
+    "n_data_seeds": null,
+    "jobs": 4,
+    "output_dir": null
+  },
+  "config_nh22": {
+    "experiment": "NH22",
+    "review": "Review-2026-12-05 §3.2, §4 (NH22), §6.6; Review-2026-12-07 giữ nguyên",
+    "note": "Chốt trước khi chạy (SV 2026-12-12), commit cùng mã dưới tag nh22-v1. Chẩn đoán mô tả: đếm cặp Δt = 0 trên các luồng của T13, không chạy lại B1, β, Leiden, B0, TRIV hay null.",
+    "source_t13": {
+      "config": "configs/t13.json",
+      "tag": "t13-v2b",
+      "results": "t13_results.csv",
+      "note": "Tham số thế giới, mode, lớp, mốc đọc trực tiếp từ configs/t13.json, không chép lại ở đây."
+    },
+    "scope": {
+      "combos": "runs.b1 của configs/t13.json",
+      "scenarios": "scenarios của configs/t13.json",
+      "data_seeds": "data_seeds của configs/t13.json",
+      "layers": "layers của configs/t13.json",
+      "marks": "Mọi mốc B1 đã chạy trong T13: checkpoint_type khác full_7d và (eligible hoặc pre_t0), như run_model của iter_campaign_rows. Bảng chính chỉ dùng mốc eligible; mốc pre_t0 không eligible báo riêng.",
+      "leiden_seed": 42,
+      "expected_marks": {
+        "eligible": 5998,
+        "pre_t0_not_eligible": 237,
+        "total": 6235
+      }
+    },
+    "zero_definition": "Δt == 0 theo đơn vị của events (phút nguyên ở p1 = on, phút số thực ở p1 = off).",
+    "zero_tolerance": {
+      "main": 0,
+      "check_p1_off_minutes": 0.001,
+      "note": "1e-3 phút < 1/60 phút (bước nhỏ nhất của Δt ở độ phân giải giây) và > bước số thực tại mốc 2020 (3,7e-9 phút). Số cặp theo hai cách phải bằng nhau, lệch thì dừng."
+    },
+    "identity": {
+      "tolerance": 1e-12,
+      "nan_rule": "Hai giá trị cùng NaN coi là trùng.",
+      "f1_identical": [
+        "f1_star"
+      ],
+      "b1_identical": [
+        "f1_star",
+        "precision_star",
+        "recall_star",
+        "wp",
+        "homogeneity",
+        "nmi",
+        "nmi50",
+        "n_clusters_ge2",
+        "n_io_clusters_ge2",
+        "largest_io_cluster_share"
+      ],
+      "metrics_beta_identical_extra": [
+        "beta_retweet",
+        "beta_hashtag",
+        "beta_mention",
+        "beta_url"
+      ],
+      "note": "\"Trùng\" chỉ là trùng chỉ số: t13_results.csv không lưu phân hoạch."
+    },
+    "anomaly_rule": "Mốc không có cặp Δt = 0 ở mọi lớp mà metrics_beta_identical = false, hoặc có β không trùng từng bit. Chỉ liệt kê, không diễn giải.",
+    "sum_note": "Các mốc của một thế giới lồng nhau (D(τ) sau chứa D(τ) trước), nên tổng qua mốc có đếm lặp cặp. Số chính là trung vị theo mốc; bảng day7 và q25 chỉ có một mốc mỗi thế giới.",
+    "example_t13": {
+      "scenario": "sim2",
+      "mode": "seckin_u0",
+      "p1_methods": "on",
+      "q": 0.25,
+      "note": "G 0,159 (B1-chuẩn) và 0,085 (B1-gốc) trong báo cáo T13 là trung vị qua 30 data seed, không phải một mốc."
+    },
+    "focus_combo": {
+      "mode": "clean",
+      "p1_methods": "off"
+    },
+    "reading_note": "Nếu không có cặp Δt = 0 ở mọi lớp thì B1-gốc và B1-chuẩn nhận cùng tập cặp, nên β và mọi chỉ số phải trùng; chiều ngược lại (có Δt = 0 mà vẫn trùng) chỉ mô tả. Không có ngưỡng đạt/không đạt; không đổi kết luận nào của T13."
+  },
+  "config_t13_tag": "t13-v2b",
+  "config_t13_matches_tag": true,
+  "sha256": {
+    "configs/t13.json": "c54cf219218020b10342372e37afa4feb75abdd0bd91afbaa8626b7930b7c3ce",
+    "t13_results.csv": "7eb57b9bffe7a5d7f5e3e5d67a9a982ca635ad9876b3172034a336ec83b86f7f"
+  },
+  "t13_dir_unchanged": true,
+  "n_anomalies": 0,
+  "deviations": [
+    "Thêm khóa nh22_config cạnh nh22_output_dir trong configs/paths.json (SV đồng ý 2026-12-12).",
+    "Giữ 237 mốc pre_t0 không eligible vì T13 đã chạy B1 ở đó (như NULL); bảng chính chỉ dùng mốc eligible, mốc này báo riêng (SV 2026-12-12).",
+    "Dung sai kiểm Δt = 0 ở p1 = off là 1e-3 phút thay cho 1e-9 (1e-9 nhỏ hơn bước số thực 3,7e-9 phút nên không kiểm được gì) (SV 2026-12-12).",
+    "b1_identical dùng 10 chỉ số, kèm f1_identical và metrics_beta_identical (SV 2026-12-12).",
+    "layer = all trong nh22_summary.csv là tổng 4 lớp của một mốc; cạnh (u, v) ở hai lớp đếm hai lần.",
+    "Test tests/test_t9c.py::test_t9c_khong_co_cot_dinh_danh_hay_accountid lỗi từ trước NH22 (commit 3c1f7f5), xem known_failing_tests; SV chấp nhận 2026-12-12.",
+    "Các khóa n_workers, launcher, worker_check, known_failing_tests, test_run_at_tag, result_sha256 và 4 dòng cuối của deviations được thêm tay vào run.json sau lượt chạy từ tag nh22-v1, vì script ở tag chưa ghi chúng. Bốn tệp kết quả không đổi; SHA-256: nh22_pairs_by_mark.csv = c6eb8f7482d1ea1879da39e85c167dd3262ff1d646c765662dc4434f23507cc4; nh22_identity.csv = 038fc94827b51d4732822648ab1b3bf4626b41eabafae2924e44ae72d08e87b1; nh22_summary.csv = 42ee09e9573c8e74694129a1eb50ce390ec92d332160d8596469b8408fa1ab59; nh22.json = 5b8c50ab7bd5bcb8a9c64ce979f97930de3fd9629549b09f45288552bde9f91c.",
+    "Sắp xếp dòng theo (scenario, mode, p1_methods, data_seed, checkpoint_type, q, tau, layer) trong bộ nhớ trước khi ghi, bằng launcher (script ở tag chưa sắp xếp; nh22_summary.csv sắp theo table rồi các cột có trong khóa). Chạy thẳng script ở tag cho cùng số đếm nhưng khác thứ tự dòng.",
+    "So 1 với 4 tiến trình trên 4 data seed thay vì 2, vì 2 seed chỉ dùng được 2 tiến trình; bốn tệp trùng từng byte."
+  ],
+  "outputs": {
+    "pairs": "nh22_pairs_by_mark.csv",
+    "identity": "nh22_identity.csv",
+    "summary": "nh22_summary.csv",
+    "result": "nh22.json",
+    "run": "run.json"
+  },
+  "n_workers": 4,
+  "launcher": {
+    "note": "Chạy scripts.diagnose_nh22 của tag nh22-v1 qua launcher ngoài repo: giữ máy thức (SetThreadExecutionState, không dùng powercfg) và sắp xếp dòng trước khi ghi.",
+    "env": {
+      "PYTHONHASHSEED": "0"
+    },
+    "sha256": "d1243a280c427a968209a82e5d5762c037853e6d8c8ad5b4abc87a2331a5f0e1",
+    "source": [
+      "\"\"\"Launcher ngoài repo cho scripts.diagnose_nh22 (tag nh22-v1): giữ máy thức bằng SetThreadExecutionState và sắp xếp dòng trước khi ghi.",
+      "",
+      "Chỉ đổi thứ tự dòng, không đổi cách đếm hay giá trị. Dùng: python nh22_launcher.py <thư mục repo> [tham số của diagnose_nh22]",
+      "\"\"\"",
+      "import ctypes",
+      "import sys",
+      "",
+      "KEY = [\"scenario\", \"mode\", \"p1_methods\", \"data_seed\", \"checkpoint_type\", \"q\", \"tau\", \"layer\"]",
+      "ES_CONTINUOUS, ES_SYSTEM_REQUIRED = 0x80000000, 0x00000001",
+      "",
+      "",
+      "def ordered(make, lead=()):",
+      "    def wrapped(rows):",
+      "        frame = make(rows)",
+      "        return frame.sort_values([*lead, *[column for column in KEY if column in frame.columns]], kind=\"stable\", ignore_index=True)",
+      "    return wrapped",
+      "",
+      "",
+      "def main():",
+      "    sys.stdout.reconfigure(encoding=\"utf-8\")",
+      "    sys.path.insert(0, sys.argv[1])",
+      "    from scripts import diagnose_nh22 as nh22",
+      "    nh22.pairs_frame = ordered(nh22.pairs_frame)",
+      "    nh22.summary_table = ordered(nh22.summary_table, [\"table\"])",
+      "    set_state = ctypes.windll.kernel32.SetThreadExecutionState",
+      "    set_state.argtypes, set_state.restype = [ctypes.c_uint], ctypes.c_uint",
+      "    set_state(ES_CONTINUOUS | ES_SYSTEM_REQUIRED)",
+      "    active = set_state(ES_CONTINUOUS | ES_SYSTEM_REQUIRED)",
+      "    if active != ES_CONTINUOUS | ES_SYSTEM_REQUIRED:",
+      "        raise SystemExit(f\"Không bật được chống ngủ: {active:#x}.\")",
+      "    print(f\"Chống ngủ đang bật ({active:#x}).\", flush=True)",
+      "    try:",
+      "        nh22.main(sys.argv[2:])",
+      "    finally:",
+      "        set_state(ES_CONTINUOUS)",
+      "",
+      "",
+      "if __name__ == \"__main__\":",
+      "    main()",
+      ""
+    ]
+  },
+  "worker_check": {
+    "data_seeds": 4,
+    "n_workers_compared": [
+      1,
+      4
+    ],
+    "files": [
+      "nh22_pairs_by_mark.csv",
+      "nh22_identity.csv",
+      "nh22_summary.csv",
+      "nh22.json"
+    ],
+    "byte_identical": true,
+    "note": "Chạy khói ra thư mục tạm ngoài repo."
+  },
+  "known_failing_tests": [
+    {
+      "test": "tests/test_t9c.py::test_t9c_khong_co_cot_dinh_danh_hay_accountid",
+      "cause": "β của lớp hashtag lưu dạng chuỗi trong reports/T9c/B1/kaggle_manifest.json.",
+      "origin_commit": "3c1f7f5",
+      "handling": "Xử lý khi dọn B1-R5, không sửa trong NH22."
+    }
+  ],
+  "test_run_at_tag": {
+    "tag": "nh22-v1",
+    "full_suite": {
+      "passed": 660,
+      "failed": 1
+    },
+    "test_nh22": {
+      "passed": 10,
+      "failed": 0
+    }
+  },
+  "result_sha256": {
+    "nh22_pairs_by_mark.csv": "c6eb8f7482d1ea1879da39e85c167dd3262ff1d646c765662dc4434f23507cc4",
+    "nh22_identity.csv": "038fc94827b51d4732822648ab1b3bf4626b41eabafae2924e44ae72d08e87b1",
+    "nh22_summary.csv": "42ee09e9573c8e74694129a1eb50ce390ec92d332160d8596469b8408fa1ab59",
+    "nh22.json": "5b8c50ab7bd5bcb8a9c64ce979f97930de3fd9629549b09f45288552bde9f91c"
+  }
+}
