@@ -1,0 +1,75 @@
+{
+  "experiment": "NH23",
+  "review": "Review-2026-12-12 §4 NH23, §6.4, §6.5",
+  "locked_note": "Kiểm định bổ sung, chốt sau khi đã thấy kết quả bootstrap của R1, R3 và các p của R3 do người review tính (§4 NH23). Không đổi verdict.",
+  "task": "Sign-flip chính xác theo đợt và Holm cho R1, R3 (và B2 khi có). Sản phẩm: cột p, p_Holm trong bảng so sánh (§6.5).",
+  "test": {
+    "statistic": "p hai phía của sign-flip chính xác trên hiệu F1* theo đợt (B1_chuan − ref), liệt kê đủ 2^n tổ hợp dấu (không Monte Carlo).",
+    "fn": "episode_rule.sign_flip_exact",
+    "row_fn": "episode_rule.sign_flip_row",
+    "episodes": "Cùng các đợt như protocol_v3.compare: pivot theo đợt, sắp tăng dần, bỏ đợt thiếu một bên (dropna). Hiệu bằng 0 vẫn giữ trong n và mean_d; p không đổi, báo n_zero.",
+    "p_min": "2^(1 − số đợt có hiệu khác 0): p nhỏ nhất đạt được khi mọi hiệu khác 0 cùng dấu; không có hiệu khác 0 thì p_min = 1."
+  },
+  "weighting": {
+    "value": "equal",
+    "note": "Chỉ dòng trọng số đều (trọng số chính của R1 và R3) có p, p_holm. Dòng trọng số khác để trống mọi cột mới."
+  },
+  "holm": {
+    "fn": "episode_rule.add_holm (Holm step-down qua episode_rule.holm_adjust)",
+    "cells_per_family": 6,
+    "campaigns": ["Catalonia", "Iran_5", "Russia_5"],
+    "protocols": ["GOC", "VC"],
+    "families": {
+      "R1": {"table": "r1", "ref": "TRIV_days_history_high", "role": "chính", "scope": "v4, q = 0,25, trọng số đều"},
+      "R3": {"table": "r3", "ref": "TRIV_LOCO_W1", "role": "chính", "scope": "W1, mốc tau_end, trọng số đều"},
+      "D1:TRIV_LOCO_v4": {"table": "r1", "ref": "TRIV_LOCO_v4", "role": "báo kèm", "note": "TRIV_LOCO_v4 chọn đúng days_history/high ở mọi ô, nên trùng hệt R1 và không phải bằng chứng độc lập (script assert hiệu theo đợt trùng R1)."},
+      "D1:TRIV_LOCO_v3": {"table": "r1", "ref": "TRIV_LOCO_v3", "role": "báo kèm"},
+      "D1:TRIV_days_history_low": {"table": "r1", "ref": "TRIV_days_history_low", "role": "báo kèm"}
+    },
+    "rule": "R1 và R3 là hai họ riêng, mỗi họ 6 ô (3 chiến dịch chính × 2 giao thức; §4 NH23: \"Holm trên 6 ô\"), không gộp thành 12. Mỗi ref còn lại của bảng D1 là một họ 6 ô, vai trò báo kèm (§6.4: \"mọi so sánh theo đợt kèm sign-flip chính xác và Holm\").",
+    "status": "cách hiểu của SV, hỏi GVHD ở review 08"
+  },
+  "descriptive": {
+    "campaigns": ["Thailand"],
+    "rule": "Thailand (3 đợt) không vào họ Holm: vẫn ghi p thô; p_holm, holm_m, holm_reject, agrees_with_verdict để trống."
+  },
+  "alpha": {
+    "value": 0.05,
+    "use": "Chỉ dùng cho cột đối chiếu holm_reject = p_holm < alpha.",
+    "status": "cách hiểu của SV, hỏi GVHD ở review 08 (review không ghi α)"
+  },
+  "zero_tol": 1e-12,
+  "gate_tol": 1e-12,
+  "role": "Verdict theo bootstrap; p, p_holm báo kèm. Hai cách lệch nhau thì ghi là hạn chế (SV chốt 12/12).",
+  "verdicts_reject": ["vượt", "thua"],
+  "agrees_rule": "agrees_with_verdict = (verdict ∈ verdicts_reject) == holm_reject; chỉ có ở ô trong họ Holm.",
+  "r3": {
+    "filter": "mark = comparison.mark, method = comparison.method với row_kind = seed_mean, ref = comparison.ref (configs/w1.json).",
+    "b1_row_kind": "seed_mean"
+  },
+  "r1": {
+    "build": "Dựng lại như scripts/run_b1_r5.py summarize: run_d1.input_files, run_b1_r5.b1_files_for, run_b1_r5.load_p5, run_d1.loco_tables, run_d1.b1_tables, run_d1.compare_table; hiệu theo đợt lấy bằng cách bọc run_d1.compare (khôi phục trong finally).",
+    "config_dir": "configs/t9c_b1",
+    "expected_rows": 64
+  },
+  "sources": {
+    "r3_per_episode": {"paths_file": "configs/paths.json", "dir_key": "w1_output_dir", "file": "w1_real_per_episode.csv"},
+    "r3_compare": {"paths_file": "configs/paths.json", "dir_key": "w1_output_dir", "file": "w1_compare.csv"},
+    "r1_compare": {"paths_file": "configs/t9c_b1/paths.json", "dir_key": "d1_output_dir", "file": "d1_compare_q25.csv"},
+    "r1_inputs": "Mọi CSV B1 và P5 mà run_d1/run_b1_r5 đọc (configs/t9c_b1/d1.json b1_sources, p5_committed); SHA-256 ghi trước/sau trong nh23_summary.json."
+  },
+  "r5_note": "reports/T9c/B1/r5_compare_q25.csv là bảng con Russia_5 của d1_compare_q25.csv, nên không tạo bảng NH23 riêng; p, p_holm của Russia_5 nằm trong nh23_r1_compare_q25.csv.",
+  "questions_review_08": [
+    "(a) R1 và R3 là hai họ Holm riêng, mỗi họ 6 ô, α = 0,05: đúng không?",
+    "(b) Bốn ô R1 \"thua\" theo bootstrap nhưng p_holm ≥ 0,05: giữ verdict và ghi hạn chế, hay đổi cách viết?"
+  ],
+  "outputs": {
+    "dir_key": "nh23_output_dir",
+    "r3": "nh23_r3_compare.csv",
+    "r1": "nh23_r1_compare_q25.csv",
+    "episode_diff": "nh23_episode_diff.csv",
+    "summary": "nh23_summary.json",
+    "run": "run.json"
+  },
+  "tag": "nh23-v1"
+}

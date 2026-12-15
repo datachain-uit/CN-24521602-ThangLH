@@ -68,3 +68,41 @@ def g_excess_by_episode(df, n_boot=2000, seed=42, min_episodes=5) -> dict:
     """Một ô (chiến dịch × giao thức × phương pháp × mốc) của w1_null_g.csv: G vượt null = g_observed − g_null_mean, đọc theo đợt."""
     frame = df.assign(gx=df["g_observed"] - df["g_null_mean"])
     return read_rule(episode_values(frame, "gx"), dict(n_boot=n_boot, bootstrap_seed=seed, ci=0.95, min_episodes=min_episodes))
+
+
+# --- NH23 (Review-2026-12-12 §4 NH23, §6.4): sign-flip theo hàng và Holm; dùng chung cho R1, R3 và B2-run ---
+def holm_adjust(p) -> np.ndarray:
+    """Holm step-down: sắp p tăng dần, p_(i)·(m − i + 1), max tích lũy, chặn trên 1, trả đúng thứ tự đầu vào. NaN giữ NaN và không tính vào m."""
+    p = np.asarray(p, dtype=float)
+    valid = ~np.isnan(p)
+    if ((p[valid] < 0) | (p[valid] > 1)).any():
+        raise ValueError("p phải nằm trong [0, 1].")
+    out = np.full(p.shape, np.nan)
+    index = np.flatnonzero(valid)
+    order = index[np.argsort(p[index], kind="stable")]
+    m = order.size
+    out[order] = np.minimum(np.maximum.accumulate(p[order] * (m - np.arange(m))), 1.0)
+    return out
+
+
+def sign_flip_row(diff, zero_tol) -> dict:
+    """Các cột sign-flip của một ô: n, n_neg, n_pos, n_zero (|d| < zero_tol), p = sign_flip_exact(diff), p_min = 2^(1 − số hiệu khác 0) (1 nếu không có)."""
+    d = np.asarray(diff, dtype=float)
+    if np.isnan(d).any():
+        raise ValueError("Hiệu theo đợt có NaN.")
+    zero = np.abs(d) < zero_tol
+    nonzero = int((~zero).sum())
+    return dict(n=int(d.size), n_neg=int(((d < 0) & ~zero).sum()), n_pos=int(((d > 0) & ~zero).sum()), n_zero=int(zero.sum()), p=sign_flip_exact(d), p_min=float(2.0 ** (1 - nonzero)) if nonzero else 1.0)
+
+
+def add_holm(frame, family_cols, p_col="p", in_family=None) -> pd.DataFrame:
+    """Áp holm_adjust trong từng họ (nhóm theo family_cols) trên các dòng in_family (mặt nạ; None = mọi dòng); thêm p_holm (float) và holm_m (Int64, số ô có p trong họ). Dòng ngoài họ hoặc p NaN: để trống."""
+    out = frame.copy()
+    mask = pd.Series(True, index=out.index) if in_family is None else pd.Series(in_family, index=out.index).astype(bool)
+    out["p_holm"], out["holm_m"] = np.nan, pd.Series(pd.NA, index=out.index, dtype="Int64")
+    for _, part in out.loc[mask].groupby(list(family_cols), sort=False):
+        p = part[p_col].to_numpy(dtype=float)
+        out.loc[part.index, "p_holm"] = holm_adjust(p)
+        has_p = part.index[~np.isnan(p)]
+        out.loc[has_p, "holm_m"] = int(has_p.size)
+    return out
