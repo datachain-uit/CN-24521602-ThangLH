@@ -290,6 +290,47 @@ Ra: `reports/NH22/`
 | `nh22.json` | Bảng chéo 2 × 2, `anomalies`, các mốc (clean, off) không trùng, ví dụ sim2/seckin_u0, kiểm tái tạo |
 | `run.json` | Tag, commit, `code_dirty`, SHA-256 của `configs/t13.json` và `t13_results.csv`, runtime, `deviations` |
 
+### 5.7g. QT20 – Đọc W1-real theo đợt (Review-2026-12-12 §3.3, §4 QT20, §6.2)
+
+```powershell
+.\.venv-kltn\Scripts\python.exe -m scripts.summarize_qt20
+```
+
+Cấu hình: `configs/qt20.json` (tag `qt20-v1`). Chỉ đọc CSV đã commit trong `reports/W1` và `reports/QT19`; không chạy lại B1, B0, TRIV hay null. Quy tắc nằm ở `src/eval/episode_rule.py`: trung bình 3 Leiden seed theo ngày, trung bình các ngày hợp lệ theo đợt, rồi trung bình theo đợt với CI 95% bootstrap (2.000 lần, seed 42). "Vượt" khi cận dưới > 0, "dưới" khi cận trên < 0, còn lại "chưa kết luận"; chiến dịch dưới 5 đợt chỉ mô tả. AUC áp cùng quy tắc lên AUC − 0,5 (chờ GVHD xác nhận). Kết quả theo ngày và theo trung vị đợt là độ nhạy.
+
+Chạy khói: thêm `--output-dir <thư mục tạm>`.
+
+Ra: `reports/QT20/`
+
+| Tệp | Nội dung |
+|---|---|
+| `qt20_w1_g_excess.csv` | Mỗi (chiến dịch, giao thức, phương pháp): mean, CI, kết luận theo đợt; trung vị, số đợt dương, tỷ lệ (đợt × seed) > P95, p sign-flip chính xác; độ nhạy theo ngày và theo trung vị |
+| `qt20_w1_auc.csv` | Cùng mẫu cho AUC của 5 điểm TRIV × 2 chiều; `direction_role` ghi chiều do TRIV_LOCO-W1 chọn, chiều đối xứng, hoặc chưa chọn chiều trước |
+| `qt20_summary.json` | Câu chính (W1 + VC), so sánh đơn vị (`unit_comparison`), `notes_for_review08`, `review_match` với §3.3 |
+| `run.json` | Khóa `parts.qt20`: tag, commit, `code_dirty`, `config_matches_tag`, SHA-256 tệp nguồn trước/sau |
+
+### 5.7h. NH23 – Sign-flip chính xác và Holm cho R1, R3 (Review-2026-12-12 §4 NH23, §6.4, §6.5)
+
+```powershell
+.\.venv-kltn\Scripts\python.exe -m scripts.summarize_nh23
+```
+
+Cấu hình: `configs/nh23.json` (tag `nh23-v1`). Chỉ đọc CSV đã commit; không chạy lại mô hình. R3 (B1 − TRIV_LOCO_W1, W1, `tau_end`) lấy hiệu theo đợt từ `reports/W1/w1_real_per_episode.csv`; R1 (B1 − TRIV_days_history_high, v4, q = 25%) dựng lại `reports/T9c/B1/D1/d1_compare_q25.csv` bằng `run_d1.compare_table` như `run_b1_r5.py summarize`. Trước khi tính p, cổng kiểm gọi lại `protocol_v3.compare` trên hiệu vừa dựng và so với bảng đã commit (lệch > 1e-12 thì dừng). p = sign-flip chính xác hai phía trên đủ 2^n tổ hợp dấu; Holm trong từng họ 6 ô (3 chiến dịch chính × 2 giao thức; R1 và R3 là hai họ riêng); Thailand chỉ có p thô. Hàm dùng chung (cũng cho B2-run) nằm ở `src/eval/episode_rule.py`: `sign_flip_row`, `holm_adjust`, `add_holm`.
+
+**p và p_holm chỉ báo kèm, không đổi verdict:** verdict vẫn theo CI bootstrap của `protocol_v3.compare`; ô mà hai cách lệch nhau được ghi là hạn chế (`disagreements`, `notes_for_review08`).
+
+Chạy khói: thêm `--output-dir <thư mục tạm>`.
+
+Ra: `reports/NH23/`
+
+| Tệp | Nội dung |
+|---|---|
+| `nh23_r3_compare.csv` | Mọi cột, dòng của `reports/W1/w1_compare.csv`, thêm `n_neg, n_pos, n_zero, p, p_min, p_holm, holm_family, holm_m, holm_reject, agrees_with_verdict` (chỉ dòng trọng số đều) |
+| `nh23_r1_compare_q25.csv` | Như trên cho `reports/T9c/B1/D1/d1_compare_q25.csv` (64 dòng, 4 chiến dịch, gồm Russia_5); ref khác R1 là các họ báo kèm |
+| `nh23_episode_diff.csv` | Hiệu F1* theo đợt (`f1_m`, `f1_r`, `diff`) của mọi ô trọng số đều, để tái lập mọi p |
+| `nh23_summary.json` | Bảng 6 ô R1, R3, các họ báo kèm, `disagreements`, `notes_for_review08`, `review_match` với §4 NH23, cổng kiểm, SHA-256 nguồn trước/sau |
+| `run.json` | Khóa `parts.nh23`: tag, commit, `code_dirty`, `config_matches_tag`, SHA-256 tệp nguồn trước/sau |
+
 ### 5.8. T11b – Kiểm tra độ phủ tệp thử Russia_5_part_1
 
 ```powershell
@@ -394,9 +435,9 @@ notebooks/   EDA (T4, T8, T9)
 scripts/     điểm chạy của từng nhiệm vụ
 src/
 ├── simulation/  synthetic.py (DS2), synthetic_v2.py (DS2-v2)
-├── graph/       time_aware.py (Eq. 2)
+├── graph/       time_aware.py (Eq. 2), b2_filters.py (bộ lọc co-retweet của B2)
 ├── community/   modularity.py, leiden.py
-└── eval/        metrics.py, reproduce_table2.py, t7_checkpoints.py, seckin_protocol.py, protocol_v3.py, p6_variants.py, presence.py, d2_presence_tiers.py, t9c.py, w1.py
+└── eval/        metrics.py, reproduce_table2.py, t7_checkpoints.py, seckin_protocol.py, protocol_v3.py, p6_variants.py, presence.py, d2_presence_tiers.py, t9c.py, w1.py, episode_rule.py (quy tắc đọc theo đợt, sign-flip, Holm)
 tests/       pytest
 reports/     kết quả đã chạy
 ```
