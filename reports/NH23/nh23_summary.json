@@ -1,0 +1,1147 @@
+{
+  "task": "NH23",
+  "review": "Review-2026-12-12 §4 NH23, §6.4, §6.5",
+  "locked_note": "Kiểm định bổ sung, chốt sau khi đã thấy kết quả bootstrap của R1, R3 và các p của R3 do người review tính (§4 NH23). Không đổi verdict.",
+  "role": "Verdict theo bootstrap; p, p_holm báo kèm. Hai cách lệch nhau thì ghi là hạn chế (SV chốt 12/12).",
+  "alpha": {
+    "value": 0.05,
+    "use": "Chỉ dùng cho cột đối chiếu holm_reject = p_holm < alpha.",
+    "status": "cách hiểu của SV, hỏi GVHD ở review 08 (review không ghi α)"
+  },
+  "holm_rule": "R1 và R3 là hai họ riêng, mỗi họ 6 ô (3 chiến dịch chính × 2 giao thức; §4 NH23: \"Holm trên 6 ô\"), không gộp thành 12. Mỗi ref còn lại của bảng D1 là một họ 6 ô, vai trò báo kèm (§6.4: \"mọi so sánh theo đợt kèm sign-flip chính xác và Holm\").",
+  "holm_status": "cách hiểu của SV, hỏi GVHD ở review 08",
+  "r1": {
+    "role": "chính",
+    "ref": "TRIV_days_history_high",
+    "table": "nh23_r1_compare_q25.csv",
+    "cells": [
+      {
+        "campaign": "Catalonia",
+        "protocol": "GOC",
+        "n": 23,
+        "mean_d": -0.11275669025802784,
+        "lo": -0.16763274042305165,
+        "hi": -0.0675208737686056,
+        "verdict": "thua",
+        "n_neg": 19,
+        "n_zero": 4,
+        "n_pos": 0,
+        "p": 3.814697265625e-06,
+        "p_min": 3.814697265625e-06,
+        "p_holm": 2.288818359375e-05,
+        "holm_m": 6,
+        "holm_reject": true,
+        "agrees_with_verdict": true
+      },
+      {
+        "campaign": "Catalonia",
+        "protocol": "VC",
+        "n": 23,
+        "mean_d": -0.05061336264279688,
+        "lo": -0.1018014510144485,
+        "hi": -0.01480413743321726,
+        "verdict": "thua",
+        "n_neg": 8,
+        "n_zero": 15,
+        "n_pos": 0,
+        "p": 0.0078125,
+        "p_min": 0.0078125,
+        "p_holm": 0.0390625,
+        "holm_m": 6,
+        "holm_reject": true,
+        "agrees_with_verdict": true
+      },
+      {
+        "campaign": "Iran_5",
+        "protocol": "GOC",
+        "n": 10,
+        "mean_d": -0.3214197486166383,
+        "lo": -0.5322646361311323,
+        "hi": -0.1326755359854317,
+        "verdict": "thua",
+        "n_neg": 7,
+        "n_zero": 3,
+        "n_pos": 0,
+        "p": 0.015625,
+        "p_min": 0.015625,
+        "p_holm": 0.0625,
+        "holm_m": 6,
+        "holm_reject": false,
+        "agrees_with_verdict": false
+      },
+      {
+        "campaign": "Iran_5",
+        "protocol": "VC",
+        "n": 10,
+        "mean_d": -0.07441735765056336,
+        "lo": -0.15965818403248866,
+        "hi": -0.015651668351870627,
+        "verdict": "thua",
+        "n_neg": 6,
+        "n_zero": 4,
+        "n_pos": 0,
+        "p": 0.03125,
+        "p_min": 0.03125,
+        "p_holm": 0.09375,
+        "holm_m": 6,
+        "holm_reject": false,
+        "agrees_with_verdict": false
+      },
+      {
+        "campaign": "Russia_5",
+        "protocol": "GOC",
+        "n": 6,
+        "mean_d": -0.4974465203059731,
+        "lo": -0.6022526460798409,
+        "hi": -0.39395545475974925,
+        "verdict": "thua",
+        "n_neg": 6,
+        "n_zero": 0,
+        "n_pos": 0,
+        "p": 0.03125,
+        "p_min": 0.03125,
+        "p_holm": 0.09375,
+        "holm_m": 6,
+        "holm_reject": false,
+        "agrees_with_verdict": false
+      },
+      {
+        "campaign": "Russia_5",
+        "protocol": "VC",
+        "n": 6,
+        "mean_d": -0.3989606577408538,
+        "lo": -0.48148148148148157,
+        "hi": -0.3279549356399451,
+        "verdict": "thua",
+        "n_neg": 6,
+        "n_zero": 0,
+        "n_pos": 0,
+        "p": 0.03125,
+        "p_min": 0.03125,
+        "p_holm": 0.09375,
+        "holm_m": 6,
+        "holm_reject": false,
+        "agrees_with_verdict": false
+      }
+    ]
+  },
+  "r3": {
+    "role": "chính",
+    "ref": "TRIV_LOCO_W1",
+    "table": "nh23_r3_compare.csv",
+    "cells": [
+      {
+        "campaign": "Catalonia",
+        "protocol": "GOC",
+        "n": 33,
+        "mean_d": -0.5176362997687491,
+        "lo": -0.5672410942529393,
+        "hi": -0.46923074418040767,
+        "verdict": "thua",
+        "n_neg": 33,
+        "n_zero": 0,
+        "n_pos": 0,
+        "p": 2.3283064365386963e-10,
+        "p_min": 2.3283064365386963e-10,
+        "p_holm": 1.3969838619232178e-09,
+        "holm_m": 6,
+        "holm_reject": true,
+        "agrees_with_verdict": true
+      },
+      {
+        "campaign": "Catalonia",
+        "protocol": "VC",
+        "n": 33,
+        "mean_d": -0.18967648127621706,
+        "lo": -0.26222698937167294,
+        "hi": -0.12049425477772789,
+        "verdict": "thua",
+        "n_neg": 27,
+        "n_zero": 0,
+        "n_pos": 6,
+        "p": 7.12880864739418e-06,
+        "p_min": 2.3283064365386963e-10,
+        "p_holm": 3.56440432369709e-05,
+        "holm_m": 6,
+        "holm_reject": true,
+        "agrees_with_verdict": true
+      },
+      {
+        "campaign": "Iran_5",
+        "protocol": "GOC",
+        "n": 11,
+        "mean_d": -0.6341115381983777,
+        "lo": -0.7396192701414188,
+        "hi": -0.5104364064506729,
+        "verdict": "thua",
+        "n_neg": 11,
+        "n_zero": 0,
+        "n_pos": 0,
+        "p": 0.0009765625,
+        "p_min": 0.0009765625,
+        "p_holm": 0.00390625,
+        "holm_m": 6,
+        "holm_reject": true,
+        "agrees_with_verdict": true
+      },
+      {
+        "campaign": "Iran_5",
+        "protocol": "VC",
+        "n": 11,
+        "mean_d": -0.4644156688799216,
+        "lo": -0.6414185306314714,
+        "hi": -0.2764754317131383,
+        "verdict": "thua",
+        "n_neg": 11,
+        "n_zero": 0,
+        "n_pos": 0,
+        "p": 0.0009765625,
+        "p_min": 0.0009765625,
+        "p_holm": 0.00390625,
+        "holm_m": 6,
+        "holm_reject": true,
+        "agrees_with_verdict": true
+      },
+      {
+        "campaign": "Russia_5",
+        "protocol": "GOC",
+        "n": 7,
+        "mean_d": -0.3194908529958229,
+        "lo": -0.3836504832335961,
+        "hi": -0.23926489844498075,
+        "verdict": "thua",
+        "n_neg": 7,
+        "n_zero": 0,
+        "n_pos": 0,
+        "p": 0.015625,
+        "p_min": 0.015625,
+        "p_holm": 0.03125,
+        "holm_m": 6,
+        "holm_reject": true,
+        "agrees_with_verdict": true
+      },
+      {
+        "campaign": "Russia_5",
+        "protocol": "VC",
+        "n": 7,
+        "mean_d": -0.20588197067865455,
+        "lo": -0.3033140017454778,
+        "hi": -0.11438530523627115,
+        "verdict": "thua",
+        "n_neg": 7,
+        "n_zero": 0,
+        "n_pos": 0,
+        "p": 0.015625,
+        "p_min": 0.015625,
+        "p_holm": 0.03125,
+        "holm_m": 6,
+        "holm_reject": true,
+        "agrees_with_verdict": true
+      }
+    ]
+  },
+  "families_extra": {
+    "D1:TRIV_LOCO_v4": {
+      "role": "báo kèm",
+      "ref": "TRIV_LOCO_v4",
+      "table": "nh23_r1_compare_q25.csv",
+      "cells": [
+        {
+          "campaign": "Catalonia",
+          "protocol": "GOC",
+          "n": 23,
+          "mean_d": -0.11275669025802784,
+          "lo": -0.16763274042305165,
+          "hi": -0.0675208737686056,
+          "verdict": "thua",
+          "n_neg": 19,
+          "n_zero": 4,
+          "n_pos": 0,
+          "p": 3.814697265625e-06,
+          "p_min": 3.814697265625e-06,
+          "p_holm": 2.288818359375e-05,
+          "holm_m": 6,
+          "holm_reject": true,
+          "agrees_with_verdict": true
+        },
+        {
+          "campaign": "Catalonia",
+          "protocol": "VC",
+          "n": 23,
+          "mean_d": -0.05061336264279688,
+          "lo": -0.1018014510144485,
+          "hi": -0.01480413743321726,
+          "verdict": "thua",
+          "n_neg": 8,
+          "n_zero": 15,
+          "n_pos": 0,
+          "p": 0.0078125,
+          "p_min": 0.0078125,
+          "p_holm": 0.0390625,
+          "holm_m": 6,
+          "holm_reject": true,
+          "agrees_with_verdict": true
+        },
+        {
+          "campaign": "Iran_5",
+          "protocol": "GOC",
+          "n": 10,
+          "mean_d": -0.3214197486166383,
+          "lo": -0.5322646361311323,
+          "hi": -0.1326755359854317,
+          "verdict": "thua",
+          "n_neg": 7,
+          "n_zero": 3,
+          "n_pos": 0,
+          "p": 0.015625,
+          "p_min": 0.015625,
+          "p_holm": 0.0625,
+          "holm_m": 6,
+          "holm_reject": false,
+          "agrees_with_verdict": false
+        },
+        {
+          "campaign": "Iran_5",
+          "protocol": "VC",
+          "n": 10,
+          "mean_d": -0.07441735765056336,
+          "lo": -0.15965818403248866,
+          "hi": -0.015651668351870627,
+          "verdict": "thua",
+          "n_neg": 6,
+          "n_zero": 4,
+          "n_pos": 0,
+          "p": 0.03125,
+          "p_min": 0.03125,
+          "p_holm": 0.09375,
+          "holm_m": 6,
+          "holm_reject": false,
+          "agrees_with_verdict": false
+        },
+        {
+          "campaign": "Russia_5",
+          "protocol": "GOC",
+          "n": 6,
+          "mean_d": -0.4974465203059731,
+          "lo": -0.6022526460798409,
+          "hi": -0.39395545475974925,
+          "verdict": "thua",
+          "n_neg": 6,
+          "n_zero": 0,
+          "n_pos": 0,
+          "p": 0.03125,
+          "p_min": 0.03125,
+          "p_holm": 0.09375,
+          "holm_m": 6,
+          "holm_reject": false,
+          "agrees_with_verdict": false
+        },
+        {
+          "campaign": "Russia_5",
+          "protocol": "VC",
+          "n": 6,
+          "mean_d": -0.3989606577408538,
+          "lo": -0.48148148148148157,
+          "hi": -0.3279549356399451,
+          "verdict": "thua",
+          "n_neg": 6,
+          "n_zero": 0,
+          "n_pos": 0,
+          "p": 0.03125,
+          "p_min": 0.03125,
+          "p_holm": 0.09375,
+          "holm_m": 6,
+          "holm_reject": false,
+          "agrees_with_verdict": false
+        }
+      ]
+    },
+    "D1:TRIV_LOCO_v3": {
+      "role": "báo kèm",
+      "ref": "TRIV_LOCO_v3",
+      "table": "nh23_r1_compare_q25.csv",
+      "cells": [
+        {
+          "campaign": "Catalonia",
+          "protocol": "GOC",
+          "n": 23,
+          "mean_d": 0.0440162047959469,
+          "lo": -0.022736355553232376,
+          "hi": 0.10660009873523536,
+          "verdict": "không kết luận",
+          "n_neg": 8,
+          "n_zero": 1,
+          "n_pos": 14,
+          "p": 0.19377517700195312,
+          "p_min": 4.76837158203125e-07,
+          "p_holm": 0.7751007080078125,
+          "holm_m": 6,
+          "holm_reject": false,
+          "agrees_with_verdict": true
+        },
+        {
+          "campaign": "Catalonia",
+          "protocol": "VC",
+          "n": 23,
+          "mean_d": 0.10583987462906048,
+          "lo": 0.042517446754434134,
+          "hi": 0.16729539493575749,
+          "verdict": "vượt",
+          "n_neg": 3,
+          "n_zero": 1,
+          "n_pos": 19,
+          "p": 0.003738880157470703,
+          "p_min": 4.76837158203125e-07,
+          "p_holm": 0.02243328094482422,
+          "holm_m": 6,
+          "holm_reject": true,
+          "agrees_with_verdict": true
+        },
+        {
+          "campaign": "Iran_5",
+          "protocol": "GOC",
+          "n": 10,
+          "mean_d": -0.16776408264013737,
+          "lo": -0.3602782142251784,
+          "hi": 0.017960138521842292,
+          "verdict": "không kết luận",
+          "n_neg": 5,
+          "n_zero": 0,
+          "n_pos": 5,
+          "p": 0.123046875,
+          "p_min": 0.001953125,
+          "p_holm": 0.615234375,
+          "holm_m": 6,
+          "holm_reject": false,
+          "agrees_with_verdict": true
+        },
+        {
+          "campaign": "Iran_5",
+          "protocol": "VC",
+          "n": 10,
+          "mean_d": 0.09126933740542642,
+          "lo": -0.06485979414524146,
+          "hi": 0.23472534164010772,
+          "verdict": "không kết luận",
+          "n_neg": 2,
+          "n_zero": 0,
+          "n_pos": 8,
+          "p": 0.310546875,
+          "p_min": 0.001953125,
+          "p_holm": 0.7751007080078125,
+          "holm_m": 6,
+          "holm_reject": false,
+          "agrees_with_verdict": true
+        },
+        {
+          "campaign": "Russia_5",
+          "protocol": "GOC",
+          "n": 6,
+          "mean_d": -0.007037014293809846,
+          "lo": -0.18429637294027534,
+          "hi": 0.1616788243820583,
+          "verdict": "không kết luận",
+          "n_neg": 4,
+          "n_zero": 0,
+          "n_pos": 2,
+          "p": 0.90625,
+          "p_min": 0.03125,
+          "p_holm": 0.90625,
+          "holm_m": 6,
+          "holm_reject": false,
+          "agrees_with_verdict": true
+        },
+        {
+          "campaign": "Russia_5",
+          "protocol": "VC",
+          "n": 6,
+          "mean_d": 0.09559252972065864,
+          "lo": -0.039879724679576824,
+          "hi": 0.2160688352336633,
+          "verdict": "không kết luận",
+          "n_neg": 1,
+          "n_zero": 0,
+          "n_pos": 5,
+          "p": 0.21875,
+          "p_min": 0.03125,
+          "p_holm": 0.7751007080078125,
+          "holm_m": 6,
+          "holm_reject": false,
+          "agrees_with_verdict": true
+        }
+      ]
+    },
+    "D1:TRIV_days_history_low": {
+      "role": "báo kèm",
+      "ref": "TRIV_days_history_low",
+      "table": "nh23_r1_compare_q25.csv",
+      "cells": [
+        {
+          "campaign": "Catalonia",
+          "protocol": "GOC",
+          "n": 23,
+          "mean_d": 0.3191920242374023,
+          "lo": 0.22988536913448648,
+          "hi": 0.39790774049616573,
+          "verdict": "vượt",
+          "n_neg": 2,
+          "n_zero": 0,
+          "n_pos": 21,
+          "p": 1.9073486328125e-06,
+          "p_min": 2.384185791015625e-07,
+          "p_holm": 9.5367431640625e-06,
+          "holm_m": 6,
+          "holm_reject": true,
+          "agrees_with_verdict": true
+        },
+        {
+          "campaign": "Catalonia",
+          "protocol": "VC",
+          "n": 23,
+          "mean_d": 0.37412559962865627,
+          "lo": 0.2865804658597382,
+          "hi": 0.4563380652011788,
+          "verdict": "vượt",
+          "n_neg": 2,
+          "n_zero": 0,
+          "n_pos": 21,
+          "p": 1.1920928955078125e-06,
+          "p_min": 2.384185791015625e-07,
+          "p_holm": 7.152557373046875e-06,
+          "holm_m": 6,
+          "holm_reject": true,
+          "agrees_with_verdict": true
+        },
+        {
+          "campaign": "Iran_5",
+          "protocol": "GOC",
+          "n": 10,
+          "mean_d": 0.16418242379554931,
+          "lo": -0.0796593003673785,
+          "hi": 0.39646697335897635,
+          "verdict": "không kết luận",
+          "n_neg": 4,
+          "n_zero": 0,
+          "n_pos": 6,
+          "p": 0.228515625,
+          "p_min": 0.001953125,
+          "p_holm": 0.228515625,
+          "holm_m": 6,
+          "holm_reject": false,
+          "agrees_with_verdict": true
+        },
+        {
+          "campaign": "Iran_5",
+          "protocol": "VC",
+          "n": 10,
+          "mean_d": 0.41793636488140234,
+          "lo": 0.23120107175340124,
+          "hi": 0.5637400569109479,
+          "verdict": "vượt",
+          "n_neg": 1,
+          "n_zero": 0,
+          "n_pos": 9,
+          "p": 0.00390625,
+          "p_min": 0.001953125,
+          "p_holm": 0.015625,
+          "holm_m": 6,
+          "holm_reject": true,
+          "agrees_with_verdict": true
+        },
+        {
+          "campaign": "Russia_5",
+          "protocol": "GOC",
+          "n": 6,
+          "mean_d": 0.277972152329835,
+          "lo": 0.18218734923150895,
+          "hi": 0.39731726814237206,
+          "verdict": "vượt",
+          "n_neg": 0,
+          "n_zero": 0,
+          "n_pos": 6,
+          "p": 0.03125,
+          "p_min": 0.03125,
+          "p_holm": 0.09375,
+          "holm_m": 6,
+          "holm_reject": false,
+          "agrees_with_verdict": false
+        },
+        {
+          "campaign": "Russia_5",
+          "protocol": "VC",
+          "n": 6,
+          "mean_d": 0.3776829749029264,
+          "lo": 0.2788492058003453,
+          "hi": 0.46614036818195626,
+          "verdict": "vượt",
+          "n_neg": 0,
+          "n_zero": 0,
+          "n_pos": 6,
+          "p": 0.03125,
+          "p_min": 0.03125,
+          "p_holm": 0.09375,
+          "holm_m": 6,
+          "holm_reject": false,
+          "agrees_with_verdict": false
+        }
+      ]
+    }
+  },
+  "loco_v4_equals_r1": true,
+  "disagreements": [
+    {
+      "family": "R1",
+      "campaign": "Iran_5",
+      "protocol": "GOC",
+      "ref": "TRIV_days_history_high",
+      "verdict": "thua",
+      "p": 0.015625,
+      "p_min": 0.015625,
+      "p_holm": 0.0625,
+      "n_neg": 7,
+      "n_zero": 3,
+      "n_pos": 0
+    },
+    {
+      "family": "D1:TRIV_LOCO_v4",
+      "campaign": "Iran_5",
+      "protocol": "GOC",
+      "ref": "TRIV_LOCO_v4",
+      "verdict": "thua",
+      "p": 0.015625,
+      "p_min": 0.015625,
+      "p_holm": 0.0625,
+      "n_neg": 7,
+      "n_zero": 3,
+      "n_pos": 0
+    },
+    {
+      "family": "R1",
+      "campaign": "Russia_5",
+      "protocol": "GOC",
+      "ref": "TRIV_days_history_high",
+      "verdict": "thua",
+      "p": 0.03125,
+      "p_min": 0.03125,
+      "p_holm": 0.09375,
+      "n_neg": 6,
+      "n_zero": 0,
+      "n_pos": 0
+    },
+    {
+      "family": "D1:TRIV_LOCO_v4",
+      "campaign": "Russia_5",
+      "protocol": "GOC",
+      "ref": "TRIV_LOCO_v4",
+      "verdict": "thua",
+      "p": 0.03125,
+      "p_min": 0.03125,
+      "p_holm": 0.09375,
+      "n_neg": 6,
+      "n_zero": 0,
+      "n_pos": 0
+    },
+    {
+      "family": "D1:TRIV_days_history_low",
+      "campaign": "Russia_5",
+      "protocol": "GOC",
+      "ref": "TRIV_days_history_low",
+      "verdict": "vượt",
+      "p": 0.03125,
+      "p_min": 0.03125,
+      "p_holm": 0.09375,
+      "n_neg": 0,
+      "n_zero": 0,
+      "n_pos": 6
+    },
+    {
+      "family": "R1",
+      "campaign": "Iran_5",
+      "protocol": "VC",
+      "ref": "TRIV_days_history_high",
+      "verdict": "thua",
+      "p": 0.03125,
+      "p_min": 0.03125,
+      "p_holm": 0.09375,
+      "n_neg": 6,
+      "n_zero": 4,
+      "n_pos": 0
+    },
+    {
+      "family": "D1:TRIV_LOCO_v4",
+      "campaign": "Iran_5",
+      "protocol": "VC",
+      "ref": "TRIV_LOCO_v4",
+      "verdict": "thua",
+      "p": 0.03125,
+      "p_min": 0.03125,
+      "p_holm": 0.09375,
+      "n_neg": 6,
+      "n_zero": 4,
+      "n_pos": 0
+    },
+    {
+      "family": "R1",
+      "campaign": "Russia_5",
+      "protocol": "VC",
+      "ref": "TRIV_days_history_high",
+      "verdict": "thua",
+      "p": 0.03125,
+      "p_min": 0.03125,
+      "p_holm": 0.09375,
+      "n_neg": 6,
+      "n_zero": 0,
+      "n_pos": 0
+    },
+    {
+      "family": "D1:TRIV_LOCO_v4",
+      "campaign": "Russia_5",
+      "protocol": "VC",
+      "ref": "TRIV_LOCO_v4",
+      "verdict": "thua",
+      "p": 0.03125,
+      "p_min": 0.03125,
+      "p_holm": 0.09375,
+      "n_neg": 6,
+      "n_zero": 0,
+      "n_pos": 0
+    },
+    {
+      "family": "D1:TRIV_days_history_low",
+      "campaign": "Russia_5",
+      "protocol": "VC",
+      "ref": "TRIV_days_history_low",
+      "verdict": "vượt",
+      "p": 0.03125,
+      "p_min": 0.03125,
+      "p_holm": 0.09375,
+      "n_neg": 0,
+      "n_zero": 0,
+      "n_pos": 6
+    }
+  ],
+  "notes_for_review08": {
+    "r3": "R3: 6/6 ô có p_holm < 0.05; p_holm lớn nhất 0.03125. R3 vẫn bác, khớp §4 NH23.",
+    "r1": "R1: verdict bootstrap là \"thua\" ở 6/6 ô, nhưng p_holm < 0.05 chỉ ở 2/6 ô (Catalonia/GOC, Catalonia/VC). Các ô còn lại ghi là hạn chế.",
+    "r1_limitation_cells": [
+      {
+        "cell": "Iran_5/GOC",
+        "n": 10,
+        "n_nonzero": 7,
+        "p": 0.015625,
+        "p_min": 0.015625,
+        "p_holm": 0.0625
+      },
+      {
+        "cell": "Iran_5/VC",
+        "n": 10,
+        "n_nonzero": 6,
+        "p": 0.03125,
+        "p_min": 0.03125,
+        "p_holm": 0.09375
+      },
+      {
+        "cell": "Russia_5/GOC",
+        "n": 6,
+        "n_nonzero": 6,
+        "p": 0.03125,
+        "p_min": 0.03125,
+        "p_holm": 0.09375
+      },
+      {
+        "cell": "Russia_5/VC",
+        "n": 6,
+        "n_nonzero": 6,
+        "p": 0.03125,
+        "p_min": 0.03125,
+        "p_holm": 0.09375
+      }
+    ],
+    "r1_conclusion": "Kết luận R1 = False không đổi: R1 hỏi B1 có \"vượt\" TRIV_days_history không, và không ô nào có đợt dương.",
+    "r1_p_equals_p_min": true,
+    "r1_reason": "Ở cả 6 ô, p bằng đúng p_min: mọi hiệu khác 0 đều âm. p_holm lớn ở các ô trên là do ít đợt có hiệu khác 0, không phải do có đợt ngược dấu.",
+    "r1_wording": "Không viết \"B1 không thua\" ở các ô này: p_holm ≥ 0,05 nghĩa là chưa đủ bằng chứng sau hiệu chỉnh.",
+    "old_note_fix": "Ghi chú cũ chỉ nêu hai ô Russia_5 (p_Holm ≥ 0,0625). Số thật là Iran_5/GOC 0.0625, Iran_5/VC 0.09375, Russia_5/GOC 0.09375, Russia_5/VC 0.09375; hai ô Iran_5 cũng vượt 0,05.",
+    "p_min_text": "Theo §4 NH23: với 7 đợt, p chính xác hai phía nhỏ nhất là 2/2^7 = 0,015625; với 6 đợt là 2/2^6 = 0,03125.",
+    "g_excess_note": "p của G vượt null (QT20) không thuộc họ nào ở đây, giữ p thô, chờ review 08.",
+    "questions": [
+      "(a) R1 và R3 là hai họ Holm riêng, mỗi họ 6 ô, α = 0,05: đúng không?",
+      "(b) Bốn ô R1 \"thua\" theo bootstrap nhưng p_holm ≥ 0,05: giữ verdict và ghi hạn chế, hay đổi cách viết?"
+    ]
+  },
+  "review_match": [
+    {
+      "item": "R3/Russia_5/GOC.p",
+      "value": 0.015625,
+      "review": "0.0156",
+      "match": true
+    },
+    {
+      "item": "R3/Russia_5/GOC.p_holm",
+      "value": 0.03125,
+      "review": "≤ 0.031 (làm tròn 3 chữ số)",
+      "match": true
+    },
+    {
+      "item": "R3/Iran_5/GOC.p",
+      "value": 0.0009765625,
+      "review": "0.001",
+      "match": true
+    },
+    {
+      "item": "R3/Iran_5/GOC.p_holm",
+      "value": 0.00390625,
+      "review": "≤ 0.031 (làm tròn 3 chữ số)",
+      "match": true
+    },
+    {
+      "item": "R3/Catalonia/GOC.p",
+      "value": 2.3283064365386963e-10,
+      "review": "< 0.0001",
+      "match": true
+    },
+    {
+      "item": "R3/Catalonia/GOC.p_holm",
+      "value": 1.3969838619232178e-09,
+      "review": "≤ 0.031 (làm tròn 3 chữ số)",
+      "match": true
+    },
+    {
+      "item": "R3/Russia_5/VC.p",
+      "value": 0.015625,
+      "review": "0.0156",
+      "match": true
+    },
+    {
+      "item": "R3/Russia_5/VC.p_holm",
+      "value": 0.03125,
+      "review": "≤ 0.031 (làm tròn 3 chữ số)",
+      "match": true
+    },
+    {
+      "item": "R3/Iran_5/VC.p",
+      "value": 0.0009765625,
+      "review": "0.001",
+      "match": true
+    },
+    {
+      "item": "R3/Iran_5/VC.p_holm",
+      "value": 0.00390625,
+      "review": "≤ 0.031 (làm tròn 3 chữ số)",
+      "match": true
+    },
+    {
+      "item": "R3/Catalonia/VC.p",
+      "value": 7.12880864739418e-06,
+      "review": "< 0.0001",
+      "match": true
+    },
+    {
+      "item": "R3/Catalonia/VC.p_holm",
+      "value": 3.56440432369709e-05,
+      "review": "≤ 0.031 (làm tròn 3 chữ số)",
+      "match": true
+    }
+  ],
+  "gate": {
+    "r3": [
+      {
+        "cell": "Catalonia/GOC/TRIV_LOCO_W1",
+        "n": 33,
+        "verdict": "thua",
+        "passed": true
+      },
+      {
+        "cell": "Iran_5/GOC/TRIV_LOCO_W1",
+        "n": 11,
+        "verdict": "thua",
+        "passed": true
+      },
+      {
+        "cell": "Russia_5/GOC/TRIV_LOCO_W1",
+        "n": 7,
+        "verdict": "thua",
+        "passed": true
+      },
+      {
+        "cell": "Thailand/GOC/TRIV_LOCO_W1",
+        "n": 3,
+        "verdict": "chỉ mô tả",
+        "passed": true
+      },
+      {
+        "cell": "Catalonia/VC/TRIV_LOCO_W1",
+        "n": 33,
+        "verdict": "thua",
+        "passed": true
+      },
+      {
+        "cell": "Iran_5/VC/TRIV_LOCO_W1",
+        "n": 11,
+        "verdict": "thua",
+        "passed": true
+      },
+      {
+        "cell": "Russia_5/VC/TRIV_LOCO_W1",
+        "n": 7,
+        "verdict": "thua",
+        "passed": true
+      },
+      {
+        "cell": "Thailand/VC/TRIV_LOCO_W1",
+        "n": 3,
+        "verdict": "chỉ mô tả",
+        "passed": true
+      }
+    ],
+    "r1": [
+      {
+        "cell": "Catalonia/GOC/TRIV_days_history_high",
+        "n": 23,
+        "verdict": "thua",
+        "passed": true
+      },
+      {
+        "cell": "Catalonia/GOC/TRIV_LOCO_v4",
+        "n": 23,
+        "verdict": "thua",
+        "passed": true
+      },
+      {
+        "cell": "Catalonia/GOC/TRIV_LOCO_v3",
+        "n": 23,
+        "verdict": "không kết luận",
+        "passed": true
+      },
+      {
+        "cell": "Catalonia/GOC/TRIV_days_history_low",
+        "n": 23,
+        "verdict": "vượt",
+        "passed": true
+      },
+      {
+        "cell": "Iran_5/GOC/TRIV_days_history_high",
+        "n": 10,
+        "verdict": "thua",
+        "passed": true
+      },
+      {
+        "cell": "Iran_5/GOC/TRIV_LOCO_v4",
+        "n": 10,
+        "verdict": "thua",
+        "passed": true
+      },
+      {
+        "cell": "Iran_5/GOC/TRIV_LOCO_v3",
+        "n": 10,
+        "verdict": "không kết luận",
+        "passed": true
+      },
+      {
+        "cell": "Iran_5/GOC/TRIV_days_history_low",
+        "n": 10,
+        "verdict": "không kết luận",
+        "passed": true
+      },
+      {
+        "cell": "Thailand/GOC/TRIV_days_history_high",
+        "n": 3,
+        "verdict": "chỉ mô tả",
+        "passed": true
+      },
+      {
+        "cell": "Thailand/GOC/TRIV_LOCO_v4",
+        "n": 3,
+        "verdict": "chỉ mô tả",
+        "passed": true
+      },
+      {
+        "cell": "Thailand/GOC/TRIV_LOCO_v3",
+        "n": 3,
+        "verdict": "chỉ mô tả",
+        "passed": true
+      },
+      {
+        "cell": "Thailand/GOC/TRIV_days_history_low",
+        "n": 3,
+        "verdict": "chỉ mô tả",
+        "passed": true
+      },
+      {
+        "cell": "Russia_5/GOC/TRIV_days_history_high",
+        "n": 6,
+        "verdict": "thua",
+        "passed": true
+      },
+      {
+        "cell": "Russia_5/GOC/TRIV_LOCO_v4",
+        "n": 6,
+        "verdict": "thua",
+        "passed": true
+      },
+      {
+        "cell": "Russia_5/GOC/TRIV_LOCO_v3",
+        "n": 6,
+        "verdict": "không kết luận",
+        "passed": true
+      },
+      {
+        "cell": "Russia_5/GOC/TRIV_days_history_low",
+        "n": 6,
+        "verdict": "vượt",
+        "passed": true
+      },
+      {
+        "cell": "Catalonia/VC/TRIV_days_history_high",
+        "n": 23,
+        "verdict": "thua",
+        "passed": true
+      },
+      {
+        "cell": "Catalonia/VC/TRIV_LOCO_v4",
+        "n": 23,
+        "verdict": "thua",
+        "passed": true
+      },
+      {
+        "cell": "Catalonia/VC/TRIV_LOCO_v3",
+        "n": 23,
+        "verdict": "vượt",
+        "passed": true
+      },
+      {
+        "cell": "Catalonia/VC/TRIV_days_history_low",
+        "n": 23,
+        "verdict": "vượt",
+        "passed": true
+      },
+      {
+        "cell": "Iran_5/VC/TRIV_days_history_high",
+        "n": 10,
+        "verdict": "thua",
+        "passed": true
+      },
+      {
+        "cell": "Iran_5/VC/TRIV_LOCO_v4",
+        "n": 10,
+        "verdict": "thua",
+        "passed": true
+      },
+      {
+        "cell": "Iran_5/VC/TRIV_LOCO_v3",
+        "n": 10,
+        "verdict": "không kết luận",
+        "passed": true
+      },
+      {
+        "cell": "Iran_5/VC/TRIV_days_history_low",
+        "n": 10,
+        "verdict": "vượt",
+        "passed": true
+      },
+      {
+        "cell": "Thailand/VC/TRIV_days_history_high",
+        "n": 3,
+        "verdict": "chỉ mô tả",
+        "passed": true
+      },
+      {
+        "cell": "Thailand/VC/TRIV_LOCO_v4",
+        "n": 3,
+        "verdict": "chỉ mô tả",
+        "passed": true
+      },
+      {
+        "cell": "Thailand/VC/TRIV_LOCO_v3",
+        "n": 3,
+        "verdict": "chỉ mô tả",
+        "passed": true
+      },
+      {
+        "cell": "Thailand/VC/TRIV_days_history_low",
+        "n": 3,
+        "verdict": "chỉ mô tả",
+        "passed": true
+      },
+      {
+        "cell": "Russia_5/VC/TRIV_days_history_high",
+        "n": 6,
+        "verdict": "thua",
+        "passed": true
+      },
+      {
+        "cell": "Russia_5/VC/TRIV_LOCO_v4",
+        "n": 6,
+        "verdict": "thua",
+        "passed": true
+      },
+      {
+        "cell": "Russia_5/VC/TRIV_LOCO_v3",
+        "n": 6,
+        "verdict": "không kết luận",
+        "passed": true
+      },
+      {
+        "cell": "Russia_5/VC/TRIV_days_history_low",
+        "n": 6,
+        "verdict": "vượt",
+        "passed": true
+      }
+    ]
+  },
+  "r5_note": "reports/T9c/B1/r5_compare_q25.csv là bảng con Russia_5 của d1_compare_q25.csv, nên không tạo bảng NH23 riêng; p, p_holm của Russia_5 nằm trong nh23_r1_compare_q25.csv.",
+  "sources_sha256_before": {
+    "reports/P6/results_Catalonia.csv": "e6491fb8b88c41aaa78cdc4aa0ddd4c82cb9e89d50bb522add1c9e45004a7906",
+    "reports/P6/results_Iran_5.csv": "6c048409fd23c7bb1590a63879d90d904d27b0e33ae79c6f04037909ec89cd50",
+    "reports/P6/results_Thailand.csv": "5629c2ca17b9c623c6e10a5dbdb35f1110b4431527389202ff670e4d423de3c6",
+    "reports/T12/t12_loco_choice.csv": "ef2cc6add137447b03f4c24b8db5fb981bd73c60beeaa1d8bfe455301b888166",
+    "reports/T12/t12_per_episode.csv": "4aa30fc2d7549baab3bcb57b3b4f108e87192d833e56e81487f3119eae6e2122",
+    "reports/T12/t12_triv_tiebreak.csv": "fc4ec81492f23479810d71a9f8af3891e90cb96e32846c435a6f8573ccdf7381",
+    "reports/T9c/B1/D1/d1_compare_q25.csv": "a552b44dacbd2e4e19f009ff9abd7c91cd4eb607b004096aed61e3c3163901e4",
+    "reports/T9c/B1/P6/results_Russia_5.csv": "3aefdacb079f1e028cb9b8e9f324d7ad500bb2db2a51b622365954d0683bc0a6",
+    "reports/T9c/B1/VC/results_Russia_5.csv": "ad1975400bed150a3dab19da3f0124efd6eec3f0f59337c52b3fb701aaf0e336",
+    "reports/T9c/D1/d1_p5_presence.csv": "63e838aaa5f3819ca51f3cc08babb74067dd5af7c82c7e67228ee8b00e9e2e05",
+    "reports/T9c/T9/p2_account_day_activity.csv": "43860df226ee675ca9a7344ca7524b44af93e7960cfeaf99f741d2d492e14baf",
+    "reports/T9c/T9/p4_checkpoints.csv": "fc76a79759b3de61e40ba4bb5ca08d0c16c75451d3ef6ab07fa1e2e708be2d25",
+    "reports/T9c/T9/p5_baselines.csv": "8e9c92df1a1b31a1f0ea1ba7111120c13db96209cea26254d30aec88c3a1aefd",
+    "reports/T9c/VC/p5_vc_all_campaigns.csv": "e1924e40d1b6edd4c63030c84eae157abe889baf41a6276b9fdc78b47d9068ed",
+    "reports/T9c/VC/vc_loco_choice.csv": "a38a2fda08967de457c97c60ecb9b8f4b465ff6f3281c299002a00e12614ec94",
+    "reports/VC/results_Armenia.csv": "6a193ff7a0f822f0678e74f9c63aa2ae688c751156a210afb11587a999be15aa",
+    "reports/VC/results_Bangladesh.csv": "0ab1c595201809c095ec405efd11e20180f8a5e62d4393ee75f019dc7e38543a",
+    "reports/VC/results_Catalonia.csv": "63a963621b3132cdf07f6e7e04e31b8fba98b1f0bc0acd1c35a85d576b9d075b",
+    "reports/VC/results_Ghana_Nigeria.csv": "163c1f94c9ed19ecc2b31ce7acdfeac1362f8dd28e7e301a943772fc48e073d6",
+    "reports/VC/results_Iran_5.csv": "00594ab180e1cec7fafc0ef89dfdf5bc661e577d3da20659f3a55103c619d6d2",
+    "reports/VC/results_Spain.csv": "dc62c311a765c3e49ba8b6bed1ef6042223ea9320482f28b6ae60ff610559fe3",
+    "reports/VC/results_Thailand.csv": "562f79c67959f1618510da634b227537172dfb436b4a6460aa88fdc3a8dc46ea",
+    "reports/VC/vc_compare_q25.csv": "cf0037c14f0f4bd2a6669d65b62f26026ba5c0d3fd3083dad0a319aeaa5925c1",
+    "reports/W1/w1_compare.csv": "4ef07a698a773c97be23d68f4220198931b9f55b8a5ddc324917dea57f35a41b",
+    "reports/W1/w1_real_per_episode.csv": "a07b399670dc4398a0dd96105d496e36662367e8ebd2780c65e460c0d9eabac6"
+  },
+  "sources_sha256_after": {
+    "reports/P6/results_Catalonia.csv": "e6491fb8b88c41aaa78cdc4aa0ddd4c82cb9e89d50bb522add1c9e45004a7906",
+    "reports/P6/results_Iran_5.csv": "6c048409fd23c7bb1590a63879d90d904d27b0e33ae79c6f04037909ec89cd50",
+    "reports/P6/results_Thailand.csv": "5629c2ca17b9c623c6e10a5dbdb35f1110b4431527389202ff670e4d423de3c6",
+    "reports/T12/t12_loco_choice.csv": "ef2cc6add137447b03f4c24b8db5fb981bd73c60beeaa1d8bfe455301b888166",
+    "reports/T12/t12_per_episode.csv": "4aa30fc2d7549baab3bcb57b3b4f108e87192d833e56e81487f3119eae6e2122",
+    "reports/T12/t12_triv_tiebreak.csv": "fc4ec81492f23479810d71a9f8af3891e90cb96e32846c435a6f8573ccdf7381",
+    "reports/T9c/B1/D1/d1_compare_q25.csv": "a552b44dacbd2e4e19f009ff9abd7c91cd4eb607b004096aed61e3c3163901e4",
+    "reports/T9c/B1/P6/results_Russia_5.csv": "3aefdacb079f1e028cb9b8e9f324d7ad500bb2db2a51b622365954d0683bc0a6",
+    "reports/T9c/B1/VC/results_Russia_5.csv": "ad1975400bed150a3dab19da3f0124efd6eec3f0f59337c52b3fb701aaf0e336",
+    "reports/T9c/D1/d1_p5_presence.csv": "63e838aaa5f3819ca51f3cc08babb74067dd5af7c82c7e67228ee8b00e9e2e05",
+    "reports/T9c/T9/p2_account_day_activity.csv": "43860df226ee675ca9a7344ca7524b44af93e7960cfeaf99f741d2d492e14baf",
+    "reports/T9c/T9/p4_checkpoints.csv": "fc76a79759b3de61e40ba4bb5ca08d0c16c75451d3ef6ab07fa1e2e708be2d25",
+    "reports/T9c/T9/p5_baselines.csv": "8e9c92df1a1b31a1f0ea1ba7111120c13db96209cea26254d30aec88c3a1aefd",
+    "reports/T9c/VC/p5_vc_all_campaigns.csv": "e1924e40d1b6edd4c63030c84eae157abe889baf41a6276b9fdc78b47d9068ed",
+    "reports/T9c/VC/vc_loco_choice.csv": "a38a2fda08967de457c97c60ecb9b8f4b465ff6f3281c299002a00e12614ec94",
+    "reports/VC/results_Armenia.csv": "6a193ff7a0f822f0678e74f9c63aa2ae688c751156a210afb11587a999be15aa",
+    "reports/VC/results_Bangladesh.csv": "0ab1c595201809c095ec405efd11e20180f8a5e62d4393ee75f019dc7e38543a",
+    "reports/VC/results_Catalonia.csv": "63a963621b3132cdf07f6e7e04e31b8fba98b1f0bc0acd1c35a85d576b9d075b",
+    "reports/VC/results_Ghana_Nigeria.csv": "163c1f94c9ed19ecc2b31ce7acdfeac1362f8dd28e7e301a943772fc48e073d6",
+    "reports/VC/results_Iran_5.csv": "00594ab180e1cec7fafc0ef89dfdf5bc661e577d3da20659f3a55103c619d6d2",
+    "reports/VC/results_Spain.csv": "dc62c311a765c3e49ba8b6bed1ef6042223ea9320482f28b6ae60ff610559fe3",
+    "reports/VC/results_Thailand.csv": "562f79c67959f1618510da634b227537172dfb436b4a6460aa88fdc3a8dc46ea",
+    "reports/VC/vc_compare_q25.csv": "cf0037c14f0f4bd2a6669d65b62f26026ba5c0d3fd3083dad0a319aeaa5925c1",
+    "reports/W1/w1_compare.csv": "4ef07a698a773c97be23d68f4220198931b9f55b8a5ddc324917dea57f35a41b",
+    "reports/W1/w1_real_per_episode.csv": "a07b399670dc4398a0dd96105d496e36662367e8ebd2780c65e460c0d9eabac6"
+  }
+}

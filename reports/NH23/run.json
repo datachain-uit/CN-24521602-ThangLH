@@ -1,0 +1,116 @@
+{
+  "experiment": "NH23",
+  "parts": {
+    "nh23": {
+      "part": "nh23",
+      "started_utc": "2026-12-15T16:24:48+00:00",
+      "updated_utc": "2026-12-15T16:24:53+00:00",
+      "tag": "nh23-v1",
+      "commit": "8810853eafd44cf300c3e2a127b9c1714f5c5762",
+      "code_dirty": false,
+      "git_diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "untracked_sha256": {},
+      "git_heads": [
+        "8810853eafd44cf300c3e2a127b9c1714f5c5762"
+      ],
+      "tags": [
+        "nh23-v1"
+      ],
+      "packages": {
+        "numpy": "2.5.4",
+        "pandas": "3.1.1",
+        "networkx": "3.7",
+        "igraph": "1.0.0",
+        "leidenalg": "0.12.0",
+        "scipy": "1.18.1",
+        "scikit-learn": "1.9.1",
+        "time-aware-collaboration": "0.1.0"
+      },
+      "invocations": [
+        {
+          "started_utc": "2026-12-15T16:24:48+00:00",
+          "pid": 27640,
+          "runtime_s_by_run": {},
+          "code_dirty": false,
+          "updated_utc": "2026-12-15T16:24:53+00:00",
+          "args": {
+            "output_dir": null
+          },
+          "git_head": "8810853eafd44cf300c3e2a127b9c1714f5c5762",
+          "tag": "nh23-v1"
+        }
+      ],
+      "runtime_s_by_run": {},
+      "task": "NH23 summarize",
+      "review": "Review-2026-12-12 §4 NH23, §6.4, §6.5",
+      "interpreter": "D:\\Cpp\\CN-24521602-ThangLH\\.venv-kltn\\Scripts\\python.exe",
+      "config": "configs/nh23.json",
+      "config_tag": "nh23-v1",
+      "config_matches_tag": true,
+      "alpha": 0.05,
+      "zero_tol": 1e-12,
+      "gate_tol": 1e-12,
+      "sources_sha256_before": {
+        "reports/P6/results_Catalonia.csv": "e6491fb8b88c41aaa78cdc4aa0ddd4c82cb9e89d50bb522add1c9e45004a7906",
+        "reports/P6/results_Iran_5.csv": "6c048409fd23c7bb1590a63879d90d904d27b0e33ae79c6f04037909ec89cd50",
+        "reports/P6/results_Thailand.csv": "5629c2ca17b9c623c6e10a5dbdb35f1110b4431527389202ff670e4d423de3c6",
+        "reports/T12/t12_loco_choice.csv": "ef2cc6add137447b03f4c24b8db5fb981bd73c60beeaa1d8bfe455301b888166",
+        "reports/T12/t12_per_episode.csv": "4aa30fc2d7549baab3bcb57b3b4f108e87192d833e56e81487f3119eae6e2122",
+        "reports/T12/t12_triv_tiebreak.csv": "fc4ec81492f23479810d71a9f8af3891e90cb96e32846c435a6f8573ccdf7381",
+        "reports/T9c/B1/D1/d1_compare_q25.csv": "a552b44dacbd2e4e19f009ff9abd7c91cd4eb607b004096aed61e3c3163901e4",
+        "reports/T9c/B1/P6/results_Russia_5.csv": "3aefdacb079f1e028cb9b8e9f324d7ad500bb2db2a51b622365954d0683bc0a6",
+        "reports/T9c/B1/VC/results_Russia_5.csv": "ad1975400bed150a3dab19da3f0124efd6eec3f0f59337c52b3fb701aaf0e336",
+        "reports/T9c/D1/d1_p5_presence.csv": "63e838aaa5f3819ca51f3cc08babb74067dd5af7c82c7e67228ee8b00e9e2e05",
+        "reports/T9c/T9/p2_account_day_activity.csv": "43860df226ee675ca9a7344ca7524b44af93e7960cfeaf99f741d2d492e14baf",
+        "reports/T9c/T9/p4_checkpoints.csv": "fc76a79759b3de61e40ba4bb5ca08d0c16c75451d3ef6ab07fa1e2e708be2d25",
+        "reports/T9c/T9/p5_baselines.csv": "8e9c92df1a1b31a1f0ea1ba7111120c13db96209cea26254d30aec88c3a1aefd",
+        "reports/T9c/VC/p5_vc_all_campaigns.csv": "e1924e40d1b6edd4c63030c84eae157abe889baf41a6276b9fdc78b47d9068ed",
+        "reports/T9c/VC/vc_loco_choice.csv": "a38a2fda08967de457c97c60ecb9b8f4b465ff6f3281c299002a00e12614ec94",
+        "reports/VC/results_Armenia.csv": "6a193ff7a0f822f0678e74f9c63aa2ae688c751156a210afb11587a999be15aa",
+        "reports/VC/results_Bangladesh.csv": "0ab1c595201809c095ec405efd11e20180f8a5e62d4393ee75f019dc7e38543a",
+        "reports/VC/results_Catalonia.csv": "63a963621b3132cdf07f6e7e04e31b8fba98b1f0bc0acd1c35a85d576b9d075b",
+        "reports/VC/results_Ghana_Nigeria.csv": "163c1f94c9ed19ecc2b31ce7acdfeac1362f8dd28e7e301a943772fc48e073d6",
+        "reports/VC/results_Iran_5.csv": "00594ab180e1cec7fafc0ef89dfdf5bc661e577d3da20659f3a55103c619d6d2",
+        "reports/VC/results_Spain.csv": "dc62c311a765c3e49ba8b6bed1ef6042223ea9320482f28b6ae60ff610559fe3",
+        "reports/VC/results_Thailand.csv": "562f79c67959f1618510da634b227537172dfb436b4a6460aa88fdc3a8dc46ea",
+        "reports/VC/vc_compare_q25.csv": "cf0037c14f0f4bd2a6669d65b62f26026ba5c0d3fd3083dad0a319aeaa5925c1",
+        "reports/W1/w1_compare.csv": "4ef07a698a773c97be23d68f4220198931b9f55b8a5ddc324917dea57f35a41b",
+        "reports/W1/w1_real_per_episode.csv": "a07b399670dc4398a0dd96105d496e36662367e8ebd2780c65e460c0d9eabac6"
+      },
+      "sources_sha256_after": {
+        "reports/P6/results_Catalonia.csv": "e6491fb8b88c41aaa78cdc4aa0ddd4c82cb9e89d50bb522add1c9e45004a7906",
+        "reports/P6/results_Iran_5.csv": "6c048409fd23c7bb1590a63879d90d904d27b0e33ae79c6f04037909ec89cd50",
+        "reports/P6/results_Thailand.csv": "5629c2ca17b9c623c6e10a5dbdb35f1110b4431527389202ff670e4d423de3c6",
+        "reports/T12/t12_loco_choice.csv": "ef2cc6add137447b03f4c24b8db5fb981bd73c60beeaa1d8bfe455301b888166",
+        "reports/T12/t12_per_episode.csv": "4aa30fc2d7549baab3bcb57b3b4f108e87192d833e56e81487f3119eae6e2122",
+        "reports/T12/t12_triv_tiebreak.csv": "fc4ec81492f23479810d71a9f8af3891e90cb96e32846c435a6f8573ccdf7381",
+        "reports/T9c/B1/D1/d1_compare_q25.csv": "a552b44dacbd2e4e19f009ff9abd7c91cd4eb607b004096aed61e3c3163901e4",
+        "reports/T9c/B1/P6/results_Russia_5.csv": "3aefdacb079f1e028cb9b8e9f324d7ad500bb2db2a51b622365954d0683bc0a6",
+        "reports/T9c/B1/VC/results_Russia_5.csv": "ad1975400bed150a3dab19da3f0124efd6eec3f0f59337c52b3fb701aaf0e336",
+        "reports/T9c/D1/d1_p5_presence.csv": "63e838aaa5f3819ca51f3cc08babb74067dd5af7c82c7e67228ee8b00e9e2e05",
+        "reports/T9c/T9/p2_account_day_activity.csv": "43860df226ee675ca9a7344ca7524b44af93e7960cfeaf99f741d2d492e14baf",
+        "reports/T9c/T9/p4_checkpoints.csv": "fc76a79759b3de61e40ba4bb5ca08d0c16c75451d3ef6ab07fa1e2e708be2d25",
+        "reports/T9c/T9/p5_baselines.csv": "8e9c92df1a1b31a1f0ea1ba7111120c13db96209cea26254d30aec88c3a1aefd",
+        "reports/T9c/VC/p5_vc_all_campaigns.csv": "e1924e40d1b6edd4c63030c84eae157abe889baf41a6276b9fdc78b47d9068ed",
+        "reports/T9c/VC/vc_loco_choice.csv": "a38a2fda08967de457c97c60ecb9b8f4b465ff6f3281c299002a00e12614ec94",
+        "reports/VC/results_Armenia.csv": "6a193ff7a0f822f0678e74f9c63aa2ae688c751156a210afb11587a999be15aa",
+        "reports/VC/results_Bangladesh.csv": "0ab1c595201809c095ec405efd11e20180f8a5e62d4393ee75f019dc7e38543a",
+        "reports/VC/results_Catalonia.csv": "63a963621b3132cdf07f6e7e04e31b8fba98b1f0bc0acd1c35a85d576b9d075b",
+        "reports/VC/results_Ghana_Nigeria.csv": "163c1f94c9ed19ecc2b31ce7acdfeac1362f8dd28e7e301a943772fc48e073d6",
+        "reports/VC/results_Iran_5.csv": "00594ab180e1cec7fafc0ef89dfdf5bc661e577d3da20659f3a55103c619d6d2",
+        "reports/VC/results_Spain.csv": "dc62c311a765c3e49ba8b6bed1ef6042223ea9320482f28b6ae60ff610559fe3",
+        "reports/VC/results_Thailand.csv": "562f79c67959f1618510da634b227537172dfb436b4a6460aa88fdc3a8dc46ea",
+        "reports/VC/vc_compare_q25.csv": "cf0037c14f0f4bd2a6669d65b62f26026ba5c0d3fd3083dad0a319aeaa5925c1",
+        "reports/W1/w1_compare.csv": "4ef07a698a773c97be23d68f4220198931b9f55b8a5ddc324917dea57f35a41b",
+        "reports/W1/w1_real_per_episode.csv": "a07b399670dc4398a0dd96105d496e36662367e8ebd2780c65e460c0d9eabac6"
+      },
+      "sources_unchanged": true,
+      "outputs": [
+        "nh23_r3_compare.csv",
+        "nh23_r1_compare_q25.csv",
+        "nh23_episode_diff.csv",
+        "nh23_summary.json"
+      ]
+    }
+  }
+}
