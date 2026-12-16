@@ -212,7 +212,7 @@ def test_stage_b_tu_choi_khi_thieu_giai_doan_a(tmp_path):
 
 
 def test_dieu_kien_trung_tag():
-    good = dict(tag="b2-run-v1", tag_exists=True, code_dirty=False, changed_code=[], tests_match_tag=False)
+    good = dict(tag="b2-run-v2", tag_exists=True, code_dirty=False, changed_code=[], tests_match_tag=False)
     assert run_b2.check_official(good)
     for bad in (dict(tag_exists=False), dict(changed_code=["src/x.py"]), dict(code_dirty=True)):
         with pytest.raises(SystemExit):
@@ -222,3 +222,36 @@ def test_dieu_kien_trung_tag():
 def test_sv_decisions_ghi_ra_run_json():
     assert "1e-12" in run_b2.SV_DECISIONS_POST_TAG["1_float_noise"] and "P95" in run_b2.SV_DECISIONS_POST_TAG["1_float_noise"]
     assert json.dumps(run_b2.SV_DECISIONS_POST_TAG, ensure_ascii=False)
+
+
+# --- Nguồn bài repost (b2-v3, sv_decisions.coretweet_grouping) ---
+def repost_frame(rows):
+    """rows: (ngày, bài, reposted_accountid)."""
+    return pd.DataFrame([dict(post_time=f"2020-01-0{d} 10:00:00+00:00", is_repost=True, reposted_postid=p, reposted_accountid=a) for d, p, a in rows])
+
+
+def test_repost_source_dem_trong_ngoai_d_prime():
+    days = {pd.Timestamp("2020-01-01", tz="UTC"), pd.Timestamp("2020-01-02", tz="UTC")}
+    frame = repost_frame([(1, "p1", "a"), (1, "p1", "b"), (3, "p2", "a"), (3, "p2", "c"), (2, "p3", "a"), (2, "p3", " a "), (1, "p4", "x"), (3, "p4", "y")])
+    counts = run_b2.repost_source_counts(frame, days)
+    assert (counts["n_multi_source"], counts["in_D_prime"], counts["only_outside_D_prime"], counts["n_rows_multi_source"], counts["n_missing_accountid_rows"]) == (3, 2, 1, 6, 0)
+
+
+def test_repost_source_ghi_nhan_chi_khi_dung_expected():
+    params = dict(on_fail="ghi nhận", expected_violations=dict(columns=["in_D_prime", "only_outside_D_prime"], X=[2, 1], missing_accountid_rows=0))
+    counts = dict(n_multi_source=3, in_D_prime=2, only_outside_D_prime=1, n_missing_accountid_rows=0)
+    assert run_b2.apply_source_rule("X", counts, params)["matches_expected"]
+    for bad in (dict(in_D_prime=3), dict(only_outside_D_prime=0), dict(n_missing_accountid_rows=1)):
+        with pytest.raises(SystemExit):
+            run_b2.apply_source_rule("X", counts | bad, params)
+    with pytest.raises(SystemExit):
+        run_b2.apply_source_rule("X", counts, params | dict(on_fail="dừng"))
+    clean = dict(n_multi_source=0, in_D_prime=0, only_outside_D_prime=0, n_missing_accountid_rows=0)
+    assert run_b2.apply_source_rule("Y", clean, dict(on_fail="dừng", expected_violations=dict(columns=["in_D_prime", "only_outside_D_prime"], Y=[0, 0], missing_accountid_rows=0)))["matches_expected"]
+
+
+def test_expected_violations_cua_config():
+    params = CFG["sv_decisions"]["coretweet_grouping"]["params"]
+    assert params["on_fail"] == "ghi nhận" and params["check_unique_source"] is True and "assert_unique_source" not in params
+    assert {c: params["expected_violations"][c] for c in run_b2.campaigns_of(CFG)} == {"Catalonia": [8, 1], "Iran_5": [0, 0], "Thailand": [39, 4], "Russia_5": [11, 0]}
+    assert (run_b2.CONFIG_TAG, run_b2.CODE_TAG) == ("b2-v3", "b2-run-v2")

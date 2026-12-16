@@ -1,4 +1,4 @@
-"""Dựng mạng tài khoản của B2 (configs/b2.json, tag b2-v2): co-retweet theo cửa sổ và chuỗi hashtag theo ngày, trên D(τ) đã cắt.
+"""Dựng mạng tài khoản của B2 (configs/b2.json, tag b2-v3): co-retweet theo cửa sổ và chuỗi hashtag theo ngày, trên D(τ) đã cắt.
 
 Hàm thuần: không đọc tệp, không nhận nhãn, không đọc cột is_control. Bộ lọc co-retweet lấy từ src/graph/b2_filters.py (bản sửa) hoặc gọi thẳng gói ghim bae7b15 (bản repo).
 Nút và cạnh thêm theo thứ tự sắp xếp của khóa tài khoản (sensitivity.repo.insertion_order).

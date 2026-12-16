@@ -1,4 +1,4 @@
-"""B2-run (configs/b2.json, tag b2-v2): co-retweet và chuỗi hashtag dưới v4 và W1, GOC và VC; bản repo làm độ nhạy.
+"""B2-run (configs/b2.json, tag b2-v3): co-retweet và chuỗi hashtag dưới v4 và W1, GOC và VC; bản repo làm độ nhạy.
 
 Lệnh con:
 - estimate: đếm theo đơn vị (số dòng D(τ), tài khoản, cặp co-retweet, tài khoản–ngày đạt lọc L = 3), đo thời gian trên đơn vị mẫu (null với nhãn giả), ghi b2_runtime_estimate.csv; không tính chỉ số.
@@ -42,7 +42,7 @@ from src.graph.b2_filters import na_by_design  # noqa: E402
 from src.graph.b2_network import components_partition, coretweet_graphs, coretweet_network, flagged_nodes, hashtag_network, hashtag_table, raw_weight  # noqa: E402
 
 PATHS = json.loads((ROOT / "configs" / "paths.json").read_text(encoding="utf-8"))
-CONFIG_TAG, CODE_TAG = "b2-v2", "b2-run-v1"
+CONFIG_TAG, CODE_TAG = "b2-v3", "b2-run-v2"
 REPO = "coRT_repo"
 PROTOCOLS, MODES = ("GOC", "VC"), ("W1", "v4")
 SNAP_TOL = 1e-12
@@ -60,7 +60,7 @@ SV_DECISIONS_POST_TAG = {
     "2_loco_tie": "Hòa theo thứ tự chữ cái của protocol_v3.loco_choice (method rồi mã cấu hình). Assert so giá trị với max trực tiếp (1e-12), không so tên; tied_with liệt kê cấu hình trong 1e-12 của max. Hòa trong 1e-12 mà loco_choice không trả phần tử đầu theo chữ cái (nhiễu số thực): dừng và báo SV.",
     "3_pool4": "TRIV_LOCO_v4_pool4 (chỉ dưới v4): assert chọn days_history/high ở 8/8 ô, trùng TRIV_LOCO_v4; so sánh với pool4 trùng hệt bản chính, là bằng chứng độ bền của lựa chọn, không phải so sánh độc lập.",
     "4_order": "Nút của Leiden và _cc sắp theo khóa tài khoản; nút và cạnh của mọi mạng thêm theo thứ tự sắp xếp (cạnh (u < v)).",
-    "5_repost_source": "Tính duy nhất của reposted_postid kiểm trên mọi dòng repost có reposted_postid khác rỗng trong parquet của chiến dịch (rộng hơn D′): bài có > 1 reposted_accountid khác rỗng thì dừng, báo riêng số bài vi phạm trong D′ và ngoài D′; số dòng thiếu reposted_accountid chỉ đếm và ghi run.json.",
+    "5_repost_source": "Tính duy nhất của reposted_postid kiểm trên mọi dòng repost có reposted_postid khác rỗng trong parquet của chiến dịch (rộng hơn D′). b2-v3 (sv_decisions.coretweet_grouping): số bài vi phạm trong D′ / chỉ ngoài D′ và số dòng thiếu reposted_accountid phải đúng expected_violations, khác thì dừng (kể cả khi on_fail = ghi nhận); vi phạm đã biết được ghi nhận vào run.json, không bỏ bài, cách gom giữ theo reposted_postid.",
     "6_leiden_single_layer": "Mỗi lần Leiden gọi leiden_multiplex([mạng], nút, seed, [số cạnh]) và [1.0]; assert hai phân hoạch trùng.",
     "7_cc": "_cc: một dòng mỗi đơn vị, leiden_seed trống, một null; ô theo cấu hình gốc (coRT_repo_cc theo ô của coRT_repo).",
     "8_null_cache": "Null lưu tạm trong một đơn vị theo khóa = tập các cụm cắt theo tập đánh giá (tập đánh giá và tập IO cố định trong đơn vị); test kiểm trùng bản không lưu tạm.",
@@ -74,7 +74,7 @@ SV_DECISIONS_POST_TAG = {
     "16_holm": "Họ Holm = cặp × chế độ trên dòng role = chính của 3 chiến dịch chính; ô không áp dụng có p = NaN nên tự ra khỏi họ.",
     "17_b1_p6": "Độ nhạy B1 từ P6 main: run_d1.b1_tables trên bản sao b1_sources trong bộ nhớ (Catalonia, Iran_5 GOC = p6_main); không sửa config.",
     "18_reading_rule": "reading_rule đếm riêng 'thua', 'không kết luận' và ô không áp dụng; câu chỉ viết khi không ô nào 'vượt'.",
-    "19_tag_rule": "Chạy vào reports/B2: code_dirty = False (src, scripts, configs, tests), tag b2-run-v1 tồn tại và git diff --quiet b2-run-v1 -- src scripts configs; tests_match_tag chỉ ghi, không chặn. src/scripts/configs đổi so với tag: dừng, báo tệp.",
+    "19_tag_rule": "Chạy vào reports/B2: code_dirty = False (src, scripts, configs, tests), tag b2-run-v2 tồn tại và git diff --quiet b2-run-v2 -- src scripts configs; tests_match_tag chỉ ghi, không chặn. src/scripts/configs đổi so với tag: dừng, báo tệp.",
 }
 DEVIATIONS = [
     "b2_g_excess.csv và b2_summary.json (summarize_b2.py) chưa có trong outputs.files của configs/b2.json; khai báo trong script.",
@@ -169,10 +169,8 @@ def window_days(cfg, mode):
 
 
 # --- Dữ liệu và đơn vị ---
-def check_repost_source(campaign, data_paths, stream_days):
-    """sv_decisions.coretweet_grouping: reposted_postid xác định duy nhất bài gốc; chỉ đếm, không in ID."""
-    files = campaign_files(seckin_dir(data_paths), campaign)
-    frame = pd.concat([pd.read_parquet(path, columns=["post_time", "is_repost", "reposted_postid", "reposted_accountid"]) for path in files], ignore_index=True)
+def repost_source_counts(frame, stream_days):
+    """Số đếm tính duy nhất của reposted_postid trên mọi dòng repost có reposted_postid khác rỗng (cột post_time, is_repost, reposted_postid, reposted_accountid); không trả ID."""
     rep = frame.loc[frame["is_repost"].eq(True)]
     pid = rep["reposted_postid"].astype("string").str.strip()
     rep, pid = rep.loc[pid.notna() & pid.ne("")], pid.loc[pid.notna() & pid.ne("")]
@@ -180,13 +178,32 @@ def check_repost_source(campaign, data_paths, stream_days):
     missing = acc.isna() | acc.eq("")
     nunique = acc.loc[~missing].groupby(pid.loc[~missing]).nunique()
     bad = set(nunique.index[nunique > 1])
-    result = dict(n_repost_rows=len(rep), n_posts=int(pid.nunique()), n_missing_accountid_rows=int(missing.sum()), n_multi_source=len(bad))
-    if bad:
-        day = pd.to_datetime(rep["post_time"], utc=True, format="mixed").dt.floor("min").dt.floor("D")
-        inside = set(pid.loc[day.isin(stream_days)]) & bad
-        raise SystemExit(f"{campaign}: reposted_postid không xác định duy nhất bài gốc: {len(inside)} bài vi phạm trong D′, {len(bad - inside)} ngoài D′. DỪNG.")
+    day = pd.to_datetime(rep["post_time"], utc=True, format="mixed").dt.floor("min").dt.floor("D")
+    inside = set(pid.loc[day.isin(stream_days)]) & bad
+    return dict(n_repost_rows=len(rep), n_posts=int(pid.nunique()), n_missing_accountid_rows=int(missing.sum()), n_multi_source=len(bad), in_D_prime=len(inside), only_outside_D_prime=len(bad - inside), n_rows_multi_source=int(pid.isin(bad).sum()))
+
+
+def apply_source_rule(campaign, counts, params):
+    """sv_decisions.coretweet_grouping (b2-v3): số đếm phải bằng expected_violations (kể cả khi on_fail = 'ghi nhận'); on_fail = 'dừng' thì mọi vi phạm đều dừng."""
+    expected = params["expected_violations"]
+    want = dict(zip(expected["columns"], expected[campaign]))
+    found = dict(in_D_prime=counts["in_D_prime"], only_outside_D_prime=counts["only_outside_D_prime"])
+    if found != want or counts["n_missing_accountid_rows"] != expected["missing_accountid_rows"]:
+        raise SystemExit(f"{campaign}: số bài reposted_postid không duy nhất {found}, dòng thiếu reposted_accountid {counts['n_missing_accountid_rows']} khác expected_violations {want}, {expected['missing_accountid_rows']}. DỪNG.")
+    if counts["n_multi_source"] and params["on_fail"] != "ghi nhận":
+        raise SystemExit(f"{campaign}: reposted_postid không xác định duy nhất bài gốc: {found['in_D_prime']} bài vi phạm trong D′, {found['only_outside_D_prime']} ngoài D′. DỪNG.")
+    if counts["n_multi_source"]:
+        print(f"{campaign}: ghi nhận {counts['n_multi_source']} bài reposted_postid không duy nhất ({found['in_D_prime']} trong D′, {found['only_outside_D_prime']} chỉ ngoài D′), đúng expected_violations.", flush=True)
+    return dict(counts, rule=params["on_fail"], matches_expected=True)
+
+
+def check_repost_source(campaign, data_paths, stream_days, params):
+    """Đọc parquet của chiến dịch (chỉ 4 cột), đếm và áp apply_source_rule; chỉ số đếm, không in ID."""
+    files = campaign_files(seckin_dir(data_paths), campaign)
+    frame = pd.concat([pd.read_parquet(path, columns=["post_time", "is_repost", "reposted_postid", "reposted_accountid"]) for path in files], ignore_index=True)
+    counts = repost_source_counts(frame, stream_days)
     del frame
-    return result
+    return apply_source_rule(campaign, counts, params)
 
 
 def load_data(campaign, setup, check_source=True):
@@ -196,7 +213,7 @@ def load_data(campaign, setup, check_source=True):
     q = [cfg["data_at_tau"]["v4"]["q_main"]]
     goc = io_marks(checkpoints, q)
     marks = {"GOC": goc, "VC": vc_marks(capped, episodes, rules, q, goc)}
-    source = check_repost_source(campaign, setup["data_paths"], set(stream["day"].unique())) if check_source else None
+    source = check_repost_source(campaign, setup["data_paths"], set(stream["day"].unique()), cfg["sv_decisions"]["coretweet_grouping"]["params"]) if check_source else None
     return dict(streams={"GOC": stream, "VC": capped}, marks=marks, episodes=episodes, source_check=source)
 
 
@@ -717,7 +734,7 @@ def parse_args(argv):
     parser.add_argument("--campaigns", nargs="+", default=None)
     parser.add_argument("--modes", nargs="+", choices=MODES, default=None)
     parser.add_argument("--protocols", nargs="+", choices=PROTOCOLS, default=None)
-    parser.add_argument("--output-dir", default=None, help="Thư mục ngoài reports/ cho chạy thử; mặc định b2_output_dir (cần tag b2-run-v1, mã sạch).")
+    parser.add_argument("--output-dir", default=None, help="Thư mục ngoài reports/ cho chạy thử; mặc định b2_output_dir (cần tag b2-run-v2, mã sạch).")
     parser.add_argument("--sample-quantiles", nargs="+", type=float, default=[0.0, 0.5, 1.0])
     return parser.parse_args(argv)
 
