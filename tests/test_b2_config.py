@@ -26,11 +26,17 @@ def dicts(node):
 
 
 def test_new_keys_are_present():
-    for key in ("changes_b2_v2", "literature", "questions_review_08", "sensitivity.triv_loco_v4_pool4", "sensitivity.repo.insertion_order", "reporting.g_excess_rule", "reporting.compare_tests", "run_order.stages", "outputs.files.filter_counts", "outputs.files.na_cells"):
+    for key in ("changes_b2_v2", "changes_b2_v3", "literature", "questions_review_08", "sensitivity.triv_loco_v4_pool4", "sensitivity.repo.insertion_order", "reporting.g_excess_rule", "reporting.compare_tests", "run_order.stages", "outputs.files.filter_counts", "outputs.files.na_cells"):
         assert lookup(CFG, key), key
     assert CFG["review"].startswith("Review-2026-12-12")
     assert [item["id"] for item in CFG["literature"]] == [61, 62]
     assert all(set(item) == {"key", "old", "new", "source"} for item in CFG["changes_b2_v2"])
+    assert [item["key"] for item in CFG["changes_b2_v3"]] == ["note", "sv_decisions.coretweet_grouping", "reference_deviations.c_weekly_window", "questions_review_08"]
+    assert all(set(item) == ({"key", "old", "new", "source", "reason"} if item["key"] == "sv_decisions.coretweet_grouping" else {"key", "old", "new", "source"}) for item in CFG["changes_b2_v3"])
+    assert len(CFG["questions_review_08"]) == 7 and CFG["questions_review_08"][-1]["key"] == "sv_decisions.coretweet_grouping"
+    grouping = SV["coretweet_grouping"]
+    assert grouping["params"]["on_fail"] == "ghi nhận" and grouping["params"]["check_unique_source"] is True and "assert" not in CFG["reference_deviations"]["c_weekly_window"]["handling"]
+    assert "chưa thấy chỉ số B2 nào" in grouping["diagnosis"]["note"] and len(grouping["diagnosis"]["network_effect"]["rows"]) == 16
     assert all(CFG["reference_deviations"][k]["paper_appendix"] is True and "bae7b15" in CFG["reference_deviations"][k]["cite"] for k in ("a_disparity_filter", "b_neighbor_overlap"))
 
 
