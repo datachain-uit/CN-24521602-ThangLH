@@ -1,0 +1,1008 @@
+{
+  "experiment": "B2",
+  "parts": {
+    "estimate": {
+      "part": "estimate",
+      "started_utc": "2026-12-16T04:40:35+00:00",
+      "updated_utc": "2026-12-16T04:45:24+00:00",
+      "tag": "b2-run-v3",
+      "commit": "3ef1e68467a43cb18ea6ecd23a46de6aed0222e5",
+      "code_dirty": false,
+      "git_diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "untracked_sha256": {},
+      "git_heads": [
+        "3ef1e68467a43cb18ea6ecd23a46de6aed0222e5"
+      ],
+      "tags": [
+        "b2-run-v3"
+      ],
+      "packages": {
+        "numpy": "2.5.4",
+        "pandas": "3.1.1",
+        "networkx": "3.7",
+        "igraph": "1.0.0",
+        "leidenalg": "0.12.0",
+        "scipy": "1.18.1",
+        "scikit-learn": "1.9.1",
+        "time-aware-collaboration": "0.1.0"
+      },
+      "invocations": [
+        {
+          "started_utc": "2026-12-16T04:40:35+00:00",
+          "pid": 12680,
+          "runtime_s_by_run": {},
+          "code_dirty": false,
+          "updated_utc": "2026-12-16T04:45:24+00:00",
+          "args": {
+            "command": "estimate",
+            "campaigns": null,
+            "modes": null,
+            "protocols": null,
+            "output_dir": null,
+            "sample_quantiles": [
+              0.0,
+              0.5,
+              1.0
+            ]
+          },
+          "git_head": "3ef1e68467a43cb18ea6ecd23a46de6aed0222e5",
+          "tag": "b2-run-v3"
+        }
+      ],
+      "runtime_s_by_run": {},
+      "task": "B2-run",
+      "review": "Review-2026-12-12; Review-2026-12-07; Review-2026-12-05; Review-2026-11-28",
+      "config": "configs/b2.json",
+      "config_tag": "b2-v3",
+      "config_matches_tag": true,
+      "code_tag": "b2-run-v3",
+      "code_matches_tag": true,
+      "tests_match_tag": true,
+      "official": true,
+      "time_aware_collaboration_version": "0.1.0",
+      "k_c_used": {
+        "Catalonia": 5,
+        "Iran_5": 3,
+        "Thailand": 14,
+        "Russia_5": 13
+      },
+      "leiden_seeds": [
+        42,
+        43,
+        44
+      ],
+      "sv_decisions_post_tag": {
+        "1_float_noise": "|G vượt null| < 1e-12 đặt bằng 0 ở cấp đơn vị và cấp đợt, trước khi gộp và trước read_rule; giá trị thô giữ ở g_excess_raw. Cờ > P95 = (g_observed − g_null_p95) > 1e-12 ở cả hai cấp, tính trong mã B2 (không sửa null_summary, episode_null): G đợt là trung bình một chiều còn episode_null trung bình theo trục 0, hai số bằng nhau về toán có thể lệch cỡ 2e-16 (toàn cụm đơn, Catalonia đợt 35).",
+        "2_loco_tie": "Hòa theo thứ tự chữ cái của protocol_v3.loco_choice (method rồi mã cấu hình). Assert so giá trị với max trực tiếp (1e-12), không so tên; tied_with liệt kê cấu hình trong 1e-12 của max. Hòa trong 1e-12 mà loco_choice không trả phần tử đầu theo chữ cái (nhiễu số thực): dừng và báo SV.",
+        "3_pool4": "TRIV_LOCO_v4_pool4 (chỉ dưới v4): assert chọn days_history/high ở 8/8 ô, trùng TRIV_LOCO_v4; so sánh với pool4 trùng hệt bản chính, là bằng chứng độ bền của lựa chọn, không phải so sánh độc lập.",
+        "4_order": "Nút của Leiden và _cc sắp theo khóa tài khoản; nút và cạnh của mọi mạng thêm theo thứ tự sắp xếp (cạnh (u < v)).",
+        "5_repost_source": "Tính duy nhất của reposted_postid kiểm trên mọi dòng repost có reposted_postid khác rỗng trong parquet của chiến dịch (rộng hơn D′). b2-v3 (sv_decisions.coretweet_grouping): số bài vi phạm trong D′ / chỉ ngoài D′ và số dòng thiếu reposted_accountid phải đúng expected_violations, khác thì dừng (kể cả khi on_fail = ghi nhận); vi phạm đã biết được ghi nhận vào run.json, không bỏ bài, cách gom giữ theo reposted_postid.",
+        "6_leiden_single_layer": "Mỗi lần Leiden gọi leiden_multiplex([mạng], nút, seed, [số cạnh]) và [1.0]; assert hai phân hoạch trùng.",
+        "7_cc": "_cc: một dòng mỗi đơn vị, leiden_seed trống, một null; ô theo cấu hình gốc (coRT_repo_cc theo ô của coRT_repo).",
+        "8_null_cache": "Null lưu tạm trong một đơn vị theo khóa = tập các cụm cắt theo tập đánh giá (tập đánh giá và tập IO cố định trong đơn vị); test kiểm trùng bản không lưu tạm.",
+        "9_t0": "v4: t0 = t_min nhỏ nhất của luồng của chính giao thức, cửa sổ 7 ngày; W1: t0 = 00:00 UTC của ngày d, cửa sổ 1 ngày (đúng một cửa sổ).",
+        "10_hseq": "'≥ L bài không repost' đếm mọi bài không repost của tài khoản–ngày (có hay không có hashtag), như filter_active; 'theo chữ cái' = sorted của Python trên chuỗi, như mã gốc.",
+        "11_units": "Chỉ mốc q = 0,25 eligible (VC: eligible_vc của vc_marks) dưới v4; ngày hợp lệ của w1_valid_days.csv dưới W1.",
+        "12_by_design": "Ô by_design vẫn dựng mạng; assert không gắn cờ tài khoản nào ở mọi đơn vị.",
+        "13_filter_counts": "b2_filter_counts.csv chỉ ghi cửa sổ có ≥ 1 cạnh trước lọc; window_overlaps_episode: cửa sổ giao [ngày đầu, ngày cuối + 1) của đợt (W1 luôn True).",
+        "14_estimate_null": "estimate đo thời gian null bằng nhãn giả (một nửa tập đánh giá chọn ngẫu nhiên, seed 0); chỉ ghi số giây, không in, không lưu G hay F1*.",
+        "15_zero_tol": "sign_flip_row dùng zero_tol của configs/nh23.json (1e-12).",
+        "16_holm": "Họ Holm = cặp × chế độ trên dòng role = chính của 3 chiến dịch chính; ô không áp dụng có p = NaN nên tự ra khỏi họ.",
+        "17_b1_p6": "Độ nhạy B1 từ P6 main: run_d1.b1_tables trên bản sao b1_sources trong bộ nhớ (Catalonia, Iran_5 GOC = p6_main); không sửa config.",
+        "18_reading_rule": "reading_rule đếm riêng 'thua', 'không kết luận' và ô không áp dụng; câu chỉ viết khi không ô nào 'vượt'.",
+        "20_gate_1c": "Cổng kiểm v4 so với bảng đếm 1c (pre_registration_counts) theo đúng định nghĩa 1c đã đếm, tìm bằng chẩn đoán chỉ đếm ngày 16/12/2026: co-retweet = tổng C(n, 2) theo (cửa sổ 7 ngày neo lúc 00:00 UTC của ngày đầu D′, reposted_postid), so cả v4_cort_max và v4_cort_max_episode; chuỗi hashtag = số cặp × ngày với lọc theo tài khoản–ngày (≥ L bài không repost và ≥ L hashtag khác nhau trong ngày), so bằng v4_hp3_max, v4_hp5_max. Hai số này chỉ dùng cho cổng kiểm, không vào mạng hay kết quả. Mạng vẫn theo config: t0 = min t_min của D′, lọc theo tài khoản, số cặp khác nhau. Sửa cổng kiểm sau khi stage-a dừng; mạng, bộ lọc và tham số không đổi; chưa thấy chỉ số B2 nào. Cổng W1 giữ nguyên. Khi có cổng lệch, stage-a chạy hết các cổng rồi mới dừng, in đủ danh sách lệch, không ghi tệp kết quả.",
+        "19_tag_rule": "Chạy vào reports/B2: code_dirty = False (src, scripts, configs, tests), tag b2-run-v3 tồn tại và git diff --quiet b2-run-v3 -- src scripts configs; tests_match_tag chỉ ghi, không chặn. src/scripts/configs đổi so với tag: dừng, báo tệp."
+      },
+      "deviations": [
+        "b2_g_excess.csv và b2_summary.json (summarize_b2.py) chưa có trong outputs.files của configs/b2.json; khai báo trong script.",
+        "b2_filter_counts.csv thêm cột khóa campaign, protocol, mode, episode, day, q, window_index, window_overlaps_episode (outputs.filter_counts_note chỉ liệt kê cột đếm).",
+        "Cột của b2_flag_summary.csv do SV chọn (config không quy định); tổng trọng số trước lọc (cort_weight_raw) cho cổng kiểm ở đây.",
+        "summarize_b2.py import cell_row (scripts/summarize_qt20.py), b1_tables, loco_tables, compare (scripts/run_d1.py), load_p5, r1_sources (run_b1_r5, summarize_nh23).",
+        "G vượt null của B1 dưới v4 chỉ có ở Russia_5 (r5_null_g.csv); Catalonia, Iran_5 để trống, không chạy lại B1.",
+        "Dưới v4 mỗi đợt một mốc nên phần độ nhạy theo ngày của b2_g_excess.csv trùng kết quả chính.",
+        "Bảng đếm 1c (configs/b2.json pre_registration_counts, 10/12/2026) dưới v4 đếm theo định nghĩa khác mã chạy: co-retweet neo cửa sổ lúc 00:00 UTC của ngày đầu D′ (config và mã: min t_min của D′); chuỗi hashtag lọc theo tài khoản–ngày và đếm cặp × ngày (config và mã: lọc theo tài khoản, số cặp khác nhau). Cổng kiểm v4 tính lại hai số theo định nghĩa 1c chỉ để so (SV_DECISIONS_POST_TAG 20). Max qua mốc theo config / theo 1c, co-retweet: Catalonia GOC 21.667 / 21.374, VC 3.741 / 3.748; Iran_5 GOC 4.461 / 4.461, VC 411 / 411; Thailand GOC 65.322 / 65.329, VC 10.473 / 10.477; Russia_5 GOC 12.207 / 12.200, VC 1.333 / 1.327. Chuỗi hashtag L = 3, 5: Catalonia 0, 0 / 0, 0 (GOC và VC); Iran_5 GOC 2, 0 / 2, 0, VC 1, 0 / 1, 0; Thailand GOC 5, 1 / 5, 1, VC 2, 0 / 2, 0; Russia_5 GOC 53, 37 / 56, 34, VC 39, 5 / 41, 3. Đếm độc lập (không gọi b2_network.py) trùng mã ở cả 42 mốc v4. Sửa cổng kiểm sau khi stage-a dừng; mạng, bộ lọc và tham số không đổi; chưa thấy chỉ số B2 nào."
+      ],
+      "outputs": {
+        "per_unit": "b2_per_unit.csv",
+        "null_g": "b2_null_g.csv",
+        "flag_summary": "b2_flag_summary.csv",
+        "filter_counts": "b2_filter_counts.csv",
+        "na_cells": "b2_na_cells.csv",
+        "runtime_estimate": "b2_runtime_estimate.csv",
+        "run": "run.json"
+      },
+      "peak_rss_mb": 1188.6,
+      "fit": {
+        "a": -2.525056044032922,
+        "b": 0.3933363858946618,
+        "r2": 0.6822175726111632,
+        "n_points": 48,
+        "resid_p10": -0.7424222967175569,
+        "resid_p90": 0.8312891670363741
+      },
+      "predicted_hours_total": 0.39197945821137486,
+      "max_ram_mb": 12288
+    },
+    "stage_a": {
+      "part": "stage_a",
+      "started_utc": "2026-12-16T04:45:29+00:00",
+      "updated_utc": "2026-12-16T04:48:50+00:00",
+      "tag": "b2-run-v3",
+      "commit": "3ef1e68467a43cb18ea6ecd23a46de6aed0222e5",
+      "code_dirty": false,
+      "git_diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "untracked_sha256": {},
+      "git_heads": [
+        "3ef1e68467a43cb18ea6ecd23a46de6aed0222e5"
+      ],
+      "tags": [
+        "b2-run-v3"
+      ],
+      "packages": {
+        "numpy": "2.5.4",
+        "pandas": "3.1.1",
+        "networkx": "3.7",
+        "igraph": "1.0.0",
+        "leidenalg": "0.12.0",
+        "scipy": "1.18.1",
+        "scikit-learn": "1.9.1",
+        "time-aware-collaboration": "0.1.0"
+      },
+      "invocations": [
+        {
+          "started_utc": "2026-12-16T04:45:29+00:00",
+          "pid": 28364,
+          "runtime_s_by_run": {
+            "stage_a": 201.0
+          },
+          "code_dirty": false,
+          "updated_utc": "2026-12-16T04:48:50+00:00",
+          "args": {
+            "command": "stage-a",
+            "campaigns": null,
+            "modes": null,
+            "protocols": null,
+            "output_dir": null,
+            "sample_quantiles": [
+              0.0,
+              0.5,
+              1.0
+            ]
+          },
+          "git_head": "3ef1e68467a43cb18ea6ecd23a46de6aed0222e5",
+          "tag": "b2-run-v3"
+        }
+      ],
+      "runtime_s_by_run": {
+        "stage_a": 201.0
+      },
+      "task": "B2-run",
+      "review": "Review-2026-12-12; Review-2026-12-07; Review-2026-12-05; Review-2026-11-28",
+      "config": "configs/b2.json",
+      "config_tag": "b2-v3",
+      "config_matches_tag": true,
+      "code_tag": "b2-run-v3",
+      "code_matches_tag": true,
+      "tests_match_tag": true,
+      "official": true,
+      "time_aware_collaboration_version": "0.1.0",
+      "k_c_used": {
+        "Catalonia": 5,
+        "Iran_5": 3,
+        "Thailand": 14,
+        "Russia_5": 13
+      },
+      "leiden_seeds": [
+        42,
+        43,
+        44
+      ],
+      "sv_decisions_post_tag": {
+        "1_float_noise": "|G vượt null| < 1e-12 đặt bằng 0 ở cấp đơn vị và cấp đợt, trước khi gộp và trước read_rule; giá trị thô giữ ở g_excess_raw. Cờ > P95 = (g_observed − g_null_p95) > 1e-12 ở cả hai cấp, tính trong mã B2 (không sửa null_summary, episode_null): G đợt là trung bình một chiều còn episode_null trung bình theo trục 0, hai số bằng nhau về toán có thể lệch cỡ 2e-16 (toàn cụm đơn, Catalonia đợt 35).",
+        "2_loco_tie": "Hòa theo thứ tự chữ cái của protocol_v3.loco_choice (method rồi mã cấu hình). Assert so giá trị với max trực tiếp (1e-12), không so tên; tied_with liệt kê cấu hình trong 1e-12 của max. Hòa trong 1e-12 mà loco_choice không trả phần tử đầu theo chữ cái (nhiễu số thực): dừng và báo SV.",
+        "3_pool4": "TRIV_LOCO_v4_pool4 (chỉ dưới v4): assert chọn days_history/high ở 8/8 ô, trùng TRIV_LOCO_v4; so sánh với pool4 trùng hệt bản chính, là bằng chứng độ bền của lựa chọn, không phải so sánh độc lập.",
+        "4_order": "Nút của Leiden và _cc sắp theo khóa tài khoản; nút và cạnh của mọi mạng thêm theo thứ tự sắp xếp (cạnh (u < v)).",
+        "5_repost_source": "Tính duy nhất của reposted_postid kiểm trên mọi dòng repost có reposted_postid khác rỗng trong parquet của chiến dịch (rộng hơn D′). b2-v3 (sv_decisions.coretweet_grouping): số bài vi phạm trong D′ / chỉ ngoài D′ và số dòng thiếu reposted_accountid phải đúng expected_violations, khác thì dừng (kể cả khi on_fail = ghi nhận); vi phạm đã biết được ghi nhận vào run.json, không bỏ bài, cách gom giữ theo reposted_postid.",
+        "6_leiden_single_layer": "Mỗi lần Leiden gọi leiden_multiplex([mạng], nút, seed, [số cạnh]) và [1.0]; assert hai phân hoạch trùng.",
+        "7_cc": "_cc: một dòng mỗi đơn vị, leiden_seed trống, một null; ô theo cấu hình gốc (coRT_repo_cc theo ô của coRT_repo).",
+        "8_null_cache": "Null lưu tạm trong một đơn vị theo khóa = tập các cụm cắt theo tập đánh giá (tập đánh giá và tập IO cố định trong đơn vị); test kiểm trùng bản không lưu tạm.",
+        "9_t0": "v4: t0 = t_min nhỏ nhất của luồng của chính giao thức, cửa sổ 7 ngày; W1: t0 = 00:00 UTC của ngày d, cửa sổ 1 ngày (đúng một cửa sổ).",
+        "10_hseq": "'≥ L bài không repost' đếm mọi bài không repost của tài khoản–ngày (có hay không có hashtag), như filter_active; 'theo chữ cái' = sorted của Python trên chuỗi, như mã gốc.",
+        "11_units": "Chỉ mốc q = 0,25 eligible (VC: eligible_vc của vc_marks) dưới v4; ngày hợp lệ của w1_valid_days.csv dưới W1.",
+        "12_by_design": "Ô by_design vẫn dựng mạng; assert không gắn cờ tài khoản nào ở mọi đơn vị.",
+        "13_filter_counts": "b2_filter_counts.csv chỉ ghi cửa sổ có ≥ 1 cạnh trước lọc; window_overlaps_episode: cửa sổ giao [ngày đầu, ngày cuối + 1) của đợt (W1 luôn True).",
+        "14_estimate_null": "estimate đo thời gian null bằng nhãn giả (một nửa tập đánh giá chọn ngẫu nhiên, seed 0); chỉ ghi số giây, không in, không lưu G hay F1*.",
+        "15_zero_tol": "sign_flip_row dùng zero_tol của configs/nh23.json (1e-12).",
+        "16_holm": "Họ Holm = cặp × chế độ trên dòng role = chính của 3 chiến dịch chính; ô không áp dụng có p = NaN nên tự ra khỏi họ.",
+        "17_b1_p6": "Độ nhạy B1 từ P6 main: run_d1.b1_tables trên bản sao b1_sources trong bộ nhớ (Catalonia, Iran_5 GOC = p6_main); không sửa config.",
+        "18_reading_rule": "reading_rule đếm riêng 'thua', 'không kết luận' và ô không áp dụng; câu chỉ viết khi không ô nào 'vượt'.",
+        "20_gate_1c": "Cổng kiểm v4 so với bảng đếm 1c (pre_registration_counts) theo đúng định nghĩa 1c đã đếm, tìm bằng chẩn đoán chỉ đếm ngày 16/12/2026: co-retweet = tổng C(n, 2) theo (cửa sổ 7 ngày neo lúc 00:00 UTC của ngày đầu D′, reposted_postid), so cả v4_cort_max và v4_cort_max_episode; chuỗi hashtag = số cặp × ngày với lọc theo tài khoản–ngày (≥ L bài không repost và ≥ L hashtag khác nhau trong ngày), so bằng v4_hp3_max, v4_hp5_max. Hai số này chỉ dùng cho cổng kiểm, không vào mạng hay kết quả. Mạng vẫn theo config: t0 = min t_min của D′, lọc theo tài khoản, số cặp khác nhau. Sửa cổng kiểm sau khi stage-a dừng; mạng, bộ lọc và tham số không đổi; chưa thấy chỉ số B2 nào. Cổng W1 giữ nguyên. Khi có cổng lệch, stage-a chạy hết các cổng rồi mới dừng, in đủ danh sách lệch, không ghi tệp kết quả.",
+        "19_tag_rule": "Chạy vào reports/B2: code_dirty = False (src, scripts, configs, tests), tag b2-run-v3 tồn tại và git diff --quiet b2-run-v3 -- src scripts configs; tests_match_tag chỉ ghi, không chặn. src/scripts/configs đổi so với tag: dừng, báo tệp."
+      },
+      "deviations": [
+        "b2_g_excess.csv và b2_summary.json (summarize_b2.py) chưa có trong outputs.files của configs/b2.json; khai báo trong script.",
+        "b2_filter_counts.csv thêm cột khóa campaign, protocol, mode, episode, day, q, window_index, window_overlaps_episode (outputs.filter_counts_note chỉ liệt kê cột đếm).",
+        "Cột của b2_flag_summary.csv do SV chọn (config không quy định); tổng trọng số trước lọc (cort_weight_raw) cho cổng kiểm ở đây.",
+        "summarize_b2.py import cell_row (scripts/summarize_qt20.py), b1_tables, loco_tables, compare (scripts/run_d1.py), load_p5, r1_sources (run_b1_r5, summarize_nh23).",
+        "G vượt null của B1 dưới v4 chỉ có ở Russia_5 (r5_null_g.csv); Catalonia, Iran_5 để trống, không chạy lại B1.",
+        "Dưới v4 mỗi đợt một mốc nên phần độ nhạy theo ngày của b2_g_excess.csv trùng kết quả chính.",
+        "Bảng đếm 1c (configs/b2.json pre_registration_counts, 10/12/2026) dưới v4 đếm theo định nghĩa khác mã chạy: co-retweet neo cửa sổ lúc 00:00 UTC của ngày đầu D′ (config và mã: min t_min của D′); chuỗi hashtag lọc theo tài khoản–ngày và đếm cặp × ngày (config và mã: lọc theo tài khoản, số cặp khác nhau). Cổng kiểm v4 tính lại hai số theo định nghĩa 1c chỉ để so (SV_DECISIONS_POST_TAG 20). Max qua mốc theo config / theo 1c, co-retweet: Catalonia GOC 21.667 / 21.374, VC 3.741 / 3.748; Iran_5 GOC 4.461 / 4.461, VC 411 / 411; Thailand GOC 65.322 / 65.329, VC 10.473 / 10.477; Russia_5 GOC 12.207 / 12.200, VC 1.333 / 1.327. Chuỗi hashtag L = 3, 5: Catalonia 0, 0 / 0, 0 (GOC và VC); Iran_5 GOC 2, 0 / 2, 0, VC 1, 0 / 1, 0; Thailand GOC 5, 1 / 5, 1, VC 2, 0 / 2, 0; Russia_5 GOC 53, 37 / 56, 34, VC 39, 5 / 41, 3. Đếm độc lập (không gọi b2_network.py) trùng mã ở cả 42 mốc v4. Sửa cổng kiểm sau khi stage-a dừng; mạng, bộ lọc và tham số không đổi; chưa thấy chỉ số B2 nào."
+      ],
+      "outputs": {
+        "per_unit": "b2_per_unit.csv",
+        "null_g": "b2_null_g.csv",
+        "flag_summary": "b2_flag_summary.csv",
+        "filter_counts": "b2_filter_counts.csv",
+        "na_cells": "b2_na_cells.csv",
+        "runtime_estimate": "b2_runtime_estimate.csv",
+        "run": "run.json"
+      },
+      "peak_rss_mb": 1302.5,
+      "scope": {
+        "campaigns": [
+          "Catalonia",
+          "Iran_5",
+          "Thailand",
+          "Russia_5"
+        ],
+        "modes": [
+          "W1",
+          "v4"
+        ],
+        "protocols": [
+          "GOC",
+          "VC"
+        ]
+      },
+      "n_units": 1404,
+      "gates": [
+        {
+          "check": "n_units",
+          "campaign": "Catalonia",
+          "protocol": "GOC",
+          "mode": "W1",
+          "found": 221,
+          "expected": 221,
+          "passed": true
+        },
+        {
+          "check": "cort_max",
+          "campaign": "Catalonia",
+          "protocol": "GOC",
+          "mode": "W1",
+          "found": 915,
+          "expected": 915,
+          "passed": true
+        },
+        {
+          "check": "hseq_L3_pairs_max",
+          "campaign": "Catalonia",
+          "protocol": "GOC",
+          "mode": "W1",
+          "found": 0,
+          "expected": 0,
+          "passed": true
+        },
+        {
+          "check": "hseq_L5_pairs_max",
+          "campaign": "Catalonia",
+          "protocol": "GOC",
+          "mode": "W1",
+          "found": 0,
+          "expected": 0,
+          "passed": true
+        },
+        {
+          "check": "n_units",
+          "campaign": "Catalonia",
+          "protocol": "GOC",
+          "mode": "v4",
+          "found": 23,
+          "expected": 23,
+          "passed": true
+        },
+        {
+          "check": "cort_max_1c_and_episode",
+          "campaign": "Catalonia",
+          "protocol": "GOC",
+          "mode": "v4",
+          "found": [
+            21374,
+            57
+          ],
+          "expected": [
+            21374,
+            57
+          ],
+          "config_definition_max": 21667,
+          "passed": true
+        },
+        {
+          "check": "hseq_L3_pair_days_1c_max",
+          "campaign": "Catalonia",
+          "protocol": "GOC",
+          "mode": "v4",
+          "found": 0,
+          "expected": 0,
+          "config_definition_max": 0,
+          "passed": true
+        },
+        {
+          "check": "hseq_L5_pair_days_1c_max",
+          "campaign": "Catalonia",
+          "protocol": "GOC",
+          "mode": "v4",
+          "found": 0,
+          "expected": 0,
+          "config_definition_max": 0,
+          "passed": true
+        },
+        {
+          "check": "n_units",
+          "campaign": "Catalonia",
+          "protocol": "VC",
+          "mode": "W1",
+          "found": 221,
+          "expected": 221,
+          "passed": true
+        },
+        {
+          "check": "cort_max",
+          "campaign": "Catalonia",
+          "protocol": "VC",
+          "mode": "W1",
+          "found": 175,
+          "expected": 175,
+          "passed": true
+        },
+        {
+          "check": "hseq_L3_pairs_max",
+          "campaign": "Catalonia",
+          "protocol": "VC",
+          "mode": "W1",
+          "found": 0,
+          "expected": 0,
+          "passed": true
+        },
+        {
+          "check": "hseq_L5_pairs_max",
+          "campaign": "Catalonia",
+          "protocol": "VC",
+          "mode": "W1",
+          "found": 0,
+          "expected": 0,
+          "passed": true
+        },
+        {
+          "check": "n_units",
+          "campaign": "Catalonia",
+          "protocol": "VC",
+          "mode": "v4",
+          "found": 23,
+          "expected": 23,
+          "passed": true
+        },
+        {
+          "check": "cort_max_1c_and_episode",
+          "campaign": "Catalonia",
+          "protocol": "VC",
+          "mode": "v4",
+          "found": [
+            3748,
+            57
+          ],
+          "expected": [
+            3748,
+            57
+          ],
+          "config_definition_max": 3741,
+          "passed": true
+        },
+        {
+          "check": "hseq_L3_pair_days_1c_max",
+          "campaign": "Catalonia",
+          "protocol": "VC",
+          "mode": "v4",
+          "found": 0,
+          "expected": 0,
+          "config_definition_max": 0,
+          "passed": true
+        },
+        {
+          "check": "hseq_L5_pair_days_1c_max",
+          "campaign": "Catalonia",
+          "protocol": "VC",
+          "mode": "v4",
+          "found": 0,
+          "expected": 0,
+          "config_definition_max": 0,
+          "passed": true
+        },
+        {
+          "check": "n_units",
+          "campaign": "Iran_5",
+          "protocol": "GOC",
+          "mode": "W1",
+          "found": 41,
+          "expected": 41,
+          "passed": true
+        },
+        {
+          "check": "cort_max",
+          "campaign": "Iran_5",
+          "protocol": "GOC",
+          "mode": "W1",
+          "found": 541,
+          "expected": 541,
+          "passed": true
+        },
+        {
+          "check": "hseq_L3_pairs_max",
+          "campaign": "Iran_5",
+          "protocol": "GOC",
+          "mode": "W1",
+          "found": 1,
+          "expected": 1,
+          "passed": true
+        },
+        {
+          "check": "hseq_L5_pairs_max",
+          "campaign": "Iran_5",
+          "protocol": "GOC",
+          "mode": "W1",
+          "found": 0,
+          "expected": 0,
+          "passed": true
+        },
+        {
+          "check": "n_units",
+          "campaign": "Iran_5",
+          "protocol": "GOC",
+          "mode": "v4",
+          "found": 10,
+          "expected": 10,
+          "passed": true
+        },
+        {
+          "check": "cort_max_1c_and_episode",
+          "campaign": "Iran_5",
+          "protocol": "GOC",
+          "mode": "v4",
+          "found": [
+            4461,
+            11
+          ],
+          "expected": [
+            4461,
+            11
+          ],
+          "config_definition_max": 4461,
+          "passed": true
+        },
+        {
+          "check": "hseq_L3_pair_days_1c_max",
+          "campaign": "Iran_5",
+          "protocol": "GOC",
+          "mode": "v4",
+          "found": 2,
+          "expected": 2,
+          "config_definition_max": 2,
+          "passed": true
+        },
+        {
+          "check": "hseq_L5_pair_days_1c_max",
+          "campaign": "Iran_5",
+          "protocol": "GOC",
+          "mode": "v4",
+          "found": 0,
+          "expected": 0,
+          "config_definition_max": 0,
+          "passed": true
+        },
+        {
+          "check": "n_units",
+          "campaign": "Iran_5",
+          "protocol": "VC",
+          "mode": "W1",
+          "found": 41,
+          "expected": 41,
+          "passed": true
+        },
+        {
+          "check": "cort_max",
+          "campaign": "Iran_5",
+          "protocol": "VC",
+          "mode": "W1",
+          "found": 91,
+          "expected": 91,
+          "passed": true
+        },
+        {
+          "check": "hseq_L3_pairs_max",
+          "campaign": "Iran_5",
+          "protocol": "VC",
+          "mode": "W1",
+          "found": 1,
+          "expected": 1,
+          "passed": true
+        },
+        {
+          "check": "hseq_L5_pairs_max",
+          "campaign": "Iran_5",
+          "protocol": "VC",
+          "mode": "W1",
+          "found": 0,
+          "expected": 0,
+          "passed": true
+        },
+        {
+          "check": "n_units",
+          "campaign": "Iran_5",
+          "protocol": "VC",
+          "mode": "v4",
+          "found": 10,
+          "expected": 10,
+          "passed": true
+        },
+        {
+          "check": "cort_max_1c_and_episode",
+          "campaign": "Iran_5",
+          "protocol": "VC",
+          "mode": "v4",
+          "found": [
+            411,
+            11
+          ],
+          "expected": [
+            411,
+            11
+          ],
+          "config_definition_max": 411,
+          "passed": true
+        },
+        {
+          "check": "hseq_L3_pair_days_1c_max",
+          "campaign": "Iran_5",
+          "protocol": "VC",
+          "mode": "v4",
+          "found": 1,
+          "expected": 1,
+          "config_definition_max": 1,
+          "passed": true
+        },
+        {
+          "check": "hseq_L5_pair_days_1c_max",
+          "campaign": "Iran_5",
+          "protocol": "VC",
+          "mode": "v4",
+          "found": 0,
+          "expected": 0,
+          "config_definition_max": 0,
+          "passed": true
+        },
+        {
+          "check": "n_units",
+          "campaign": "Russia_5",
+          "protocol": "GOC",
+          "mode": "W1",
+          "found": 325,
+          "expected": 325,
+          "passed": true
+        },
+        {
+          "check": "cort_max",
+          "campaign": "Russia_5",
+          "protocol": "GOC",
+          "mode": "W1",
+          "found": 114,
+          "expected": 114,
+          "passed": true
+        },
+        {
+          "check": "hseq_L3_pairs_max",
+          "campaign": "Russia_5",
+          "protocol": "GOC",
+          "mode": "W1",
+          "found": 3,
+          "expected": 3,
+          "passed": true
+        },
+        {
+          "check": "hseq_L5_pairs_max",
+          "campaign": "Russia_5",
+          "protocol": "GOC",
+          "mode": "W1",
+          "found": 1,
+          "expected": 1,
+          "passed": true
+        },
+        {
+          "check": "n_units",
+          "campaign": "Russia_5",
+          "protocol": "GOC",
+          "mode": "v4",
+          "found": 6,
+          "expected": 6,
+          "passed": true
+        },
+        {
+          "check": "cort_max_1c_and_episode",
+          "campaign": "Russia_5",
+          "protocol": "GOC",
+          "mode": "v4",
+          "found": [
+            12200,
+            24
+          ],
+          "expected": [
+            12200,
+            24
+          ],
+          "config_definition_max": 12207,
+          "passed": true
+        },
+        {
+          "check": "hseq_L3_pair_days_1c_max",
+          "campaign": "Russia_5",
+          "protocol": "GOC",
+          "mode": "v4",
+          "found": 56,
+          "expected": 56,
+          "config_definition_max": 53,
+          "passed": true
+        },
+        {
+          "check": "hseq_L5_pair_days_1c_max",
+          "campaign": "Russia_5",
+          "protocol": "GOC",
+          "mode": "v4",
+          "found": 34,
+          "expected": 34,
+          "config_definition_max": 37,
+          "passed": true
+        },
+        {
+          "check": "n_units",
+          "campaign": "Russia_5",
+          "protocol": "VC",
+          "mode": "W1",
+          "found": 325,
+          "expected": 325,
+          "passed": true
+        },
+        {
+          "check": "cort_max",
+          "campaign": "Russia_5",
+          "protocol": "VC",
+          "mode": "W1",
+          "found": 17,
+          "expected": 17,
+          "passed": true
+        },
+        {
+          "check": "hseq_L3_pairs_max",
+          "campaign": "Russia_5",
+          "protocol": "VC",
+          "mode": "W1",
+          "found": 3,
+          "expected": 3,
+          "passed": true
+        },
+        {
+          "check": "hseq_L5_pairs_max",
+          "campaign": "Russia_5",
+          "protocol": "VC",
+          "mode": "W1",
+          "found": 0,
+          "expected": 0,
+          "passed": true
+        },
+        {
+          "check": "n_units",
+          "campaign": "Russia_5",
+          "protocol": "VC",
+          "mode": "v4",
+          "found": 6,
+          "expected": 6,
+          "passed": true
+        },
+        {
+          "check": "cort_max_1c_and_episode",
+          "campaign": "Russia_5",
+          "protocol": "VC",
+          "mode": "v4",
+          "found": [
+            1327,
+            24
+          ],
+          "expected": [
+            1327,
+            24
+          ],
+          "config_definition_max": 1333,
+          "passed": true
+        },
+        {
+          "check": "hseq_L3_pair_days_1c_max",
+          "campaign": "Russia_5",
+          "protocol": "VC",
+          "mode": "v4",
+          "found": 41,
+          "expected": 41,
+          "config_definition_max": 39,
+          "passed": true
+        },
+        {
+          "check": "hseq_L5_pair_days_1c_max",
+          "campaign": "Russia_5",
+          "protocol": "VC",
+          "mode": "v4",
+          "found": 3,
+          "expected": 3,
+          "config_definition_max": 5,
+          "passed": true
+        },
+        {
+          "check": "n_units",
+          "campaign": "Thailand",
+          "protocol": "GOC",
+          "mode": "W1",
+          "found": 73,
+          "expected": 73,
+          "passed": true
+        },
+        {
+          "check": "cort_max",
+          "campaign": "Thailand",
+          "protocol": "GOC",
+          "mode": "W1",
+          "found": 5766,
+          "expected": 5766,
+          "passed": true
+        },
+        {
+          "check": "hseq_L3_pairs_max",
+          "campaign": "Thailand",
+          "protocol": "GOC",
+          "mode": "W1",
+          "found": 3,
+          "expected": 3,
+          "passed": true
+        },
+        {
+          "check": "hseq_L5_pairs_max",
+          "campaign": "Thailand",
+          "protocol": "GOC",
+          "mode": "W1",
+          "found": 1,
+          "expected": 1,
+          "passed": true
+        },
+        {
+          "check": "n_units",
+          "campaign": "Thailand",
+          "protocol": "GOC",
+          "mode": "v4",
+          "found": 3,
+          "expected": 3,
+          "passed": true
+        },
+        {
+          "check": "cort_max_1c_and_episode",
+          "campaign": "Thailand",
+          "protocol": "GOC",
+          "mode": "v4",
+          "found": [
+            65329,
+            4
+          ],
+          "expected": [
+            65329,
+            4
+          ],
+          "config_definition_max": 65322,
+          "passed": true
+        },
+        {
+          "check": "hseq_L3_pair_days_1c_max",
+          "campaign": "Thailand",
+          "protocol": "GOC",
+          "mode": "v4",
+          "found": 5,
+          "expected": 5,
+          "config_definition_max": 5,
+          "passed": true
+        },
+        {
+          "check": "hseq_L5_pair_days_1c_max",
+          "campaign": "Thailand",
+          "protocol": "GOC",
+          "mode": "v4",
+          "found": 1,
+          "expected": 1,
+          "config_definition_max": 1,
+          "passed": true
+        },
+        {
+          "check": "n_units",
+          "campaign": "Thailand",
+          "protocol": "VC",
+          "mode": "W1",
+          "found": 73,
+          "expected": 73,
+          "passed": true
+        },
+        {
+          "check": "cort_max",
+          "campaign": "Thailand",
+          "protocol": "VC",
+          "mode": "W1",
+          "found": 963,
+          "expected": 963,
+          "passed": true
+        },
+        {
+          "check": "hseq_L3_pairs_max",
+          "campaign": "Thailand",
+          "protocol": "VC",
+          "mode": "W1",
+          "found": 1,
+          "expected": 1,
+          "passed": true
+        },
+        {
+          "check": "hseq_L5_pairs_max",
+          "campaign": "Thailand",
+          "protocol": "VC",
+          "mode": "W1",
+          "found": 0,
+          "expected": 0,
+          "passed": true
+        },
+        {
+          "check": "n_units",
+          "campaign": "Thailand",
+          "protocol": "VC",
+          "mode": "v4",
+          "found": 3,
+          "expected": 3,
+          "passed": true
+        },
+        {
+          "check": "cort_max_1c_and_episode",
+          "campaign": "Thailand",
+          "protocol": "VC",
+          "mode": "v4",
+          "found": [
+            10477,
+            4
+          ],
+          "expected": [
+            10477,
+            4
+          ],
+          "config_definition_max": 10473,
+          "passed": true
+        },
+        {
+          "check": "hseq_L3_pair_days_1c_max",
+          "campaign": "Thailand",
+          "protocol": "VC",
+          "mode": "v4",
+          "found": 2,
+          "expected": 2,
+          "config_definition_max": 2,
+          "passed": true
+        },
+        {
+          "check": "hseq_L5_pair_days_1c_max",
+          "campaign": "Thailand",
+          "protocol": "VC",
+          "mode": "v4",
+          "found": 0,
+          "expected": 0,
+          "config_definition_max": 0,
+          "passed": true
+        },
+        {
+          "check": "by_design_cells",
+          "found": 8,
+          "expected": 8,
+          "passed": true
+        },
+        {
+          "check": "by_design_no_flag",
+          "found": 0,
+          "expected": 0,
+          "passed": true
+        },
+        {
+          "check": "w1_hseq_na_lower_bound",
+          "found": 17,
+          "expected": 17,
+          "passed": true
+        },
+        {
+          "check": "row_counts",
+          "found": [
+            1404,
+            12636,
+            144
+          ],
+          "expected": [
+            1404,
+            12636,
+            144
+          ],
+          "passed": true
+        }
+      ],
+      "repost_source_check": {
+        "Catalonia": {
+          "n_repost_rows": 101532,
+          "n_posts": 87846,
+          "n_missing_accountid_rows": 0,
+          "n_multi_source": 9,
+          "in_D_prime": 8,
+          "only_outside_D_prime": 1,
+          "n_rows_multi_source": 24,
+          "rule": "ghi nhận",
+          "matches_expected": true
+        },
+        "Iran_5": {
+          "n_repost_rows": 31547,
+          "n_posts": 29259,
+          "n_missing_accountid_rows": 0,
+          "n_multi_source": 0,
+          "in_D_prime": 0,
+          "only_outside_D_prime": 0,
+          "n_rows_multi_source": 0,
+          "rule": "ghi nhận",
+          "matches_expected": true
+        },
+        "Thailand": {
+          "n_repost_rows": 120425,
+          "n_posts": 85352,
+          "n_missing_accountid_rows": 0,
+          "n_multi_source": 43,
+          "in_D_prime": 39,
+          "only_outside_D_prime": 4,
+          "n_rows_multi_source": 166,
+          "rule": "ghi nhận",
+          "matches_expected": true
+        },
+        "Russia_5": {
+          "n_repost_rows": 447733,
+          "n_posts": 435380,
+          "n_missing_accountid_rows": 0,
+          "n_multi_source": 11,
+          "in_D_prime": 11,
+          "only_outside_D_prime": 0,
+          "n_rows_multi_source": 27,
+          "rule": "ghi nhận",
+          "matches_expected": true
+        }
+      },
+      "sources_sha256_before": {
+        "configs/b2.json": "e62a0ba909f52b57c2e3e32ecc459d8763327530a04487fc032259a281053cc6",
+        "configs/w1.json": "5abd4b9070aaf59a24b479556200c7d3a92bf002234785b252934614fee99fc6",
+        "configs/t7.json": "05a0c31859e617e661c668dbc23115c7e01ff79826f68b20de33901378252ad0",
+        "configs/t9c/paths.json": "05e91a62ba12560ea3700d41d814bb05b0afd3449ad8bd55647826f99a67f093",
+        "configs/t9c/vc.json": "b99658324f37d6c36c4a2c14c8c5054eabb057f9b4dfd395fad180a017f69586",
+        "reports/W1/w1_valid_days.csv": "1d3375cb9ad013e8be855302fb2e4aad30227c6c8c2ffb1c304b8b067f019489",
+        "reports/W1/w1_real_per_day.csv": "4c55e4f7ff711d4b0d73f1965a4e458a6b7b95ea4983d2c45e2f1778b71ac347",
+        "reports/T9c/D1/d1_p5_presence.csv": "63e838aaa5f3819ca51f3cc08babb74067dd5af7c82c7e67228ee8b00e9e2e05"
+      },
+      "sources_sha256_after": {
+        "configs/b2.json": "e62a0ba909f52b57c2e3e32ecc459d8763327530a04487fc032259a281053cc6",
+        "configs/w1.json": "5abd4b9070aaf59a24b479556200c7d3a92bf002234785b252934614fee99fc6",
+        "configs/t7.json": "05a0c31859e617e661c668dbc23115c7e01ff79826f68b20de33901378252ad0",
+        "configs/t9c/paths.json": "05e91a62ba12560ea3700d41d814bb05b0afd3449ad8bd55647826f99a67f093",
+        "configs/t9c/vc.json": "b99658324f37d6c36c4a2c14c8c5054eabb057f9b4dfd395fad180a017f69586",
+        "reports/W1/w1_valid_days.csv": "1d3375cb9ad013e8be855302fb2e4aad30227c6c8c2ffb1c304b8b067f019489",
+        "reports/W1/w1_real_per_day.csv": "4c55e4f7ff711d4b0d73f1965a4e458a6b7b95ea4983d2c45e2f1778b71ac347",
+        "reports/T9c/D1/d1_p5_presence.csv": "63e838aaa5f3819ca51f3cc08babb74067dd5af7c82c7e67228ee8b00e9e2e05"
+      }
+    }
+  }
+}
