@@ -212,7 +212,7 @@ def test_stage_b_tu_choi_khi_thieu_giai_doan_a(tmp_path):
 
 
 def test_dieu_kien_trung_tag():
-    good = dict(tag="b2-run-v2", tag_exists=True, code_dirty=False, changed_code=[], tests_match_tag=False)
+    good = dict(tag="b2-run-v3", tag_exists=True, code_dirty=False, changed_code=[], tests_match_tag=False)
     assert run_b2.check_official(good)
     for bad in (dict(tag_exists=False), dict(changed_code=["src/x.py"]), dict(code_dirty=True)):
         with pytest.raises(SystemExit):
@@ -254,4 +254,43 @@ def test_expected_violations_cua_config():
     params = CFG["sv_decisions"]["coretweet_grouping"]["params"]
     assert params["on_fail"] == "ghi nhận" and params["check_unique_source"] is True and "assert_unique_source" not in params
     assert {c: params["expected_violations"][c] for c in run_b2.campaigns_of(CFG)} == {"Catalonia": [8, 1], "Iran_5": [0, 0], "Thailand": [39, 4], "Russia_5": [11, 0]}
-    assert (run_b2.CONFIG_TAG, run_b2.CODE_TAG) == ("b2-v3", "b2-run-v2")
+    assert (run_b2.CONFIG_TAG, run_b2.CODE_TAG) == ("b2-v3", "b2-run-v3")
+
+
+# --- Cổng kiểm theo định nghĩa của bảng 1c (SV_DECISIONS_POST_TAG 20) ---
+def gate_history(rows_repost, rows_posts):
+    """rows_repost: (tài khoản, thời điểm, bài); rows_posts: (tài khoản, thời điểm, hashtag list)."""
+    rep = [dict(accountid=a, t_min=pd.Timestamp(t, tz="UTC"), is_repost=True, reposted_postid=p, hashtags=[]) for a, t, p in rows_repost]
+    post = [dict(accountid=a, t_min=pd.Timestamp(t, tz="UTC"), is_repost=False, reposted_postid=pd.NA, hashtags=h) for a, t, h in rows_posts]
+    frame = pd.DataFrame(rep + post)
+    frame["accountid"] = frame["accountid"].astype("string")
+    frame["day"] = frame["t_min"].dt.floor("D")
+    return frame.sort_values("t_min", kind="stable").reset_index(drop=True)
+
+
+def test_hai_diem_neo_cho_tong_khac_nhau():
+    from src.graph.b2_network import coretweet_graphs, raw_weight
+    t0 = pd.Timestamp("2020-01-01 12:00", tz="UTC")
+    history = gate_history([("a", "2020-01-08 06:00", "p"), ("b", "2020-01-08 06:00", "p"), ("a", "2020-01-08 13:00", "p"), ("c", "2020-01-08 13:00", "p")], [])
+    config_sum = raw_weight(coretweet_graphs(history, t0, 7))
+    gate = run_b2.gate_counts_1c(history, t0)["cort_1c"]
+    assert (config_sum, gate) == (1 + 1, 3)
+
+
+def test_cap_x_ngay_khac_so_cap_khac_nhau():
+    from src.graph.b2_network import hashtag_network
+    tags = ["x", "y", "z"]
+    posts = [(acc, f"2020-01-0{d} 0{k}:00", [tag]) for acc in ("A", "B") for d in (1, 2) for k, tag in enumerate(tags)]
+    history = gate_history([], posts)
+    gate = run_b2.gate_counts_1c(history, history["t_min"].min())
+    assert gate["hp3_1c"] == 2 and gate["hp5_1c"] == 0
+    assert hashtag_network(history, 3)[0].number_of_edges() == 1
+
+
+def test_cong_kiem_chay_het_roi_moi_dung():
+    flags = pd.DataFrame([dict(campaign="Iran_5", protocol="GOC", mode="v4", episode=1, config=c, n_flagged=0, cort_weight_raw=1, hseq_n_pairs=0) for c in SPECS])
+    na = run_b2.na_cells(flags, SPECS, SETUP["k_c"])
+    with pytest.raises(AssertionError) as found:
+        run_b2.stage_a_gates(flags, na, CFG, SPECS, [dict(campaign="Iran_5", protocol="GOC", episode=1, cort_1c=1, hp3_1c=0, hp5_1c=0)], (1404, 12636, 144))
+    text = str(found.value)
+    assert "n_units" in text and "cort_max_1c_and_episode" in text and "hseq_L3_pair_days_1c_max" in text and "row_counts" in text

@@ -42,7 +42,7 @@ from src.graph.b2_filters import na_by_design  # noqa: E402
 from src.graph.b2_network import components_partition, coretweet_graphs, coretweet_network, flagged_nodes, hashtag_network, hashtag_table, raw_weight  # noqa: E402
 
 PATHS = json.loads((ROOT / "configs" / "paths.json").read_text(encoding="utf-8"))
-CONFIG_TAG, CODE_TAG = "b2-v3", "b2-run-v2"
+CONFIG_TAG, CODE_TAG = "b2-v3", "b2-run-v3"
 REPO = "coRT_repo"
 PROTOCOLS, MODES = ("GOC", "VC"), ("W1", "v4")
 SNAP_TOL = 1e-12
@@ -74,7 +74,8 @@ SV_DECISIONS_POST_TAG = {
     "16_holm": "Họ Holm = cặp × chế độ trên dòng role = chính của 3 chiến dịch chính; ô không áp dụng có p = NaN nên tự ra khỏi họ.",
     "17_b1_p6": "Độ nhạy B1 từ P6 main: run_d1.b1_tables trên bản sao b1_sources trong bộ nhớ (Catalonia, Iran_5 GOC = p6_main); không sửa config.",
     "18_reading_rule": "reading_rule đếm riêng 'thua', 'không kết luận' và ô không áp dụng; câu chỉ viết khi không ô nào 'vượt'.",
-    "19_tag_rule": "Chạy vào reports/B2: code_dirty = False (src, scripts, configs, tests), tag b2-run-v2 tồn tại và git diff --quiet b2-run-v2 -- src scripts configs; tests_match_tag chỉ ghi, không chặn. src/scripts/configs đổi so với tag: dừng, báo tệp.",
+    "20_gate_1c": "Cổng kiểm v4 so với bảng đếm 1c (pre_registration_counts) theo đúng định nghĩa 1c đã đếm, tìm bằng chẩn đoán chỉ đếm ngày 16/12/2026: co-retweet = tổng C(n, 2) theo (cửa sổ 7 ngày neo lúc 00:00 UTC của ngày đầu D′, reposted_postid), so cả v4_cort_max và v4_cort_max_episode; chuỗi hashtag = số cặp × ngày với lọc theo tài khoản–ngày (≥ L bài không repost và ≥ L hashtag khác nhau trong ngày), so bằng v4_hp3_max, v4_hp5_max. Hai số này chỉ dùng cho cổng kiểm, không vào mạng hay kết quả. Mạng vẫn theo config: t0 = min t_min của D′, lọc theo tài khoản, số cặp khác nhau. Sửa cổng kiểm sau khi stage-a dừng; mạng, bộ lọc và tham số không đổi; chưa thấy chỉ số B2 nào. Cổng W1 giữ nguyên. Khi có cổng lệch, stage-a chạy hết các cổng rồi mới dừng, in đủ danh sách lệch, không ghi tệp kết quả.",
+    "19_tag_rule": "Chạy vào reports/B2: code_dirty = False (src, scripts, configs, tests), tag b2-run-v3 tồn tại và git diff --quiet b2-run-v3 -- src scripts configs; tests_match_tag chỉ ghi, không chặn. src/scripts/configs đổi so với tag: dừng, báo tệp.",
 }
 DEVIATIONS = [
     "b2_g_excess.csv và b2_summary.json (summarize_b2.py) chưa có trong outputs.files của configs/b2.json; khai báo trong script.",
@@ -83,6 +84,7 @@ DEVIATIONS = [
     "summarize_b2.py import cell_row (scripts/summarize_qt20.py), b1_tables, loco_tables, compare (scripts/run_d1.py), load_p5, r1_sources (run_b1_r5, summarize_nh23).",
     "G vượt null của B1 dưới v4 chỉ có ở Russia_5 (r5_null_g.csv); Catalonia, Iran_5 để trống, không chạy lại B1.",
     "Dưới v4 mỗi đợt một mốc nên phần độ nhạy theo ngày của b2_g_excess.csv trùng kết quả chính.",
+    "Bảng đếm 1c (configs/b2.json pre_registration_counts, 10/12/2026) dưới v4 đếm theo định nghĩa khác mã chạy: co-retweet neo cửa sổ lúc 00:00 UTC của ngày đầu D′ (config và mã: min t_min của D′); chuỗi hashtag lọc theo tài khoản–ngày và đếm cặp × ngày (config và mã: lọc theo tài khoản, số cặp khác nhau). Cổng kiểm v4 tính lại hai số theo định nghĩa 1c chỉ để so (SV_DECISIONS_POST_TAG 20). Max qua mốc theo config / theo 1c, co-retweet: Catalonia GOC 21.667 / 21.374, VC 3.741 / 3.748; Iran_5 GOC 4.461 / 4.461, VC 411 / 411; Thailand GOC 65.322 / 65.329, VC 10.473 / 10.477; Russia_5 GOC 12.207 / 12.200, VC 1.333 / 1.327. Chuỗi hashtag L = 3, 5: Catalonia 0, 0 / 0, 0 (GOC và VC); Iran_5 GOC 2, 0 / 2, 0, VC 1, 0 / 1, 0; Thailand GOC 5, 1 / 5, 1, VC 2, 0 / 2, 0; Russia_5 GOC 53, 37 / 56, 34, VC 39, 5 / 41, 3. Đếm độc lập (không gọi b2_network.py) trùng mã ở cả 42 mốc v4. Sửa cổng kiểm sau khi stage-a dừng; mạng, bộ lọc và tham số không đổi; chưa thấy chỉ số B2 nào.",
 ]
 
 
@@ -323,23 +325,48 @@ def na_cells(flags, specs, k_c):
     return pd.DataFrame(rows).sort_values("_order", kind="stable").drop(columns="_order").reset_index(drop=True)[NA_COLUMNS]
 
 
-def stage_a_gates(flags, na, cfg, specs):
-    """Cổng kiểm giai đoạn A trên các ô đã chạy; lệch thì raise."""
+def gate_counts_1c(history, t0, table=None):
+    """Hai số đếm theo định nghĩa của bảng 1c, chỉ cho cổng kiểm v4 (SV_DECISIONS_POST_TAG 20): co-retweet neo lúc 00:00 UTC của ngày chứa t0; chuỗi hashtag lọc theo tài khoản–ngày, đếm cặp × ngày."""
+    anchor = pd.Timestamp(t0).floor("D")
+    table = hashtag_table(history) if table is None else table
+    n_tags = table["tags"].map(len)
+    out = dict(cort_1c=raw_weight(coretweet_graphs(history, anchor, 7)))
+    for L in (3, 5):
+        days = table.loc[table["n_posts"].ge(L) & n_tags.ge(L)]
+        sizes = days.groupby(["day", "tags"]).size()
+        out[f"hp{L}_1c"] = int((sizes * (sizes - 1) // 2).sum())
+    return out
+
+
+def stage_a_gates(flags, na, cfg, specs, gate_1c=None, expected_rows=None):
+    """Cổng kiểm giai đoạn A trên các ô đã chạy: chạy hết mọi cổng, rồi raise với đủ danh sách lệch. gate_1c: dòng (campaign, protocol, episode, cort_1c, hp3_1c, hp5_1c) của các mốc v4."""
     pre = pd.DataFrame(cfg["pre_registration_counts"]["rows"], columns=cfg["pre_registration_counts"]["columns"]).set_index(["campaign", "protocol"])
     hseq = {spec["params"]["L"]: name for name, spec in specs.items() if spec["family"] == "hashtag_seq"}
+    gate_1c = pd.DataFrame(gate_1c or [], columns=["campaign", "protocol", "episode", "cort_1c", "hp3_1c", "hp5_1c"])
     log = []
     cort = flags.loc[flags["config"].eq(original_coretweet(cfg))].groupby(["campaign", "protocol", "mode"])
     for (campaign, protocol, mode), part in cort:
         row = pre.loc[(campaign, protocol)]
         n_units, expected_units = part["episode"].size, int(row["v4_n_marks"] if mode == "v4" else row["w1_n_valid_days"])
-        found, expected = int(part["cort_weight_raw"].max()), int(row[f"{mode.lower()}_cort_max"])
-        ok = found == expected and n_units == expected_units
-        log.append(dict(check="cort_max_and_units", campaign=campaign, protocol=protocol, mode=mode, found=found, expected=expected, n_units=n_units, expected_units=expected_units, passed=ok))
+        log.append(dict(check="n_units", campaign=campaign, protocol=protocol, mode=mode, found=n_units, expected=expected_units, passed=n_units == expected_units))
+        if mode == "W1":
+            found, expected = int(part["cort_weight_raw"].max()), int(row["w1_cort_max"])
+            log.append(dict(check="cort_max", campaign=campaign, protocol=protocol, mode=mode, found=found, expected=expected, passed=found == expected))
+            for L in (3, 5):
+                pairs = int(flags.loc[flags["config"].eq(hseq[L]) & flags["campaign"].eq(campaign) & flags["protocol"].eq(protocol) & flags["mode"].eq(mode), "hseq_n_pairs"].max())
+                log.append(dict(check=f"hseq_L{L}_pairs_max", campaign=campaign, protocol=protocol, mode=mode, found=pairs, expected=int(row[f"w1_hp{L}_max"]), passed=pairs == int(row[f"w1_hp{L}_max"])))
+            continue
+        g = gate_1c.loc[gate_1c["campaign"].eq(campaign) & gate_1c["protocol"].eq(protocol)]
+        if len(g) != n_units:
+            log.append(dict(check="gate_1c_units", campaign=campaign, protocol=protocol, mode=mode, found=len(g), expected=n_units, passed=False))
+            continue
+        top = g.sort_values(["cort_1c", "episode"], ascending=[False, True]).iloc[0]
+        found, expected = (int(top["cort_1c"]), int(top["episode"])), (int(row["v4_cort_max"]), int(row["v4_cort_max_episode"]))
+        log.append(dict(check="cort_max_1c_and_episode", campaign=campaign, protocol=protocol, mode=mode, found=list(found), expected=list(expected), config_definition_max=int(part["cort_weight_raw"].max()), passed=found == expected))
         for L in (3, 5):
+            found_l, expected_l = int(g[f"hp{L}_1c"].max()), int(row[f"v4_hp{L}_max"])
             pairs = int(flags.loc[flags["config"].eq(hseq[L]) & flags["campaign"].eq(campaign) & flags["protocol"].eq(protocol) & flags["mode"].eq(mode), "hseq_n_pairs"].max())
-            old = int(row[f"{mode.lower()}_hp{L}_max"])
-            good = pairs == old if mode == "W1" else pairs >= old
-            log.append(dict(check=f"hseq_L{L}_pairs_max", campaign=campaign, protocol=protocol, mode=mode, found=pairs, expected=old, rule="=" if mode == "W1" else "≥", passed=good))
+            log.append(dict(check=f"hseq_L{L}_pair_days_1c_max", campaign=campaign, protocol=protocol, mode=mode, found=found_l, expected=expected_l, config_definition_max=pairs, passed=found_l == expected_l))
     scope = set(map(tuple, na[["campaign", "protocol", "mode"]].drop_duplicates().to_numpy()))
     exp = cfg["sv_decisions"]["empty_flag_rule"]["by_design_expected"]
     expected = {(c, p, m, hseq[L]) for c, p, m, L in exp["cells"] if (c, p, m) in scope}
@@ -352,9 +379,12 @@ def stage_a_gates(flags, na, cfg, specs):
     cells = {cell for cell in cells if cell[:3] in scope}
     na_set = {(r["campaign"], r["protocol"], r["mode"], r["config"]) for r in na.to_dict("records") if not r["applicable"]}
     log.append(dict(check="w1_hseq_na_lower_bound", found=len(cells & na_set), expected=len(cells), passed=cells <= na_set))
+    if expected_rows is not None:
+        found_rows = (len(flags) // len(specs), len(flags), len(na))
+        log.append(dict(check="row_counts", found=list(found_rows), expected=list(expected_rows), passed=found_rows == tuple(expected_rows)))
     bad = [item for item in log if not item["passed"]]
     if bad:
-        raise AssertionError(f"Cổng kiểm giai đoạn A lệch: {bad}. DỪNG.")
+        raise AssertionError("Cổng kiểm giai đoạn A lệch (" + str(len(bad)) + "/" + str(len(log)) + "):\n" + "\n".join(map(str, bad)) + "\nDỪNG, không ghi tệp kết quả.")
     return log
 
 
@@ -535,7 +565,7 @@ def cmd_stage_a(args, setup, out_dir, state, files, started):
     campaigns, modes, protocols = scope_of(args, cfg)
     before = source_files(setup)
     valid = load_valid_days()
-    flags, filters, checks, clock = [], [], {}, perf_counter()
+    flags, filters, gate_1c, checks, clock = [], [], [], {}, perf_counter()
     for campaign in campaigns:
         data = load_data(campaign, setup)
         checks[campaign] = data["source_check"]
@@ -545,14 +575,14 @@ def cmd_stage_a(args, setup, out_dir, state, files, started):
             nodes = set(history["accountid"].astype(str))
             flags += flag_rows(unit, built, specs, nodes, set(current["accountid"].astype(str)))
             filters += filter_rows(unit, built, specs, original, t0, days, data["episodes"])
+            if unit["mode"] == "v4":
+                gate_1c.append(dict(campaign=campaign, protocol=unit["protocol"], episode=unit["episode"], **gate_counts_1c(history, t0, built["table"])))
         print(f"[{campaign}] xong, {len(flags)} dòng cờ, {perf_counter() - clock:.0f}s", flush=True)
         del data
     flags = pd.DataFrame(flags, columns=FLAG_COLUMNS)
     na = na_cells(flags, specs, setup["k_c"])
-    gates = stage_a_gates(flags, na, cfg, specs)
+    gates = stage_a_gates(flags, na, cfg, specs, gate_1c, (1404, 12636, 144) if full_scope(args) else None)
     n_units = len(flags) // len(specs)
-    if full_scope(args) and (n_units, len(flags), len(na)) != (1404, 12636, 144):
-        raise AssertionError(f"Số dòng giai đoạn A: {n_units} đơn vị, {len(flags)} dòng cờ, {len(na)} ô; cần 1.404, 12.636, 144. DỪNG.")
     write_csv(flags, files["flag_summary"], FLAG_COLUMNS)
     write_csv(pd.DataFrame(filters, columns=FILTER_COLUMNS), files["filter_counts"], FILTER_COLUMNS)
     write_csv(na, files["na_cells"], NA_COLUMNS)
@@ -734,7 +764,7 @@ def parse_args(argv):
     parser.add_argument("--campaigns", nargs="+", default=None)
     parser.add_argument("--modes", nargs="+", choices=MODES, default=None)
     parser.add_argument("--protocols", nargs="+", choices=PROTOCOLS, default=None)
-    parser.add_argument("--output-dir", default=None, help="Thư mục ngoài reports/ cho chạy thử; mặc định b2_output_dir (cần tag b2-run-v2, mã sạch).")
+    parser.add_argument("--output-dir", default=None, help="Thư mục ngoài reports/ cho chạy thử; mặc định b2_output_dir (cần tag b2-run-v3, mã sạch).")
     parser.add_argument("--sample-quantiles", nargs="+", type=float, default=[0.0, 0.5, 1.0])
     return parser.parse_args(argv)
 
