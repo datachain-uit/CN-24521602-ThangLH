@@ -1642,8 +1642,44 @@ def cmd_kaggle_import(args):
     run_p6_vc.write_json_atomic(shard / "crosscheck_kaggle.json", dict(label="kaggle", passed=True, commit=state["commit"], smoke=bool(args.smoke), source="kaggle_crosscheck.json (Review-2026-12-07 §6.2 điều kiện 7)", kaggle_vs_local=cross["kaggle_vs_local"], hashed_vs_original=cross["hashed_vs_original"]))
 
 
+PSEUDONYM_NOTE = "Tiền tố thứ hạng làm lộ thứ tự từ điển của hashtag và URL. Lần sau bỏ tiền tố cho ID nội dung hoặc xếp theo HMAC; nếu thứ tự làm đổi kết quả thì kiểm chéo như điều kiện 7."
+
+
+def kaggle_visibility(args, manifest):
+    """NH24 (Review-2026-12-12 §4): trạng thái dataset/notebook trên Kaggle do SV xác nhận; None nếu không truyền tham số nào."""
+    values = [getattr(args, name, None) for name in ("dataset_visibility", "notebook_visibility", "visibility_confirmed_at")]
+    if not any(values):
+        return None
+    if not all(values):
+        raise SystemExit("TỪ CHỐI: cần đủ --dataset-visibility, --notebook-visibility, --visibility-confirmed-at.")
+    dataset, notebook, confirmed = values
+    deleted = manifest.get("deleted_at")
+    if not deleted:
+        raise SystemExit("TỪ CHỐI: manifest chưa có deleted_at.")
+    return dict(dataset=dataset, notebook=notebook, source=f"SV xác nhận {confirmed}; không có ảnh chụp trạng thái", status=f"SV tự xác nhận; dataset và notebook đã xóa ngày {deleted[:10]} nên không kiểm lại được.")
+
+
+def local_run_skipped(cfgs):
+    """NH24 (Review-2026-12-12 §4): lý do không chạy cục bộ các đợt chạy trên Kaggle; số lấy từ d1.json và shard.json đã commit, không chạy lại."""
+    spec = cfgs["d1"]["b1_r5"]
+    episodes, share = spec["kaggle"]["episodes"], spec["limits"]["memory_share_of_available"]
+    estimates = {f"GOC{episode}": spec["memory_model"]["estimates_mb"][f"GOC{episode}"] for episode in episodes}
+    shard = f"{spec['output_root']}/shards/local/shard.json"
+    runs = json.loads((ROOT / shard).read_text(encoding="utf-8"))["invocations"]
+    available = [run["available_ram_mb_before"] for run in runs]
+    days = ", ".join(sorted({run["started_utc"][:10] for run in runs}))
+    limit = round(share * max(available))
+    return dict(
+        episodes=episodes, protocol="GOC", rule=f"Bảo vệ bộ nhớ: dừng trước khi ghép cặp nếu bộ nhớ dự kiến > {share:.0%} RAM trống.",
+        estimates_mb=estimates, limit_share=share, available_ram_mb=None,
+        available_ram_mb_local_runs=dict(min=min(available), max=max(available), measured=f"trước các lượt chạy cục bộ ngày {days}", source=shard),
+        limit_mb_at_max=limit, exceeds_limit={name: value > limit for name, value in estimates.items()},
+        sources=[f"{CONFIG_DIR}/d1.json: b1_r5.memory_model, b1_r5.limits, b1_r5.sv_decisions mục 6, b1_r5.deviations (Bảo vệ bộ nhớ; Điều kiện 8)", shard],
+        note=f"GOC {', '.join(map(str, episodes))} chạy trên Kaggle theo 8 điều kiện; deviations của d1.json ghi \"~6,5 GB\" nhưng không có số đo gốc đi kèm.")
+
+
 def cmd_kaggle_manifest(args):
-    """Bổ sung manifest Kaggle: môi trường, thời gian, RSS đỉnh từ kết quả tải về (--kaggle), thời điểm tải lên, thời điểm xóa (chỉ khi có ảnh xác nhận)."""
+    """Bổ sung manifest Kaggle: môi trường, thời gian, RSS đỉnh từ kết quả tải về (--kaggle), thời điểm tải lên, thời điểm xóa (chỉ khi có ảnh xác nhận), trạng thái Private/Public, lý do không chạy cục bộ, ghi chú bí danh (NH24)."""
     cfgs = load_cfgs()
     manifest = load_manifest(cfgs)
     if args.kaggle:
@@ -1658,6 +1694,13 @@ def cmd_kaggle_manifest(args):
             raise SystemExit("TỪ CHỐI: deleted_at cần --screenshot trỏ tới ảnh xác nhận đã xóa (tệp có thật).")
         shot = Path(args.screenshot).resolve()
         manifest.update(deleted_at=args.deleted_at, deletion_screenshot=dict(path=str(shot.relative_to(ROOT)).replace("\\", "/") if ROOT in shot.parents else str(shot), sha256=file_sha256(shot)))
+    visibility = kaggle_visibility(args, manifest)
+    if visibility:
+        manifest["kaggle_visibility"] = visibility
+    if getattr(args, "local_skip_reason", None):
+        manifest["local_run_skipped"] = local_run_skipped(cfgs)
+    if getattr(args, "pseudonym_note", None):
+        manifest["pseudonym_note"] = PSEUDONYM_NOTE
     save_manifest(cfgs, manifest)
     print(f"[B1-R5] kaggle-manifest: {kaggle_cfg(cfgs)['manifest']} (uploaded_at={manifest.get('uploaded_at')}, deleted_at={manifest.get('deleted_at')})", flush=True)
 
@@ -1723,6 +1766,11 @@ def parse_args(argv):
     k.add_argument("--uploaded-at", default=None)
     k.add_argument("--deleted-at", default=None)
     k.add_argument("--screenshot", default=None)
+    k.add_argument("--dataset-visibility", choices=["Private", "Public"], default=None, help="Trạng thái dataset khi còn trên Kaggle (SV xác nhận).")
+    k.add_argument("--notebook-visibility", choices=["Private", "Public"], default=None, help="Trạng thái notebook khi còn trên Kaggle (SV xác nhận).")
+    k.add_argument("--visibility-confirmed-at", type=lambda text: datetime.strptime(text, "%Y-%m-%d").date().isoformat(), default=None, help="Ngày SV xác nhận (YYYY-MM-DD).")
+    k.add_argument("--local-skip-reason", action="store_true", help="Ghi lý do không chạy cục bộ các đợt chạy trên Kaggle.")
+    k.add_argument("--pseudonym-note", action="store_true", help="Ghi chú về tiền tố thứ hạng của bí danh.")
     sub.add_parser("kaggle-cleanup-check", help="Việc phải làm để xóa trên Kaggle và trạng thái manifest.")
     equivalence = sub.add_parser("equivalence", help="Phương án 2 trên dữ liệu thật: bảng cặp cũ = mới, F1* Catalonia/Iran_5 trùng kết quả đã commit.")
     equivalence.add_argument("--campaigns", nargs="*", default=["Catalonia", "Iran_5"])

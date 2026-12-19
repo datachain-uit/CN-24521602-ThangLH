@@ -17,6 +17,7 @@ from scripts import run_b1_r5, run_d1, run_p6_vc
 from src.eval.p6_variants import unit_key
 from src.eval.seckin_protocol import daily_coverage, make_checkpoints, make_episodes
 from test_p6_variants import RULES, campaign_rows, posts
+from test_t9c import check_json_file
 
 
 def build_campaign():
@@ -566,6 +567,39 @@ def test_manifest_khong_chua_khoa_hay_bi_danh_va_xoa_can_anh(monkeypatch, tmp_pa
     run_b1_r5.cmd_kaggle_manifest(types.SimpleNamespace(kaggle=None, uploaded_at="2026-12-14T09:00:00Z", deleted_at="2026-12-15T10:00:00Z", screenshot=str(tmp_path / "shot.png")))
     saved = json.loads((tmp_path / "kaggle_manifest.json").read_text(encoding="utf-8"))
     assert saved["deleted_at"] and saved["deletion_screenshot"]["sha256"] and KEY.hex() not in json.dumps(saved)
+
+
+def test_manifest_nh24_chi_them_ba_khoa(monkeypatch, tmp_path):
+    cfgs = copy.deepcopy(run_b1_r5.load_cfgs())
+    spec = cfgs["d1"]["b1_r5"]
+    target = tmp_path / "kaggle_manifest.json"
+    old = json.loads((ROOT / spec["kaggle"]["manifest"]).read_text(encoding="utf-8"))
+    for key in ("kaggle_visibility", "local_run_skipped", "pseudonym_note"):
+        old.pop(key, None)  # đúng cả trước và sau khi manifest thật có khóa mới
+    target.write_text(json.dumps(old, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    spec["kaggle"].update(manifest=str(target), key_path=str(tmp_path / "key.bin"))
+    (tmp_path / "key.bin").write_bytes(KEY)
+    monkeypatch.setattr(run_b1_r5, "load_cfgs", lambda: cfgs)
+    argv = ["kaggle-manifest", "--dataset-visibility", "Private", "--notebook-visibility", "Public", "--visibility-confirmed-at", "2026-12-19"]
+    for bad in (argv[:3], argv[:5]):  # thiếu tham số: từ chối, không ghi
+        with pytest.raises(SystemExit, match="cần đủ"):
+            run_b1_r5.cmd_kaggle_manifest(run_b1_r5.parse_args(bad))
+    for bad in ([*argv[:2], "private", *argv[3:]], [*argv[:-1], "19/12/2026"]):
+        with pytest.raises(SystemExit):
+            run_b1_r5.parse_args(bad)
+    assert json.loads(target.read_text(encoding="utf-8")) == old
+    run_b1_r5.cmd_kaggle_manifest(run_b1_r5.parse_args(["kaggle-manifest", "--local-skip-reason"]))
+    assert "pseudonym_note" not in json.loads(target.read_text(encoding="utf-8"))  # mỗi cờ một khóa
+    run_b1_r5.cmd_kaggle_manifest(run_b1_r5.parse_args([*argv, "--local-skip-reason", "--pseudonym-note"]))
+    new = json.loads(target.read_text(encoding="utf-8"))
+    assert set(new) - set(old) == {"kaggle_visibility", "local_run_skipped", "pseudonym_note"} and {key: new[key] for key in old} == old
+    assert (new["kaggle_visibility"]["dataset"], new["kaggle_visibility"]["notebook"]) == ("Private", "Public") and old["deleted_at"][:10] in new["kaggle_visibility"]["status"]
+    skipped = new["local_run_skipped"]
+    available = [run["available_ram_mb_before"] for run in json.loads((ROOT / skipped["available_ram_mb_local_runs"]["source"]).read_text(encoding="utf-8"))["invocations"]]
+    assert skipped["episodes"] == spec["kaggle"]["episodes"] and skipped["estimates_mb"] == spec["memory_model"]["estimates_mb"] and skipped["limit_share"] == spec["limits"]["memory_share_of_available"]
+    assert skipped["available_ram_mb"] is None and (skipped["available_ram_mb_local_runs"]["min"], skipped["available_ram_mb_local_runs"]["max"]) == (min(available), max(available))
+    assert skipped["limit_mb_at_max"] == round(skipped["limit_share"] * max(available)) and skipped["exceeds_limit"] == {name: value > skipped["limit_mb_at_max"] for name, value in skipped["estimates_mb"].items()}
+    check_json_file(target, {"ab" * 21})
 
 
 def test_script_kaggle_kiem_ma_ca_khi_kaggle_tu_giai_nen(tmp_path):
