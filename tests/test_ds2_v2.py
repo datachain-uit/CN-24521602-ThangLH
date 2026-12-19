@@ -16,7 +16,9 @@ from src.simulation.synthetic_v2 import DAY_S, SIM3_GROUPS, SIM3_WINDOW_SIZES, a
 
 CFG = load_config()
 SEEDS = CFG["data_seeds"][:4]
-V1_HASHES = {1: "c359a15e79e77f6a7804cbad00093e248521efdc30f05f4ea8bbc0a07a16fde0", 2: "100283366654ae05d133eb50f2e34ea6647aae733981f7b2e20b81881cba0fcc", 3: "14415852fe1df37462ca682d21a17d7d8024eb625adc0745796cf9059fd004bf"}
+# sha256 của CSV xuống dòng LF, mã hóa UTF-8, nên không phụ thuộc nền tảng. Hash cũ là bản CRLF (Windows) của cùng dữ liệu: 1 = c359a15e79e77f6a7804cbad00093e248521efdc30f05f4ea8bbc0a07a16fde0, 2 = 100283366654ae05d133eb50f2e34ea6647aae733981f7b2e20b81881cba0fcc, 3 = 14415852fe1df37462ca682d21a17d7d8024eb625adc0745796cf9059fd004bf
+V1_HASHES = {1: "9cd5830f9b77e36ad5a613ed236a588cc61422b2158acea0aa36f4ab847ae1a3", 2: "04b3e7141fb1fec9305f96e668d576e3a566f4c686a922e49a45d6c15164bef9", 3: "1870a6c80aaa0edaf2d91c93d89e7695a5110c30acf5e84c2d2c4764cb42962a"}
+V1_HASH_SIM1_CRLF = "c359a15e79e77f6a7804cbad00093e248521efdc30f05f4ea8bbc0a07a16fde0"
 SMALL = dict(CFG["world"], n_normal=80, mean_actions_per_day=3.0)
 
 
@@ -38,7 +40,14 @@ def jobs():
 def test_v1_khong_doi_so_hash_mau_co_dinh():
     config = SimulationConfig(seed=20261108)
     for sim, generator in {1: generate_simulation1_dataset, 2: generate_simulation2_dataset, 3: generate_simulation3_dataset}.items():
-        assert hashlib.sha256(generator(config).to_csv(index=False).encode()).hexdigest() == V1_HASHES[sim]
+        assert hashlib.sha256(generator(config).to_csv(index=False, lineterminator="\n").encode("utf-8")).hexdigest() == V1_HASHES[sim]
+
+
+def test_v1_hash_cu_la_ban_crlf_cua_cung_du_lieu():
+    """Hash cũ (Windows) và hash LF tính từ cùng một CSV, chỉ khác ký tự xuống dòng: v1 không đổi."""
+    text = generate_simulation1_dataset(SimulationConfig(seed=20261108)).to_csv(index=False, lineterminator="\r\n")
+    assert hashlib.sha256(text.encode("utf-8")).hexdigest() == V1_HASH_SIM1_CRLF
+    assert hashlib.sha256(text.replace("\r\n", "\n").encode("utf-8")).hexdigest() == V1_HASHES[1]
 
 
 def test_cung_seed_cung_du_lieu():
