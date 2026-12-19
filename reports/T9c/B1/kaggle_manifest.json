@@ -568,5 +568,42 @@
  "deletion_screenshot": {
   "path": "reports/T9c/B1/Kaggle_datasets.png",
   "sha256": "01f59cfdcbedd4a3f40e0ac80ddc6f52385f5a7419a3539a1417e4b2a0685ecd"
- }
+ },
+ "kaggle_visibility": {
+  "dataset": "Private",
+  "notebook": "Private",
+  "source": "SV xác nhận 2026-12-19; không có ảnh chụp trạng thái",
+  "status": "SV tự xác nhận; dataset và notebook đã xóa ngày 2026-12-10 nên không kiểm lại được."
+ },
+ "local_run_skipped": {
+  "episodes": [
+   16,
+   24
+  ],
+  "protocol": "GOC",
+  "rule": "Bảo vệ bộ nhớ: dừng trước khi ghép cặp nếu bộ nhớ dự kiến > 70% RAM trống.",
+  "estimates_mb": {
+   "GOC16": 6150,
+   "GOC24": 8530
+  },
+  "limit_share": 0.7,
+  "available_ram_mb": null,
+  "available_ram_mb_local_runs": {
+   "min": 7561,
+   "max": 8531,
+   "measured": "trước các lượt chạy cục bộ ngày 2026-12-10",
+   "source": "reports/T9c/B1/shards/local/shard.json"
+  },
+  "limit_mb_at_max": 5972,
+  "exceeds_limit": {
+   "GOC16": true,
+   "GOC24": true
+  },
+  "sources": [
+   "configs/t9c_b1/d1.json: b1_r5.memory_model, b1_r5.limits, b1_r5.sv_decisions mục 6, b1_r5.deviations (Bảo vệ bộ nhớ; Điều kiện 8)",
+   "reports/T9c/B1/shards/local/shard.json"
+  ],
+  "note": "GOC 16, 24 chạy trên Kaggle theo 8 điều kiện; deviations của d1.json ghi \"~6,5 GB\" nhưng không có số đo gốc đi kèm."
+ },
+ "pseudonym_note": "Tiền tố thứ hạng làm lộ thứ tự từ điển của hashtag và URL. Lần sau bỏ tiền tố cho ID nội dung hoặc xếp theo HMAC; nếu thứ tự làm đổi kết quả thì kiểm chéo như điều kiện 7."
 }
