@@ -1,6 +1,7 @@
 """T9c (Review-2026-11-28 §6.1, §6.4, §6.6): config mặc định/T9c, tắt P6, --no-b1, đủ phần, bảng số ngày hiện diện, LOCO 7/8, K_c/K, giấy phép."""
 import json
 import math
+import re
 import types
 from pathlib import Path
 from unittest import mock
@@ -305,7 +306,7 @@ def test_forbidden_columns():
 
 
 def json_leaves(value, key="", path=()):
-    """(khóa, giá trị) của mọi lá; khóa của nhánh config/configs (chép config) không xét theo tên, giá trị vẫn được quét accountid."""
+    """(khóa, giá trị, đường dẫn khóa) của mọi lá; khóa của nhánh config/configs (chép config) không xét theo tên, giá trị vẫn được quét accountid."""
     if isinstance(value, dict):
         for k, v in value.items():
             yield from json_leaves(v, str(k), (*path, str(k)))
@@ -313,7 +314,45 @@ def json_leaves(value, key="", path=()):
         for v in value:
             yield from json_leaves(v, key, path)
     else:
-        yield ("" if {"config", "configs"} & set(path) else key), value
+        yield ("" if {"config", "configs"} & set(path) else key), value, path
+
+
+def is_finite_number(text):
+    try:
+        return math.isfinite(float(text))
+    except ValueError:
+        return False
+
+
+def allowed_text(value, path):
+    """Chuỗi được phép dưới khóa account/post/hashtag/url/mention: đường dẫn, câu ghi chú, số hữu hạn (β theo lớp), sha256 khi có khóa cha chứa 'sha256'."""
+    if value.endswith((".csv", ".json", ".parquet")) or "/" in value or " " in value:
+        return True
+    return is_finite_number(value) or bool(re.fullmatch(r"[0-9a-f]{64}", value)) and any("sha256" in parent.lower() for parent in path[:-1])
+
+
+def check_json_file(path, accountids):
+    """Thông báo lỗi chỉ có tệp, đường dẫn khóa và số giá trị trùng; không in giá trị (có thể là ID)."""
+    leaves = list(json_leaves(json.loads(path.read_text(encoding="utf-8"))))
+    bad = sorted({".".join(keys) for key, value, keys in leaves if any(token in key.lower() for token in t9c.FORBIDDEN_TOKENS) and isinstance(value, str) and not allowed_text(value, keys)})
+    if bad:
+        raise AssertionError(f"{path}: giá trị chuỗi không được phép ở khóa {bad}")
+    check_no_accountid(path, {str(value) for _, value, _ in leaves}, accountids)
+
+
+def check_no_accountid(path, values, accountids):
+    count = len(values & accountids)
+    if count:
+        raise AssertionError(f"{path}: {count} giá trị trùng accountid")
+
+
+class AccountIds(set):
+    """Tập accountid có repr chỉ in số phần tử: pytest in tham số fixture khi test lỗi nên không được lộ ID."""
+
+    def __repr__(self):
+        return f"<{len(self)} accountid>"
+
+    __str__ = __repr__
 
 
 @pytest.fixture(scope="module")
@@ -321,7 +360,14 @@ def input_accountids():
     source = ROOT / "data" / "Seckin"
     if not source.is_dir():
         pytest.skip("Không có data/Seckin.")
-    return set().union(*(set(pd.read_parquet(path, columns=["accountid"])["accountid"].astype(str)) for path in source.glob("*.parquet")))
+    return AccountIds(set().union(*(set(pd.read_parquet(path, columns=["accountid"])["accountid"].astype(str)) for path in source.glob("*.parquet"))))
+
+
+def test_repr_tap_accountid_khong_in_id(input_accountids):
+    text = repr(input_accountids) + str(input_accountids)
+    leaked = sum(value in text for value in input_accountids)
+    wrapped, count = isinstance(input_accountids, AccountIds), len(input_accountids)  # tính trước để assert không in tập
+    assert wrapped and count and leaked == 0
 
 
 def t9c_outputs():
@@ -334,14 +380,38 @@ def test_t9c_khong_co_cot_dinh_danh_hay_accountid(input_accountids):
         if path.suffix == ".csv":
             frame = pd.read_csv(path, low_memory=False)
             assert t9c.forbidden_columns(frame) == [], path
-            values = set(pd.read_csv(path, dtype=str, keep_default_na=False).to_numpy().ravel())
+            check_no_accountid(path, set(pd.read_csv(path, dtype=str, keep_default_na=False).to_numpy().ravel()), input_accountids)
         else:
-            leaves = list(json_leaves(json.loads(path.read_text(encoding="utf-8"))))
-            for key, value in leaves:
-                if any(token in key.lower() for token in t9c.FORBIDDEN_TOKENS) and isinstance(value, str):
-                    assert value.endswith((".csv", ".json", ".parquet")) or "/" in value or " " in value, (path, key, value)
-            values = {str(value) for _, value in leaves}
-        assert not values & input_accountids, path
+            check_json_file(path, input_accountids)
+
+
+FAKE_ID, FAKE_SHA = "ab" * 21, "ab" * 32
+
+
+@pytest.mark.parametrize("content, accountids, error", [
+    ({"account": FAKE_ID}, set(), "account"),
+    ({"account": FAKE_SHA}, set(), "account"),
+    ({"x": {"account": FAKE_SHA}}, set(), "x.account"),
+    ({"account_sha256": FAKE_SHA}, set(), "account_sha256"),  # sha256 phải nằm ở khóa cha
+    ({"edges_sha256_by_layer": {"hashtag": FAKE_ID}}, set(), "edges_sha256_by_layer.hashtag"),
+    ({"beta_by_layer": {"hashtag": "nan"}}, set(), "beta_by_layer.hashtag"),
+    ({"beta_by_layer": {"hashtag": "inf"}}, set(), "beta_by_layer.hashtag"),
+    ({"hashtag": "0.0123"}, set(), None),
+    ({"beta_by_layer": {"hashtag": "0.0123"}}, set(), None),
+    ({"edges_sha256_by_layer": {"hashtag": FAKE_SHA}}, set(), None),
+    ({"note": FAKE_ID}, {FAKE_ID}, "1 giá trị trùng accountid"),
+    ({"edges_sha256_by_layer": {"hashtag": FAKE_SHA}}, {FAKE_SHA}, "1 giá trị trùng accountid"),
+    ({"beta_by_layer": {"hashtag": "123456"}}, {"123456"}, "1 giá trị trùng accountid"),
+])
+def test_kiem_json_bat_id_nhung_cho_so_va_sha256(content, accountids, error, tmp_path):
+    path = tmp_path / "x.json"
+    path.write_text(json.dumps(content), encoding="utf-8")
+    if error is None:
+        return check_json_file(path, accountids)
+    with pytest.raises(AssertionError) as caught:
+        check_json_file(path, accountids)
+    message = str(caught.value)
+    assert error in message and "x.json" in message and not any(value in message for value in (FAKE_ID, "123456"))
 
 
 # --- Ghi và kiểm K_c, K (Bước 4, không ghi tay) ---
