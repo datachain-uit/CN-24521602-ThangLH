@@ -34,5 +34,7 @@
   "qt20_config": "configs/qt20.json",
   "qt20_output_dir": "reports/QT20",
   "nh23_config": "configs/nh23.json",
-  "nh23_output_dir": "reports/NH23"
+  "nh23_output_dir": "reports/NH23",
+  "g_v4_config": "configs/g_v4.json",
+  "g_v4_output_dir": "reports/G_v4"
 }

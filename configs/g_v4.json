@@ -1,0 +1,102 @@
+{
+  "experiment": "G-v4",
+  "review": "Review-2026-12-20 §6.4, §6.1 (A4, B1, B2), §6.3",
+  "tag": "g-v4-v1",
+  "note": "Chốt ngày 21/12/2026 trước khi tính null và G vượt null của Catalonia, Iran_5 dưới v4. Đã thấy khi chốt: các số của Russia_5 trong r5_null_g.csv, r5_summary.json; các số W1 trong qt20_w1_g_excess.csv; F1*, mức sàn và G thô của B1 (seed 42) dưới v4 ở Catalonia, Iran_5 trong d2_per_episode.csv. Chưa thấy null hay G vượt null của B1 dưới v4 ở Catalonia, Iran_5.",
+  "partitions": {
+    "subdir": {"file": "configs/d2.json", "key": "partitions_subdir"},
+    "leiden_seed": {"file": "configs/d2.json", "key": "seed"},
+    "q": {"file": "configs/d2.json", "key": "q"},
+    "campaigns": ["Catalonia", "Iran_5"],
+    "protocol_labels": {"main": "GOC", "VC": "VC"},
+    "verify_sha256_from": "reports/D2/run.json",
+    "per_episode": "reports/D2/d2_per_episode.csv",
+    "rule": "Chỉ đọc phân hoạch đã lưu; không phân cụm lại.",
+    "source": "Review-2026-12-20 §6.4, §6.1 A4"
+  },
+  "null_g": {
+    "params": {"file": "configs/null.json", "key": "null_g"},
+    "tolerance": {"file": "configs/null.json", "key": "reproduction.tolerance"},
+    "same_as": {"file": "configs/t9c_b1/d1.json", "key": "null_g"},
+    "same_as_rule": "n_perm, seed, quantile, tolerance phải trùng null_g của configs/t9c_b1/d1.json (nguồn của r5_null_g.csv); script assert.",
+    "fn": "scripts/run_null_t13.py:null_stats, gọi qua scripts/run_b1_r5.py:NullRecorder với danh sách K của B0 rỗng; D2 main truyền vào là (P6, main), VC là (VC, B1_chuan), cột protocol ghi ra là GOC, VC.",
+    "methods": ["B1_chuan"],
+    "source": "Review-2026-12-20 §6.4",
+    "b0": {"text": "Không tính B0: §6.4 chỉ nêu B1.", "status": "cách hiểu của SV, hỏi GVHD ở review 09"}
+  },
+  "episode_value": {
+    "text": "Giá trị của đợt = g_observed − g_null_mean tại mốc duy nhất q = 25%. Trung bình các Leiden seed trong đợt trước, rồi mới thống kê giữa các đợt. v4 có một mốc mỗi đợt nên bước trung bình các ngày suy biến; assert đúng 1 tau mỗi đợt.",
+    "source": "Review-2026-12-12 §6.1 (Gộp Leiden seed), §6.2",
+    "zero_tol": {"file": "configs/nh23.json", "key": "zero_tol"},
+    "zero_rule": {"text": "|giá trị| < zero_tol đặt bằng 0 ở cấp đơn vị và cấp đợt, trước read_rule (như 1_float_noise của scripts/run_b2.py).", "status": "cách hiểu của SV, hỏi GVHD ở review 09"},
+    "share_above_p95": "Tỷ lệ (đợt × seed) có above_p95 = True, lấy cột above_p95 thô của null_stats (g_observed > g_null_p95, như r5_null_g.csv); không áp biên 1e-12 của B2."
+  },
+  "reading_rule": {
+    "n_boot": {"file": "configs/qt20.json", "key": "n_boot"},
+    "bootstrap_seed": {"file": "configs/qt20.json", "key": "bootstrap_seed"},
+    "ci": {"file": "configs/qt20.json", "key": "ci"},
+    "min_episodes": {"file": "configs/qt20.json", "key": "min_episodes"},
+    "fn": "src/eval/episode_rule.py:read_rule",
+    "verdict": "Theo CI bootstrap; p sign-flip chính xác, p_min và p_Holm chỉ báo kèm, không đổi verdict.",
+    "source": "Review-2026-12-12 §6.2; Review-2026-12-20 §6.1 B1"
+  },
+  "cells": {
+    "mode": "v4",
+    "method": "B1_chuan",
+    "protocols": ["GOC", "VC"],
+    "campaigns": {
+      "Catalonia": {"seeds": [42], "from": "g_v4_null_g"},
+      "Iran_5": {"seeds": [42], "from": "g_v4_null_g"},
+      "Russia_5": {"seeds": [42, 43, 44], "from": "reports/T9c/B1/r5_null_g.csv"}
+    },
+    "excluded": {"Thailand": "Không thuộc tập chính; không có phân hoạch D2, không có null của B1 dưới v4."},
+    "source": "Review-2026-12-20 §6.4"
+  },
+  "sensitivity_seed42": {
+    "campaigns": ["Russia_5"],
+    "seeds": [42],
+    "role": "sensitivity_seed42",
+    "text": "Cùng quy tắc, chỉ seed 42; báo kèm, không vào họ chính.",
+    "source": "Review-2026-12-20 §6.4",
+    "holm": {"family": "v4_seed42", "cells": 6, "column": "p_holm_seed42", "text": "6 ô đều chỉ seed 42: Catalonia, Iran_5 (cùng dòng với họ chính) và Russia_5 seed 42. Catalonia, Iran_5 thuộc cả hai họ v4_main và v4_seed42, cùng m = 6. Cột holm_family, holm_m của mỗi dòng ghi họ theo role: role main là v4_main, role sensitivity_seed42 là v4_seed42.", "status": "cách hiểu của SV, hỏi GVHD ở review 09"}
+  },
+  "holm": {
+    "family": "v4_main",
+    "cells": 6,
+    "fn": "src/eval/episode_rule.py:add_holm",
+    "p_col": "p_sign_flip",
+    "text": "3 chiến dịch chính × 2 giao thức cho mỗi phương pháp × chế độ; không dùng họ 3 ô.",
+    "source": "Review-2026-12-20 §6.1 B2, §6.4",
+    "mixed_seeds": {"text": "Catalonia, Iran_5 có 1 Leiden seed; Russia_5 là trung bình 3 seed.", "status": "cách hiểu của SV, hỏi GVHD ở review 09"}
+  },
+  "table4": {
+    "w1_g_excess": {"file": "reports/QT20/qt20_w1_g_excess.csv", "filter": {"method": "B1_chuan", "mark": "tau_end", "role": "main"}},
+    "w1_floor_g": {"file": "reports/W1/w1_null_g.csv", "text": "floor = f1_floor(n_io, n_eval − n_io), g = g_observed; gộp seed trong ngày, rồi ngày trong đợt, rồi trung bình các đợt (như QT20). p_min của W1 tính trên cùng giá trị đợt."},
+    "w1_holm": "add_holm trên 6 ô W1 (tính ở Review-2026-12-20 §3.1, chưa có trong CSV)",
+    "p_min": "2^(1 − số đợt có giá trị khác 0), src/eval/episode_rule.py:sign_flip_row; cho cả v4 và W1.",
+    "leiden_seeds_note": {"1": "1 Leiden seed (42)", "3": "3 Leiden seeds (42–44)"},
+    "source": "Review-2026-12-20 §6.3, §6.4, §6.6"
+  },
+  "extra_seeds": {
+    "seeds": [43, 44],
+    "run": false,
+    "text": "Không chạy trong G-v4. Chỉ chạy khi còn thời gian trước 05/01 (khoảng 3 giờ CPU theo reports/D2/run.json); nếu không, để bản camera-ready. Nếu chạy phải dùng tag mới, không sửa tệp của G-v4.",
+    "source": "Review-2026-12-20 §6.4"
+  },
+  "gates": [
+    "1. sha256 của 66 phân hoạch trùng reports/D2/run.json",
+    "2. tập đợt và (tau, n_io, n_ctrl) trùng d2_per_episode.csv",
+    "3. hợp các cụm của phân hoạch = tập tài khoản của D(tau)",
+    "4. tập đánh giá có đúng n_io, n_ctrl; F1* tính lại trùng f1_star của d2_per_episode.csv (dung sai null_g.tolerance)",
+    "5. null_stats không báo lỗi (G quan sát khớp F1*)"
+  ],
+  "expected_rows": {"null_g": 66, "g_excess": 8, "table4": 12},
+  "privacy": "CSV chỉ chứa số tổng hợp: không accountid, không bí danh, không phân hoạch.",
+  "outputs": {"dir_key": "g_v4_output_dir", "null_g": "g_v4_null_g.csv", "g_excess": "g_v4_g_excess.csv", "table4": "g_v4_table4.csv", "run": "run.json"},
+  "reading_prespecified": {
+    "answer": "Câu trả lời §6.7 câu 2 viết theo verdict từng ô của họ chính, kèm n, số đợt dương, p, p_Holm.",
+    "seed_difference": "\"Kết luận Russia_5 theo seed 42 khác trung bình 3 seed\" khi và chỉ khi verdict khác nhau ở ít nhất một giao thức; báo thêm max |mean_seed42 − mean_mean3|.",
+    "source": "Review-2026-12-20 §6.7 câu 2",
+    "status": "cách hiểu của SV, hỏi GVHD ở review 09"
+  }
+}
