@@ -1,6 +1,6 @@
-"""B2-run, tổng hợp (giai đoạn B): F1* theo đợt, ba LOCO, so sánh với TRIV và B1 (kèm sign-flip, Holm), G vượt null theo đợt (§6.2), bảng tóm tắt.
+"""B2-run, tổng hợp (giai đoạn B): F1* theo đợt, ba LOCO, so sánh với TRIV và B1 (kèm sign-flip, Holm), cặp độ nhạy B2_coRT_nofilter–TRIV, G vượt null theo đợt (§6.2, kèm Holm), câu đọc định trước (Review-2026-12-20 §6.1, §6.2), bảng tóm tắt.
 
-Đọc b2_per_unit.csv, b2_null_g.csv, b2_na_cells.csv (run_b2.py) và các tệp B1/TRIV đã commit; không chạy lại mô hình.
+Đọc b2_per_unit.csv, b2_null_g.csv, b2_na_cells.csv, b2_flag_summary.csv (run_b2.py) và các tệp B1/TRIV đã commit; không chạy lại mô hình.
 Cổng kiểm B1_chuan − TRIV (16 ô) chạy trước mọi số B2: dựng lại bằng chính bộ nạp của script này và so với bảng đã commit, dung sai 1e-12.
 """
 from __future__ import annotations
@@ -8,6 +8,7 @@ from __future__ import annotations
 import argparse
 import copy
 import json
+import re
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -27,7 +28,7 @@ from scripts.summarize_qt20 import cell_row  # noqa: E402
 from src.eval.episode_rule import add_holm, sign_flip_row  # noqa: E402
 from src.eval.protocol_v3 import DESCRIPTIVE, INCONCLUSIVE, LOSE, WIN, compare, f1_floor, loco_choice, normalized_gain, seed_average  # noqa: E402
 from src.eval.t7_checkpoints import format_tau  # noqa: E402
-from src.eval.w1 import loco_choice_campaign_equal, write_run_json  # noqa: E402
+from src.eval.w1 import loco_choice_campaign_equal  # noqa: E402
 
 PATHS = run_b2.PATHS
 NA = run_b2.NA_TEXT
@@ -36,9 +37,11 @@ EXTRA_OUTPUTS = {"g_excess": "b2_g_excess.csv", "summary": "b2_summary.json"}
 EP_KEY = ["campaign", "protocol", "mode", "role", "episode"]
 LOCO_COLUMNS = ["loco", "mode", "protocol", "campaign", "role", "config", "family", "applicable_target", "candidate", "n_campaigns", "campaigns_used", "n_rows", "mean_f1_other", "chosen", "choice", "tied_with", "choice_campaign_equal", "loco_applicable"]
 EPISODE_COLUMNS = [*EP_KEY, "method", "config", "clustering", "n_units", "n_seeds", "f1", "f1_seed_std", "g", "floor", "nmi", "g_excess", "share_above_p95_episode"]
-COMPARE_COLUMNS = ["pair", "role", "mode", "protocol", "campaign", "campaign_role", "method", "ref", "method_choice", "ref_choice", "applicable", "n", "mean_d", "lo", "hi", "verdict", "p", "p_min", "n_neg", "n_pos", "n_zero", "p_holm", "holm_m", "f1_m", "f1_r", "floor_m", "floor_r", "g_m", "g_r"]
-GX_COLUMNS = ["mode", "protocol", "campaign", "role", "method", "config", "applicable", "na_reason", "n", "mean", "lo", "hi", "verdict", "median", "n_pos", "p_sign_flip", "share_above_p95", "floor_mean", "g_mean", "n_days", "mean_day", "lo_day", "hi_day", "verdict_day", "lo_median", "hi_median", "verdict_median", "median_day_pool"]
-ROLE_MAIN, ROLE_SENS = "chính", "độ nhạy"
+COMPARE_COLUMNS = ["pair", "role", "mode", "protocol", "campaign", "campaign_role", "method", "ref", "method_choice", "ref_choice", "applicable", "n", "mean_d", "lo", "hi", "verdict", "p", "p_min", "n_neg", "n_pos", "n_zero", "p_holm", "holm_m", "f1_m", "f1_r", "floor_m", "floor_r", "g_m", "g_r", "choice_campaigns", "n_units_flagged", "n_units", "flagged_share", "n_units_flagged_all", "flagged_share_all"]
+FLAG_STATS = COMPARE_COLUMNS[-5:]
+GX_COLUMNS = ["mode", "protocol", "campaign", "role", "method", "config", "applicable", "na_reason", "n", "mean", "lo", "hi", "verdict", "median", "n_pos", "p_sign_flip", "share_above_p95", "floor_mean", "g_mean", "n_days", "mean_day", "lo_day", "hi_day", "verdict_day", "lo_median", "hi_median", "verdict_median", "median_day_pool", "p_holm", "holm_m"]
+ROLE_MAIN, ROLE_SENS, ROLE_NOFILTER = "chính", "độ nhạy", "độ nhạy_nofilter"
+BY_CELL, OFF_TABLE, ANY, NOT_LOSE, NOT_WIN = "theo từng ô", "ngoài bảng", "bất kỳ", "không thua", "không vượt"
 
 
 def read_json(path):
@@ -154,19 +157,20 @@ def b1_p6_tables(refs, cfg):
 # --- B2 ---
 def read_outputs(out_dir, cfg):
     names = cfg["outputs"]["files"]
-    paths = {key: Path(out_dir) / names[key] for key in ("per_unit", "null_g", "na_cells")}
+    paths = {key: Path(out_dir) / names[key] for key in ("per_unit", "null_g", "na_cells", "flag_summary")}
     for path in paths.values():
         if not path.is_file():
             raise SystemExit(f"TỪ CHỐI: thiếu {path.name}.")
     per_unit = pd.read_csv(paths["per_unit"], dtype={"day": str, "tau": str}, keep_default_na=False, na_values=[""])
     null = pd.read_csv(paths["null_g"], dtype={"day": str, "tau": str}, keep_default_na=False, na_values=[""])
     na = pd.read_csv(paths["na_cells"], keep_default_na=False, na_values=[""])
+    flags = pd.read_csv(paths["flag_summary"], dtype={"day": str, "tau": str}, keep_default_na=False, na_values=[""])
     for frame in (per_unit, null, na):
         for column in ("applicable", "above_p95"):
             if column in frame.columns:
                 frame[column] = frame[column].astype(str).eq("True")
     na["na_reason"] = na["na_reason"].fillna("")
-    return per_unit, null, na, paths
+    return per_unit, null, na, flags, paths
 
 
 def with_unit_id(frame):
@@ -267,9 +271,25 @@ def compare_row(m_table, r_table, cp, zero_tol, **base):
     return row
 
 
-def compare_table(ep_all, choices, refs, cfg, zero_tol, pool4, b1_p6):
+def flag_stats(flags):
+    """{(config, campaign, protocol, mode): cột A6} (sv_decisions.reading_rule.flag_report): trên tập đánh giá và trên mọi nút của D(τ)."""
+    out = {}
+    for key, part in flags.groupby(["config", "campaign", "protocol", "mode"], sort=False):
+        out[key] = dict(n_units_flagged=int(part["n_flagged_eval"].gt(0).sum()), n_units=len(part), flagged_share=float(part["n_flagged_eval"].sum() / part["n_eval"].sum()), n_units_flagged_all=int(part["n_flagged"].gt(0).sum()), flagged_share_all=float(part["n_flagged"].sum() / part["n_nodes"].sum()))
+    return out
+
+
+def compare_table(ep_all, choices, refs, cfg, zero_tol, pool4, b1_p6, loco, na, flags):
     cp, rows = cmp_params(cfg), []
     pairs = cfg["sv_decisions"]["comparison"]["params"]["pairs"]
+    nofilter, (nof_method, nof_ref) = run_b2.nofilter_id(cfg), cfg["sensitivity"]["nofilter"]["compare"]["pair"]
+    stats, cells = flag_stats(flags), cell_lookup(na)
+    used = {(r["loco"], r["mode"], r["protocol"], r["campaign"]): r["campaigns_used"] for r in loco.loc[loco["chosen"]].to_dict("records")}
+
+    def b2_side(config, mode, protocol, campaign, name=None):
+        """choice_campaigns và cột A6 của vế B2; config None = ô không áp dụng (để trống); name = LOCO (None: nofilter, không qua LOCO)."""
+        return {} if config is None else dict(choice_campaigns=used[(name, mode, protocol, campaign)] if name else np.nan, **stats[(config, campaign, protocol, mode)])
+
     for mode in run_b2.MODES:
         for protocol in run_b2.PROTOCOLS:
             for campaign in campaigns_of(cfg):
@@ -279,27 +299,30 @@ def compare_table(ep_all, choices, refs, cfg, zero_tol, pool4, b1_p6):
                     base = dict(pair=f"{method}|{ref}", role=ROLE_MAIN, mode=mode, protocol=protocol, campaign=campaign, campaign_role=run_b2.role_of(cfg, campaign), method=method, ref=ref)
                     if method == "B1_chuan":
                         chosen = choices[(ref, mode, protocol, campaign)]
-                        rows.append(compare_row(b1, b2_episode_table(ep_all, ref, mode, protocol, campaign) if chosen else None, cp, zero_tol, **base, method_choice="", ref_choice=chosen or NA))
+                        rows.append(compare_row(b1, b2_episode_table(ep_all, ref, mode, protocol, campaign) if chosen else None, cp, zero_tol, **base, method_choice="", ref_choice=chosen or NA, **b2_side(chosen, mode, protocol, campaign, ref)))
                     else:
                         chosen = choices[(method, mode, protocol, campaign)]
-                        rows.append(compare_row(b2_episode_table(ep_all, method, mode, protocol, campaign) if chosen else None, triv, cp, zero_tol, **base, method_choice=chosen or NA, ref_choice=triv_choice))
+                        rows.append(compare_row(b2_episode_table(ep_all, method, mode, protocol, campaign) if chosen else None, triv, cp, zero_tol, **base, method_choice=chosen or NA, ref_choice=triv_choice, **b2_side(chosen, mode, protocol, campaign, method)))
+                ok = cells[(nofilter, campaign, protocol, mode)][0]
+                base = dict(pair=f"{nof_method}|{nof_ref}", role=ROLE_NOFILTER, mode=mode, protocol=protocol, campaign=campaign, campaign_role=run_b2.role_of(cfg, campaign), method=nof_method, ref=nof_ref)
+                rows.append(compare_row(b2_episode_table(ep_all, nofilter, mode, protocol, campaign) if ok else None, triv, cp, zero_tol, **base, method_choice=nofilter if ok else NA, ref_choice=triv_choice, **b2_side(nofilter if ok else None, mode, protocol, campaign)))
                 if mode == "v4":
                     pick = pool4[(protocol, campaign)]
                     triv4 = triv_v4(refs, protocol, campaign, pick)
                     for method in ("B2_coRT_LOCO", "B2_hseq_LOCO"):
                         chosen = choices[(method, mode, protocol, campaign)]
                         base = dict(pair=f"{method}|TRIV_LOCO_v4_pool4", role=ROLE_SENS, mode=mode, protocol=protocol, campaign=campaign, campaign_role=run_b2.role_of(cfg, campaign), method=method, ref="TRIV_LOCO_v4_pool4")
-                        rows.append(compare_row(b2_episode_table(ep_all, method, mode, protocol, campaign) if chosen else None, triv4, cp, zero_tol, **base, method_choice=chosen or NA, ref_choice="/".join(pick)))
+                        rows.append(compare_row(b2_episode_table(ep_all, method, mode, protocol, campaign) if chosen else None, triv4, cp, zero_tol, **base, method_choice=chosen or NA, ref_choice="/".join(pick), **b2_side(chosen, mode, protocol, campaign, method)))
                     if protocol == "GOC" and campaign in b1_p6:
                         chosen = choices[("B2_LOCO", mode, protocol, campaign)]
                         base = dict(pair="B1_chuan_p6_main|B2_LOCO", role=ROLE_SENS, mode=mode, protocol=protocol, campaign=campaign, campaign_role=run_b2.role_of(cfg, campaign), method="B1_chuan_p6_main", ref="B2_LOCO")
-                        rows.append(compare_row(b1_p6[campaign], b2_episode_table(ep_all, "B2_LOCO", mode, protocol, campaign) if chosen else None, cp, zero_tol, **base, method_choice="", ref_choice=chosen or NA))
+                        rows.append(compare_row(b1_p6[campaign], b2_episode_table(ep_all, "B2_LOCO", mode, protocol, campaign) if chosen else None, cp, zero_tol, **base, method_choice="", ref_choice=chosen or NA, **b2_side(chosen, mode, protocol, campaign, "B2_LOCO")))
     return with_holm(pd.DataFrame(rows, columns=COMPARE_COLUMNS), cfg)
 
 
 def with_holm(table, cfg):
-    """Họ Holm = cặp × chế độ trên dòng role = chính của chiến dịch chính; p NaN (ô không áp dụng) tự ra khỏi họ; Thailand và dòng độ nhạy để trống."""
-    family = table["role"].eq(ROLE_MAIN) & table["campaign"].isin(cfg["campaigns_main"])
+    """Họ Holm = cặp × chế độ trên dòng role = chính hoặc nofilter (cặp riêng nên là họ riêng) của chiến dịch chính; p NaN (ô không áp dụng) tự ra khỏi họ; Thailand, dòng pool4 và B1 từ P6 main để trống."""
+    family = table["role"].isin([ROLE_MAIN, ROLE_NOFILTER]) & table["campaign"].isin(cfg["campaigns_main"])
     return add_holm(table.drop(columns=["p_holm", "holm_m"]), ["pair", "mode"], in_family=family)[COMPARE_COLUMNS]
 
 
@@ -309,8 +332,15 @@ def ref_w1_choice(refs, protocol, campaign):
 
 
 def gx_methods(cfg):
-    specs = run_b2.config_specs(cfg)
-    return [*cfg["sv_decisions"]["b2_loco"]["params"]["names"], *[n for n in specs if n != run_b2.REPO], *[f"{n}_cc" for n in specs if n != run_b2.REPO], run_b2.REPO, f"{run_b2.REPO}_cc"]
+    nofilter = run_b2.nofilter_id(cfg)
+    grid = [n for n in run_b2.config_specs(cfg) if n not in (run_b2.REPO, nofilter)]
+    return [*cfg["sv_decisions"]["b2_loco"]["params"]["names"], *grid, *[f"{n}_cc" for n in grid], run_b2.REPO, f"{run_b2.REPO}_cc", nofilter]
+
+
+def gx_with_holm(table, cfg):
+    """Holm của G vượt null (reporting.g_excess_rule.holm_family): họ = phương pháp × chế độ trên ô có áp dụng của chiến dịch chính."""
+    family = table["applicable"].astype(bool) & table["campaign"].isin(cfg["campaigns_main"])
+    return add_holm(table.drop(columns=["p_holm", "holm_m"]), ["method", "mode"], p_col=cfg["reporting"]["g_excess_rule"]["holm_family"]["p_col"], in_family=family)[GX_COLUMNS]
 
 
 def g_excess_table(null, ep_all, na, choices, cfg, qcfg):
@@ -341,17 +371,120 @@ def g_excess_table(null, ep_all, na, choices, cfg, qcfg):
                     eps = sel(ep_all)
                     row.update(n=found["n_episodes"], **{k: found[k] for k in ("mean", "lo", "hi", "verdict", "n_pos", "p_sign_flip", "n_days", "mean_day", "lo_day", "hi_day", "verdict_day", "lo_median", "hi_median", "verdict_median")}, median=found["median_episode"], share_above_p95=float(sel(ep_null)["above_p95"].mean()), floor_mean=float(eps["floor"].mean()), g_mean=float(eps["g"].mean()), median_day_pool=float(part.groupby("unit_id")["g_excess"].mean().median()))
                     rows.append(row)
-    return pd.DataFrame(rows, columns=GX_COLUMNS)
+    return gx_with_holm(pd.DataFrame(rows, columns=GX_COLUMNS), cfg)
 
 
 # --- Tóm tắt ---
 def method_label(cfg, config):
     if config == run_b2.REPO:
         return "B2_coRT_repo"
+    if config == run_b2.nofilter_id(cfg):
+        return cfg["sensitivity"]["nofilter"]["name"]
     return cfg["methods"][cfg_family(cfg, config)]["name"]
 
 
-def summary_block(na, loco, cmp, gx, cfg, ncfg, gates, pool4):
+RESULT_KEYS = ["verdict", "n", "mean_d", "lo", "hi", "p", "p_holm", "holm_m", "method_choice", "choice_campaigns", *FLAG_STATS]
+
+
+def record(row, keys):
+    """dict của một dòng bảng cho JSON: ô trống (NaN, pd.NA) thành None."""
+    return {key: None if pd.isna(row[key]) else row[key] for key in keys}
+
+
+def quoted(text, pattern):
+    """Đoạn (nhóm 1) lấy nguyên văn từ chuỗi của config; không thấy thì dừng."""
+    found = re.search(pattern, text)
+    if not found:
+        raise SystemExit(f"Không thấy {pattern!r} trong chuỗi của config: {text[:80]}... DỪNG.")
+    return found.group(1)
+
+
+def fill_template(text, method, a, b, c):
+    """Điền câu mẫu A2 'X thua TRIV ở a/b ô có áp dụng; c ô không áp dụng' của config; X (từ đầu) thay bằng method."""
+    rest = text.split(" ", 1)[1]
+    if rest.count("a/b ô") != 1 or rest.count("; c ô") != 1:
+        raise SystemExit(f"Câu mẫu của config không có đúng một 'a/b ô' và một '; c ô': {text}. DỪNG.")
+    return f"{method} " + rest.replace("a/b ô", f"{a}/{b} ô").replace("; c ô", f"; {c} ô")
+
+
+def reading_rule_block(scope, cfg):
+    """sv_decisions.reading_rule.value của b2-v4 trên scope (B2_*_LOCO, chiến dịch chính). Không có ô đủ điều kiện nào thì outcome = 'không áp dụng', không ghi 'thua'."""
+    text = cfg["sv_decisions"]["reading_rule"]["value"]
+    count = {v: int(scope["verdict"].eq(v).sum()) for v in (WIN, LOSE, INCONCLUSIVE, NA, DESCRIPTIVE)}
+    n_eligible = count[WIN] + count[LOSE] + count[INCONCLUSIVE]
+    outcome = NA if not n_eligible else BY_CELL if count[WIN] else LOSE if count[LOSE] == n_eligible else NOT_WIN
+    sentence = quoted(text, r"Câu '([^']+)'") if outcome == LOSE else quoted(text, rf"viết '({NOT_WIN})'") if outcome == NOT_WIN else None
+    return dict(text=text, outcome=outcome, sentence=sentence, n_cells=len(scope), n_win=count[WIN], n_lose=count[LOSE], n_inconclusive=count[INCONCLUSIVE], n_not_applicable=count[NA], n_descriptive=count[DESCRIPTIVE], win_cells=scope.loc[scope["verdict"].eq(WIN), ["method", "mode", "protocol", "campaign"]].to_dict("records"))
+
+
+def template_a2(scope, cfg):
+    """Câu mẫu A2 cho từng phương pháp × chế độ: a = ô 'thua', b = ô có áp dụng (gồm 'không kết luận'), c = ô không áp dụng."""
+    rr, out = cfg["sv_decisions"]["reading_rule"], []
+    for method in rr["params"]["methods"]:
+        for mode in rr["params"]["scope"]:
+            part = scope.loc[scope["method"].eq(method) & scope["mode"].eq(mode)]
+            lose, n_na = part.loc[part["verdict"].eq(LOSE)], int(part["verdict"].eq(NA).sum())
+            out.append(dict(method=method, mode=mode, sentence=fill_template(rr["template"]["text"], method, len(lose), len(part) - n_na, n_na), n_lose=len(lose), n_applicable=len(part) - n_na, n_not_applicable=n_na, n_inconclusive=int(part["verdict"].eq(INCONCLUSIVE).sum()), lose_cells=[record(r, ["protocol", "campaign", *RESULT_KEYS]) for r in lose.to_dict("records")]))
+    return out
+
+
+def reading_label(verdict):
+    """sv_interpretation mục 2: 'không thua' = 'vượt' hoặc 'không kết luận'; 'không áp dụng' và 'chỉ mô tả' giữ nguyên."""
+    return NOT_LOSE if verdict in (WIN, INCONCLUSIVE) else verdict
+
+
+def read_nofilter_cell(main_verdict, nof_verdict, spec):
+    """(số thứ tự dòng của reading_table hoặc 'ngoài bảng', câu viết). Dòng thua – không thua khi nofilter không kết luận: vế sau thay bằng đoạn của sv_interpretation mục 3."""
+    for i, (left, right, sentence) in enumerate(spec["reading_table"]["rows"], 1):
+        if left == reading_label(main_verdict) and right in (reading_label(nof_verdict), ANY):
+            if right == NOT_LOSE and nof_verdict == INCONCLUSIVE:
+                head, sep, tail = sentence.rpartition("; ")
+                if not sep or not tail.endswith('."'):
+                    raise SystemExit(f"Câu của reading_table không đúng dạng hai vế: {sentence}. DỪNG.")
+                sentence = head + sep + quoted(spec["sv_interpretation"]["items"][2], r'vế sau viết "([^"]+)"') + '."'
+            return i, sentence
+    return OFF_TABLE, None
+
+
+def nofilter_reading(cmp, cfg):
+    """Bảng đọc định trước của nofilter (sensitivity.nofilter.reading_table, sv_interpretation), riêng từng chế độ, trên 3 chiến dịch chính × 2 giao thức."""
+    spec = cfg["sensitivity"]["nofilter"]
+    main_pair, nof_pair = "|".join(cfg["sv_decisions"]["comparison"]["params"]["pairs"][0]), "|".join(spec["compare"]["pair"])
+    table = cmp.loc[cmp["pair"].isin([main_pair, nof_pair])].set_index(["pair", "mode", "protocol", "campaign"])
+    out = dict(main_pair=main_pair, nofilter_pair=nof_pair)
+    for mode in spec["scope"]["modes"]:
+        cells = []
+        for protocol in spec["scope"]["streams"]:
+            for campaign in spec["scope"]["main"]:
+                left, right = (table.loc[(pair, mode, protocol, campaign)] for pair in (main_pair, nof_pair))
+                row, sentence = read_nofilter_cell(left["verdict"], right["verdict"], spec)
+                cells.append(dict(protocol=protocol, campaign=campaign, row=row, sentence=sentence, main=record(left, RESULT_KEYS), nofilter=record(right, RESULT_KEYS)))
+        kinds = {(c["row"], c["sentence"]) for c in cells if c["main"]["verdict"] != NA}
+        single = next(iter(kinds)) if len(kinds) == 1 else (OFF_TABLE, None)
+        verdicts = [c["nofilter"]["verdict"] for c in cells]
+        n_lose, n_na = verdicts.count(LOSE), verdicts.count(NA)
+        per_row = {str(i): sum(c["row"] == i for c in cells) for i in [*range(1, len(spec["reading_table"]["rows"]) + 1), OFF_TABLE]}
+        out[mode] = dict(sentence_mode=NA if not kinds else BY_CELL if single[0] == OFF_TABLE else single[1], summary=fill_template(quoted(spec["sv_interpretation"]["items"][4], r'"([^"]+)"'), spec["name"], n_lose, len(cells) - n_na, n_na), n_cells_per_row=per_row, n_main_not_applicable=sum(c["main"]["verdict"] == NA for c in cells), n_nofilter_inconclusive=verdicts.count(INCONCLUSIVE), cells=cells)
+    return out
+
+
+def zero_flag_cells(cmp, flags, na):
+    """Ô có áp dụng nhưng 0 đơn vị gắn cờ trong tập đánh giá: theo cấu hình (mọi ô) và theo phương pháp của b2_compare.csv (cặp chính và nofilter)."""
+    stats, key = flag_stats(flags), ["config", "campaign", "protocol", "mode"]
+    configs = [dict({k: r[k] for k in key}, **stats[tuple(r[k] for k in key)]) for r in na.loc[na["applicable"]].to_dict("records") if stats[tuple(r[k] for k in key)]["n_units_flagged"] == 0]
+    part = cmp.loc[cmp["role"].isin([ROLE_MAIN, ROLE_NOFILTER]) & cmp["n_units_flagged"].eq(0)]
+    return dict(n_config_cells=len(configs), config_cells=configs, compare_cells=[record(r, ["pair", "mode", "protocol", "campaign", "ref_choice", *RESULT_KEYS]) for r in part.to_dict("records")])
+
+
+def g_excess_holm(gx, cfg):
+    """G vượt null kèm Holm của ba LOCO và nofilter trên chiến dịch chính."""
+    methods = [*cfg["sv_decisions"]["b2_loco"]["params"]["names"], run_b2.nofilter_id(cfg)]
+    part = gx.loc[gx["method"].isin(methods) & gx["campaign"].isin(cfg["campaigns_main"])]
+    keys = ["protocol", "campaign", "config", "verdict", "n", "mean", "lo", "hi", "n_pos", "p_sign_flip", "p_holm", "holm_m"]
+    return {f"{m}|{mode}": [record(r, keys) for r in part.loc[part["method"].eq(m) & part["mode"].eq(mode)].to_dict("records")] for m in methods for mode in run_b2.MODES}
+
+
+def summary_block(na, loco, cmp, gx, cfg, ncfg, gates, pool4, flags):
     alpha = ncfg["alpha"]["value"]
     na_l = na.assign(method=na["config"].map(lambda c: method_label(cfg, c)))
     na_counts = [dict(method=m, mode=mo, protocol=p, reason=r or "applicable", n=int(n)) for (m, mo, p, r), n in na_l.groupby(["method", "mode", "protocol", "na_reason"]).size().items()]
@@ -361,17 +494,16 @@ def summary_block(na, loco, cmp, gx, cfg, ncfg, gates, pool4):
     verdicts = {pair: {v: int(n) for v, n in part["verdict"].value_counts().items()} for pair, part in main.groupby("pair")}
     rr = cfg["sv_decisions"]["reading_rule"]["params"]
     scope = main.loc[main["method"].isin(rr["methods"]) & main["mode"].isin(rr["scope"]) & main["protocol"].isin(rr["streams"])]
-    beats = scope.loc[scope["verdict"].eq(WIN)]
-    reading = dict(text=cfg["sv_decisions"]["reading_rule"]["value"], satisfied=bool(beats.empty), n_cells=len(scope), n_win=len(beats), n_lose=int(scope["verdict"].eq(LOSE).sum()), n_inconclusive=int(scope["verdict"].eq(INCONCLUSIVE).sum()), n_not_applicable=int(scope["verdict"].eq(NA).sum()), n_descriptive=int(scope["verdict"].eq(DESCRIPTIVE).sum()), win_cells=beats[["method", "mode", "protocol", "campaign"]].to_dict("records"), note="'Không vượt' gồm 'thua', 'không kết luận' và ô không áp dụng; báo riêng từng số.")
+    reading, zero = reading_rule_block(scope, cfg), zero_flag_cells(cmp, flags, na)
     b1 = main.loc[main["method"].eq("B1_chuan") & main["verdict"].eq(WIN), ["mode", "protocol", "campaign"]].to_dict("records")
     decided = main["verdict"].isin([WIN, LOSE])
     sig = main["p_holm"] < alpha
     mismatch = main.loc[main["applicable"].astype(bool) & main["p_holm"].notna() & (decided != sig), ["pair", "mode", "protocol", "campaign", "verdict", "p", "p_holm"]].to_dict("records")
-    notes = ["TRIV_LOCO_v4_pool4 chọn days_history/high ở 8/8 ô, trùng TRIV_LOCO_v4: các dòng pool4 trùng hệt bản chính; đây là bằng chứng độ bền của lựa chọn, không phải so sánh độc lập.", "G vượt null của B1 dưới v4 chỉ có ở Russia_5 (r5_null_g.csv); Catalonia, Iran_5 để trống.", "|G vượt null| < 1e-12 đặt bằng 0 và cờ > P95 có dung sai 1e-12 (SV_DECISIONS_POST_TAG 1).", "Verdict theo bootstrap (protocol_v3.compare); p sign-flip, p_Holm chỉ báo kèm (reporting.compare_tests.role, hỏi GVHD ở review 08)."]
+    notes = ["TRIV_LOCO_v4_pool4 chọn days_history/high ở 8/8 ô, trùng TRIV_LOCO_v4: các dòng pool4 trùng hệt bản chính; đây là bằng chứng độ bền của lựa chọn, không phải so sánh độc lập.", "G vượt null của B1 dưới v4 chỉ có ở Russia_5 (r5_null_g.csv); Catalonia, Iran_5 để trống.", "|G vượt null| < 1e-12 đặt bằng 0 và cờ > P95 có dung sai 1e-12 (SV_DECISIONS_POST_TAG 1).", f"Verdict theo bootstrap (protocol_v3.compare); p sign-flip, p_Holm chỉ báo kèm (reporting.compare_tests.role: {cfg['reporting']['compare_tests']['role']['status']}).", f"{cfg['sv_decisions']['reading_rule']['flag_report']['question_review_09']} Giai đoạn B: {zero['n_config_cells']} ô (cấu hình × chiến dịch × giao thức × chế độ) có áp dụng nhưng 0 đơn vị gắn cờ trong tập đánh giá (zero_flag_eval)."]
     ties = loco.loc[loco["chosen"] & loco["tied_with"].ne(""), ["loco", "mode", "protocol", "campaign", "config", "tied_with"]].to_dict("records")
     if ties:
         notes.append(f"LOCO hòa (chọn theo thứ tự chữ cái): {len(ties)} ô.")
-    return dict(na_counts=na_counts, na_per_method_mode=per_32, loco_not_applicable=loco_na, verdict_counts_main=verdicts, reading_rule=reading, b1_beats_b2_loco=b1, bootstrap_holm_mismatch=dict(alpha=alpha, cells=mismatch), loco_ties=ties, pool4={f"{p}|{c}": "/".join(v) for (p, c), v in pool4.items()}, gate_b1_triv=gates, notes_for_review09=notes)
+    return dict(na_counts=na_counts, na_per_method_mode=per_32, loco_not_applicable=loco_na, verdict_counts_main=verdicts, reading_rule=reading, template_a2=template_a2(scope, cfg), nofilter_reading=nofilter_reading(cmp, cfg), g_excess_holm=g_excess_holm(gx, cfg), zero_flag_eval=zero, b1_beats_b2_loco=b1, bootstrap_holm_mismatch=dict(alpha=alpha, cells=mismatch), loco_ties=ties, pool4={f"{p}|{c}": "/".join(v) for (p, c), v in pool4.items()}, gate_b1_triv=gates, notes_for_review09=notes)
 
 
 def sha_files(paths):
@@ -384,7 +516,7 @@ def write_csv(frame, path, columns):
 
 def parse_args(argv):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--output-dir", default=None, help="Thư mục kết quả B2 ngoài reports/ (chạy thử); mặc định b2_output_dir (cần tag b2-run-v3, mã sạch).")
+    parser.add_argument("--output-dir", default=None, help="Thư mục kết quả B2 ngoài reports/ (chạy thử); mặc định b2_output_dir (cần tag b2-run-v4, mã sạch).")
     return parser.parse_args(argv)
 
 
@@ -398,7 +530,7 @@ def main(argv=None):
     refs = load_refs()
     gates = gate_b1_triv(refs, cfg)
     print(f"Cổng kiểm B1 − TRIV: {len(gates)}/16 ô khớp.", flush=True)
-    per_unit, null, na, paths = read_outputs(out_dir, cfg)
+    per_unit, null, na, flags, paths = read_outputs(out_dir, cfg)
     sources = [*refs["inputs"], *paths.values(), ROOT / PATHS["b2_config"], ROOT / PATHS["qt20_config"], ROOT / PATHS["nh23_config"], ROOT / PATHS["w1_output_dir"] / "w1_loco_choice.csv"]
     before = sha_files(sources)
     units = unit_table(per_unit)
@@ -406,24 +538,25 @@ def main(argv=None):
     loco, choices = loco_tables(units, na, cfg)
     ep_all = pd.concat([ep.assign(chosen_config=ep["config"]), loco_episodes(ep, choices).assign(chosen_config=lambda f: f["config"])], ignore_index=True)
     pool4, b1_p6 = pool4_picks(refs, cfg), b1_p6_tables(refs, cfg)
-    cmp = compare_table(ep_all, choices, refs, cfg, ncfg["zero_tol"], pool4, b1_p6)
+    cmp = compare_table(ep_all, choices, refs, cfg, ncfg["zero_tol"], pool4, b1_p6, loco, na, flags)
     gx = g_excess_table(null, ep_all, na, choices, cfg, qcfg)
-    if (len(loco), len(cmp), len(gx)) != (256, 66, 336):
-        raise AssertionError(f"Số dòng: loco {len(loco)}, compare {len(cmp)}, g_excess {len(gx)}; cần 256, 66, 336. DỪNG.")
-    if cmp.loc[cmp["applicable"].astype(bool), ["n", "mean_d"]].isna().any().any() or gx.loc[gx["applicable"].astype(bool), ["n", "mean"]].isna().any().any():
+    found, expected = dict(loco_choice=len(loco), compare=len(cmp), g_excess=len(gx)), {key: cfg["outputs"]["expected_rows"][key]["value"] for key in ("loco_choice", "compare", "g_excess")}
+    if found != expected:
+        raise AssertionError(f"Số dòng {found}, cần {expected} (outputs.expected_rows). DỪNG.")
+    if cmp.loc[cmp["applicable"].astype(bool), ["n", "mean_d", *FLAG_STATS]].isna().any().any() or gx.loc[gx["applicable"].astype(bool), ["n", "mean"]].isna().any().any():
         raise AssertionError("Có NaN ở ô có áp dụng. DỪNG.")
     names = cfg["outputs"]["files"]
     write_csv(ep_all, out_dir / names["per_episode"], [*EPISODE_COLUMNS, "chosen_config"])
     write_csv(loco, out_dir / names["loco_choice"], LOCO_COLUMNS)
     write_csv(cmp, out_dir / names["compare"], COMPARE_COLUMNS)
     write_csv(gx, out_dir / EXTRA_OUTPUTS["g_excess"], GX_COLUMNS)
-    summary = summary_block(na, loco, cmp, gx, cfg, ncfg, gates, pool4)
+    summary = summary_block(na, loco, cmp, gx, cfg, ncfg, gates, pool4, flags)
     after = sha_files(sources)
     if after != before:
         raise AssertionError("Tệp nguồn đổi trong lúc chạy. DỪNG.")
     (out_dir / EXTRA_OUTPUTS["summary"]).write_text(json.dumps(to_json(summary), ensure_ascii=False, indent=2), encoding="utf-8")
     payload = run_b2.run_payload(run_b2.load_setup(), run_b2.output_files(out_dir, cfg), state, dict(summarize_outputs=[names["per_episode"], names["loco_choice"], names["compare"], *EXTRA_OUTPUTS.values()], sources_sha256_before=before, sources_sha256_after=after, sources_unchanged=True))
-    write_run_json(out_dir / names["run"], "summarize", payload, args, {}, started, experiment="B2")
+    run_b2.write_part(out_dir / names["run"], "summarize", payload, args, {}, started)
     print(f"Ghi {out_dir}: {len(ep_all)} dòng đợt, {len(loco)} LOCO, {len(cmp)} so sánh, {len(gx)} ô G vượt null.", flush=True)
 
 

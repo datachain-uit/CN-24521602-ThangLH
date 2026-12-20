@@ -1,9 +1,9 @@
-"""B2-run (configs/b2.json, tag b2-v3): co-retweet và chuỗi hashtag dưới v4 và W1, GOC và VC; bản repo làm độ nhạy.
+"""B2-run (configs/b2.json, tag b2-v4): co-retweet và chuỗi hashtag dưới v4 và W1, GOC và VC; bản repo và bản không lọc (B2_coRT_nofilter, Review-2026-12-20 §6.2) làm độ nhạy.
 
 Lệnh con:
 - estimate: đếm theo đơn vị (số dòng D(τ), tài khoản, cặp co-retweet, tài khoản–ngày đạt lọc L = 3), đo thời gian trên đơn vị mẫu (null với nhãn giả), ghi b2_runtime_estimate.csv; không tính chỉ số.
-- stage-a (không nhãn): dựng mạng, lọc, gắn cờ cho 8 cấu hình và bản repo; ghi b2_flag_summary.csv, b2_filter_counts.csv, b2_na_cells.csv; cổng kiểm với pre_registration_counts.
-- stage-b (có nhãn): Leiden 42–44 và _cc, chỉ số trên tập đánh giá, null hoán vị G (cấp đơn vị và cấp đợt); ghi b2_per_unit.csv, b2_null_g.csv. Đơn vị chạy tiếp là đợt.
+- stage-a (không nhãn): dựng mạng, lọc, gắn cờ cho 8 cấu hình, bản repo và nofilter; ghi b2_flag_summary.csv, b2_filter_counts.csv, b2_na_cells.csv, b2_raw_weight_dist.csv; cổng kiểm với pre_registration_counts, cổng nofilter, cổng trùng giai đoạn A trước (STAGE_A_PRIOR).
+- stage-b (có nhãn): Leiden 42–44 và _cc (nofilter không có _cc), chỉ số trên tập đánh giá, null hoán vị G (cấp đơn vị và cấp đợt); ghi b2_per_unit.csv, b2_null_g.csv. Đơn vị chạy tiếp là đợt.
 Phân hoạch, mạng, accountid chỉ giữ trong bộ nhớ; CSV chỉ chứa số tổng hợp (CC BY-NC-ND).
 """
 from __future__ import annotations
@@ -42,16 +42,18 @@ from src.graph.b2_filters import na_by_design  # noqa: E402
 from src.graph.b2_network import components_partition, coretweet_graphs, coretweet_network, flagged_nodes, hashtag_network, hashtag_table, raw_weight  # noqa: E402
 
 PATHS = json.loads((ROOT / "configs" / "paths.json").read_text(encoding="utf-8"))
-CONFIG_TAG, CODE_TAG = "b2-v3", "b2-run-v3"
+CONFIG_TAG, CODE_TAG = "b2-v4", "b2-run-v4"
+STAGE_A_PRIOR = "cec40e7"
 REPO = "coRT_repo"
 PROTOCOLS, MODES = ("GOC", "VC"), ("W1", "v4")
 SNAP_TOL = 1e-12
 NA_TEXT = "không áp dụng"
 Mark = namedtuple("Mark", ["episode", "tau"])
 KEY = ["campaign", "protocol", "mode", "role", "episode", "day", "q", "tau"]
-FLAG_COLUMNS = [*KEY, "config", "family", "variant", "n_nodes", "n_eval", "n_windows", "cort_weight_raw", "n_edges_raw", "n_edges_after_filter", "n_flagged", "n_flagged_eval", "hseq_n_active", "hseq_n_seq_days", "hseq_n_pairs"]
+FLAG_COLUMNS = [*KEY, "config", "family", "variant", "n_nodes", "n_eval", "n_windows", "cort_weight_raw", "n_edges_raw", "n_edges_raw_union", "n_edges_after_filter", "n_flagged", "n_flagged_eval", "hseq_n_active", "hseq_n_seq_days", "hseq_n_pairs"]
 FILTER_COLUMNS = ["campaign", "protocol", "mode", "episode", "day", "q", "window_index", "window_overlaps_episode", "config", "n_edges_raw", "n_edges_disparity_fixed", "n_edges_disparity_repo", "n_edges_overlap_fixed", "n_edges_overlap_repo", "n_nodes_flagged_fixed", "n_nodes_flagged_repo"]
 NA_COLUMNS = ["config", "campaign", "protocol", "mode", "applicable", "na_reason"]
+WEIGHT_COLUMNS = ["campaign", "protocol", "mode", "n_units", "n_windows_with_edges", "n_edges_raw", "share_weight_eq_1", "weight_p50", "weight_p90", "weight_p99", "weight_max", "share_windows_all_equal_weight", "share_edges_dyad"]
 UNIT_COLUMNS = [*KEY, "config", "method", "family", "variant", "clustering", "leiden_seed", "applicable", "na_reason", "n_io", "n_ctrl", "n_eval", "n_nodes", "f1_star", "precision_star", "recall_star", "floor", "g", "nmi", "n_clusters_ge2", "n_flagged", "n_edges_after_filter", "flagged_share_eval", "g_null_mean", "g_null_p95", "above_p95", "g_excess", "g_excess_raw", "runtime_s"]
 NULL_COLUMNS = ["level", *KEY, "config", "method", "clustering", "leiden_seed", "n_io", "n_eval", "g_observed", "g_null_mean", "g_null_p95", "above_p95", "g_excess", "g_excess_raw", "n_perm", "perm_seed", "n_days"]
 ESTIMATE_COLUMNS = ["campaign", "protocol", "mode", "episode", "day", "q", "n_rows_D_tau", "n_nodes", "n_eval", "cort_weight_raw", "n_ad_L3", "sampled", "measured_s", "predicted_s", "peak_rss_mb"]
@@ -73,18 +75,27 @@ SV_DECISIONS_POST_TAG = {
     "15_zero_tol": "sign_flip_row dùng zero_tol của configs/nh23.json (1e-12).",
     "16_holm": "Họ Holm = cặp × chế độ trên dòng role = chính của 3 chiến dịch chính; ô không áp dụng có p = NaN nên tự ra khỏi họ.",
     "17_b1_p6": "Độ nhạy B1 từ P6 main: run_d1.b1_tables trên bản sao b1_sources trong bộ nhớ (Catalonia, Iran_5 GOC = p6_main); không sửa config.",
-    "18_reading_rule": "reading_rule đếm riêng 'thua', 'không kết luận' và ô không áp dụng; câu chỉ viết khi không ô nào 'vượt'.",
+    "18_reading_rule": "reading_rule đếm riêng 'thua', 'không kết luận' và ô không áp dụng; câu chỉ viết khi không ô nào 'vượt'. (thay bởi 21 từ b2-run-v4)",
     "20_gate_1c": "Cổng kiểm v4 so với bảng đếm 1c (pre_registration_counts) theo đúng định nghĩa 1c đã đếm, tìm bằng chẩn đoán chỉ đếm ngày 16/12/2026: co-retweet = tổng C(n, 2) theo (cửa sổ 7 ngày neo lúc 00:00 UTC của ngày đầu D′, reposted_postid), so cả v4_cort_max và v4_cort_max_episode; chuỗi hashtag = số cặp × ngày với lọc theo tài khoản–ngày (≥ L bài không repost và ≥ L hashtag khác nhau trong ngày), so bằng v4_hp3_max, v4_hp5_max. Hai số này chỉ dùng cho cổng kiểm, không vào mạng hay kết quả. Mạng vẫn theo config: t0 = min t_min của D′, lọc theo tài khoản, số cặp khác nhau. Sửa cổng kiểm sau khi stage-a dừng; mạng, bộ lọc và tham số không đổi; chưa thấy chỉ số B2 nào. Cổng W1 giữ nguyên. Khi có cổng lệch, stage-a chạy hết các cổng rồi mới dừng, in đủ danh sách lệch, không ghi tệp kết quả.",
-    "19_tag_rule": "Chạy vào reports/B2: code_dirty = False (src, scripts, configs, tests), tag b2-run-v3 tồn tại và git diff --quiet b2-run-v3 -- src scripts configs; tests_match_tag chỉ ghi, không chặn. src/scripts/configs đổi so với tag: dừng, báo tệp.",
+    "19_tag_rule": "Chạy vào reports/B2: code_dirty = False (src, scripts, configs, tests), tag b2-run-v3 tồn tại và git diff --quiet b2-run-v3 -- src scripts configs; tests_match_tag chỉ ghi, không chặn. src/scripts/configs đổi so với tag: dừng, báo tệp. (từ b2-run-v4: tag là CODE_TAG hiện hành)",
+    "21_reading_rule_b2_v4": "Câu kết luận theo sv_decisions.reading_rule.value của b2-v4: 'thua' khi mọi ô có áp dụng (chiến dịch chính đủ số đợt) có verdict 'thua'; 'không vượt' khi không ô nào vượt nhưng có ô 'không kết luận'; 'theo từng ô' khi có ô vượt. Không có ô áp dụng nào thì ghi 'không áp dụng', không ghi 'thua'. Câu đọc từ config.",
+    "22_nofilter_runs": "coRT_nofilter chỉ có 3 lần chạy Leiden, không có _cc (sensitivity.nofilter.clustering.cc); số dòng per-unit, null và số dòng kỳ vọng tính theo runs_of. Cách hiểu của SV, hỏi GVHD ở review 09.",
+    "23_nofilter_gate": "Cổng nofilter: (a) mọi cửa sổ n_edges_overlap = n_edges_disparity = n_edges_raw; (b) mọi đơn vị n_edges_after_filter = n_edges_raw_union, dưới W1 còn bằng n_edges_raw; (c) mọi đơn vị n_flagged, n_edges_after_filter của nofilter ≥ mọi cấu hình co-retweet khác, vì mỗi bộ lọc chỉ bỏ cạnh của đồ thị thô. (a), (b): sensitivity.nofilter.gate.sv_reading; (c): lựa chọn của SV, hỏi GVHD ở review 09.",
+    "24_prior_gate": "Cổng trùng giai đoạn A trước (STAGE_A_PRIOR, kết quả của b2-run-v3): khi chạy đủ phạm vi, b2_flag_summary.csv (9 cấu hình cũ, cột cũ), b2_filter_counts.csv (toàn bộ) và b2_na_cells.csv (9 cấu hình cũ) phải trùng từng chuỗi với bản đã commit; chỉ chuẩn hóa ký tự xuống dòng (CRLF/LF). Lựa chọn của SV, hỏi GVHD ở review 09.",
+    "25_raw_weight_dist": "b2_raw_weight_dist.csv gộp mọi (đơn vị × cửa sổ có ≥ 1 cạnh) của ô; dưới v4 một cửa sổ được tính lại ở mỗi đợt có nó. Phân vị np.quantile(method='inverted_cdf'); dyad = cả hai đầu bậc 1 trong cửa sổ; cửa sổ một cạnh tính là mọi cạnh cùng trọng số; ô không có cạnh để trống phân vị và tỷ lệ.",
+    "26_compare_columns": "Sáu cột mới của b2_compare.csv tính cho vế B2 của cặp (B1_chuan–B2_LOCO: cấu hình được chọn của vế ref), từ b2_flag_summary.csv và b2_loco_choice.csv; trống khi ô không áp dụng; choice_campaigns trống ở nofilter (không qua LOCO).",
+    "27_holm_g_excess": "Holm của G vượt null: mỗi phương pháp × chế độ là một họ (kể cả _cc, _repo, nofilter), chỉ ô có áp dụng của chiến dịch chính, trên p_sign_flip. Cặp nofilter–TRIV_LOCO trong b2_compare.csv cũng là họ riêng mỗi chế độ, dù role là độ nhạy (bổ sung cho 16).",
 }
 DEVIATIONS = [
-    "b2_g_excess.csv và b2_summary.json (summarize_b2.py) chưa có trong outputs.files của configs/b2.json; khai báo trong script.",
+    "b2_g_excess.csv và b2_summary.json (summarize_b2.py) chưa có trong outputs.files của configs/b2.json (b2-v4 chỉ ghi cột mới ở g_excess_note và số dòng ở expected_rows); khai báo trong script.",
     "b2_filter_counts.csv thêm cột khóa campaign, protocol, mode, episode, day, q, window_index, window_overlaps_episode (outputs.filter_counts_note chỉ liệt kê cột đếm).",
     "Cột của b2_flag_summary.csv do SV chọn (config không quy định); tổng trọng số trước lọc (cort_weight_raw) cho cổng kiểm ở đây.",
     "summarize_b2.py import cell_row (scripts/summarize_qt20.py), b1_tables, loco_tables, compare (scripts/run_d1.py), load_p5, r1_sources (run_b1_r5, summarize_nh23).",
     "G vượt null của B1 dưới v4 chỉ có ở Russia_5 (r5_null_g.csv); Catalonia, Iran_5 để trống, không chạy lại B1.",
     "Dưới v4 mỗi đợt một mốc nên phần độ nhạy theo ngày của b2_g_excess.csv trùng kết quả chính.",
     "Bảng đếm 1c (configs/b2.json pre_registration_counts, 10/12/2026) dưới v4 đếm theo định nghĩa khác mã chạy: co-retweet neo cửa sổ lúc 00:00 UTC của ngày đầu D′ (config và mã: min t_min của D′); chuỗi hashtag lọc theo tài khoản–ngày và đếm cặp × ngày (config và mã: lọc theo tài khoản, số cặp khác nhau). Cổng kiểm v4 tính lại hai số theo định nghĩa 1c chỉ để so (SV_DECISIONS_POST_TAG 20). Max qua mốc theo config / theo 1c, co-retweet: Catalonia GOC 21.667 / 21.374, VC 3.741 / 3.748; Iran_5 GOC 4.461 / 4.461, VC 411 / 411; Thailand GOC 65.322 / 65.329, VC 10.473 / 10.477; Russia_5 GOC 12.207 / 12.200, VC 1.333 / 1.327. Chuỗi hashtag L = 3, 5: Catalonia 0, 0 / 0, 0 (GOC và VC); Iran_5 GOC 2, 0 / 2, 0, VC 1, 0 / 1, 0; Thailand GOC 5, 1 / 5, 1, VC 2, 0 / 2, 0; Russia_5 GOC 53, 37 / 56, 34, VC 39, 5 / 41, 3. Đếm độc lập (không gọi b2_network.py) trùng mã ở cả 42 mốc v4. Sửa cổng kiểm sau khi stage-a dừng; mạng, bộ lọc và tham số không đổi; chưa thấy chỉ số B2 nào.",
+    "parts.estimate của reports/B2/run.json và b2_runtime_estimate.csv là của b2-run-v3 (config b2-v3, chưa có coRT_nofilter); không chạy lại chính thức vì chỉ dùng để ước lượng thời gian và RAM.",
+    "run.json: lần chạy của b2-run-v4 là bản ghi riêng; phần cùng tên do tag mã cũ ghi được đổi tên thành <phần>_<tag cũ> (ví dụ stage_a_b2-run-v3), chỉ giữ làm lịch sử, không cộng dồn thời gian.",
 ]
 
 
@@ -138,14 +149,36 @@ def load_setup():
 
 
 def config_specs(cfg):
-    """8 cấu hình của lưới (variant serrano) và bản repo, theo thứ tự config."""
+    """8 cấu hình của lưới (variant serrano), bản repo và nofilter, theo thứ tự config. clusterings: các cách phân cụm của cấu hình (runs_of)."""
     out = {}
     for family, spec in cfg["methods"].items():
         for name, params in spec["grid"]["configs"].items():
-            out[name] = dict(family=family, params=params, variant="serrano")
+            out[name] = dict(family=family, params=params, variant="serrano", clusterings=("leiden", "cc"))
     rep = cfg["sensitivity"]["repo"]["config"]
-    out[REPO] = dict(family="coretweet", params=dict(alpha=rep["alpha"], k_overlap=rep["k_overlap"]), variant="repo")
+    out[REPO] = dict(family="coretweet", params=dict(alpha=rep["alpha"], k_overlap=rep["k_overlap"]), variant="repo", clusterings=("leiden", "cc"))
+    nof = cfg["sensitivity"]["nofilter"]
+    out[nof["config_id"]] = dict(family="coretweet", params=dict(alpha=None, k_overlap=None), variant=nof["impl"]["variant"], clusterings=("leiden",))
     return out
+
+
+def runs_of(spec, seeds):
+    """Các lần phân cụm của một cấu hình: [(clustering, seed)], Leiden theo từng seed rồi _cc (nếu có)."""
+    return ([("leiden", seed) for seed in seeds] if "leiden" in spec["clusterings"] else []) + ([("cc", None)] if "cc" in spec["clusterings"] else [])
+
+
+def nofilter_id(cfg):
+    return cfg["sensitivity"]["nofilter"]["config_id"]
+
+
+def expected_counts(cfg, specs, seeds):
+    """Số dòng kỳ vọng đọc từ outputs.expected_rows; assert khớp công thức từ cấu trúc cấu hình."""
+    exp = {key: item["value"] for key, item in cfg["outputs"]["expected_rows"].items() if isinstance(item, dict)}
+    n_cells = len(campaigns_of(cfg)) * len(PROTOCOLS) * len(MODES)
+    formula = dict(flag_summary=exp["n_units"] * len(specs), na_cells=len(specs) * n_cells, raw_weight_dist=n_cells, per_unit=exp["n_units"] * sum(len(runs_of(spec, seeds)) for spec in specs.values()))
+    wrong = {key: (exp[key], value) for key, value in formula.items() if exp[key] != value}
+    if wrong:
+        raise SystemExit(f"outputs.expected_rows khác công thức (config, công thức): {wrong}. DỪNG.")
+    return exp
 
 
 def original_coretweet(cfg):
@@ -266,7 +299,8 @@ def unit_networks(history, t0, days, specs):
             nets[name], counts[name] = coretweet_network(graphs, spec["params"]["alpha"], spec["params"]["k_overlap"], spec["variant"])
         else:
             nets[name], hinfo[name] = hashtag_network(history, spec["params"]["L"], table)
-    return dict(graphs=graphs, nets=nets, counts=counts, hinfo=hinfo, raw_weight=raw_weight(graphs), n_edges_raw=sum(g.number_of_edges() for _, g in graphs), table=table)
+    union = {(u, v) if u < v else (v, u) for _, graph in graphs for u, v in graph.edges()}
+    return dict(graphs=graphs, nets=nets, counts=counts, hinfo=hinfo, raw_weight=raw_weight(graphs), n_edges_raw=sum(g.number_of_edges() for _, g in graphs), n_edges_raw_union=len(union), table=table)
 
 
 def unit_key(unit):
@@ -278,9 +312,9 @@ def flag_rows(unit, built, specs, nodes, eval_nodes):
     for name, spec in specs.items():
         net = built["nets"][name]
         flagged = flagged_nodes(net)
-        row = dict(unit_key(unit), config=name, family=spec["family"], variant=spec["variant"], n_nodes=len(nodes), n_eval=len(eval_nodes), n_windows=np.nan, cort_weight_raw=np.nan, n_edges_raw=np.nan, n_edges_after_filter=net.number_of_edges(), n_flagged=len(flagged), n_flagged_eval=len(flagged & eval_nodes), hseq_n_active=np.nan, hseq_n_seq_days=np.nan, hseq_n_pairs=np.nan)
+        row = dict(unit_key(unit), config=name, family=spec["family"], variant=spec["variant"], n_nodes=len(nodes), n_eval=len(eval_nodes), n_windows=np.nan, cort_weight_raw=np.nan, n_edges_raw=np.nan, n_edges_raw_union=np.nan, n_edges_after_filter=net.number_of_edges(), n_flagged=len(flagged), n_flagged_eval=len(flagged & eval_nodes), hseq_n_active=np.nan, hseq_n_seq_days=np.nan, hseq_n_pairs=np.nan)
         if spec["family"] == "coretweet":
-            row.update(n_windows=len(built["graphs"]), cort_weight_raw=built["raw_weight"], n_edges_raw=built["n_edges_raw"])
+            row.update(n_windows=len(built["graphs"]), cort_weight_raw=built["raw_weight"], n_edges_raw=built["n_edges_raw"], n_edges_raw_union=built["n_edges_raw_union"])
         else:
             info = built["hinfo"][name]
             row.update(hseq_n_active=info["n_active"], hseq_n_seq_days=info["n_seq_days"], hseq_n_pairs=info["n_pairs"])
@@ -313,7 +347,7 @@ def filter_rows(unit, built, specs, original, t0, days, episodes):
 
 
 def na_cells(flags, specs, k_c):
-    """NH27: một dòng mỗi ô (cấu hình × chiến dịch × giao thức × chế độ); by_design ưu tiên khi thỏa cả hai điều kiện; bản repo chỉ xét điều kiện (ii)."""
+    """NH27: một dòng mỗi ô (cấu hình × chiến dịch × giao thức × chế độ); by_design ưu tiên khi thỏa cả hai điều kiện; bản repo và nofilter chỉ xét điều kiện (ii)."""
     rows = []
     order = {name: i for i, name in enumerate(specs)}
     for (config, campaign, protocol, mode), part in flags.groupby(["config", "campaign", "protocol", "mode"], sort=False):
@@ -338,8 +372,82 @@ def gate_counts_1c(history, t0, table=None):
     return out
 
 
-def stage_a_gates(flags, na, cfg, specs, gate_1c=None, expected_rows=None):
-    """Cổng kiểm giai đoạn A trên các ô đã chạy: chạy hết mọi cổng, rồi raise với đủ danh sách lệch. gate_1c: dòng (campaign, protocol, episode, cort_1c, hp3_1c, hp5_1c) của các mốc v4."""
+def window_stats(graphs):
+    """Số đếm theo cửa sổ của đồ thị thô: [(trọng số các cạnh, số cạnh dyad)]; dyad = cả hai đầu bậc 1 trong cửa sổ. Không trả khóa tài khoản."""
+    return [(np.array([w for _, _, w in graph.edges(data="weight")], dtype=float), sum(1 for u, v in graph.edges() if graph.degree(u) == 1 and graph.degree(v) == 1)) for _, graph in graphs]
+
+
+def weight_row(campaign, protocol, mode, n_units, windows):
+    """Một dòng của b2_raw_weight_dist.csv (SV_DECISIONS_POST_TAG 25); windows: window_stats của mọi đơn vị trong ô."""
+    row = dict.fromkeys(WEIGHT_COLUMNS, np.nan)
+    weights = np.concatenate([w for w, _ in windows]) if windows else np.zeros(0)
+    row.update(campaign=campaign, protocol=protocol, mode=mode, n_units=n_units, n_windows_with_edges=len(windows), n_edges_raw=int(weights.size))
+    if weights.size:
+        p50, p90, p99 = np.quantile(weights, [0.5, 0.9, 0.99], method="inverted_cdf")
+        row.update(share_weight_eq_1=float((weights == 1).mean()), weight_p50=p50, weight_p90=p90, weight_p99=p99, weight_max=weights.max(), share_windows_all_equal_weight=float(np.mean([w.min() == w.max() for w, _ in windows])), share_edges_dyad=sum(d for _, d in windows) / weights.size)
+    return row
+
+
+def weight_gates(dist, flags, original, expected_rows=None):
+    """Cổng của b2_raw_weight_dist.csv: n_edges_raw của ô = tổng n_edges_raw của ô trong b2_flag_summary.csv (dòng của cấu hình gốc); đủ số dòng khi chạy đủ phạm vi."""
+    total = flags.loc[flags["config"].eq(original)].groupby(["campaign", "protocol", "mode"])["n_edges_raw"].sum()
+    log = []
+    for r in dist.to_dict("records"):
+        found, expected = int(r["n_edges_raw"]), int(total.loc[(r["campaign"], r["protocol"], r["mode"])])
+        log.append(dict(check="raw_weight_dist_edges", campaign=r["campaign"], protocol=r["protocol"], mode=r["mode"], found=found, expected=expected, passed=found == expected))
+    if expected_rows is not None:
+        log.append(dict(check="raw_weight_dist_rows", found=len(dist), expected=expected_rows, passed=len(dist) == expected_rows))
+    return log
+
+
+def count_filtered_windows(counts):
+    """Số cửa sổ mà bộ lọc bỏ cạnh (cổng (a) của nofilter: phải bằng 0)."""
+    return sum(1 for item in counts if not item["n_edges_overlap"] == item["n_edges_disparity"] == item["n_edges_raw"])
+
+
+def nofilter_gates(flags, specs, nofilter, bad_windows):
+    """Cổng của nofilter (sensitivity.nofilter.gate; SV_DECISIONS_POST_TAG 23), theo ô, found = số cửa sổ hoặc đơn vị lệch. bad_windows: {(campaign, protocol, mode): số cửa sổ lệch}."""
+    key, log = ["campaign", "protocol", "mode", "episode", "day"], []
+    frame = flags.assign(day=flags["day"].fillna(""))
+    mine = frame.loc[frame["config"].eq(nofilter)]
+    others = frame.loc[frame["config"].isin([name for name, spec in specs.items() if spec["family"] == "coretweet" and name != nofilter])]
+    for (campaign, protocol, mode), part in mine.groupby(["campaign", "protocol", "mode"], sort=False):
+        def add(check, found):
+            log.append(dict(check=check, campaign=campaign, protocol=protocol, mode=mode, found=int(found), expected=0, passed=int(found) == 0))
+        add("nofilter_windows", bad_windows[(campaign, protocol, mode)])
+        add("nofilter_units_union", part["n_edges_after_filter"].ne(part["n_edges_raw_union"]).sum())
+        if mode == "W1":
+            add("nofilter_units_raw", part["n_edges_after_filter"].ne(part["n_edges_raw"]).sum())
+        merged = others.merge(part[[*key, "n_flagged", "n_edges_after_filter"]], on=key, suffixes=("", "_nofilter"))
+        for column in ("n_flagged", "n_edges_after_filter"):
+            add(f"nofilter_monotone_{column}", merged[f"{column}_nofilter"].lt(merged[column]).sum())
+    return log
+
+
+def prior_text(name):
+    """Văn bản của một tệp kết quả giai đoạn A ở commit STAGE_A_PRIOR (git show, không ghi ra đĩa)."""
+    path = f"{PATHS[read_json(ROOT / PATHS['b2_config'])['outputs']['dir_key']]}/{name}"
+    found = subprocess.run(["git", "show", f"{STAGE_A_PRIOR}:{path}"], cwd=ROOT, capture_output=True, check=False)
+    if found.returncode:
+        raise SystemExit(f"Không đọc được {path} ở {STAGE_A_PRIOR}. DỪNG.")
+    return found.stdout.decode("utf-8")
+
+
+def prior_gate(name, frame, text):
+    """So từng chuỗi bảng mới (các cột của tệp cũ, cùng to_csv như write_csv) với văn bản cũ; chỉ chuẩn hóa CRLF/LF. found = số dòng lệch."""
+    old = text.replace("\r\n", "\n").split("\n")
+    new = frame.reindex(columns=old[0].split(",")).to_csv(index=False).replace("\r\n", "\n").split("\n")
+    bad = [i for i, (a, b) in enumerate(zip(old, new), 1) if a != b]
+    return dict(check=f"same_as_{STAGE_A_PRIOR}", file=name, n_lines=len(new), n_lines_prior=len(old), first_bad_line=bad[0] if bad else None, found=len(bad) + abs(len(old) - len(new)), expected=0, passed=old == new)
+
+
+def prior_gates(tables, names, nofilter, read=prior_text):
+    """Cổng trùng giai đoạn A trước (SV_DECISIONS_POST_TAG 24); tables: {flag_summary, filter_counts, na_cells}, bỏ dòng của nofilter."""
+    return [prior_gate(names[key], frame.loc[frame["config"].ne(nofilter)], read(names[key])) for key, frame in tables.items()]
+
+
+def stage_a_gates(flags, na, cfg, specs, gate_1c=None, expected_rows=None, extra=()):
+    """Cổng kiểm giai đoạn A trên các ô đã chạy: chạy hết mọi cổng, rồi raise với đủ danh sách lệch. gate_1c: dòng (campaign, protocol, episode, cort_1c, hp3_1c, hp5_1c) của các mốc v4. extra: kết quả các cổng đã chạy (nofilter, phân phối trọng số, trùng giai đoạn A trước)."""
     pre = pd.DataFrame(cfg["pre_registration_counts"]["rows"], columns=cfg["pre_registration_counts"]["columns"]).set_index(["campaign", "protocol"])
     hseq = {spec["params"]["L"]: name for name, spec in specs.items() if spec["family"] == "hashtag_seq"}
     gate_1c = pd.DataFrame(gate_1c or [], columns=["campaign", "protocol", "episode", "cort_1c", "hp3_1c", "hp5_1c"])
@@ -382,6 +490,7 @@ def stage_a_gates(flags, na, cfg, specs, gate_1c=None, expected_rows=None):
     if expected_rows is not None:
         found_rows = (len(flags) // len(specs), len(flags), len(na))
         log.append(dict(check="row_counts", found=list(found_rows), expected=list(expected_rows), passed=found_rows == tuple(expected_rows)))
+    log += list(extra)
     bad = [item for item in log if not item["passed"]]
     if bad:
         raise AssertionError("Cổng kiểm giai đoạn A lệch (" + str(len(bad)) + "/" + str(len(log)) + "):\n" + "\n".join(map(str, bad)) + "\nDỪNG, không ghi tệp kết quả.")
@@ -423,7 +532,7 @@ class NullCache:
 
 
 def score_unit(unit, history, current, nets, applicability, specs, seeds, nf, cache=True):
-    """Dòng per-unit (9 cấu hình × (seed + _cc)) và {(method, seed): (G, null)} cho null cấp đợt. applicability: {config: (applicable, na_reason)}."""
+    """Dòng per-unit (cấu hình × runs_of) và {(method, seed): (G, null)} cho null cấp đợt. applicability: {config: (applicable, na_reason)}."""
     nodes = sorted(history["accountid"].astype(str).unique())
     accounts = current["accountid"].astype(str)
     population, truth = set(accounts), set(accounts.loc[~current["is_control"].astype(bool)])
@@ -437,7 +546,7 @@ def score_unit(unit, history, current, nets, applicability, specs, seeds, nf, ca
         net = nets[name]
         flagged = flagged_nodes(net)
         ok, reason = applicability[name]
-        for clustering, seed in [("leiden", s) for s in seeds] + [("cc", None)]:
+        for clustering, seed in runs_of(spec, seeds):
             method = name if clustering == "leiden" else f"{name}_cc"
             row = dict.fromkeys(UNIT_COLUMNS, np.nan)
             row.update(unit_key(unit), config=name, method=method, family=spec["family"], variant=spec["variant"], clustering=clustering, leiden_seed=seed if seed is not None else np.nan, applicable=ok, na_reason=reason, n_io=n_io, n_ctrl=n_ctrl, n_eval=len(population), n_nodes=len(nodes), n_flagged=len(flagged), n_edges_after_filter=net.number_of_edges(), flagged_share_eval=len(flagged & population) / len(population))
@@ -489,7 +598,7 @@ def episode_null_rows(unit, collected, nf):
 # --- Tệp, run.json, điều kiện chạy ---
 def output_files(out_dir, cfg):
     names = cfg["outputs"]["files"]
-    return {key: Path(out_dir) / names[key] for key in ("per_unit", "null_g", "flag_summary", "filter_counts", "na_cells", "runtime_estimate", "run")}
+    return {key: Path(out_dir) / names[key] for key in ("per_unit", "null_g", "flag_summary", "filter_counts", "na_cells", "raw_weight_dist", "runtime_estimate", "run")}
 
 
 def write_csv(frame, path, columns):
@@ -546,6 +655,30 @@ def run_payload(setup, files, state, extra):
     return dict(task="B2-run", review=cfg["review"], config=PATHS["b2_config"], config_tag=CONFIG_TAG, config_matches_tag=config_matches_tag(PATHS["b2_config"], CONFIG_TAG), code_tag=CODE_TAG, code_matches_tag=None if state is None else bool(state["tag_exists"] and not state["changed_code"]), tests_match_tag=None if state is None else state["tests_match_tag"], official=state is not None, time_aware_collaboration_version=version("time-aware-collaboration"), k_c_used={c: int(setup["k_c"][c]) for c in campaigns_of(cfg)}, leiden_seeds=setup["seeds"], sv_decisions_post_tag=SV_DECISIONS_POST_TAG, deviations=DEVIATIONS, outputs={key: path.name for key, path in files.items()}, peak_rss_mb=peak_memory_mb(), **extra)
 
 
+def archive_part(path, part):
+    """Phần `part` của run.json do tag mã khác ghi được đổi tên thành '<part>_<tag cũ>' (chỉ giữ làm lịch sử), để lần chạy của CODE_TAG là bản ghi riêng, không cộng dồn thời gian. Cùng tag thì giữ nguyên (stage-b chạy tiếp)."""
+    path = Path(path)
+    data = read_json(path) if path.is_file() else {}
+    parts = data.get("parts", {})
+    old = parts.get(part, {}).get("code_tag")
+    if part not in parts or old == CODE_TAG:
+        return None
+    name = f"{part}_{old}"
+    if name in parts:
+        raise SystemExit(f"run.json đã có phần {name}. DỪNG.")
+    data["parts"] = {name if key == part else key: value for key, value in parts.items()}
+    temp = path.with_suffix(".json.tmp")
+    temp.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+    temp.replace(path)
+    return name
+
+
+def write_part(path, part, payload, args, runtimes, started):
+    """write_run_json sau khi tách bản ghi của tag mã cũ (archive_part)."""
+    archive_part(path, part)
+    write_run_json(path, part, payload, args, runtimes, started, experiment="B2")
+
+
 def scope_of(args, cfg):
     campaigns = args.campaigns or campaigns_of(cfg)
     unknown = set(campaigns) - set(campaigns_of(cfg))
@@ -561,11 +694,12 @@ def full_scope(args):
 # --- Lệnh con ---
 def cmd_stage_a(args, setup, out_dir, state, files, started):
     cfg, specs = setup["cfg"], config_specs(setup["cfg"])
-    original = original_coretweet(cfg)
+    original, nofilter, expected = original_coretweet(cfg), nofilter_id(cfg), expected_counts(cfg, specs, setup["seeds"])
     campaigns, modes, protocols = scope_of(args, cfg)
     before = source_files(setup)
     valid = load_valid_days()
     flags, filters, gate_1c, checks, clock = [], [], [], {}, perf_counter()
+    bad_windows, windows, n_cell_units = {}, {}, {}
     for campaign in campaigns:
         data = load_data(campaign, setup)
         checks[campaign] = data["source_check"]
@@ -575,21 +709,32 @@ def cmd_stage_a(args, setup, out_dir, state, files, started):
             nodes = set(history["accountid"].astype(str))
             flags += flag_rows(unit, built, specs, nodes, set(current["accountid"].astype(str)))
             filters += filter_rows(unit, built, specs, original, t0, days, data["episodes"])
+            cell = (campaign, unit["protocol"], unit["mode"])
+            bad_windows[cell] = bad_windows.get(cell, 0) + count_filtered_windows(built["counts"][nofilter])
+            windows.setdefault(cell, []).extend(window_stats(built["graphs"]))
+            n_cell_units[cell] = n_cell_units.get(cell, 0) + 1
             if unit["mode"] == "v4":
                 gate_1c.append(dict(campaign=campaign, protocol=unit["protocol"], episode=unit["episode"], **gate_counts_1c(history, t0, built["table"])))
         print(f"[{campaign}] xong, {len(flags)} dòng cờ, {perf_counter() - clock:.0f}s", flush=True)
         del data
     flags = pd.DataFrame(flags, columns=FLAG_COLUMNS)
     na = na_cells(flags, specs, setup["k_c"])
-    gates = stage_a_gates(flags, na, cfg, specs, gate_1c, (1404, 12636, 144) if full_scope(args) else None)
+    filters = pd.DataFrame(filters, columns=FILTER_COLUMNS)
+    dist = pd.DataFrame([weight_row(*cell, n_cell_units[cell], windows[cell]) for cell in windows], columns=WEIGHT_COLUMNS)
+    full = full_scope(args)
+    extra = [*nofilter_gates(flags, specs, nofilter, bad_windows), *weight_gates(dist, flags, original, expected["raw_weight_dist"] if full else None)]
+    if full:
+        extra += prior_gates(dict(flag_summary=flags, filter_counts=filters, na_cells=na), cfg["outputs"]["files"], nofilter)
+    gates = stage_a_gates(flags, na, cfg, specs, gate_1c, tuple(expected[key] for key in ("n_units", "flag_summary", "na_cells")) if full else None, extra)
     n_units = len(flags) // len(specs)
     write_csv(flags, files["flag_summary"], FLAG_COLUMNS)
-    write_csv(pd.DataFrame(filters, columns=FILTER_COLUMNS), files["filter_counts"], FILTER_COLUMNS)
+    write_csv(filters, files["filter_counts"], FILTER_COLUMNS)
     write_csv(na, files["na_cells"], NA_COLUMNS)
+    write_csv(dist, files["raw_weight_dist"], WEIGHT_COLUMNS)
     after = source_files(setup)
     if after != before:
         raise AssertionError("Tệp nguồn đổi trong lúc chạy. DỪNG.")
-    write_run_json(files["run"], "stage_a", run_payload(setup, files, state, dict(scope=dict(campaigns=campaigns, modes=modes, protocols=protocols), n_units=n_units, gates=gates, repost_source_check=checks, sources_sha256_before=before, sources_sha256_after=after)), args, {"stage_a": round(perf_counter() - clock, 1)}, started, experiment="B2")
+    write_part(files["run"], "stage_a", run_payload(setup, files, state, dict(scope=dict(campaigns=campaigns, modes=modes, protocols=protocols), n_units=n_units, gates=gates, repost_source_check=checks, sources_sha256_before=before, sources_sha256_after=after)), args, {"stage_a": round(perf_counter() - clock, 1)}, started)
     print(f"Giai đoạn A: {n_units} đơn vị, {len(flags)} dòng cờ, {len(na)} ô ({int((~na['applicable']).sum())} không áp dụng); {len(gates)} cổng kiểm đạt.", flush=True)
 
 
@@ -648,9 +793,16 @@ def done_episodes(files, plan, expected):
     return done, len(partial)
 
 
+def expected_episode_rows(n_units, campaign, protocol, mode, cells, specs, seeds):
+    """Số dòng của một đợt: (per-unit, null cấp đơn vị, null cấp đợt); ô không áp dụng có dòng per-unit nhưng không có null."""
+    n_app = sum(len(runs_of(spec, seeds)) for name, spec in specs.items() if cells[(name, campaign, protocol, mode)][0])
+    return n_units * sum(len(runs_of(spec, seeds)) for spec in specs.values()), n_units * n_app, n_app
+
+
 def cmd_stage_b(args, setup, out_dir, state, files, started):
     flags, na = read_stage_a(files)
     cfg, specs, seeds, nf = setup["cfg"], config_specs(setup["cfg"]), setup["seeds"], setup["null"]
+    n_expected = expected_counts(cfg, specs, seeds)["per_unit"]
     campaigns, modes, protocols = scope_of(args, cfg)
     before = source_files(setup)
     valid, refs = load_valid_days(), reference_units(setup)
@@ -663,10 +815,7 @@ def cmd_stage_b(args, setup, out_dir, state, files, started):
         plan = {}
         for unit in units:
             plan.setdefault((campaign, unit["protocol"], unit["mode"], str(unit["episode"])), []).append(unit)
-        expected = {}
-        for key, items in plan.items():
-            n_app = sum(cells[(name, campaign, key[1], key[2])][0] for name in specs) * (len(seeds) + 1)
-            expected[key] = (len(items) * len(specs) * (len(seeds) + 1), len(items) * n_app, n_app)
+        expected = {key: expected_episode_rows(len(items), campaign, key[1], key[2], cells, specs, seeds) for key, items in plan.items()}
         done, rerun = done_episodes(files, plan, expected)
         total_rerun += rerun
         for key, items in plan.items():
@@ -695,12 +844,12 @@ def cmd_stage_b(args, setup, out_dir, state, files, started):
             print(f"[{campaign} {key[1]} {key[2]}] đợt {key[3]}: {len(items)} đơn vị, {perf_counter() - tick:.1f}s, RSS đỉnh {peak_memory_mb()} MB", flush=True)
         del data
     per_unit = read_rows(files["per_unit"], UNIT_COLUMNS)
-    if full_scope(args) and len(per_unit) != 50544:
-        raise AssertionError(f"b2_per_unit.csv có {len(per_unit)} dòng, cần 50.544. DỪNG.")
+    if full_scope(args) and len(per_unit) != n_expected:
+        raise AssertionError(f"b2_per_unit.csv có {len(per_unit)} dòng, cần {n_expected}. DỪNG.")
     after = source_files(setup)
     if after != before:
         raise AssertionError("Tệp nguồn đổi trong lúc chạy. DỪNG.")
-    write_run_json(files["run"], "stage_b", run_payload(setup, files, state, dict(scope=dict(campaigns=campaigns, modes=modes, protocols=protocols), rerun_episodes=total_rerun, n_rows_per_unit=len(per_unit), sources_sha256_before=before, sources_sha256_after=after)), args, {k: round(v, 1) for k, v in runtimes.items()}, started, experiment="B2")
+    write_part(files["run"], "stage_b", run_payload(setup, files, state, dict(scope=dict(campaigns=campaigns, modes=modes, protocols=protocols), rerun_episodes=total_rerun, n_rows_per_unit=len(per_unit), sources_sha256_before=before, sources_sha256_after=after)), args, {k: round(v, 1) for k, v in runtimes.items()}, started)
 
 
 def cmd_estimate(args, setup, out_dir, state, files, started):
@@ -733,10 +882,10 @@ def cmd_estimate(args, setup, out_dir, state, files, started):
             nodes = sorted(history["accountid"].astype(str).unique())
             population = sorted(set(current["accountid"].astype(str)))
             fake = set(rng.choice(population, size=max(1, len(population) // 2), replace=False))
-            for name in specs:
-                for seed in seeds:
-                    g_permutation_null(leiden_one(built["nets"][name], nodes, seed), set(population), fake, nf["n_perm"], nf["seed"])
-                g_permutation_null(components_partition(built["nets"][name], nodes), set(population), fake, nf["n_perm"], nf["seed"])
+            for name, spec in specs.items():
+                for clustering, seed in runs_of(spec, seeds):
+                    partition = leiden_one(built["nets"][name], nodes, seed) if clustering == "leiden" else components_partition(built["nets"][name], nodes)
+                    g_permutation_null(partition, set(population), fake, nf["n_perm"], nf["seed"])
             frame[i]["measured"] = perf_counter() - tick
             points.append((frame[i]["x"], frame[i]["measured"]))
             print(f"[{campaign} {unit['protocol']} {unit['mode']}] mẫu {frame[i]['x']} dòng: {frame[i]['measured']:.1f}s", flush=True)
@@ -753,7 +902,7 @@ def cmd_estimate(args, setup, out_dir, state, files, started):
     write_csv(table, files["runtime_estimate"], ESTIMATE_COLUMNS)
     limit = cfg["sv_decisions"]["memory_rule"]["params"]["max_ram_gb"] * 1024
     print(f"Khớp log(giây) = a + b·log(dòng): a={fit['a']:.3f} b={fit['b']:.3f} R²={fit['r2']:.3f} n={fit['n_points']}; tổng dự báo {table['predicted_s'].sum() / 3600:.2f} giờ; RSS đỉnh {peak} MB.", flush=True)
-    write_run_json(files["run"], "estimate", run_payload(setup, files, state, dict(fit=fit, predicted_hours_total=float(table["predicted_s"].sum() / 3600), max_ram_mb=limit)), args, {}, started, experiment="B2")
+    write_part(files["run"], "estimate", run_payload(setup, files, state, dict(fit=fit, predicted_hours_total=float(table["predicted_s"].sum() / 3600), max_ram_mb=limit)), args, {}, started)
     if peak is not None and peak > limit:
         raise SystemExit(f"RSS đỉnh {peak} MB vượt {limit} MB (memory_rule). DỪNG, hỏi SV.")
 
@@ -764,7 +913,7 @@ def parse_args(argv):
     parser.add_argument("--campaigns", nargs="+", default=None)
     parser.add_argument("--modes", nargs="+", choices=MODES, default=None)
     parser.add_argument("--protocols", nargs="+", choices=PROTOCOLS, default=None)
-    parser.add_argument("--output-dir", default=None, help="Thư mục ngoài reports/ cho chạy thử; mặc định b2_output_dir (cần tag b2-run-v3, mã sạch).")
+    parser.add_argument("--output-dir", default=None, help="Thư mục ngoài reports/ cho chạy thử; mặc định b2_output_dir (cần tag b2-run-v4, mã sạch).")
     parser.add_argument("--sample-quantiles", nargs="+", type=float, default=[0.0, 0.5, 1.0])
     return parser.parse_args(argv)
 

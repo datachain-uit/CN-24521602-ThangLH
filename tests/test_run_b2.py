@@ -17,6 +17,10 @@ CFG = SETUP["cfg"]
 SPECS = run_b2.config_specs(CFG)
 QCFG = summarize_b2.load_cfgs()[1]
 NF = SETUP["null"]
+NOF = run_b2.nofilter_id(CFG)
+EXP = run_b2.expected_counts(CFG, SPECS, SETUP["seeds"])
+EXP_ALL = CFG["outputs"]["expected_rows"]
+N_RUNS = sum(len(run_b2.runs_of(spec, SETUP["seeds"])) for spec in SPECS.values())
 
 
 def unit_of(n_io, n_ctrl, **extra):
@@ -42,9 +46,42 @@ def all_applicable():
 def test_so_don_vi_tu_bang_dem_1c():
     pre = pd.DataFrame(CFG["pre_registration_counts"]["rows"], columns=CFG["pre_registration_counts"]["columns"])
     v4, w1 = int(pre["v4_n_marks"].sum()), int(pre["w1_n_valid_days"].sum())
-    assert (v4, w1, v4 + w1) == (84, 1320, 1404)
-    assert (v4 + w1) * len(SPECS) == 12636 and (v4 + w1) * len(SPECS) * (len(SETUP["seeds"]) + 1) == 50544
-    assert len(summarize_b2.gx_methods(CFG)) * 16 == 336
+    assert (v4, w1, v4 + w1) == (84, 1320, EXP["n_units"])
+    assert (v4 + w1) * len(SPECS) == EXP["flag_summary"] and (v4 + w1) * N_RUNS == EXP["per_unit"] and len(SPECS) * 16 == EXP["na_cells"]
+    methods = summarize_b2.gx_methods(CFG)
+    assert len(methods) == len(set(methods)) == 22 and len(methods) * 16 == EXP["g_excess"] and NOF in methods and f"{NOF}_cc" not in methods
+
+
+def test_expected_rows_lech_cong_thuc_thi_dung():
+    cfg = json.loads(json.dumps(CFG))
+    cfg["outputs"]["expected_rows"]["per_unit"]["value"] += 1
+    with pytest.raises(SystemExit, match="per_unit"):
+        run_b2.expected_counts(cfg, SPECS, SETUP["seeds"])
+
+
+def test_runs_of_nofilter_khong_co_cc():
+    for name, spec in SPECS.items():
+        runs = run_b2.runs_of(spec, SETUP["seeds"])
+        assert runs[:3] == [("leiden", s) for s in SETUP["seeds"]] and runs[3:] == ([] if name == NOF else [("cc", None)])
+    history, current = frames(4, 6)
+    rows, vectors = run_b2.score_unit(unit_of(4, 6), history, current, empty_nets(), all_applicable(), SPECS, SETUP["seeds"], NF)
+    assert [r["method"] for r in rows if r["config"] == NOF] == [NOF] * 3 and f"{NOF}_cc" not in {key[1] for key in vectors}
+
+
+@pytest.mark.parametrize("na_names", [(), ("hseq_L6", run_b2.REPO), (NOF,)])
+def test_so_dong_ky_vong_cua_dot_khop_so_dong_sinh_ra(na_names):
+    cells = {(name, "X", "GOC", "W1"): (name not in na_names, "no_flag_any_unit" if name in na_names else "") for name in SPECS}
+    per_unit, nulls, collected = [], [], {}
+    for day in ("d1", "d2"):
+        history, current = frames(4, 6)
+        unit = unit_of(4, 6, day=day)
+        rows, vectors = run_b2.score_unit(unit, history, current, empty_nets(), {name: cells[(name, "X", "GOC", "W1")] for name in SPECS}, SPECS, SETUP["seeds"], NF)
+        per_unit += rows
+        nulls += run_b2.null_rows_unit(rows, NF["n_perm"], NF["seed"])
+        for key, pair in vectors.items():
+            collected.setdefault(key, []).append(pair)
+    found = (len(per_unit), len(nulls), len(run_b2.episode_null_rows(unit, collected, NF)))
+    assert found == run_b2.expected_episode_rows(2, "X", "GOC", "W1", cells, SPECS, SETUP["seeds"])
 
 
 # --- na_cells ---
@@ -65,7 +102,7 @@ def test_na_cells_hai_ly_do_va_uu_tien():
 def test_don_vi_rong_trong_o_co_ap_dung_van_duoc_cham():
     history, current = frames(4, 6)
     rows, vectors = run_b2.score_unit(unit_of(4, 6), history, current, empty_nets(), all_applicable(), SPECS, SETUP["seeds"], NF)
-    assert len(rows) == len(SPECS) * (len(SETUP["seeds"]) + 1)
+    assert len(rows) == N_RUNS
     assert all(row["applicable"] and row["n_flagged"] == 0 and not np.isnan(row["f1_star"]) for row in rows)
     na_rows, _ = run_b2.score_unit(unit_of(4, 6), history, current, empty_nets(), {name: (False, "no_flag_any_unit") for name in SPECS}, SPECS, SETUP["seeds"], NF)
     assert all(not row["applicable"] and np.isnan(row["f1_star"]) and row["na_reason"] == "no_flag_any_unit" for row in na_rows)
@@ -149,7 +186,7 @@ def test_loco_bo_o_khong_ap_dung_va_hoa_theo_chu_cai():
     loco2, choices2 = summarize_b2.loco_tables(loco_units(rows), none, CFG)
     assert choices2[("B2_hseq_LOCO", "v4", "GOC", "Catalonia")] is None
     assert (loco2.loc[loco2["loco"].eq("B2_hseq_LOCO") & loco2["campaign"].eq("Catalonia") & loco2["mode"].eq("v4") & loco2["protocol"].eq("GOC"), "choice"] == run_b2.NA_TEXT).all()
-    assert len(loco) == 256
+    assert len(loco) == EXP_ALL["loco_choice"]["value"]
 
 
 # --- Holm ---
@@ -198,7 +235,7 @@ def test_ngay_w1_khop_nguon_b1_triv():
 
 # --- Quyền riêng tư, điều kiện chạy ---
 def test_khong_cot_id_tai_khoan(tmp_path):
-    for columns in (run_b2.FLAG_COLUMNS, run_b2.FILTER_COLUMNS, run_b2.NA_COLUMNS, run_b2.UNIT_COLUMNS, run_b2.NULL_COLUMNS, run_b2.ESTIMATE_COLUMNS, summarize_b2.LOCO_COLUMNS, summarize_b2.COMPARE_COLUMNS, summarize_b2.GX_COLUMNS, summarize_b2.EPISODE_COLUMNS):
+    for columns in (run_b2.FLAG_COLUMNS, run_b2.FILTER_COLUMNS, run_b2.NA_COLUMNS, run_b2.WEIGHT_COLUMNS, run_b2.UNIT_COLUMNS, run_b2.NULL_COLUMNS, run_b2.ESTIMATE_COLUMNS, summarize_b2.LOCO_COLUMNS, summarize_b2.COMPARE_COLUMNS, summarize_b2.GX_COLUMNS, summarize_b2.EPISODE_COLUMNS):
         assert assert_no_account_ids(pd.DataFrame(columns=columns), "x")
     with pytest.raises(AssertionError):
         run_b2.write_csv(pd.DataFrame(dict(accountid=["1"])), tmp_path / "x.csv", ["accountid"])
@@ -212,7 +249,7 @@ def test_stage_b_tu_choi_khi_thieu_giai_doan_a(tmp_path):
 
 
 def test_dieu_kien_trung_tag():
-    good = dict(tag="b2-run-v3", tag_exists=True, code_dirty=False, changed_code=[], tests_match_tag=False)
+    good = dict(tag=run_b2.CODE_TAG, tag_exists=True, code_dirty=False, changed_code=[], tests_match_tag=False)
     assert run_b2.check_official(good)
     for bad in (dict(tag_exists=False), dict(changed_code=["src/x.py"]), dict(code_dirty=True)):
         with pytest.raises(SystemExit):
@@ -254,7 +291,7 @@ def test_expected_violations_cua_config():
     params = CFG["sv_decisions"]["coretweet_grouping"]["params"]
     assert params["on_fail"] == "ghi nhận" and params["check_unique_source"] is True and "assert_unique_source" not in params
     assert {c: params["expected_violations"][c] for c in run_b2.campaigns_of(CFG)} == {"Catalonia": [8, 1], "Iran_5": [0, 0], "Thailand": [39, 4], "Russia_5": [11, 0]}
-    assert (run_b2.CONFIG_TAG, run_b2.CODE_TAG) == ("b2-v3", "b2-run-v3")
+    assert (run_b2.CONFIG_TAG, run_b2.CODE_TAG) == ("b2-v4", "b2-run-v4")
 
 
 # --- Cổng kiểm theo định nghĩa của bảng 1c (SV_DECISIONS_POST_TAG 20) ---
@@ -289,8 +326,268 @@ def test_cap_x_ngay_khac_so_cap_khac_nhau():
 
 def test_cong_kiem_chay_het_roi_moi_dung():
     flags = pd.DataFrame([dict(campaign="Iran_5", protocol="GOC", mode="v4", episode=1, config=c, n_flagged=0, cort_weight_raw=1, hseq_n_pairs=0) for c in SPECS])
+    extra = [dict(check="cong_them", found=1, expected=0, passed=False)]
     na = run_b2.na_cells(flags, SPECS, SETUP["k_c"])
     with pytest.raises(AssertionError) as found:
-        run_b2.stage_a_gates(flags, na, CFG, SPECS, [dict(campaign="Iran_5", protocol="GOC", episode=1, cort_1c=1, hp3_1c=0, hp5_1c=0)], (1404, 12636, 144))
+        run_b2.stage_a_gates(flags, na, CFG, SPECS, [dict(campaign="Iran_5", protocol="GOC", episode=1, cort_1c=1, hp3_1c=0, hp5_1c=0)], tuple(EXP[key] for key in ("n_units", "flag_summary", "na_cells")), extra)
     text = str(found.value)
-    assert "n_units" in text and "cort_max_1c_and_episode" in text and "hseq_L3_pair_days_1c_max" in text and "row_counts" in text
+    assert "n_units" in text and "cort_max_1c_and_episode" in text and "hseq_L3_pair_days_1c_max" in text and "row_counts" in text and "cong_them" in text
+
+
+# --- Cổng nofilter, cổng trùng giai đoạn A trước, phân phối trọng số thô (SV_DECISIONS_POST_TAG 23–25) ---
+def graph_of(*edges):
+    graph = nx.Graph()
+    graph.add_weighted_edges_from(edges)
+    return graph
+
+
+def two_windows():
+    """Hai cửa sổ có cặp (a, b) lặp lại: tổng số cạnh cửa sổ = 4, số cặp khác nhau = 3."""
+    return [(0, graph_of(("a", "b", 1), ("c", "d", 2))), (1, graph_of(("a", "b", 3), ("b", "c", 1)))]
+
+
+def gate_flags(mode="v4", **nofilter_over):
+    from src.graph.b2_network import coretweet_network
+    graphs, rows = two_windows() if mode == "v4" else two_windows()[:1], []
+    union = {tuple(sorted(edge)) for _, g in graphs for edge in g.edges()}
+    for name, spec in SPECS.items():
+        if spec["family"] != "coretweet":
+            continue
+        net, _ = coretweet_network(graphs, spec["params"]["alpha"], spec["params"]["k_overlap"], spec["variant"])
+        row = dict(campaign="X", protocol="GOC", mode=mode, episode=1, day="", config=name, n_edges_raw=sum(g.number_of_edges() for _, g in graphs), n_edges_raw_union=len(union), n_edges_after_filter=net.number_of_edges(), n_flagged=len(run_b2.flagged_nodes(net)))
+        rows.append(row | (nofilter_over if name == NOF else {}))
+    return pd.DataFrame(rows)
+
+
+def failed(log):
+    return [item["check"] for item in log if not item["passed"]]
+
+
+def test_cong_nofilter_so_voi_hop_cua_so_khong_voi_tong():
+    flags, zero = gate_flags(), {("X", "GOC", "v4"): 0}
+    row = flags.set_index("config").loc[NOF]
+    assert (row["n_edges_raw"], row["n_edges_raw_union"], row["n_edges_after_filter"]) == (4, 3, 3)
+    assert failed(run_b2.nofilter_gates(flags, SPECS, NOF, zero)) == []
+    assert failed(run_b2.nofilter_gates(gate_flags(n_edges_after_filter=4), SPECS, NOF, zero)) == ["nofilter_units_union"]
+    w1 = {("X", "GOC", "W1"): 0}
+    assert failed(run_b2.nofilter_gates(gate_flags("W1"), SPECS, NOF, w1)) == []
+    assert failed(run_b2.nofilter_gates(gate_flags("W1", n_edges_raw=5), SPECS, NOF, w1)) == ["nofilter_units_raw"]
+
+
+def test_cong_nofilter_theo_cua_so():
+    from src.graph.b2_network import coretweet_network
+    clean = coretweet_network(two_windows(), None, None, "nofilter")[1]
+    assert run_b2.count_filtered_windows(clean) == 0
+    assert run_b2.count_filtered_windows([clean[0], clean[1] | dict(n_edges_overlap=1)]) == 1
+    assert failed(run_b2.nofilter_gates(gate_flags(), SPECS, NOF, {("X", "GOC", "v4"): 1})) == ["nofilter_windows"]
+
+
+def test_cong_nofilter_don_dieu():
+    flags = gate_flags()
+    flags.loc[flags["config"].eq(run_b2.REPO), "n_flagged"] = 99
+    log = run_b2.nofilter_gates(flags, SPECS, NOF, {("X", "GOC", "v4"): 0})
+    assert failed(log) == ["nofilter_monotone_n_flagged"]
+
+
+def test_unit_networks_hop_cua_so():
+    history = gate_history([("a", "2020-01-01 00:00", "p"), ("b", "2020-01-01 00:00", "p"), ("b", "2020-01-09 00:00", "q"), ("a", "2020-01-09 00:00", "q"), ("c", "2020-01-09 00:00", "q")], [("a", "2020-01-02 00:00", ["x"])])
+    built = run_b2.unit_networks(history, history["t_min"].min(), 7, SPECS)
+    assert (built["n_edges_raw"], built["n_edges_raw_union"], built["nets"][NOF].number_of_edges()) == (4, 3, 3)
+    rows = {r["config"]: r for r in run_b2.flag_rows(unit_of(1, 2), built, SPECS, {"a", "b", "c"}, {"a", "b", "c"})}
+    assert all(rows[name]["n_edges_raw_union"] == 3 for name, spec in SPECS.items() if spec["family"] == "coretweet") and np.isnan(rows["hseq_L3"]["n_edges_raw_union"])
+
+
+def test_cong_trung_giai_doan_a_truoc():
+    frame = pd.DataFrame(dict(config=["coRT_a05_k05", NOF], n=[1, 2], cot_moi=[7, 8], x=[0.1, np.nan]))
+    text = "config,n,x\ncoRT_a05_k05,1,0.1\n"
+    gate = lambda f, t: run_b2.prior_gates(dict(flag_summary=f), dict(flag_summary="f.csv"), NOF, read=lambda name: t)[0]  # noqa: E731
+    assert gate(frame, text)["passed"] and gate(frame, text.replace("\n", "\r\n"))["passed"]
+    changed = gate(frame.assign(n=[3, 2]), text)
+    assert not changed["passed"] and (changed["found"], changed["first_bad_line"]) == (1, 2)
+    assert not gate(frame, text + "coRT_a05_k10,1,0.1\n")["passed"]
+
+
+@pytest.mark.parametrize("old, new", [("0.1", "0.2"), ("0.1", "0.10"), ("a05", "a06"), ("config,n", "config,N"), ("0.1\n", "0.1 \n"), ("0.1\n", "0.1\r"), ("0.1\n", "0.1")])
+def test_cong_trung_doi_mot_ky_tu_thi_lech(old, new):
+    """Chỉ "\\r\\n" → "\\n" được chuẩn hóa; mọi ký tự khác (kể cả khoảng trắng, "\\r" đơn lẻ, thiếu dòng cuối) đều làm cổng lệch."""
+    frame, text = pd.DataFrame(dict(config=["coRT_a05_k05"], n=[1], x=[0.1])), "config,n,x\ncoRT_a05_k05,1,0.1\n"
+    assert run_b2.prior_gate("f.csv", frame, text)["passed"] and text.count(old) == 1
+    assert not run_b2.prior_gate("f.csv", frame, text.replace(old, new))["passed"]
+
+
+def test_run_json_tach_ban_ghi_theo_tag(tmp_path):
+    from types import SimpleNamespace
+    path, args = tmp_path / "run.json", SimpleNamespace(command="stage-a")
+    old = dict(part="stage_a", code_tag="b2-run-v3", config_tag="b2-v3", runtime_s_by_run={"stage_a": 201.0}, invocations=[dict(started_utc="t0", pid=1)], sources_sha256_before={"f": "cũ"})
+    path.write_text(json.dumps(dict(experiment="B2", parts=dict(estimate=dict(code_tag="b2-run-v3"), stage_a=old)), ensure_ascii=False), encoding="utf-8")
+    payload = dict(code_tag=run_b2.CODE_TAG, config_tag=run_b2.CONFIG_TAG, sources_sha256_before={"f": "mới"})
+    run_b2.write_part(path, "stage_a", payload, args, {"stage_a": 5.0}, "t1")
+    parts = json.loads(path.read_text(encoding="utf-8"))["parts"]
+    assert set(parts) == {"estimate", "stage_a_b2-run-v3", "stage_a"} and parts["stage_a_b2-run-v3"] == old and parts["estimate"] == dict(code_tag="b2-run-v3")
+    new = parts["stage_a"]
+    assert (new["code_tag"], new["config_tag"], new["runtime_s_by_run"], len(new["invocations"]), new["sources_sha256_before"]) == ("b2-run-v4", "b2-v4", {"stage_a": 5.0}, 1, {"f": "mới"})
+    run_b2.write_part(path, "stage_a", payload, args, {"stage_a": 2.0}, "t2")
+    again = json.loads(path.read_text(encoding="utf-8"))["parts"]
+    assert set(again) == set(parts) and again["stage_a"]["runtime_s_by_run"] == {"stage_a": 7.0}
+
+
+def test_phan_phoi_trong_so_tho():
+    graphs = [(0, graph_of(("a", "b", 5))), (1, graph_of(("a", "b", 1), ("b", "c", 1), ("a", "c", 1))), (2, graph_of(("a", "b", 1), ("b", "c", 2)))]
+    row = run_b2.weight_row("X", "GOC", "v4", 2, run_b2.window_stats(graphs))
+    assert (row["n_units"], row["n_windows_with_edges"], row["n_edges_raw"]) == (2, 3, 6)
+    assert row["share_weight_eq_1"] == 4 / 6 and row["share_edges_dyad"] == 1 / 6 and row["share_windows_all_equal_weight"] == 2 / 3
+    assert (row["weight_p50"], row["weight_p90"], row["weight_p99"], row["weight_max"]) == (1, 5, 5, 5)
+    empty = run_b2.weight_row("X", "VC", "W1", 4, [])
+    assert empty["n_edges_raw"] == 0 and np.isnan(empty["weight_p50"]) and np.isnan(empty["share_edges_dyad"])
+    dist = pd.DataFrame([row], columns=run_b2.WEIGHT_COLUMNS)
+    flags = pd.DataFrame([dict(config="coRT_a05_k05", campaign="X", protocol="GOC", mode="v4", n_edges_raw=n) for n in (4, 2)])
+    assert failed(run_b2.weight_gates(dist, flags, "coRT_a05_k05", 1)) == []
+    assert failed(run_b2.weight_gates(dist, flags.iloc[:1], "coRT_a05_k05", EXP["raw_weight_dist"])) == ["raw_weight_dist_edges", "raw_weight_dist_rows"]
+
+
+# --- Tổng hợp b2-run-v4: Holm, cột A1/A6, câu đọc định trước (số giả) ---
+NOF_SPEC = CFG["sensitivity"]["nofilter"]
+ROWS = [row[2] for row in NOF_SPEC["reading_table"]["rows"]]
+MAIN_PAIR, NOF_PAIR = "B2_coRT_LOCO|TRIV_LOCO", "B2_coRT_nofilter|TRIV_LOCO"
+WIN, LOSE, OPEN_D, NA = summarize_b2.WIN, summarize_b2.LOSE, summarize_b2.INCONCLUSIVE, summarize_b2.NA
+
+
+def test_holm_nofilter_la_ho_rieng():
+    rows = []
+    for pair, role in ((MAIN_PAIR, summarize_b2.ROLE_MAIN), (NOF_PAIR, summarize_b2.ROLE_NOFILTER), ("B2_coRT_LOCO|TRIV_LOCO_v4_pool4", summarize_b2.ROLE_SENS)):
+        for campaign in run_b2.campaigns_of(CFG):
+            for protocol in run_b2.PROTOCOLS:
+                p = np.nan if pair == MAIN_PAIR and campaign == "Iran_5" else 0.01
+                rows.append(dict.fromkeys(summarize_b2.COMPARE_COLUMNS, np.nan) | dict(pair=pair, role=role, mode="W1", protocol=protocol, campaign=campaign, p=p))
+    out = summarize_b2.with_holm(pd.DataFrame(rows), CFG)
+    family = out["campaign"].ne("Thailand") & out["p"].notna()
+    assert set(out.loc[family & out["pair"].eq(MAIN_PAIR), "holm_m"]) == {4} and set(out.loc[family & out["pair"].eq(NOF_PAIR), "holm_m"]) == {6}
+    assert out.loc[out["campaign"].eq("Thailand") | out["role"].eq(summarize_b2.ROLE_SENS), ["p_holm", "holm_m"]].isna().all().all()
+
+
+def test_holm_g_vuot_null_theo_phuong_phap_x_che_do():
+    rows = []
+    for method in (NOF, "hseq_L3", f"{run_b2.REPO}_cc"):
+        for mode in run_b2.MODES:
+            for campaign in run_b2.campaigns_of(CFG):
+                ok = not (method == "hseq_L3" and campaign == "Catalonia")
+                rows += [dict.fromkeys(summarize_b2.GX_COLUMNS, np.nan) | dict(method=method, mode=mode, protocol=p, campaign=campaign, applicable=ok, p_sign_flip=0.01 if ok else np.nan) for p in run_b2.PROTOCOLS]
+    out = summarize_b2.gx_with_holm(pd.DataFrame(rows), CFG)
+    family = out["applicable"].astype(bool) & out["campaign"].ne("Thailand")
+    assert out.loc[family].groupby("method")["holm_m"].agg(lambda s: set(s)).to_dict() == {NOF: {6}, "hseq_L3": {4}, f"{run_b2.REPO}_cc": {6}}
+    assert np.allclose(out.loc[family & out["method"].eq(NOF), "p_holm"], 0.06) and out.loc[~family, ["p_holm", "holm_m"]].isna().all().all()
+
+
+def test_cot_a6_tu_flag_summary():
+    flags = pd.DataFrame([dict(config=NOF, campaign="X", protocol="VC", mode="v4", n_flagged_eval=e, n_eval=10, n_flagged=a, n_nodes=50) for e, a in ((0, 5), (2, 20), (0, 0))])
+    assert summarize_b2.flag_stats(flags)[(NOF, "X", "VC", "v4")] == dict(n_units_flagged=1, n_units=3, flagged_share=2 / 30, n_units_flagged_all=2, flagged_share_all=25 / 150)
+
+
+def reading_cmp(cells, mode="W1"):
+    """cells: 6 cặp verdict (B2_coRT_LOCO, nofilter) của `mode`; chế độ kia mọi ô (thua, thua)."""
+    rows = []
+    for m in run_b2.MODES:
+        keys = [(p, c) for p in run_b2.PROTOCOLS for c in CFG["campaigns_main"]]
+        for (p, c), pair in zip(keys, cells if m == mode else [(LOSE, LOSE)] * 6):
+            for name, verdict in zip((MAIN_PAIR, NOF_PAIR), pair):
+                rows.append(dict.fromkeys(summarize_b2.COMPARE_COLUMNS, np.nan) | dict(pair=name, mode=m, protocol=p, campaign=c, verdict=verdict, holm_m=pd.NA))
+    return pd.DataFrame(rows)
+
+
+def read_mode(cells):
+    return summarize_b2.nofilter_reading(reading_cmp(cells), CFG)["W1"]
+
+
+def test_bang_doc_nofilter_bon_dong_va_ngoai_bang():
+    out = read_mode([(LOSE, LOSE), (LOSE, WIN), (OPEN_D, LOSE), (WIN, NA), (NA, WIN), (LOSE, NA)])
+    assert [c["row"] for c in out["cells"]] == [1, 2, 3, 3, 4, "ngoài bảng"]
+    assert [c["sentence"] for c in out["cells"]] == [ROWS[0], ROWS[1], ROWS[2], ROWS[2], ROWS[3], None]
+    assert out["n_cells_per_row"] == {"1": 1, "2": 1, "3": 2, "4": 1, "ngoài bảng": 1} and out["sentence_mode"] == "theo từng ô"
+    assert out["summary"] == "B2_coRT_nofilter thua TRIV ở 2/4 ô có áp dụng; 2 ô không áp dụng"
+
+
+def test_bang_doc_nofilter_khong_ket_luan_va_cau_theo_che_do():
+    clause = "đồ thị thô chưa kết luận so với điểm số tầm thường"
+    assert clause in NOF_SPEC["sv_interpretation"]["items"][2]
+    out = read_mode([(LOSE, OPEN_D)] * 6)
+    assert out["sentence_mode"] == ROWS[1].replace("đồ thị thô không thua điểm số tầm thường", clause) and "không thua" not in out["sentence_mode"]
+    assert read_mode([(LOSE, WIN)] * 6)["sentence_mode"] == ROWS[1]
+    assert read_mode([(LOSE, WIN)] * 5 + [(LOSE, OPEN_D)])["sentence_mode"] == "theo từng ô"
+    assert read_mode([(LOSE, LOSE)] * 5 + [(OPEN_D, LOSE)])["sentence_mode"] == "theo từng ô"
+    assert read_mode([(LOSE, NA)] * 6)["sentence_mode"] == "theo từng ô"
+    part = read_mode([(LOSE, LOSE)] * 5 + [(NA, WIN)])
+    assert part["sentence_mode"] == ROWS[0] and part["n_main_not_applicable"] == 1
+
+
+def scope_of_verdicts(verdicts):
+    keys = [(m, mode) for m in ("B2_coRT_LOCO", "B2_hseq_LOCO") for mode in ("v4", "W1")]
+    return pd.DataFrame([dict.fromkeys(summarize_b2.COMPARE_COLUMNS, np.nan) | dict(method=keys[i % 4][0], mode=keys[i % 4][1], verdict=v) for i, v in enumerate(verdicts)])
+
+
+def test_reading_rule_b2_v4_ba_ket_qua():
+    block = lambda v: summarize_b2.reading_rule_block(scope_of_verdicts(v), CFG)  # noqa: E731
+    lose = block([LOSE, LOSE, LOSE, NA])
+    assert (lose["outcome"], lose["n_lose"], lose["n_not_applicable"]) == ("thua", 3, 1) and lose["sentence"] == "B2 thua điểm số tầm thường dưới cả v4 và W1" and lose["sentence"] in lose["text"]
+    open_ = block([LOSE, OPEN_D, NA, LOSE])
+    assert (open_["outcome"], open_["sentence"], open_["n_inconclusive"]) == ("không vượt", "không vượt", 1)
+    win = block([LOSE, WIN, OPEN_D, NA])
+    assert (win["outcome"], win["sentence"], len(win["win_cells"])) == ("theo từng ô", None, 1)
+
+
+def test_khong_o_nao_ap_dung_khong_ghi_thua():
+    out = summarize_b2.reading_rule_block(scope_of_verdicts([NA] * 12), CFG)
+    assert (out["outcome"], out["sentence"], out["n_lose"], out["n_not_applicable"]) == ("không áp dụng", None, 0, 12)
+    for nof in (NA, WIN, LOSE):
+        mode = read_mode([(NA, nof)] * 6)
+        assert mode["sentence_mode"] == "không áp dụng" and mode["n_cells_per_row"]["4"] == mode["n_main_not_applicable"] == 6
+
+
+def test_cau_mau_a2_dem_a_b_c():
+    out = summarize_b2.template_a2(scope_of_verdicts([LOSE, LOSE, NA, NA, LOSE, OPEN_D, NA, LOSE, OPEN_D, NA, NA, WIN]), CFG)
+    assert {(r["method"], r["mode"]): r["sentence"] for r in out} == {
+        ("B2_coRT_LOCO", "v4"): "B2_coRT_LOCO thua TRIV ở 2/3 ô có áp dụng; 0 ô không áp dụng",
+        ("B2_coRT_LOCO", "W1"): "B2_coRT_LOCO thua TRIV ở 1/2 ô có áp dụng; 1 ô không áp dụng",
+        ("B2_hseq_LOCO", "v4"): "B2_hseq_LOCO thua TRIV ở 0/0 ô có áp dụng; 3 ô không áp dụng",
+        ("B2_hseq_LOCO", "W1"): "B2_hseq_LOCO thua TRIV ở 1/2 ô có áp dụng; 1 ô không áp dụng"}
+    assert [r["n_inconclusive"] for r in out] == [1, 1, 0, 0]
+
+
+def test_tong_hop_dau_cuoi_tren_so_gia(refs):
+    """Chạy cả chuỗi tổng hợp trên F1*, G giả ngẫu nhiên (đợt lấy từ bảng TRIV đã commit): số dòng, cột A1/A6, JSON ghi được. Không phải chỉ số B2."""
+    rng, cfgs = np.random.default_rng(0), summarize_b2.load_cfgs()
+    na = na_all([("coRT_a05_k05", "Russia_5", "VC", "W1"), ("coRT_a05_k10", "Russia_5", "VC", "W1"), ("coRT_a10_k05", "Russia_5", "VC", "W1"), ("coRT_a10_k10", "Russia_5", "VC", "W1"), (NOF, "Iran_5", "VC", "W1")])
+    applicable = summarize_b2.cell_lookup(na)
+    units, nulls, flags = [], [], []
+    for (config, campaign, protocol, mode), (ok, _) in applicable.items():
+        triv = summarize_b2.ref_tables(refs, mode, protocol, campaign)[1]
+        for episode, floor in zip(triv["episode"], triv["floor"]):
+            base = dict(campaign=campaign, protocol=protocol, mode=mode, role=run_b2.role_of(CFG, campaign), episode=episode, day="2020-01-01" if mode == "W1" else np.nan, tau="t", config=config)
+            flags.append(dict(base, n_flagged=int(ok) * 3, n_nodes=30, n_flagged_eval=0 if config == "coRT_repo" else int(ok), n_eval=10))
+            for clustering, seed in run_b2.runs_of(SPECS[config], SETUP["seeds"]):
+                method = config if clustering == "leiden" else f"{config}_cc"
+                units.append(dict(base, method=method, clustering=clustering, leiden_seed=seed, applicable=ok, family=SPECS[config]["family"], f1_star=rng.uniform(floor, 1), g=rng.uniform(), nmi=0.1, floor=floor))
+                nulls += [dict(base, level=level, method=method, clustering=clustering, leiden_seed=seed, g_excess=rng.normal(0.1, 0.2), above_p95=bool(rng.integers(2))) for level in ("unit", "episode") if ok]
+    null, flags = pd.DataFrame(nulls), pd.DataFrame(flags)
+    table = summarize_b2.unit_table(pd.DataFrame(units))
+    ep = summarize_b2.episode_table(table, null)
+    loco, choices = summarize_b2.loco_tables(table, na, CFG)
+    ep_all = pd.concat([ep, summarize_b2.loco_episodes(ep, choices)], ignore_index=True)
+    pool4 = summarize_b2.pool4_picks(refs, CFG)
+    cmp = summarize_b2.compare_table(ep_all, choices, refs, CFG, cfgs[2]["zero_tol"], pool4, summarize_b2.b1_p6_tables(refs, CFG), loco, na, flags)
+    gx = summarize_b2.g_excess_table(null, ep_all, na, choices, CFG, QCFG | dict(n_boot=20))
+    assert (len(loco), len(cmp), len(gx)) == tuple(EXP_ALL[key]["value"] for key in ("loco_choice", "compare", "g_excess"))
+    six = summarize_b2.COMPARE_COLUMNS[-6:]
+    assert six == CFG["outputs"]["compare_note"]["new_columns"] and not cmp.loc[cmp["applicable"].astype(bool), six[1:]].isna().any().any() and cmp.loc[~cmp["applicable"].astype(bool), six].isna().all().all()
+    row = cmp.set_index(["pair", "mode", "protocol", "campaign"])
+    used = loco.loc[loco["chosen"]].set_index(["loco", "mode", "protocol", "campaign"])["campaigns_used"]
+    for pair, loco_name in ((MAIN_PAIR, "B2_coRT_LOCO"), ("B1_chuan|B2_LOCO", "B2_LOCO"), ("B2_hseq_LOCO|TRIV_LOCO_v4_pool4", "B2_hseq_LOCO"), ("B1_chuan_p6_main|B2_LOCO", "B2_LOCO")):
+        assert row.loc[(pair, "v4", "GOC", "Catalonia"), "choice_campaigns"] == used[(loco_name, "v4", "GOC", "Catalonia")]
+    nof = cmp.loc[cmp["pair"].eq(NOF_PAIR)]
+    assert len(nof) == 16 and nof["choice_campaigns"].isna().all() and row.loc[(NOF_PAIR, "W1", "VC", "Iran_5"), "verdict"] == row.loc[(MAIN_PAIR, "W1", "VC", "Russia_5"), "verdict"] == NA
+    assert set(nof.loc[nof["p_holm"].notna()].groupby("mode")["holm_m"].first()) == {5, 6}
+    summary = summarize_b2.summary_block(na, loco, cmp, gx, CFG, cfgs[2], [], pool4, flags)
+    text = json.dumps(summarize_b2.to_json(summary), ensure_ascii=False)
+    assert "hỏi GVHD ở review 08" not in text
+    assert summary["nofilter_reading"]["W1"]["cells"][5]["row"] == 4 and summary["nofilter_reading"]["W1"]["cells"][5]["campaign"] == "Russia_5"
+    assert summary["zero_flag_eval"]["n_config_cells"] == 16 and {c["config"] for c in summary["zero_flag_eval"]["config_cells"]} == {run_b2.REPO}
+    assert len(summary["g_excess_holm"][f"{NOF}|v4"]) == 6 and summary["na_per_method_mode"]["B2_coRT_nofilter|W1"]["n_na"] == 1
