@@ -10,7 +10,7 @@ import networkx as nx
 import numpy as np
 import pytest
 
-from src.graph.b2_filters import coretweet_filter, disparity_alpha, disparity_filter_serrano, disparity_keep, na_by_design, overlap_filter_quantile, overlap_keep, overlap_scores
+from src.graph.b2_filters import VARIANTS, coretweet_filter, disparity_alpha, disparity_filter_serrano, disparity_keep, na_by_design, overlap_filter_quantile, overlap_keep, overlap_scores
 
 ROOT = Path(__file__).resolve().parents[1]
 KS = ("0.05", "0.10")
@@ -151,6 +151,36 @@ def test_repo_variant_equals_pinned_package():
         g = random_graph(seed)
         direct, out = filter_neighbor_overlap(disparity_filter(g, 0.05), 0.05), coretweet_filter(g, 0.05, 0.05, "repo")
         assert list(out.edges(data=True)) == list(direct.edges(data=True)) and list(out) == list(direct)
+
+
+# --- nofilter (B2_coRT_nofilter, Review-2026-12-20 §6.2) ---
+def test_nofilter_keeps_dyad_and_equal_weight_triangle():
+    g = nx.Graph()
+    g.add_edge("a", "b", weight=1.0)
+    g.add_edges_from([("c", "d"), ("d", "e"), ("c", "e")], weight=2.0)
+    out = coretweet_filter(g, 0.05, 0.05, "nofilter")
+    assert {frozenset(e) for e in out.edges()} == {frozenset(e) for e in g.edges()}
+    assert coretweet_filter(g, 0.05, 0.05, "serrano").number_of_edges() == 0
+
+
+def test_nofilter_returns_a_copy():
+    g = nx.Graph()
+    g.add_edge("a", "b", weight=1.0)
+    coretweet_filter(g, 0.05, 0.05, "nofilter").remove_edge("a", "b")
+    assert g.has_edge("a", "b")
+
+
+def test_nofilter_keeps_weights_and_ignores_parameters():
+    g = random_graph(3)
+    for alpha, k in ((0.05, 0.05), (0.10, 0.10), (None, None)):
+        assert list(coretweet_filter(g, alpha, k, "nofilter").edges(data=True)) == list(g.edges(data=True))
+
+
+def test_variants_are_closed():
+    assert VARIANTS == ("serrano", "repo", "nofilter")
+    for bad in ("x", "no_filter", "", None):
+        with pytest.raises(ValueError):
+            coretweet_filter(star(), 0.05, 0.05, bad)
 
 
 def test_na_by_design_cells():

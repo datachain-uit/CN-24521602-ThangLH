@@ -1,4 +1,4 @@
-"""Hai bộ lọc co-retweet của B2 (Review-2026-12-12 §3.5, §6.1, §6.3): disparity filter theo Serrano et al. (2009) và neighborhood overlap theo phân vị; bản đúng như mã bae7b15 gọi thẳng gói time_aware_collaboration.
+"""Hai bộ lọc co-retweet của B2 (Review-2026-12-12 §3.5, §6.1, §6.3): disparity filter theo Serrano et al. (2009) và neighborhood overlap theo phân vị; bản đúng như mã bae7b15 gọi thẳng gói time_aware_collaboration; bản không lọc cho độ nhạy B2_coRT_nofilter (Review-2026-12-20 §6.2).
 
 Chỉ nhận đồ thị tài khoản vô hướng có trọng số; không đọc dữ liệu, không nhận nhãn IO/control. Dựng mạng từ dữ liệu thuộc B2-run.
 """
@@ -7,7 +7,7 @@ from __future__ import annotations
 import networkx as nx
 import numpy as np
 
-VARIANTS = ("serrano", "repo")
+VARIANTS = ("serrano", "repo", "nofilter")
 METHODS = ("coretweet", "hashtag_seq")
 PROTOCOLS = ("GOC", "VC")
 
@@ -73,7 +73,9 @@ def overlap_filter_quantile(g, k) -> nx.Graph:
 
 
 def coretweet_filter(g, alpha, k, variant) -> nx.Graph:
-    """disparity(alpha) rồi overlap(k). variant="serrano": bản sửa (chính); "repo": đúng mã bae7b15 (độ nhạy B2_coRT_repo), phụ thuộc thứ tự cạnh khi overlap hòa."""
+    """disparity(alpha) rồi overlap(k). variant="serrano": bản sửa (chính); "repo": đúng mã bae7b15 (độ nhạy B2_coRT_repo), phụ thuộc thứ tự cạnh khi overlap hòa; "nofilter": bản sao đồ thị thô, bỏ qua alpha, k (độ nhạy B2_coRT_nofilter)."""
+    if variant == "nofilter":
+        return g.copy()
     if variant == "serrano":
         return overlap_filter_quantile(disparity_filter_serrano(g, alpha), k)
     if variant == "repo":

@@ -296,7 +296,7 @@ Ra: `reports/NH22/`
 .\.venv-kltn\Scripts\python.exe -m scripts.summarize_qt20
 ```
 
-Cấu hình: `configs/qt20.json` (tag `qt20-v1`). Chỉ đọc CSV đã commit trong `reports/W1` và `reports/QT19`; không chạy lại B1, B0, TRIV hay null. Quy tắc nằm ở `src/eval/episode_rule.py`: trung bình 3 Leiden seed theo ngày, trung bình các ngày hợp lệ theo đợt, rồi trung bình theo đợt với CI 95% bootstrap (2.000 lần, seed 42). "Vượt" khi cận dưới > 0, "dưới" khi cận trên < 0, còn lại "chưa kết luận"; chiến dịch dưới 5 đợt chỉ mô tả. AUC áp cùng quy tắc lên AUC − 0,5 (chờ GVHD xác nhận). Kết quả theo ngày và theo trung vị đợt là độ nhạy.
+Cấu hình: `configs/qt20.json` (tag `qt20-v1`). Chỉ đọc CSV đã commit trong `reports/W1` và `reports/QT19`; không chạy lại B1, B0, TRIV hay null. Quy tắc nằm ở `src/eval/episode_rule.py`: trung bình 3 Leiden seed theo ngày, trung bình các ngày hợp lệ theo đợt, rồi trung bình theo đợt với CI 95% bootstrap (2.000 lần, seed 42). "Vượt" khi cận dưới > 0, "dưới" khi cận trên < 0, còn lại "chưa kết luận"; chiến dịch dưới 5 đợt chỉ mô tả. AUC áp cùng quy tắc lên AUC − 0,5 (GVHD xác nhận ở review 08; không gắn tag qt20-v2). Kết quả theo ngày và theo trung vị đợt là độ nhạy.
 
 Chạy khói: thêm `--output-dir <thư mục tạm>`.
 
@@ -435,7 +435,7 @@ notebooks/   EDA (T4, T8, T9)
 scripts/     điểm chạy của từng nhiệm vụ
 src/
 ├── simulation/  synthetic.py (DS2), synthetic_v2.py (DS2-v2)
-├── graph/       time_aware.py (Eq. 2), b2_filters.py (bộ lọc co-retweet của B2)
+├── graph/       time_aware.py (Eq. 2), b2_filters.py (bộ lọc co-retweet của B2; biến thể nofilter (b2-v4))
 ├── community/   modularity.py, leiden.py
 └── eval/        metrics.py, reproduce_table2.py, t7_checkpoints.py, seckin_protocol.py, protocol_v3.py, p6_variants.py, presence.py, d2_presence_tiers.py, t9c.py, w1.py, episode_rule.py (quy tắc đọc theo đợt, sign-flip, Holm)
 tests/       pytest

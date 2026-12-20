@@ -4,6 +4,7 @@ import itertools
 import networkx as nx
 import numpy as np
 import pandas as pd
+import pytest
 
 from src.eval.t7_checkpoints import observe
 from src.graph.b2_filters import coretweet_filter
@@ -130,6 +131,37 @@ def test_repo_trung_goi_truc_tiep_va_xao_tron_khong_doi():
                 shuffled = data.sample(frac=1, random_state=seed).sort_values("t_min", kind="stable")
                 again, _ = coretweet_network(coretweet_graphs(shuffled, T0, 7), alpha, k, variant)
                 assert edges(again) == edges(found)
+
+
+def test_nofilter_la_hop_do_thi_tho_va_cong_kiem_hai_cap():
+    """Cặp (a, b) có ở 2 cửa sổ: tổng số cạnh theo cửa sổ (3) lớn hơn số cạnh của mạng (2); cổng cấp đơn vị dùng hợp."""
+    graphs = coretweet_graphs(reposts([("a", 0, "p1"), ("b", 1, "p1"), ("a", 2, "p2"), ("b", 3, "p2"), ("a", WEEK, "p3"), ("b", WEEK, "p3"), ("c", WEEK, "p3x"), ("d", WEEK, "p3x")]), T0, 7)
+    net, counts = coretweet_network(graphs, 0.05, 0.05, "nofilter")
+    assert edges(net) == [("a", "b", 3), ("c", "d", 1)]
+    assert [(c["n_edges_raw"], c["n_edges_disparity"], c["n_edges_overlap"], c["n_nodes_flagged"]) for c in counts] == [(1, 1, 1, 2), (2, 2, 2, 4)]
+    union = {frozenset(e) for _, g in graphs for e in g.edges()}
+    assert net.number_of_edges() == len(union) == 2 < sum(c["n_edges_raw"] for c in counts) == 3
+    assert coretweet_network(graphs, 0.05, 0.05, "serrano")[0].number_of_edges() == 0
+
+
+def test_nofilter_tren_du_lieu_ngau_nhien():
+    data = random_reposts(3)
+    graphs = coretweet_graphs(data, T0, 7)
+    net, counts = coretweet_network(graphs, 0.05, 0.05, "nofilter")
+    assert all(c["n_edges_raw"] == c["n_edges_disparity"] == c["n_edges_overlap"] > 0 for c in counts) and len(counts) == 2
+    assert {frozenset(e) for e in net.edges()} == {frozenset(e) for _, g in graphs for e in g.edges()}
+    assert sum(w for _, _, w in net.edges(data="weight")) == raw_weight(graphs)
+    assert edges(coretweet_network(graphs, 0.10, 0.10, "nofilter")[0]) == edges(net)
+    flipped = coretweet_graphs(data.assign(is_control=~data["is_control"]), T0, 7)
+    assert edges(coretweet_network(flipped, 0.05, 0.05, "nofilter")[0]) == edges(net)
+    day = coretweet_graphs(data.loc[data["t_min"].lt(T0 + pd.Timedelta(days=1))], T0, 1)
+    net_w1, counts_w1 = coretweet_network(day, 0.05, 0.05, "nofilter")
+    assert len(counts_w1) == 1 and net_w1.number_of_edges() == counts_w1[0]["n_edges_raw"]
+
+
+def test_variant_la_bi_tu_choi():
+    with pytest.raises(ValueError):
+        coretweet_network([], 0.05, 0.05, "x")
 
 
 def test_doi_cot_is_control_khong_doi_mang():

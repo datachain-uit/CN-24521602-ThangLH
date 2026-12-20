@@ -1,6 +1,6 @@
-"""Dựng mạng tài khoản của B2 (configs/b2.json, tag b2-v3): co-retweet theo cửa sổ và chuỗi hashtag theo ngày, trên D(τ) đã cắt.
+"""Dựng mạng tài khoản của B2 (configs/b2.json, tag b2-v4): co-retweet theo cửa sổ và chuỗi hashtag theo ngày, trên D(τ) đã cắt.
 
-Hàm thuần: không đọc tệp, không nhận nhãn, không đọc cột is_control. Bộ lọc co-retweet lấy từ src/graph/b2_filters.py (bản sửa) hoặc gọi thẳng gói ghim bae7b15 (bản repo).
+Hàm thuần: không đọc tệp, không nhận nhãn, không đọc cột is_control. Bộ lọc co-retweet lấy từ src/graph/b2_filters.py (bản sửa) hoặc gọi thẳng gói ghim bae7b15 (bản repo); bản nofilter giữ nguyên đồ thị thô của từng cửa sổ.
 Nút và cạnh thêm theo thứ tự sắp xếp của khóa tài khoản (sensitivity.repo.insertion_order).
 """
 from __future__ import annotations
@@ -12,7 +12,7 @@ import networkx as nx
 import pandas as pd
 
 from src.eval.seckin_protocol import extract_items
-from src.graph.b2_filters import disparity_filter_serrano, overlap_filter_quantile
+from src.graph.b2_filters import VARIANTS, disparity_filter_serrano, overlap_filter_quantile
 
 LABEL_COLUMNS = ("is_control",)
 
@@ -78,18 +78,24 @@ def raw_weight(graphs):
     return int(sum(w for _, graph in graphs for _, _, w in graph.edges(data="weight")))
 
 
+def _unfiltered(graph, _level):
+    return graph.copy()
+
+
 def _filters(variant):
+    if variant == "nofilter":
+        return _unfiltered, _unfiltered
     if variant == "serrano":
         return disparity_filter_serrano, overlap_filter_quantile
     if variant == "repo":
         from time_aware_collaboration.benchmarking.linhares_cort import disparity_filter, filter_neighbor_overlap
 
         return disparity_filter, filter_neighbor_overlap
-    raise ValueError(f"variant phải là serrano hoặc repo, nhận {variant!r}.")
+    raise ValueError(f"variant phải thuộc {VARIANTS}, nhận {variant!r}.")
 
 
 def coretweet_network(graphs, alpha, k, variant):
-    """Lọc từng cửa sổ (disparity(alpha) rồi overlap(k), như coretweet_filter), hợp các cạnh còn lại, cộng dồn trọng số cửa sổ.
+    """Lọc từng cửa sổ (disparity(alpha) rồi overlap(k), như coretweet_filter), hợp các cạnh còn lại, cộng dồn trọng số cửa sổ. Với "nofilter", cả hai bước là đồng nhất (bỏ qua alpha, k).
 
     Trả (mạng tài khoản, [dict(window, n_edges_raw, n_edges_disparity, n_edges_overlap, n_nodes_flagged)]).
     """
