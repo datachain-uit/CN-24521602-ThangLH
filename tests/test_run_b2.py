@@ -159,6 +159,72 @@ def test_tai_khoan_khong_gan_co_phai_la_cum_don():
         run_b2.check_unflagged_singletons([{"a", "c"}], {"a"})
 
 
+# --- cmd_stage_b đầu cuối trên dữ liệu giả (ghi tệp, chạy tiếp, đọc lại bằng summarize_b2) ---
+def test_stage_b_dau_cuoi_tren_du_lieu_gia(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+    def fake_cut(stream, unit, cfg):
+        day = pd.Timestamp("2020-01-01", tz="UTC")
+        history = gate_history([(a, f"2020-01-01 0{h}:00", p) for a, h, p in (("i0", 1, "p"), ("i1", 1, "p"), ("c0", 2, "q"), ("i0", 2, "q"))], [(a, "2020-01-01 03:00", ["x"]) for a in ("i0", "i1", "c0", "c1", "c2")])
+        history["is_control"] = history["accountid"].str.startswith("c")
+        return history, history, day, 1
+    def fake_plan(campaign, data, valid, cfg, modes, protocols):
+        base = dict(campaign=campaign, protocol="GOC", role="main", tau_ts=None, n_io=2, n_ctrl=3)
+        w1 = [dict(base, mode="W1", episode=e, day=d, q=np.nan, tau=f"{d}T23:59:00Z") for e, d in ((1, "2020-01-01"), (1, "2020-01-02"), (2, "2020-01-03"))]
+        return w1 + [dict(base, mode="v4", episode=1, day="", q=0.25, tau="2020-01-01T05:00:00Z")]
+    for name, value in dict(load_data=lambda *a, **k: dict(streams={"GOC": None}), unit_plan=fake_plan, cut_unit=fake_cut, check_reference=lambda *a: None, load_valid_days=lambda: None, reference_units=lambda setup: None, source_files=lambda setup: {}).items():
+        monkeypatch.setattr(run_b2, name, value)
+    files, flags = run_b2.output_files(tmp_path, CFG), []
+    for unit in fake_plan("Iran_5", None, None, CFG, None, None):
+        history, current, t0, days = fake_cut(None, unit, CFG)
+        nodes = set(history["accountid"])
+        flags += run_b2.flag_rows(unit, run_b2.unit_networks(history, t0, days, SPECS), SPECS, nodes, nodes)
+    flags = pd.DataFrame(flags, columns=run_b2.FLAG_COLUMNS)
+    na = run_b2.na_cells(flags, SPECS, SETUP["k_c"])
+    run_b2.write_csv(flags, files["flag_summary"], run_b2.FLAG_COLUMNS)
+    run_b2.write_csv(na, files["na_cells"], run_b2.NA_COLUMNS)
+    stage_a = dict(code_tag="b2-run-v4", config_tag="b2-v4", runtime_s_by_run={"stage_a": 1.0}, invocations=[])
+    files["run"].write_text(json.dumps(dict(experiment="B2", parts=dict(stage_a=stage_a))), encoding="utf-8")
+    args = SimpleNamespace(campaigns=["Iran_5"], modes=None, protocols=["GOC"])
+    run = lambda: run_b2.cmd_stage_b(args, SETUP, tmp_path, None, files, "t")  # noqa: E731
+    run()
+    first = {key: files[key].read_text(encoding="utf-8").splitlines() for key in ("per_unit", "null_g")}
+    n_app = sum(len(run_b2.runs_of(SPECS[c], SETUP["seeds"])) for c in na.loc[na["applicable"] & na["mode"].eq("W1"), "config"])
+    assert len(first["per_unit"]) == 1 + 4 * N_RUNS and len(first["null_g"]) == 1 + (4 + 3) * n_app and n_app > 0
+    null = run_b2.read_rows(files["null_g"], run_b2.NULL_COLUMNS)
+    assert null.loc[null["level"].eq("episode") & null["mode"].eq("W1"), "tau"].eq("").all() and null.loc[null["mode"].eq("v4"), "tau"].eq("2020-01-01T05:00:00Z").all()
+    files["null_g"].write_text("\n".join(first["null_g"][:-1]) + "\n", encoding="utf-8")
+    run()
+    again = run_b2.read_rows(files["null_g"], run_b2.NULL_COLUMNS)
+    assert again.equals(null) and len(run_b2.read_rows(files["per_unit"], run_b2.UNIT_COLUMNS)) == 4 * N_RUNS
+    assert json.loads(files["run"].read_text(encoding="utf-8"))["parts"]["stage_b"]["rerun_episodes"] == 1
+    run_b2.write_part(files["run"], "summarize", dict(code_tag=run_b2.CODE_TAG), args, {}, "t")
+    parts = json.loads(files["run"].read_text(encoding="utf-8"))["parts"]
+    assert set(parts) == {"stage_a", "stage_b", "summarize"} and parts["stage_a"] == stage_a and parts["stage_b"]["code_tag"] == parts["summarize"]["code_tag"] == "b2-run-v5"
+    per_unit, nulls, _, _, _ = summarize_b2.read_outputs(tmp_path, CFG)
+    ep = summarize_b2.episode_table(summarize_b2.unit_table(per_unit), nulls)
+    assert len(ep) == 3 * (n_app - 2 * sum(1 for c in na.loc[na["applicable"] & na["mode"].eq("W1"), "config"])) and not ep[["f1", "g", "g_excess", "share_above_p95_episode"]].isna().any().any()
+
+
+def test_append_rows_trung_tung_byte_voi_run_t13(tmp_path):
+    from scripts import run_t13
+    rows, nulls = [], []
+    for extra in (dict(mode="W1", day="2017-04-28", tau="2017-04-28T23:59:00Z"), dict(mode="v4", q=0.25, tau="2017-05-02T07:31:00Z")):
+        history, current = frames(5, 7, extra_nodes=2)
+        applicability = all_applicable() | {"hseq_L6": (False, "by_design")}
+        rows += run_b2.score_unit(unit_of(5, 7, **extra), history, current, empty_nets(), applicability, SPECS, SETUP["seeds"], NF)[0]
+    nulls = run_b2.null_rows_unit(rows, NF["n_perm"], NF["seed"])
+    for name, part, columns in (("per_unit", rows, run_b2.UNIT_COLUMNS), ("null_g", nulls, run_b2.NULL_COLUMNS)):
+        for half in (part[:10], part[10:]):
+            run_b2.append_rows(tmp_path / f"{name}_b2.csv", half, columns)
+            run_t13.append_rows(tmp_path / f"{name}_t13.csv", half, columns)
+        assert (tmp_path / f"{name}_b2.csv").read_bytes() == (tmp_path / f"{name}_t13.csv").read_bytes()
+    blank = [dict(nulls[0], level="episode", day="", tau="")]
+    run_b2.append_rows(tmp_path / "blank.csv", blank, run_b2.NULL_COLUMNS)
+    assert run_b2.read_rows(tmp_path / "blank.csv", run_b2.NULL_COLUMNS)["tau"].tolist() == [""]
+    with pytest.raises(ValueError):
+        run_b2.append_rows(tmp_path / "blank.csv", [dict(blank[0], thua=1)], run_b2.NULL_COLUMNS)
+
+
 # --- LOCO ---
 def loco_units(rows):
     return pd.DataFrame([dict(campaign=c, protocol="GOC", mode="v4", role="main", episode=e, unit_id=str(e), config=cfg, method=cfg, clustering="leiden", family=summarize_b2.cfg_family(CFG, cfg), f1_star=f1) for c, cfg, e, f1 in rows])
@@ -291,7 +357,7 @@ def test_expected_violations_cua_config():
     params = CFG["sv_decisions"]["coretweet_grouping"]["params"]
     assert params["on_fail"] == "ghi nhận" and params["check_unique_source"] is True and "assert_unique_source" not in params
     assert {c: params["expected_violations"][c] for c in run_b2.campaigns_of(CFG)} == {"Catalonia": [8, 1], "Iran_5": [0, 0], "Thailand": [39, 4], "Russia_5": [11, 0]}
-    assert (run_b2.CONFIG_TAG, run_b2.CODE_TAG) == ("b2-v4", "b2-run-v4")
+    assert (run_b2.CONFIG_TAG, run_b2.CODE_TAG) == ("b2-v4", "b2-run-v5")
 
 
 # --- Cổng kiểm theo định nghĩa của bảng 1c (SV_DECISIONS_POST_TAG 20) ---
@@ -425,7 +491,7 @@ def test_run_json_tach_ban_ghi_theo_tag(tmp_path):
     parts = json.loads(path.read_text(encoding="utf-8"))["parts"]
     assert set(parts) == {"estimate", "stage_a_b2-run-v3", "stage_a"} and parts["stage_a_b2-run-v3"] == old and parts["estimate"] == dict(code_tag="b2-run-v3")
     new = parts["stage_a"]
-    assert (new["code_tag"], new["config_tag"], new["runtime_s_by_run"], len(new["invocations"]), new["sources_sha256_before"]) == ("b2-run-v4", "b2-v4", {"stage_a": 5.0}, 1, {"f": "mới"})
+    assert (new["code_tag"], new["config_tag"], new["runtime_s_by_run"], len(new["invocations"]), new["sources_sha256_before"]) == ("b2-run-v5", "b2-v4", {"stage_a": 5.0}, 1, {"f": "mới"})
     run_b2.write_part(path, "stage_a", payload, args, {"stage_a": 2.0}, "t2")
     again = json.loads(path.read_text(encoding="utf-8"))["parts"]
     assert set(again) == set(parts) and again["stage_a"]["runtime_s_by_run"] == {"stage_a": 7.0}

@@ -516,7 +516,7 @@ def write_csv(frame, path, columns):
 
 def parse_args(argv):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--output-dir", default=None, help="Thư mục kết quả B2 ngoài reports/ (chạy thử); mặc định b2_output_dir (cần tag b2-run-v4, mã sạch).")
+    parser.add_argument("--output-dir", default=None, help="Thư mục kết quả B2 ngoài reports/ (chạy thử); mặc định b2_output_dir (cần tag b2-run-v5, mã sạch).")
     return parser.parse_args(argv)
 
 

@@ -9,6 +9,7 @@ Phân hoạch, mạng, accountid chỉ giữ trong bộ nhớ; CSV chỉ chứa 
 from __future__ import annotations
 
 import argparse
+import csv
 import hashlib
 import json
 import subprocess
@@ -27,7 +28,7 @@ import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 
 from scripts.run_p6_vc import load_campaign, peak_memory_mb, seckin_dir  # noqa: E402
-from scripts.run_t13 import append_rows  # noqa: E402
+from scripts.run_t13 import _text  # noqa: E402
 from scripts.run_t7 import campaign_files, git_info  # noqa: E402
 from scripts.run_w1_real import check_kc  # noqa: E402
 from scripts.summarize_qt19 import assert_no_account_ids  # noqa: E402
@@ -42,7 +43,7 @@ from src.graph.b2_filters import na_by_design  # noqa: E402
 from src.graph.b2_network import components_partition, coretweet_graphs, coretweet_network, flagged_nodes, hashtag_network, hashtag_table, raw_weight  # noqa: E402
 
 PATHS = json.loads((ROOT / "configs" / "paths.json").read_text(encoding="utf-8"))
-CONFIG_TAG, CODE_TAG = "b2-v4", "b2-run-v4"
+CONFIG_TAG, CODE_TAG = "b2-v4", "b2-run-v5"
 STAGE_A_PRIOR = "cec40e7"
 REPO = "coRT_repo"
 PROTOCOLS, MODES = ("GOC", "VC"), ("W1", "v4")
@@ -96,6 +97,8 @@ DEVIATIONS = [
     "Bảng đếm 1c (configs/b2.json pre_registration_counts, 10/12/2026) dưới v4 đếm theo định nghĩa khác mã chạy: co-retweet neo cửa sổ lúc 00:00 UTC của ngày đầu D′ (config và mã: min t_min của D′); chuỗi hashtag lọc theo tài khoản–ngày và đếm cặp × ngày (config và mã: lọc theo tài khoản, số cặp khác nhau). Cổng kiểm v4 tính lại hai số theo định nghĩa 1c chỉ để so (SV_DECISIONS_POST_TAG 20). Max qua mốc theo config / theo 1c, co-retweet: Catalonia GOC 21.667 / 21.374, VC 3.741 / 3.748; Iran_5 GOC 4.461 / 4.461, VC 411 / 411; Thailand GOC 65.322 / 65.329, VC 10.473 / 10.477; Russia_5 GOC 12.207 / 12.200, VC 1.333 / 1.327. Chuỗi hashtag L = 3, 5: Catalonia 0, 0 / 0, 0 (GOC và VC); Iran_5 GOC 2, 0 / 2, 0, VC 1, 0 / 1, 0; Thailand GOC 5, 1 / 5, 1, VC 2, 0 / 2, 0; Russia_5 GOC 53, 37 / 56, 34, VC 39, 5 / 41, 3. Đếm độc lập (không gọi b2_network.py) trùng mã ở cả 42 mốc v4. Sửa cổng kiểm sau khi stage-a dừng; mạng, bộ lọc và tham số không đổi; chưa thấy chỉ số B2 nào.",
     "parts.estimate của reports/B2/run.json và b2_runtime_estimate.csv là của b2-run-v3 (config b2-v3, chưa có coRT_nofilter); không chạy lại chính thức vì chỉ dùng để ước lượng thời gian và RAM.",
     "run.json: lần chạy của b2-run-v4 là bản ghi riêng; phần cùng tên do tag mã cũ ghi được đổi tên thành <phần>_<tag cũ> (ví dụ stage_a_b2-run-v3), chỉ giữ làm lịch sử, không cộng dồn thời gian.",
+    "b2-run-v4 → b2-run-v5: stage-b của b2-run-v4 (21/12/2026) dừng ở đợt đầu tiên (Catalonia GOC W1, đợt 17) khi ghi dòng null cấp đợt: dưới W1 dòng này có tau trống, run_t13.append_rows gọi format_tau('') nên báo TypeError. Chỉ sửa cách ghi tệp (append_rows trong run_b2.py); mạng, phân cụm, chỉ số, null, quy tắc, tham số không đổi. Lúc sửa chưa xem giá trị chỉ số B2 nào: b2_per_unit.csv và b2_null_g.csv đã có dòng của đợt 17 nhưng chỉ đọc cột khóa để chẩn đoán; summarize_b2.py bị gọi một lần trên hai tệp dở dang này và dừng trước khi in hay ghi số nào. Hai tệp đã xóa và stage-b chạy lại từ đầu.",
+    "Giai đoạn A chạy bằng b2-run-v4 (parts.stage_a của run.json), giai đoạn B và tổng hợp bằng b2-run-v5; mã giai đoạn A không đổi ở b2-run-v5 nên không chạy lại giai đoạn A.",
 ]
 
 
@@ -601,6 +604,21 @@ def output_files(out_dir, cfg):
     return {key: Path(out_dir) / names[key] for key in ("per_unit", "null_g", "flag_summary", "filter_counts", "na_cells", "raw_weight_dist", "runtime_estimate", "run")}
 
 
+def append_rows(path, rows, columns):
+    """Nối dòng đúng schema rồi flush, như run_t13.append_rows; khác một điểm: tau trống được ghi trống (dòng null cấp đợt dưới W1 gộp nhiều ngày nên không có mốc, format_tau không nhận chuỗi rỗng)."""
+    path = Path(path)
+    new_file = not path.is_file() or path.stat().st_size == 0
+    with path.open("a", newline="", encoding="utf-8") as handle:
+        writer = csv.DictWriter(handle, fieldnames=columns)
+        if new_file:
+            writer.writeheader()
+        for row in rows:
+            if set(row) != set(columns):
+                raise ValueError(f"Dòng sai schema: thừa {set(row) - set(columns)}, thiếu {set(columns) - set(row)}.")
+            writer.writerow({column: "" if column == "tau" and row[column] == "" else _text(column, row[column]) for column in columns})
+        handle.flush()
+
+
 def write_csv(frame, path, columns):
     frame = frame.reindex(columns=columns)
     assert_no_account_ids(frame, Path(path).name)
@@ -913,7 +931,7 @@ def parse_args(argv):
     parser.add_argument("--campaigns", nargs="+", default=None)
     parser.add_argument("--modes", nargs="+", choices=MODES, default=None)
     parser.add_argument("--protocols", nargs="+", choices=PROTOCOLS, default=None)
-    parser.add_argument("--output-dir", default=None, help="Thư mục ngoài reports/ cho chạy thử; mặc định b2_output_dir (cần tag b2-run-v4, mã sạch).")
+    parser.add_argument("--output-dir", default=None, help="Thư mục ngoài reports/ cho chạy thử; mặc định b2_output_dir (cần tag b2-run-v5, mã sạch).")
     parser.add_argument("--sample-quantiles", nargs="+", type=float, default=[0.0, 0.5, 1.0])
     return parser.parse_args(argv)
 
