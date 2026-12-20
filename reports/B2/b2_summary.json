@@ -1,0 +1,2543 @@
+{
+  "na_counts": [
+    {
+      "method": "B2_coRT",
+      "mode": "W1",
+      "protocol": "GOC",
+      "reason": "applicable",
+      "n": 16
+    },
+    {
+      "method": "B2_coRT",
+      "mode": "W1",
+      "protocol": "VC",
+      "reason": "applicable",
+      "n": 8
+    },
+    {
+      "method": "B2_coRT",
+      "mode": "W1",
+      "protocol": "VC",
+      "reason": "no_flag_any_unit",
+      "n": 8
+    },
+    {
+      "method": "B2_coRT",
+      "mode": "v4",
+      "protocol": "GOC",
+      "reason": "applicable",
+      "n": 16
+    },
+    {
+      "method": "B2_coRT",
+      "mode": "v4",
+      "protocol": "VC",
+      "reason": "applicable",
+      "n": 14
+    },
+    {
+      "method": "B2_coRT",
+      "mode": "v4",
+      "protocol": "VC",
+      "reason": "no_flag_any_unit",
+      "n": 2
+    },
+    {
+      "method": "B2_coRT_nofilter",
+      "mode": "W1",
+      "protocol": "GOC",
+      "reason": "applicable",
+      "n": 4
+    },
+    {
+      "method": "B2_coRT_nofilter",
+      "mode": "W1",
+      "protocol": "VC",
+      "reason": "applicable",
+      "n": 4
+    },
+    {
+      "method": "B2_coRT_nofilter",
+      "mode": "v4",
+      "protocol": "GOC",
+      "reason": "applicable",
+      "n": 4
+    },
+    {
+      "method": "B2_coRT_nofilter",
+      "mode": "v4",
+      "protocol": "VC",
+      "reason": "applicable",
+      "n": 4
+    },
+    {
+      "method": "B2_coRT_repo",
+      "mode": "W1",
+      "protocol": "GOC",
+      "reason": "no_flag_any_unit",
+      "n": 4
+    },
+    {
+      "method": "B2_coRT_repo",
+      "mode": "W1",
+      "protocol": "VC",
+      "reason": "no_flag_any_unit",
+      "n": 4
+    },
+    {
+      "method": "B2_coRT_repo",
+      "mode": "v4",
+      "protocol": "GOC",
+      "reason": "no_flag_any_unit",
+      "n": 4
+    },
+    {
+      "method": "B2_coRT_repo",
+      "mode": "v4",
+      "protocol": "VC",
+      "reason": "no_flag_any_unit",
+      "n": 4
+    },
+    {
+      "method": "B2_hseq",
+      "mode": "W1",
+      "protocol": "GOC",
+      "reason": "applicable",
+      "n": 9
+    },
+    {
+      "method": "B2_hseq",
+      "mode": "W1",
+      "protocol": "GOC",
+      "reason": "no_flag_any_unit",
+      "n": 7
+    },
+    {
+      "method": "B2_hseq",
+      "mode": "W1",
+      "protocol": "VC",
+      "reason": "applicable",
+      "n": 4
+    },
+    {
+      "method": "B2_hseq",
+      "mode": "W1",
+      "protocol": "VC",
+      "reason": "by_design",
+      "n": 4
+    },
+    {
+      "method": "B2_hseq",
+      "mode": "W1",
+      "protocol": "VC",
+      "reason": "no_flag_any_unit",
+      "n": 8
+    },
+    {
+      "method": "B2_hseq",
+      "mode": "v4",
+      "protocol": "GOC",
+      "reason": "applicable",
+      "n": 9
+    },
+    {
+      "method": "B2_hseq",
+      "mode": "v4",
+      "protocol": "GOC",
+      "reason": "no_flag_any_unit",
+      "n": 7
+    },
+    {
+      "method": "B2_hseq",
+      "mode": "v4",
+      "protocol": "VC",
+      "reason": "applicable",
+      "n": 6
+    },
+    {
+      "method": "B2_hseq",
+      "mode": "v4",
+      "protocol": "VC",
+      "reason": "by_design",
+      "n": 4
+    },
+    {
+      "method": "B2_hseq",
+      "mode": "v4",
+      "protocol": "VC",
+      "reason": "no_flag_any_unit",
+      "n": 6
+    }
+  ],
+  "na_per_method_mode": {
+    "B2_coRT|W1": {
+      "n_cells": 32,
+      "n_na": 8,
+      "by_reason": {
+        "no_flag_any_unit": 8
+      }
+    },
+    "B2_coRT|v4": {
+      "n_cells": 32,
+      "n_na": 2,
+      "by_reason": {
+        "no_flag_any_unit": 2
+      }
+    },
+    "B2_coRT_nofilter|W1": {
+      "n_cells": 8,
+      "n_na": 0,
+      "by_reason": {}
+    },
+    "B2_coRT_nofilter|v4": {
+      "n_cells": 8,
+      "n_na": 0,
+      "by_reason": {}
+    },
+    "B2_coRT_repo|W1": {
+      "n_cells": 8,
+      "n_na": 8,
+      "by_reason": {
+        "no_flag_any_unit": 8
+      }
+    },
+    "B2_coRT_repo|v4": {
+      "n_cells": 8,
+      "n_na": 8,
+      "by_reason": {
+        "no_flag_any_unit": 8
+      }
+    },
+    "B2_hseq|W1": {
+      "n_cells": 32,
+      "n_na": 19,
+      "by_reason": {
+        "no_flag_any_unit": 15,
+        "by_design": 4
+      }
+    },
+    "B2_hseq|v4": {
+      "n_cells": 32,
+      "n_na": 17,
+      "by_reason": {
+        "no_flag_any_unit": 13,
+        "by_design": 4
+      }
+    }
+  },
+  "loco_not_applicable": [
+    {
+      "loco": "B2_coRT_LOCO",
+      "mode": "W1",
+      "protocol": "VC",
+      "campaign": "Russia_5"
+    },
+    {
+      "loco": "B2_hseq_LOCO",
+      "mode": "W1",
+      "protocol": "GOC",
+      "campaign": "Catalonia"
+    },
+    {
+      "loco": "B2_hseq_LOCO",
+      "mode": "W1",
+      "protocol": "VC",
+      "campaign": "Catalonia"
+    },
+    {
+      "loco": "B2_hseq_LOCO",
+      "mode": "v4",
+      "protocol": "GOC",
+      "campaign": "Catalonia"
+    },
+    {
+      "loco": "B2_hseq_LOCO",
+      "mode": "v4",
+      "protocol": "VC",
+      "campaign": "Catalonia"
+    }
+  ],
+  "verdict_counts_main": {
+    "B1_chuan|B2_LOCO": {
+      "vượt": 12
+    },
+    "B2_coRT_LOCO|TRIV_LOCO": {
+      "thua": 11,
+      "không áp dụng": 1
+    },
+    "B2_hseq_LOCO|TRIV_LOCO": {
+      "thua": 8,
+      "không áp dụng": 4
+    }
+  },
+  "reading_rule": {
+    "text": "Mô tả, chốt trước, không phải giả thuyết mới (RQ2 đã chốt). Câu 'B2 thua điểm số tầm thường dưới cả v4 và W1' (Review-2026-12-07 §6.3) xét B2_coRT_LOCO và B2_hseq_LOCO trên các ô có áp dụng, không xét B2_LOCO; chỉ được viết khi mọi ô có áp dụng có verdict 'thua' (cả hai phương pháp, chiến dịch đủ điều kiện, cả v4 và W1, cả GOC và VC). Nếu không ô nào 'vượt' nhưng có ô 'không kết luận': viết 'không vượt'. Cả hai trường hợp báo riêng số ô thua, không kết luận, không áp dụng. Có ô 'vượt' thì ghi đúng kết quả theo từng ô. Câu 'B1 vượt baseline đơn lớp' chỉ viết cho ô có verdict 'vượt' của B1_chuan vs B2_LOCO. Không đổi kết luận RQ2 đã chốt.",
+    "outcome": "thua",
+    "sentence": "B2 thua điểm số tầm thường dưới cả v4 và W1",
+    "n_cells": 24,
+    "n_win": 0,
+    "n_lose": 19,
+    "n_inconclusive": 0,
+    "n_not_applicable": 5,
+    "n_descriptive": 0,
+    "win_cells": []
+  },
+  "template_a2": [
+    {
+      "method": "B2_coRT_LOCO",
+      "mode": "v4",
+      "sentence": "B2_coRT_LOCO thua TRIV ở 6/6 ô có áp dụng; 0 ô không áp dụng",
+      "n_lose": 6,
+      "n_applicable": 6,
+      "n_not_applicable": 0,
+      "n_inconclusive": 0,
+      "lose_cells": [
+        {
+          "protocol": "GOC",
+          "campaign": "Catalonia",
+          "verdict": "thua",
+          "n": 23.0,
+          "mean_d": -0.5041160450486771,
+          "lo": -0.57157152845694,
+          "hi": -0.4422637473064029,
+          "p": 2.384185791015625e-07,
+          "p_holm": 1.430511474609375e-06,
+          "holm_m": 6,
+          "method_choice": "coRT_a10_k05",
+          "choice_campaigns": "Iran_5;Russia_5;Thailand",
+          "n_units_flagged": 21.0,
+          "n_units": 23.0,
+          "flagged_share": 0.21023359288097887,
+          "n_units_flagged_all": 23.0,
+          "flagged_share_all": 0.09765727823111345
+        },
+        {
+          "protocol": "GOC",
+          "campaign": "Iran_5",
+          "verdict": "thua",
+          "n": 10.0,
+          "mean_d": -0.7312993208703606,
+          "lo": -0.8053188819875776,
+          "hi": -0.6654735127674258,
+          "p": 0.001953125,
+          "p_holm": 0.0078125,
+          "holm_m": 6,
+          "method_choice": "coRT_a10_k05",
+          "choice_campaigns": "Catalonia;Russia_5;Thailand",
+          "n_units_flagged": 7.0,
+          "n_units": 10.0,
+          "flagged_share": 0.04333868378812199,
+          "n_units_flagged_all": 10.0,
+          "flagged_share_all": 0.04840150026790498
+        },
+        {
+          "protocol": "GOC",
+          "campaign": "Russia_5",
+          "verdict": "thua",
+          "n": 6.0,
+          "mean_d": -0.6417647021241549,
+          "lo": -0.7207049486461251,
+          "hi": -0.5766493403948114,
+          "p": 0.03125,
+          "p_holm": 0.0625,
+          "holm_m": 6,
+          "method_choice": "coRT_a10_k05",
+          "choice_campaigns": "Catalonia;Iran_5;Thailand",
+          "n_units_flagged": 6.0,
+          "n_units": 6.0,
+          "flagged_share": 0.035280508964719494,
+          "n_units_flagged_all": 6.0,
+          "flagged_share_all": 0.02716756871484665
+        },
+        {
+          "protocol": "VC",
+          "campaign": "Catalonia",
+          "verdict": "thua",
+          "n": 23.0,
+          "mean_d": -0.519323659315268,
+          "lo": -0.5800408895376992,
+          "hi": -0.46232540132448574,
+          "p": 2.384185791015625e-07,
+          "p_holm": 1.430511474609375e-06,
+          "holm_m": 6,
+          "method_choice": "coRT_a10_k10",
+          "choice_campaigns": "Iran_5;Russia_5;Thailand",
+          "n_units_flagged": 19.0,
+          "n_units": 23.0,
+          "flagged_share": 0.1025081788440567,
+          "n_units_flagged_all": 19.0,
+          "flagged_share_all": 0.005348531345900921
+        },
+        {
+          "protocol": "VC",
+          "campaign": "Iran_5",
+          "verdict": "thua",
+          "n": 10.0,
+          "mean_d": -0.7770701341458662,
+          "lo": -0.8402494824016564,
+          "hi": -0.6898556748842388,
+          "p": 0.001953125,
+          "p_holm": 0.0078125,
+          "holm_m": 6,
+          "method_choice": "coRT_a10_k10",
+          "choice_campaigns": "Catalonia;Russia_5;Thailand",
+          "n_units_flagged": 4.0,
+          "n_units": 10.0,
+          "flagged_share": 0.011928429423459244,
+          "n_units_flagged_all": 5.0,
+          "flagged_share_all": 0.001825150574922431
+        },
+        {
+          "protocol": "VC",
+          "campaign": "Russia_5",
+          "verdict": "thua",
+          "n": 6.0,
+          "mean_d": -0.6629325862251662,
+          "lo": -0.7357982407371729,
+          "hi": -0.5948127632436342,
+          "p": 0.03125,
+          "p_holm": 0.0625,
+          "holm_m": 6,
+          "method_choice": "coRT_a10_k10",
+          "choice_campaigns": "Catalonia;Iran_5;Thailand",
+          "n_units_flagged": 0.0,
+          "n_units": 6.0,
+          "flagged_share": 0.0,
+          "n_units_flagged_all": 5.0,
+          "flagged_share_all": 0.0010896430754511388
+        }
+      ]
+    },
+    {
+      "method": "B2_coRT_LOCO",
+      "mode": "W1",
+      "sentence": "B2_coRT_LOCO thua TRIV ở 5/5 ô có áp dụng; 1 ô không áp dụng",
+      "n_lose": 5,
+      "n_applicable": 5,
+      "n_not_applicable": 1,
+      "n_inconclusive": 0,
+      "lose_cells": [
+        {
+          "protocol": "GOC",
+          "campaign": "Catalonia",
+          "verdict": "thua",
+          "n": 33.0,
+          "mean_d": -0.6834805332589711,
+          "lo": -0.7067346137539386,
+          "hi": -0.6601244100672218,
+          "p": 2.3283064365386963e-10,
+          "p_holm": 1.1641532182693481e-09,
+          "holm_m": 5,
+          "method_choice": "coRT_a10_k10",
+          "choice_campaigns": "Iran_5;Russia_5;Thailand",
+          "n_units_flagged": 109.0,
+          "n_units": 221.0,
+          "flagged_share": 0.07992160278745644,
+          "n_units_flagged_all": 109.0,
+          "flagged_share_all": 0.07992160278745644
+        },
+        {
+          "protocol": "GOC",
+          "campaign": "Iran_5",
+          "verdict": "thua",
+          "n": 11.0,
+          "mean_d": -0.7416543378063178,
+          "lo": -0.8058885678430353,
+          "hi": -0.6725667132378462,
+          "p": 0.0009765625,
+          "p_holm": 0.0029296875,
+          "holm_m": 5,
+          "method_choice": "coRT_a10_k10",
+          "choice_campaigns": "Catalonia;Russia_5;Thailand",
+          "n_units_flagged": 23.0,
+          "n_units": 41.0,
+          "flagged_share": 0.03988326848249027,
+          "n_units_flagged_all": 23.0,
+          "flagged_share_all": 0.03988326848249027
+        },
+        {
+          "protocol": "GOC",
+          "campaign": "Russia_5",
+          "verdict": "thua",
+          "n": 7.0,
+          "mean_d": -0.49687117798156183,
+          "lo": -0.5354809349791595,
+          "hi": -0.4540061402016261,
+          "p": 0.015625,
+          "p_holm": 0.015625,
+          "holm_m": 5,
+          "method_choice": "coRT_a10_k10",
+          "choice_campaigns": "Catalonia;Iran_5;Thailand",
+          "n_units_flagged": 51.0,
+          "n_units": 325.0,
+          "flagged_share": 0.017864561695056087,
+          "n_units_flagged_all": 51.0,
+          "flagged_share_all": 0.017864561695056087
+        },
+        {
+          "protocol": "VC",
+          "campaign": "Catalonia",
+          "verdict": "thua",
+          "n": 33.0,
+          "mean_d": -0.6454392142689127,
+          "lo": -0.6718330729847037,
+          "hi": -0.6201624026496737,
+          "p": 2.3283064365386963e-10,
+          "p_holm": 1.1641532182693481e-09,
+          "holm_m": 5,
+          "method_choice": "coRT_a10_k05",
+          "choice_campaigns": "Iran_5;Thailand",
+          "n_units_flagged": 3.0,
+          "n_units": 221.0,
+          "flagged_share": 0.0013066202090592336,
+          "n_units_flagged_all": 3.0,
+          "flagged_share_all": 0.0013066202090592336
+        },
+        {
+          "protocol": "VC",
+          "campaign": "Iran_5",
+          "verdict": "thua",
+          "n": 11.0,
+          "mean_d": -0.6834508563256702,
+          "lo": -0.7849065642664199,
+          "hi": -0.5822960713295352,
+          "p": 0.0009765625,
+          "p_holm": 0.0029296875,
+          "holm_m": 5,
+          "method_choice": "coRT_a10_k05",
+          "choice_campaigns": "Catalonia;Thailand",
+          "n_units_flagged": 1.0,
+          "n_units": 41.0,
+          "flagged_share": 0.0009727626459143969,
+          "n_units_flagged_all": 1.0,
+          "flagged_share_all": 0.0009727626459143969
+        }
+      ]
+    },
+    {
+      "method": "B2_hseq_LOCO",
+      "mode": "v4",
+      "sentence": "B2_hseq_LOCO thua TRIV ở 4/4 ô có áp dụng; 2 ô không áp dụng",
+      "n_lose": 4,
+      "n_applicable": 4,
+      "n_not_applicable": 2,
+      "n_inconclusive": 0,
+      "lose_cells": [
+        {
+          "protocol": "GOC",
+          "campaign": "Iran_5",
+          "verdict": "thua",
+          "n": 10.0,
+          "mean_d": -0.7947648490972886,
+          "lo": -0.8458491044313265,
+          "hi": -0.7404858773145006,
+          "p": 0.001953125,
+          "p_holm": 0.0078125,
+          "holm_m": 4,
+          "method_choice": "hseq_L3",
+          "choice_campaigns": "Russia_5;Thailand",
+          "n_units_flagged": 0.0,
+          "n_units": 10.0,
+          "flagged_share": 0.0,
+          "n_units_flagged_all": 1.0,
+          "flagged_share_all": 0.0007144132880871584
+        },
+        {
+          "protocol": "GOC",
+          "campaign": "Russia_5",
+          "verdict": "thua",
+          "n": 6.0,
+          "mean_d": -0.6233823491829784,
+          "lo": -0.6705776934429686,
+          "hi": -0.5766493403948114,
+          "p": 0.03125,
+          "p_holm": 0.0625,
+          "holm_m": 4,
+          "method_choice": "hseq_L3",
+          "choice_campaigns": "Iran_5;Thailand",
+          "n_units_flagged": 6.0,
+          "n_units": 6.0,
+          "flagged_share": 0.007807981492192018,
+          "n_units_flagged_all": 6.0,
+          "flagged_share_all": 0.005279634935795394
+        },
+        {
+          "protocol": "VC",
+          "campaign": "Iran_5",
+          "verdict": "thua",
+          "n": 10.0,
+          "mean_d": -0.7933415438955368,
+          "lo": -0.8654741782975479,
+          "hi": -0.6989013060572327,
+          "p": 0.001953125,
+          "p_holm": 0.0078125,
+          "holm_m": 4,
+          "method_choice": "hseq_L3",
+          "choice_campaigns": "Russia_5;Thailand",
+          "n_units_flagged": 0.0,
+          "n_units": 10.0,
+          "flagged_share": 0.0,
+          "n_units_flagged_all": 1.0,
+          "flagged_share_all": 0.0003650301149844862
+        },
+        {
+          "protocol": "VC",
+          "campaign": "Russia_5",
+          "verdict": "thua",
+          "n": 6.0,
+          "mean_d": -0.6294708682046246,
+          "lo": -0.6883615453349798,
+          "hi": -0.5769216165333421,
+          "p": 0.03125,
+          "p_holm": 0.0625,
+          "holm_m": 4,
+          "method_choice": "hseq_L3",
+          "choice_campaigns": "Iran_5;Thailand",
+          "n_units_flagged": 5.0,
+          "n_units": 6.0,
+          "flagged_share": 0.005004415660877244,
+          "n_units_flagged_all": 6.0,
+          "flagged_share_all": 0.0034815425093682726
+        }
+      ]
+    },
+    {
+      "method": "B2_hseq_LOCO",
+      "mode": "W1",
+      "sentence": "B2_hseq_LOCO thua TRIV ở 4/4 ô có áp dụng; 2 ô không áp dụng",
+      "n_lose": 4,
+      "n_applicable": 4,
+      "n_not_applicable": 2,
+      "n_inconclusive": 0,
+      "lose_cells": [
+        {
+          "protocol": "GOC",
+          "campaign": "Iran_5",
+          "verdict": "thua",
+          "n": 11.0,
+          "mean_d": -0.751011745879141,
+          "lo": -0.8119361023678573,
+          "hi": -0.6845177656493736,
+          "p": 0.0009765625,
+          "p_holm": 0.00390625,
+          "holm_m": 4,
+          "method_choice": "hseq_L3",
+          "choice_campaigns": "Russia_5;Thailand",
+          "n_units_flagged": 2.0,
+          "n_units": 41.0,
+          "flagged_share": 0.0019455252918287938,
+          "n_units_flagged_all": 2.0,
+          "flagged_share_all": 0.0019455252918287938
+        },
+        {
+          "protocol": "GOC",
+          "campaign": "Russia_5",
+          "verdict": "thua",
+          "n": 7.0,
+          "mean_d": -0.49687117798156183,
+          "lo": -0.5354809349791595,
+          "hi": -0.4540061402016261,
+          "p": 0.015625,
+          "p_holm": 0.03125,
+          "holm_m": 4,
+          "method_choice": "hseq_L5",
+          "choice_campaigns": "Thailand",
+          "n_units_flagged": 1.0,
+          "n_units": 325.0,
+          "flagged_share": 0.0002769699487605595,
+          "n_units_flagged_all": 1.0,
+          "flagged_share_all": 0.0002769699487605595
+        },
+        {
+          "protocol": "VC",
+          "campaign": "Iran_5",
+          "verdict": "thua",
+          "n": 11.0,
+          "mean_d": -0.6909966701955947,
+          "lo": -0.7877576330216831,
+          "hi": -0.5966980940049063,
+          "p": 0.0009765625,
+          "p_holm": 0.00390625,
+          "holm_m": 4,
+          "method_choice": "hseq_L3",
+          "choice_campaigns": "Russia_5;Thailand",
+          "n_units_flagged": 1.0,
+          "n_units": 41.0,
+          "flagged_share": 0.0009727626459143969,
+          "n_units_flagged_all": 1.0,
+          "flagged_share_all": 0.0009727626459143969
+        },
+        {
+          "protocol": "VC",
+          "campaign": "Russia_5",
+          "verdict": "thua",
+          "n": 7.0,
+          "mean_d": -0.4928193960176973,
+          "lo": -0.5337388189806289,
+          "hi": -0.4454876644158757,
+          "p": 0.015625,
+          "p_holm": 0.03125,
+          "holm_m": 4,
+          "method_choice": "hseq_L3",
+          "choice_campaigns": "Iran_5;Thailand",
+          "n_units_flagged": 3.0,
+          "n_units": 325.0,
+          "flagged_share": 0.0009693948206619581,
+          "n_units_flagged_all": 3.0,
+          "flagged_share_all": 0.0009693948206619581
+        }
+      ]
+    }
+  ],
+  "nofilter_reading": {
+    "main_pair": "B2_coRT_LOCO|TRIV_LOCO",
+    "nofilter_pair": "B2_coRT_nofilter|TRIV_LOCO",
+    "v4": {
+      "sentence_mode": "\"Co-retweet thua điểm số tầm thường, không phụ thuộc bộ lọc backbone.\"",
+      "summary": "B2_coRT_nofilter thua TRIV ở 6/6 ô có áp dụng; 0 ô không áp dụng",
+      "n_cells_per_row": {
+        "1": 6,
+        "2": 0,
+        "3": 0,
+        "4": 0,
+        "ngoài bảng": 0
+      },
+      "n_main_not_applicable": 0,
+      "n_nofilter_inconclusive": 0,
+      "cells": [
+        {
+          "protocol": "GOC",
+          "campaign": "Catalonia",
+          "row": 1,
+          "sentence": "\"Co-retweet thua điểm số tầm thường, không phụ thuộc bộ lọc backbone.\"",
+          "main": {
+            "verdict": "thua",
+            "n": 23.0,
+            "mean_d": -0.5041160450486771,
+            "lo": -0.57157152845694,
+            "hi": -0.4422637473064029,
+            "p": 2.384185791015625e-07,
+            "p_holm": 1.430511474609375e-06,
+            "holm_m": 6,
+            "method_choice": "coRT_a10_k05",
+            "choice_campaigns": "Iran_5;Russia_5;Thailand",
+            "n_units_flagged": 21.0,
+            "n_units": 23.0,
+            "flagged_share": 0.21023359288097887,
+            "n_units_flagged_all": 23.0,
+            "flagged_share_all": 0.09765727823111345
+          },
+          "nofilter": {
+            "verdict": "thua",
+            "n": 23.0,
+            "mean_d": -0.0771782250226072,
+            "lo": -0.15775383476042082,
+            "hi": -0.024631873904470115,
+            "p": 0.00018310546875,
+            "p_holm": 0.00091552734375,
+            "holm_m": 6,
+            "method_choice": "coRT_nofilter",
+            "choice_campaigns": null,
+            "n_units_flagged": 23.0,
+            "n_units": 23.0,
+            "flagged_share": 0.7330367074527252,
+            "n_units_flagged_all": 23.0,
+            "flagged_share_all": 0.6337632710362376
+          }
+        },
+        {
+          "protocol": "GOC",
+          "campaign": "Iran_5",
+          "row": 1,
+          "sentence": "\"Co-retweet thua điểm số tầm thường, không phụ thuộc bộ lọc backbone.\"",
+          "main": {
+            "verdict": "thua",
+            "n": 10.0,
+            "mean_d": -0.7312993208703606,
+            "lo": -0.8053188819875776,
+            "hi": -0.6654735127674258,
+            "p": 0.001953125,
+            "p_holm": 0.0078125,
+            "holm_m": 6,
+            "method_choice": "coRT_a10_k05",
+            "choice_campaigns": "Catalonia;Russia_5;Thailand",
+            "n_units_flagged": 7.0,
+            "n_units": 10.0,
+            "flagged_share": 0.04333868378812199,
+            "n_units_flagged_all": 10.0,
+            "flagged_share_all": 0.04840150026790498
+          },
+          "nofilter": {
+            "verdict": "thua",
+            "n": 10.0,
+            "mean_d": -0.23693608848591935,
+            "lo": -0.4508039848407723,
+            "hi": -0.04688371986289675,
+            "p": 0.03125,
+            "p_holm": 0.125,
+            "holm_m": 6,
+            "method_choice": "coRT_nofilter",
+            "choice_campaigns": null,
+            "n_units_flagged": 10.0,
+            "n_units": 10.0,
+            "flagged_share": 0.5409309791332263,
+            "n_units_flagged_all": 10.0,
+            "flagged_share_all": 0.5740310769780318
+          }
+        },
+        {
+          "protocol": "GOC",
+          "campaign": "Russia_5",
+          "row": 1,
+          "sentence": "\"Co-retweet thua điểm số tầm thường, không phụ thuộc bộ lọc backbone.\"",
+          "main": {
+            "verdict": "thua",
+            "n": 6.0,
+            "mean_d": -0.6417647021241549,
+            "lo": -0.7207049486461251,
+            "hi": -0.5766493403948114,
+            "p": 0.03125,
+            "p_holm": 0.0625,
+            "holm_m": 6,
+            "method_choice": "coRT_a10_k05",
+            "choice_campaigns": "Catalonia;Iran_5;Thailand",
+            "n_units_flagged": 6.0,
+            "n_units": 6.0,
+            "flagged_share": 0.035280508964719494,
+            "n_units_flagged_all": 6.0,
+            "flagged_share_all": 0.02716756871484665
+          },
+          "nofilter": {
+            "verdict": "thua",
+            "n": 6.0,
+            "mean_d": -0.5358569402953405,
+            "lo": -0.6288321214167614,
+            "hi": -0.44895543073081107,
+            "p": 0.03125,
+            "p_holm": 0.125,
+            "holm_m": 6,
+            "method_choice": "coRT_nofilter",
+            "choice_campaigns": null,
+            "n_units_flagged": 6.0,
+            "n_units": 6.0,
+            "flagged_share": 0.37622903412377096,
+            "n_units_flagged_all": 6.0,
+            "flagged_share_all": 0.3663907460469065
+          }
+        },
+        {
+          "protocol": "VC",
+          "campaign": "Catalonia",
+          "row": 1,
+          "sentence": "\"Co-retweet thua điểm số tầm thường, không phụ thuộc bộ lọc backbone.\"",
+          "main": {
+            "verdict": "thua",
+            "n": 23.0,
+            "mean_d": -0.519323659315268,
+            "lo": -0.5800408895376992,
+            "hi": -0.46232540132448574,
+            "p": 2.384185791015625e-07,
+            "p_holm": 1.430511474609375e-06,
+            "holm_m": 6,
+            "method_choice": "coRT_a10_k10",
+            "choice_campaigns": "Iran_5;Russia_5;Thailand",
+            "n_units_flagged": 19.0,
+            "n_units": 23.0,
+            "flagged_share": 0.1025081788440567,
+            "n_units_flagged_all": 19.0,
+            "flagged_share_all": 0.005348531345900921
+          },
+          "nofilter": {
+            "verdict": "thua",
+            "n": 23.0,
+            "mean_d": -0.1029261558550782,
+            "lo": -0.1876131955153826,
+            "hi": -0.04266110490828785,
+            "p": 6.103515625e-05,
+            "p_holm": 0.0003662109375,
+            "holm_m": 6,
+            "method_choice": "coRT_nofilter",
+            "choice_campaigns": null,
+            "n_units_flagged": 23.0,
+            "n_units": 23.0,
+            "flagged_share": 0.3904034896401309,
+            "n_units_flagged_all": 23.0,
+            "flagged_share_all": 0.1651030249890399
+          }
+        },
+        {
+          "protocol": "VC",
+          "campaign": "Iran_5",
+          "row": 1,
+          "sentence": "\"Co-retweet thua điểm số tầm thường, không phụ thuộc bộ lọc backbone.\"",
+          "main": {
+            "verdict": "thua",
+            "n": 10.0,
+            "mean_d": -0.7770701341458662,
+            "lo": -0.8402494824016564,
+            "hi": -0.6898556748842388,
+            "p": 0.001953125,
+            "p_holm": 0.0078125,
+            "holm_m": 6,
+            "method_choice": "coRT_a10_k10",
+            "choice_campaigns": "Catalonia;Russia_5;Thailand",
+            "n_units_flagged": 4.0,
+            "n_units": 10.0,
+            "flagged_share": 0.011928429423459244,
+            "n_units_flagged_all": 5.0,
+            "flagged_share_all": 0.001825150574922431
+          },
+          "nofilter": {
+            "verdict": "thua",
+            "n": 10.0,
+            "mean_d": -0.20589036823151993,
+            "lo": -0.40238849297475404,
+            "hi": -0.044411799019989116,
+            "p": 0.03125,
+            "p_holm": 0.125,
+            "holm_m": 6,
+            "method_choice": "coRT_nofilter",
+            "choice_campaigns": null,
+            "n_units_flagged": 10.0,
+            "n_units": 10.0,
+            "flagged_share": 0.24652087475149106,
+            "n_units_flagged_all": 10.0,
+            "flagged_share_all": 0.1502098923161161
+          }
+        },
+        {
+          "protocol": "VC",
+          "campaign": "Russia_5",
+          "row": 1,
+          "sentence": "\"Co-retweet thua điểm số tầm thường, không phụ thuộc bộ lọc backbone.\"",
+          "main": {
+            "verdict": "thua",
+            "n": 6.0,
+            "mean_d": -0.6629325862251662,
+            "lo": -0.7357982407371729,
+            "hi": -0.5948127632436342,
+            "p": 0.03125,
+            "p_holm": 0.0625,
+            "holm_m": 6,
+            "method_choice": "coRT_a10_k10",
+            "choice_campaigns": "Catalonia;Iran_5;Thailand",
+            "n_units_flagged": 0.0,
+            "n_units": 6.0,
+            "flagged_share": 0.0,
+            "n_units_flagged_all": 5.0,
+            "flagged_share_all": 0.0010896430754511388
+          },
+          "nofilter": {
+            "verdict": "thua",
+            "n": 6.0,
+            "mean_d": -0.4813843342821775,
+            "lo": -0.5535524325413572,
+            "hi": -0.41584542749672593,
+            "p": 0.03125,
+            "p_holm": 0.125,
+            "holm_m": 6,
+            "method_choice": "coRT_nofilter",
+            "choice_campaigns": null,
+            "n_units_flagged": 6.0,
+            "n_units": 6.0,
+            "flagged_share": 0.10921401236385046,
+            "n_units_flagged_all": 6.0,
+            "flagged_share_all": 0.10463231190368619
+          }
+        }
+      ]
+    },
+    "W1": {
+      "sentence_mode": "\"Co-retweet thua điểm số tầm thường, không phụ thuộc bộ lọc backbone.\"",
+      "summary": "B2_coRT_nofilter thua TRIV ở 6/6 ô có áp dụng; 0 ô không áp dụng",
+      "n_cells_per_row": {
+        "1": 5,
+        "2": 0,
+        "3": 0,
+        "4": 1,
+        "ngoài bảng": 0
+      },
+      "n_main_not_applicable": 1,
+      "n_nofilter_inconclusive": 0,
+      "cells": [
+        {
+          "protocol": "GOC",
+          "campaign": "Catalonia",
+          "row": 1,
+          "sentence": "\"Co-retweet thua điểm số tầm thường, không phụ thuộc bộ lọc backbone.\"",
+          "main": {
+            "verdict": "thua",
+            "n": 33.0,
+            "mean_d": -0.6834805332589711,
+            "lo": -0.7067346137539386,
+            "hi": -0.6601244100672218,
+            "p": 2.3283064365386963e-10,
+            "p_holm": 1.1641532182693481e-09,
+            "holm_m": 5,
+            "method_choice": "coRT_a10_k10",
+            "choice_campaigns": "Iran_5;Russia_5;Thailand",
+            "n_units_flagged": 109.0,
+            "n_units": 221.0,
+            "flagged_share": 0.07992160278745644,
+            "n_units_flagged_all": 109.0,
+            "flagged_share_all": 0.07992160278745644
+          },
+          "nofilter": {
+            "verdict": "thua",
+            "n": 33.0,
+            "mean_d": -0.3414397915854554,
+            "lo": -0.4144221039998296,
+            "hi": -0.2653087302436485,
+            "p": 9.313225746154785e-10,
+            "p_holm": 5.587935447692871e-09,
+            "holm_m": 6,
+            "method_choice": "coRT_nofilter",
+            "choice_campaigns": null,
+            "n_units_flagged": 220.0,
+            "n_units": 221.0,
+            "flagged_share": 0.7068815331010453,
+            "n_units_flagged_all": 220.0,
+            "flagged_share_all": 0.7068815331010453
+          }
+        },
+        {
+          "protocol": "GOC",
+          "campaign": "Iran_5",
+          "row": 1,
+          "sentence": "\"Co-retweet thua điểm số tầm thường, không phụ thuộc bộ lọc backbone.\"",
+          "main": {
+            "verdict": "thua",
+            "n": 11.0,
+            "mean_d": -0.7416543378063178,
+            "lo": -0.8058885678430353,
+            "hi": -0.6725667132378462,
+            "p": 0.0009765625,
+            "p_holm": 0.0029296875,
+            "holm_m": 5,
+            "method_choice": "coRT_a10_k10",
+            "choice_campaigns": "Catalonia;Russia_5;Thailand",
+            "n_units_flagged": 23.0,
+            "n_units": 41.0,
+            "flagged_share": 0.03988326848249027,
+            "n_units_flagged_all": 23.0,
+            "flagged_share_all": 0.03988326848249027
+          },
+          "nofilter": {
+            "verdict": "thua",
+            "n": 11.0,
+            "mean_d": -0.6195040134543602,
+            "lo": -0.7761171772326682,
+            "hi": -0.4193788111452539,
+            "p": 0.001953125,
+            "p_holm": 0.005859375,
+            "holm_m": 6,
+            "method_choice": "coRT_nofilter",
+            "choice_campaigns": null,
+            "n_units_flagged": 40.0,
+            "n_units": 41.0,
+            "flagged_share": 0.3769455252918288,
+            "n_units_flagged_all": 40.0,
+            "flagged_share_all": 0.3769455252918288
+          }
+        },
+        {
+          "protocol": "GOC",
+          "campaign": "Russia_5",
+          "row": 1,
+          "sentence": "\"Co-retweet thua điểm số tầm thường, không phụ thuộc bộ lọc backbone.\"",
+          "main": {
+            "verdict": "thua",
+            "n": 7.0,
+            "mean_d": -0.49687117798156183,
+            "lo": -0.5354809349791595,
+            "hi": -0.4540061402016261,
+            "p": 0.015625,
+            "p_holm": 0.015625,
+            "holm_m": 5,
+            "method_choice": "coRT_a10_k10",
+            "choice_campaigns": "Catalonia;Iran_5;Thailand",
+            "n_units_flagged": 51.0,
+            "n_units": 325.0,
+            "flagged_share": 0.017864561695056087,
+            "n_units_flagged_all": 51.0,
+            "flagged_share_all": 0.017864561695056087
+          },
+          "nofilter": {
+            "verdict": "thua",
+            "n": 7.0,
+            "mean_d": -0.48055079947999974,
+            "lo": -0.5210367222194138,
+            "hi": -0.4352731031289353,
+            "p": 0.015625,
+            "p_holm": 0.03125,
+            "holm_m": 6,
+            "method_choice": "coRT_nofilter",
+            "choice_campaigns": null,
+            "n_units_flagged": 293.0,
+            "n_units": 325.0,
+            "flagged_share": 0.25730508239855976,
+            "n_units_flagged_all": 293.0,
+            "flagged_share_all": 0.25730508239855976
+          }
+        },
+        {
+          "protocol": "VC",
+          "campaign": "Catalonia",
+          "row": 1,
+          "sentence": "\"Co-retweet thua điểm số tầm thường, không phụ thuộc bộ lọc backbone.\"",
+          "main": {
+            "verdict": "thua",
+            "n": 33.0,
+            "mean_d": -0.6454392142689127,
+            "lo": -0.6718330729847037,
+            "hi": -0.6201624026496737,
+            "p": 2.3283064365386963e-10,
+            "p_holm": 1.1641532182693481e-09,
+            "holm_m": 5,
+            "method_choice": "coRT_a10_k05",
+            "choice_campaigns": "Iran_5;Thailand",
+            "n_units_flagged": 3.0,
+            "n_units": 221.0,
+            "flagged_share": 0.0013066202090592336,
+            "n_units_flagged_all": 3.0,
+            "flagged_share_all": 0.0013066202090592336
+          },
+          "nofilter": {
+            "verdict": "thua",
+            "n": 33.0,
+            "mean_d": -0.2175246522174809,
+            "lo": -0.307967670149823,
+            "hi": -0.12809574455895464,
+            "p": 4.946463741362095e-05,
+            "p_holm": 0.00024732318706810474,
+            "holm_m": 6,
+            "method_choice": "coRT_nofilter",
+            "choice_campaigns": null,
+            "n_units_flagged": 208.0,
+            "n_units": 221.0,
+            "flagged_share": 0.4098432055749129,
+            "n_units_flagged_all": 208.0,
+            "flagged_share_all": 0.4098432055749129
+          }
+        },
+        {
+          "protocol": "VC",
+          "campaign": "Iran_5",
+          "row": 1,
+          "sentence": "\"Co-retweet thua điểm số tầm thường, không phụ thuộc bộ lọc backbone.\"",
+          "main": {
+            "verdict": "thua",
+            "n": 11.0,
+            "mean_d": -0.6834508563256702,
+            "lo": -0.7849065642664199,
+            "hi": -0.5822960713295352,
+            "p": 0.0009765625,
+            "p_holm": 0.0029296875,
+            "holm_m": 5,
+            "method_choice": "coRT_a10_k05",
+            "choice_campaigns": "Catalonia;Thailand",
+            "n_units_flagged": 1.0,
+            "n_units": 41.0,
+            "flagged_share": 0.0009727626459143969,
+            "n_units_flagged_all": 1.0,
+            "flagged_share_all": 0.0009727626459143969
+          },
+          "nofilter": {
+            "verdict": "thua",
+            "n": 11.0,
+            "mean_d": -0.6111784609745801,
+            "lo": -0.7553001960119736,
+            "hi": -0.4568708864637813,
+            "p": 0.0009765625,
+            "p_holm": 0.00390625,
+            "holm_m": 6,
+            "method_choice": "coRT_nofilter",
+            "choice_campaigns": null,
+            "n_units_flagged": 27.0,
+            "n_units": 41.0,
+            "flagged_share": 0.09873540856031128,
+            "n_units_flagged_all": 27.0,
+            "flagged_share_all": 0.09873540856031128
+          }
+        },
+        {
+          "protocol": "VC",
+          "campaign": "Russia_5",
+          "row": 4,
+          "sentence": "\"B2_coRT không áp dụng\"; báo nofilter ở dạng mô tả, không kết luận.",
+          "main": {
+            "verdict": "không áp dụng",
+            "n": null,
+            "mean_d": null,
+            "lo": null,
+            "hi": null,
+            "p": null,
+            "p_holm": null,
+            "holm_m": null,
+            "method_choice": "không áp dụng",
+            "choice_campaigns": null,
+            "n_units_flagged": null,
+            "n_units": null,
+            "flagged_share": null,
+            "n_units_flagged_all": null,
+            "flagged_share_all": null
+          },
+          "nofilter": {
+            "verdict": "thua",
+            "n": 7.0,
+            "mean_d": -0.47937103873008285,
+            "lo": -0.5208615393509832,
+            "hi": -0.4333048533952606,
+            "p": 0.015625,
+            "p_holm": 0.03125,
+            "holm_m": 6,
+            "method_choice": "coRT_nofilter",
+            "choice_campaigns": null,
+            "n_units_flagged": 151.0,
+            "n_units": 325.0,
+            "flagged_share": 0.06938097216452015,
+            "n_units_flagged_all": 151.0,
+            "flagged_share_all": 0.06938097216452015
+          }
+        }
+      ]
+    }
+  },
+  "g_excess_holm": {
+    "B2_coRT_LOCO|W1": [
+      {
+        "protocol": "GOC",
+        "campaign": "Catalonia",
+        "config": "coRT_a10_k10",
+        "verdict": "dưới",
+        "n": 33.0,
+        "mean": -0.07398362088036958,
+        "lo": -0.10232795695756791,
+        "hi": -0.04644184638539848,
+        "n_pos": 1.0,
+        "p_sign_flip": 3.814697265625e-06,
+        "p_holm": 1.9073486328125e-05,
+        "holm_m": 5
+      },
+      {
+        "protocol": "GOC",
+        "campaign": "Iran_5",
+        "config": "coRT_a10_k10",
+        "verdict": "chưa kết luận",
+        "n": 11.0,
+        "mean": -0.01290983825231347,
+        "lo": -0.04369565596874204,
+        "hi": 0.02807878324240729,
+        "n_pos": 1.0,
+        "p_sign_flip": 0.5546875,
+        "p_holm": 1.0,
+        "holm_m": 5
+      },
+      {
+        "protocol": "GOC",
+        "campaign": "Russia_5",
+        "config": "coRT_a10_k10",
+        "verdict": "dưới",
+        "n": 7.0,
+        "mean": -0.003895138139974461,
+        "lo": -0.006430106575486267,
+        "hi": -0.001391202638528302,
+        "n_pos": 0.0,
+        "p_sign_flip": 0.0625,
+        "p_holm": 0.25,
+        "holm_m": 5
+      },
+      {
+        "protocol": "VC",
+        "campaign": "Catalonia",
+        "config": "coRT_a10_k05",
+        "verdict": "chưa kết luận",
+        "n": 33.0,
+        "mean": 0.002078949669858761,
+        "lo": -0.00035954785954785926,
+        "hi": 0.005714451331496782,
+        "n_pos": 2.0,
+        "p_sign_flip": 0.5,
+        "p_holm": 1.0,
+        "holm_m": 5
+      },
+      {
+        "protocol": "VC",
+        "campaign": "Iran_5",
+        "config": "coRT_a10_k05",
+        "verdict": "chưa kết luận",
+        "n": 11.0,
+        "mean": 0.015139336756575073,
+        "lo": 0.0,
+        "hi": 0.04541801026972522,
+        "n_pos": 1.0,
+        "p_sign_flip": 1.0,
+        "p_holm": 1.0,
+        "holm_m": 5
+      },
+      {
+        "protocol": "VC",
+        "campaign": "Russia_5",
+        "config": "không áp dụng",
+        "verdict": "không áp dụng",
+        "n": null,
+        "mean": null,
+        "lo": null,
+        "hi": null,
+        "n_pos": null,
+        "p_sign_flip": null,
+        "p_holm": null,
+        "holm_m": null
+      }
+    ],
+    "B2_coRT_LOCO|v4": [
+      {
+        "protocol": "GOC",
+        "campaign": "Catalonia",
+        "config": "coRT_a10_k05",
+        "verdict": "vượt",
+        "n": 23.0,
+        "mean": 0.48807280857325475,
+        "lo": 0.35236742005383304,
+        "hi": 0.6240381393765804,
+        "n_pos": 19.0,
+        "p_sign_flip": 3.814697265625e-06,
+        "p_holm": 2.288818359375e-05,
+        "holm_m": 6
+      },
+      {
+        "protocol": "GOC",
+        "campaign": "Iran_5",
+        "config": "coRT_a10_k05",
+        "verdict": "vượt",
+        "n": 10.0,
+        "mean": 0.1066029181315783,
+        "lo": 0.019887889846510548,
+        "hi": 0.20763194122495662,
+        "n_pos": 5.0,
+        "p_sign_flip": 0.0625,
+        "p_holm": 0.25,
+        "holm_m": 6
+      },
+      {
+        "protocol": "GOC",
+        "campaign": "Russia_5",
+        "config": "coRT_a10_k05",
+        "verdict": "chưa kết luận",
+        "n": 6.0,
+        "mean": 0.014882476848466589,
+        "lo": -0.0014897716954285465,
+        "hi": 0.04650884308712497,
+        "n_pos": 1.0,
+        "p_sign_flip": 1.0,
+        "p_holm": 1.0,
+        "holm_m": 6
+      },
+      {
+        "protocol": "VC",
+        "campaign": "Catalonia",
+        "config": "coRT_a10_k10",
+        "verdict": "vượt",
+        "n": 23.0,
+        "mean": 0.46895931926301027,
+        "lo": 0.3425225449350509,
+        "hi": 0.5924341981302588,
+        "n_pos": 18.0,
+        "p_sign_flip": 7.62939453125e-06,
+        "p_holm": 3.814697265625e-05,
+        "holm_m": 6
+      },
+      {
+        "protocol": "VC",
+        "campaign": "Iran_5",
+        "config": "coRT_a10_k10",
+        "verdict": "chưa kết luận",
+        "n": 10.0,
+        "mean": 0.024647707853583084,
+        "lo": 0.0,
+        "hi": 0.06002966901529472,
+        "n_pos": 2.0,
+        "p_sign_flip": 0.5,
+        "p_holm": 1.0,
+        "holm_m": 6
+      },
+      {
+        "protocol": "VC",
+        "campaign": "Russia_5",
+        "config": "coRT_a10_k10",
+        "verdict": "chưa kết luận",
+        "n": 6.0,
+        "mean": 0.0,
+        "lo": 0.0,
+        "hi": 0.0,
+        "n_pos": 0.0,
+        "p_sign_flip": 1.0,
+        "p_holm": 1.0,
+        "holm_m": 6
+      }
+    ],
+    "B2_hseq_LOCO|W1": [
+      {
+        "protocol": "GOC",
+        "campaign": "Catalonia",
+        "config": "không áp dụng",
+        "verdict": "không áp dụng",
+        "n": null,
+        "mean": null,
+        "lo": null,
+        "hi": null,
+        "n_pos": null,
+        "p_sign_flip": null,
+        "p_holm": null,
+        "holm_m": null
+      },
+      {
+        "protocol": "GOC",
+        "campaign": "Iran_5",
+        "config": "hseq_L3",
+        "verdict": "chưa kết luận",
+        "n": 11.0,
+        "mean": -0.0005200723418536362,
+        "lo": -0.0015602170255609087,
+        "hi": 0.0,
+        "n_pos": 0.0,
+        "p_sign_flip": 1.0,
+        "p_holm": 1.0,
+        "holm_m": 4
+      },
+      {
+        "protocol": "GOC",
+        "campaign": "Russia_5",
+        "config": "hseq_L5",
+        "verdict": "chưa kết luận",
+        "n": 7.0,
+        "mean": -4.137199434229137e-05,
+        "lo": -0.0001241159830268741,
+        "hi": 0.0,
+        "n_pos": 0.0,
+        "p_sign_flip": 1.0,
+        "p_holm": 1.0,
+        "holm_m": 4
+      },
+      {
+        "protocol": "VC",
+        "campaign": "Catalonia",
+        "config": "không áp dụng",
+        "verdict": "không áp dụng",
+        "n": null,
+        "mean": null,
+        "lo": null,
+        "hi": null,
+        "n_pos": null,
+        "p_sign_flip": null,
+        "p_holm": null,
+        "holm_m": null
+      },
+      {
+        "protocol": "VC",
+        "campaign": "Iran_5",
+        "config": "hseq_L3",
+        "verdict": "chưa kết luận",
+        "n": 11.0,
+        "mean": -0.0001577535012739265,
+        "lo": -0.0004732605038217796,
+        "hi": 0.0,
+        "n_pos": 0.0,
+        "p_sign_flip": 1.0,
+        "p_holm": 1.0,
+        "holm_m": 4
+      },
+      {
+        "protocol": "VC",
+        "campaign": "Russia_5",
+        "config": "hseq_L3",
+        "verdict": "chưa kết luận",
+        "n": 7.0,
+        "mean": -0.0010838185123899417,
+        "lo": -0.0048185941043083925,
+        "hi": 0.0019639639639639638,
+        "n_pos": 1.0,
+        "p_sign_flip": 0.75,
+        "p_holm": 1.0,
+        "holm_m": 4
+      }
+    ],
+    "B2_hseq_LOCO|v4": [
+      {
+        "protocol": "GOC",
+        "campaign": "Catalonia",
+        "config": "không áp dụng",
+        "verdict": "không áp dụng",
+        "n": null,
+        "mean": null,
+        "lo": null,
+        "hi": null,
+        "n_pos": null,
+        "p_sign_flip": null,
+        "p_holm": null,
+        "holm_m": null
+      },
+      {
+        "protocol": "GOC",
+        "campaign": "Iran_5",
+        "config": "hseq_L3",
+        "verdict": "chưa kết luận",
+        "n": 10.0,
+        "mean": 0.0,
+        "lo": 0.0,
+        "hi": 0.0,
+        "n_pos": 0.0,
+        "p_sign_flip": 1.0,
+        "p_holm": 1.0,
+        "holm_m": 4
+      },
+      {
+        "protocol": "GOC",
+        "campaign": "Russia_5",
+        "config": "hseq_L3",
+        "verdict": "chưa kết luận",
+        "n": 6.0,
+        "mean": 0.03549026431306749,
+        "lo": -0.00010888825518996399,
+        "hi": 0.07898486565289786,
+        "n_pos": 2.0,
+        "p_sign_flip": 0.5,
+        "p_holm": 1.0,
+        "holm_m": 4
+      },
+      {
+        "protocol": "VC",
+        "campaign": "Catalonia",
+        "config": "không áp dụng",
+        "verdict": "không áp dụng",
+        "n": null,
+        "mean": null,
+        "lo": null,
+        "hi": null,
+        "n_pos": null,
+        "p_sign_flip": null,
+        "p_holm": null,
+        "holm_m": null
+      },
+      {
+        "protocol": "VC",
+        "campaign": "Iran_5",
+        "config": "hseq_L3",
+        "verdict": "chưa kết luận",
+        "n": 10.0,
+        "mean": 0.0,
+        "lo": 0.0,
+        "hi": 0.0,
+        "n_pos": 0.0,
+        "p_sign_flip": 1.0,
+        "p_holm": 1.0,
+        "holm_m": 4
+      },
+      {
+        "protocol": "VC",
+        "campaign": "Russia_5",
+        "config": "hseq_L3",
+        "verdict": "chưa kết luận",
+        "n": 6.0,
+        "mean": 0.03542542985355915,
+        "lo": -0.00021213323846497323,
+        "hi": 0.07898265689254423,
+        "n_pos": 2.0,
+        "p_sign_flip": 0.5,
+        "p_holm": 1.0,
+        "holm_m": 4
+      }
+    ],
+    "B2_LOCO|W1": [
+      {
+        "protocol": "GOC",
+        "campaign": "Catalonia",
+        "config": "coRT_a10_k10",
+        "verdict": "dưới",
+        "n": 33.0,
+        "mean": -0.07398362088036958,
+        "lo": -0.10232795695756791,
+        "hi": -0.04644184638539848,
+        "n_pos": 1.0,
+        "p_sign_flip": 3.814697265625e-06,
+        "p_holm": 2.288818359375e-05,
+        "holm_m": 6
+      },
+      {
+        "protocol": "GOC",
+        "campaign": "Iran_5",
+        "config": "hseq_L3",
+        "verdict": "chưa kết luận",
+        "n": 11.0,
+        "mean": -0.0005200723418536362,
+        "lo": -0.0015602170255609087,
+        "hi": 0.0,
+        "n_pos": 0.0,
+        "p_sign_flip": 1.0,
+        "p_holm": 1.0,
+        "holm_m": 6
+      },
+      {
+        "protocol": "GOC",
+        "campaign": "Russia_5",
+        "config": "coRT_a10_k10",
+        "verdict": "dưới",
+        "n": 7.0,
+        "mean": -0.003895138139974461,
+        "lo": -0.006430106575486267,
+        "hi": -0.001391202638528302,
+        "n_pos": 0.0,
+        "p_sign_flip": 0.0625,
+        "p_holm": 0.3125,
+        "holm_m": 6
+      },
+      {
+        "protocol": "VC",
+        "campaign": "Catalonia",
+        "config": "coRT_a10_k05",
+        "verdict": "chưa kết luận",
+        "n": 33.0,
+        "mean": 0.002078949669858761,
+        "lo": -0.00035954785954785926,
+        "hi": 0.005714451331496782,
+        "n_pos": 2.0,
+        "p_sign_flip": 0.5,
+        "p_holm": 1.0,
+        "holm_m": 6
+      },
+      {
+        "protocol": "VC",
+        "campaign": "Iran_5",
+        "config": "hseq_L3",
+        "verdict": "chưa kết luận",
+        "n": 11.0,
+        "mean": -0.0001577535012739265,
+        "lo": -0.0004732605038217796,
+        "hi": 0.0,
+        "n_pos": 0.0,
+        "p_sign_flip": 1.0,
+        "p_holm": 1.0,
+        "holm_m": 6
+      },
+      {
+        "protocol": "VC",
+        "campaign": "Russia_5",
+        "config": "hseq_L3",
+        "verdict": "chưa kết luận",
+        "n": 7.0,
+        "mean": -0.0010838185123899417,
+        "lo": -0.0048185941043083925,
+        "hi": 0.0019639639639639638,
+        "n_pos": 1.0,
+        "p_sign_flip": 0.75,
+        "p_holm": 1.0,
+        "holm_m": 6
+      }
+    ],
+    "B2_LOCO|v4": [
+      {
+        "protocol": "GOC",
+        "campaign": "Catalonia",
+        "config": "coRT_a10_k05",
+        "verdict": "vượt",
+        "n": 23.0,
+        "mean": 0.48807280857325475,
+        "lo": 0.35236742005383304,
+        "hi": 0.6240381393765804,
+        "n_pos": 19.0,
+        "p_sign_flip": 3.814697265625e-06,
+        "p_holm": 2.288818359375e-05,
+        "holm_m": 6
+      },
+      {
+        "protocol": "GOC",
+        "campaign": "Iran_5",
+        "config": "coRT_a10_k05",
+        "verdict": "vượt",
+        "n": 10.0,
+        "mean": 0.1066029181315783,
+        "lo": 0.019887889846510548,
+        "hi": 0.20763194122495662,
+        "n_pos": 5.0,
+        "p_sign_flip": 0.0625,
+        "p_holm": 0.25,
+        "holm_m": 6
+      },
+      {
+        "protocol": "GOC",
+        "campaign": "Russia_5",
+        "config": "coRT_a10_k05",
+        "verdict": "chưa kết luận",
+        "n": 6.0,
+        "mean": 0.014882476848466589,
+        "lo": -0.0014897716954285465,
+        "hi": 0.04650884308712497,
+        "n_pos": 1.0,
+        "p_sign_flip": 1.0,
+        "p_holm": 1.0,
+        "holm_m": 6
+      },
+      {
+        "protocol": "VC",
+        "campaign": "Catalonia",
+        "config": "coRT_a10_k10",
+        "verdict": "vượt",
+        "n": 23.0,
+        "mean": 0.46895931926301027,
+        "lo": 0.3425225449350509,
+        "hi": 0.5924341981302588,
+        "n_pos": 18.0,
+        "p_sign_flip": 7.62939453125e-06,
+        "p_holm": 3.814697265625e-05,
+        "holm_m": 6
+      },
+      {
+        "protocol": "VC",
+        "campaign": "Iran_5",
+        "config": "coRT_a10_k10",
+        "verdict": "chưa kết luận",
+        "n": 10.0,
+        "mean": 0.024647707853583084,
+        "lo": 0.0,
+        "hi": 0.06002966901529472,
+        "n_pos": 2.0,
+        "p_sign_flip": 0.5,
+        "p_holm": 1.0,
+        "holm_m": 6
+      },
+      {
+        "protocol": "VC",
+        "campaign": "Russia_5",
+        "config": "coRT_a10_k10",
+        "verdict": "chưa kết luận",
+        "n": 6.0,
+        "mean": 0.0,
+        "lo": 0.0,
+        "hi": 0.0,
+        "n_pos": 0.0,
+        "p_sign_flip": 1.0,
+        "p_holm": 1.0,
+        "holm_m": 6
+      }
+    ],
+    "coRT_nofilter|W1": [
+      {
+        "protocol": "GOC",
+        "campaign": "Catalonia",
+        "config": "coRT_nofilter",
+        "verdict": "vượt",
+        "n": 33.0,
+        "mean": 0.414507466669821,
+        "lo": 0.23859971931889978,
+        "hi": 0.5920723560327025,
+        "n_pos": 24.0,
+        "p_sign_flip": 7.859105244278908e-05,
+        "p_holm": 0.0003929552622139454,
+        "holm_m": 6
+      },
+      {
+        "protocol": "GOC",
+        "campaign": "Iran_5",
+        "config": "coRT_nofilter",
+        "verdict": "chưa kết luận",
+        "n": 11.0,
+        "mean": -0.07416587401725473,
+        "lo": -0.28893784632267916,
+        "hi": 0.2570930543041327,
+        "n_pos": 2.0,
+        "p_sign_flip": 0.744140625,
+        "p_holm": 1.0,
+        "holm_m": 6
+      },
+      {
+        "protocol": "GOC",
+        "campaign": "Russia_5",
+        "config": "coRT_nofilter",
+        "verdict": "dưới",
+        "n": 7.0,
+        "mean": -0.039373487030513264,
+        "lo": -0.05815266252134545,
+        "hi": -0.018645148507256848,
+        "n_pos": 1.0,
+        "p_sign_flip": 0.03125,
+        "p_holm": 0.125,
+        "holm_m": 6
+      },
+      {
+        "protocol": "VC",
+        "campaign": "Catalonia",
+        "config": "coRT_nofilter",
+        "verdict": "vượt",
+        "n": 33.0,
+        "mean": 0.8132075733899811,
+        "lo": 0.627676500943624,
+        "hi": 0.9935345577307853,
+        "n_pos": 30.0,
+        "p_sign_flip": 1.234002411365509e-08,
+        "p_holm": 7.404014468193054e-08,
+        "holm_m": 6
+      },
+      {
+        "protocol": "VC",
+        "campaign": "Iran_5",
+        "config": "coRT_nofilter",
+        "verdict": "chưa kết luận",
+        "n": 11.0,
+        "mean": 0.06565702850449935,
+        "lo": -0.027625348020519087,
+        "hi": 0.18569657218808458,
+        "n_pos": 4.0,
+        "p_sign_flip": 0.376953125,
+        "p_holm": 1.0,
+        "holm_m": 6
+      },
+      {
+        "protocol": "VC",
+        "campaign": "Russia_5",
+        "config": "coRT_nofilter",
+        "verdict": "chưa kết luận",
+        "n": 7.0,
+        "mean": 0.0025958196216690475,
+        "lo": -0.015244868611233007,
+        "hi": 0.02063739078303273,
+        "n_pos": 4.0,
+        "p_sign_flip": 0.78125,
+        "p_holm": 1.0,
+        "holm_m": 6
+      }
+    ],
+    "coRT_nofilter|v4": [
+      {
+        "protocol": "GOC",
+        "campaign": "Catalonia",
+        "config": "coRT_nofilter",
+        "verdict": "vượt",
+        "n": 23.0,
+        "mean": 1.1631241559076237,
+        "lo": 1.0066026475072296,
+        "hi": 1.2922340860860209,
+        "n_pos": 22.0,
+        "p_sign_flip": 4.76837158203125e-07,
+        "p_holm": 2.86102294921875e-06,
+        "holm_m": 6
+      },
+      {
+        "protocol": "GOC",
+        "campaign": "Iran_5",
+        "config": "coRT_nofilter",
+        "verdict": "vượt",
+        "n": 10.0,
+        "mean": 0.7591191680088286,
+        "lo": 0.40053330572047297,
+        "hi": 1.085564961036494,
+        "n_pos": 8.0,
+        "p_sign_flip": 0.01171875,
+        "p_holm": 0.03515625,
+        "holm_m": 6
+      },
+      {
+        "protocol": "GOC",
+        "campaign": "Russia_5",
+        "config": "coRT_nofilter",
+        "verdict": "vượt",
+        "n": 6.0,
+        "mean": 0.11347563862228437,
+        "lo": 0.03267385378937422,
+        "hi": 0.19931108151193452,
+        "n_pos": 4.0,
+        "p_sign_flip": 0.125,
+        "p_holm": 0.125,
+        "holm_m": 6
+      },
+      {
+        "protocol": "VC",
+        "campaign": "Catalonia",
+        "config": "coRT_nofilter",
+        "verdict": "vượt",
+        "n": 23.0,
+        "mean": 1.1561560284087282,
+        "lo": 0.992614014155118,
+        "hi": 1.2890920053597312,
+        "n_pos": 22.0,
+        "p_sign_flip": 4.76837158203125e-07,
+        "p_holm": 2.86102294921875e-06,
+        "holm_m": 6
+      },
+      {
+        "protocol": "VC",
+        "campaign": "Iran_5",
+        "config": "coRT_nofilter",
+        "verdict": "vượt",
+        "n": 10.0,
+        "mean": 0.8589561292144682,
+        "lo": 0.49522175154626535,
+        "hi": 1.1757069270716105,
+        "n_pos": 8.0,
+        "p_sign_flip": 0.0078125,
+        "p_holm": 0.03125,
+        "holm_m": 6
+      },
+      {
+        "protocol": "VC",
+        "campaign": "Russia_5",
+        "config": "coRT_nofilter",
+        "verdict": "vượt",
+        "n": 6.0,
+        "mean": 0.1889474218339171,
+        "lo": 0.09355747508714263,
+        "hi": 0.2913890763219129,
+        "n_pos": 5.0,
+        "p_sign_flip": 0.0625,
+        "p_holm": 0.125,
+        "holm_m": 6
+      }
+    ]
+  },
+  "zero_flag_eval": {
+    "n_config_cells": 9,
+    "config_cells": [
+      {
+        "config": "coRT_a05_k05",
+        "campaign": "Russia_5",
+        "protocol": "VC",
+        "mode": "v4",
+        "n_units_flagged": 0,
+        "n_units": 6,
+        "flagged_share": 0.0,
+        "n_units_flagged_all": 5,
+        "flagged_share_all": 0.0002657666037685704
+      },
+      {
+        "config": "coRT_a05_k10",
+        "campaign": "Russia_5",
+        "protocol": "VC",
+        "mode": "v4",
+        "n_units_flagged": 0,
+        "n_units": 6,
+        "flagged_share": 0.0,
+        "n_units_flagged_all": 5,
+        "flagged_share_all": 0.0002657666037685704
+      },
+      {
+        "config": "coRT_a10_k05",
+        "campaign": "Russia_5",
+        "protocol": "VC",
+        "mode": "v4",
+        "n_units_flagged": 0,
+        "n_units": 6,
+        "flagged_share": 0.0,
+        "n_units_flagged_all": 5,
+        "flagged_share_all": 0.0010896430754511388
+      },
+      {
+        "config": "coRT_a10_k10",
+        "campaign": "Russia_5",
+        "protocol": "VC",
+        "mode": "v4",
+        "n_units_flagged": 0,
+        "n_units": 6,
+        "flagged_share": 0.0,
+        "n_units_flagged_all": 5,
+        "flagged_share_all": 0.0010896430754511388
+      },
+      {
+        "config": "hseq_L3",
+        "campaign": "Iran_5",
+        "protocol": "GOC",
+        "mode": "v4",
+        "n_units_flagged": 0,
+        "n_units": 10,
+        "flagged_share": 0.0,
+        "n_units_flagged_all": 1,
+        "flagged_share_all": 0.0007144132880871584
+      },
+      {
+        "config": "hseq_L3",
+        "campaign": "Iran_5",
+        "protocol": "VC",
+        "mode": "v4",
+        "n_units_flagged": 0,
+        "n_units": 10,
+        "flagged_share": 0.0,
+        "n_units_flagged_all": 1,
+        "flagged_share_all": 0.0003650301149844862
+      },
+      {
+        "config": "hseq_L4",
+        "campaign": "Iran_5",
+        "protocol": "GOC",
+        "mode": "v4",
+        "n_units_flagged": 0,
+        "n_units": 10,
+        "flagged_share": 0.0,
+        "n_units_flagged_all": 1,
+        "flagged_share_all": 0.0003572066440435792
+      },
+      {
+        "config": "hseq_L4",
+        "campaign": "Thailand",
+        "protocol": "GOC",
+        "mode": "v4",
+        "n_units_flagged": 0,
+        "n_units": 3,
+        "flagged_share": 0.0,
+        "n_units_flagged_all": 1,
+        "flagged_share_all": 0.0005600672080649678
+      },
+      {
+        "config": "hseq_L5",
+        "campaign": "Thailand",
+        "protocol": "GOC",
+        "mode": "v4",
+        "n_units_flagged": 0,
+        "n_units": 3,
+        "flagged_share": 0.0,
+        "n_units_flagged_all": 1,
+        "flagged_share_all": 0.0005600672080649678
+      }
+    ],
+    "compare_cells": [
+      {
+        "pair": "B2_hseq_LOCO|TRIV_LOCO",
+        "mode": "v4",
+        "protocol": "GOC",
+        "campaign": "Iran_5",
+        "ref_choice": "days_history/high",
+        "verdict": "thua",
+        "n": 10.0,
+        "mean_d": -0.7947648490972886,
+        "lo": -0.8458491044313265,
+        "hi": -0.7404858773145006,
+        "p": 0.001953125,
+        "p_holm": 0.0078125,
+        "holm_m": 4,
+        "method_choice": "hseq_L3",
+        "choice_campaigns": "Russia_5;Thailand",
+        "n_units_flagged": 0.0,
+        "n_units": 10.0,
+        "flagged_share": 0.0,
+        "n_units_flagged_all": 1.0,
+        "flagged_share_all": 0.0007144132880871584
+      },
+      {
+        "pair": "B2_hseq_LOCO|TRIV_LOCO",
+        "mode": "v4",
+        "protocol": "GOC",
+        "campaign": "Thailand",
+        "ref_choice": "days_history/high",
+        "verdict": "chỉ mô tả",
+        "n": 3.0,
+        "mean_d": -0.5761521145283472,
+        "lo": null,
+        "hi": null,
+        "p": 0.25,
+        "p_holm": null,
+        "holm_m": null,
+        "method_choice": "hseq_L5",
+        "choice_campaigns": "Russia_5",
+        "n_units_flagged": 0.0,
+        "n_units": 3.0,
+        "flagged_share": 0.0,
+        "n_units_flagged_all": 1.0,
+        "flagged_share_all": 0.0005600672080649678
+      },
+      {
+        "pair": "B2_hseq_LOCO|TRIV_LOCO",
+        "mode": "v4",
+        "protocol": "VC",
+        "campaign": "Iran_5",
+        "ref_choice": "days_history/high",
+        "verdict": "thua",
+        "n": 10.0,
+        "mean_d": -0.7933415438955368,
+        "lo": -0.8654741782975479,
+        "hi": -0.6989013060572327,
+        "p": 0.001953125,
+        "p_holm": 0.0078125,
+        "holm_m": 4,
+        "method_choice": "hseq_L3",
+        "choice_campaigns": "Russia_5;Thailand",
+        "n_units_flagged": 0.0,
+        "n_units": 10.0,
+        "flagged_share": 0.0,
+        "n_units_flagged_all": 1.0,
+        "flagged_share_all": 0.0003650301149844862
+      },
+      {
+        "pair": "B2_coRT_LOCO|TRIV_LOCO",
+        "mode": "v4",
+        "protocol": "VC",
+        "campaign": "Russia_5",
+        "ref_choice": "days_history/high",
+        "verdict": "thua",
+        "n": 6.0,
+        "mean_d": -0.6629325862251662,
+        "lo": -0.7357982407371729,
+        "hi": -0.5948127632436342,
+        "p": 0.03125,
+        "p_holm": 0.0625,
+        "holm_m": 6,
+        "method_choice": "coRT_a10_k10",
+        "choice_campaigns": "Catalonia;Iran_5;Thailand",
+        "n_units_flagged": 0.0,
+        "n_units": 6.0,
+        "flagged_share": 0.0,
+        "n_units_flagged_all": 5.0,
+        "flagged_share_all": 0.0010896430754511388
+      },
+      {
+        "pair": "B1_chuan|B2_LOCO",
+        "mode": "v4",
+        "protocol": "VC",
+        "campaign": "Russia_5",
+        "ref_choice": "coRT_a10_k10",
+        "verdict": "vượt",
+        "n": 6.0,
+        "mean_d": 0.2639719284843124,
+        "lo": 0.1556452405523613,
+        "hi": 0.3835687741337892,
+        "p": 0.03125,
+        "p_holm": 0.0625,
+        "holm_m": 6,
+        "method_choice": "",
+        "choice_campaigns": "Catalonia;Iran_5;Thailand",
+        "n_units_flagged": 0.0,
+        "n_units": 6.0,
+        "flagged_share": 0.0,
+        "n_units_flagged_all": 5.0,
+        "flagged_share_all": 0.0010896430754511388
+      }
+    ]
+  },
+  "b1_beats_b2_loco": [
+    {
+      "mode": "W1",
+      "protocol": "GOC",
+      "campaign": "Catalonia"
+    },
+    {
+      "mode": "W1",
+      "protocol": "GOC",
+      "campaign": "Iran_5"
+    },
+    {
+      "mode": "W1",
+      "protocol": "GOC",
+      "campaign": "Russia_5"
+    },
+    {
+      "mode": "W1",
+      "protocol": "VC",
+      "campaign": "Catalonia"
+    },
+    {
+      "mode": "W1",
+      "protocol": "VC",
+      "campaign": "Iran_5"
+    },
+    {
+      "mode": "W1",
+      "protocol": "VC",
+      "campaign": "Russia_5"
+    },
+    {
+      "mode": "v4",
+      "protocol": "GOC",
+      "campaign": "Catalonia"
+    },
+    {
+      "mode": "v4",
+      "protocol": "GOC",
+      "campaign": "Iran_5"
+    },
+    {
+      "mode": "v4",
+      "protocol": "GOC",
+      "campaign": "Russia_5"
+    },
+    {
+      "mode": "v4",
+      "protocol": "VC",
+      "campaign": "Catalonia"
+    },
+    {
+      "mode": "v4",
+      "protocol": "VC",
+      "campaign": "Iran_5"
+    },
+    {
+      "mode": "v4",
+      "protocol": "VC",
+      "campaign": "Russia_5"
+    }
+  ],
+  "bootstrap_holm_mismatch": {
+    "alpha": 0.05,
+    "cells": [
+      {
+        "pair": "B2_coRT_LOCO|TRIV_LOCO",
+        "mode": "v4",
+        "protocol": "GOC",
+        "campaign": "Russia_5",
+        "verdict": "thua",
+        "p": 0.03125,
+        "p_holm": 0.0625
+      },
+      {
+        "pair": "B2_hseq_LOCO|TRIV_LOCO",
+        "mode": "v4",
+        "protocol": "GOC",
+        "campaign": "Russia_5",
+        "verdict": "thua",
+        "p": 0.03125,
+        "p_holm": 0.0625
+      },
+      {
+        "pair": "B1_chuan|B2_LOCO",
+        "mode": "v4",
+        "protocol": "GOC",
+        "campaign": "Russia_5",
+        "verdict": "vượt",
+        "p": 0.0625,
+        "p_holm": 0.0625
+      },
+      {
+        "pair": "B2_coRT_LOCO|TRIV_LOCO",
+        "mode": "v4",
+        "protocol": "VC",
+        "campaign": "Russia_5",
+        "verdict": "thua",
+        "p": 0.03125,
+        "p_holm": 0.0625
+      },
+      {
+        "pair": "B2_hseq_LOCO|TRIV_LOCO",
+        "mode": "v4",
+        "protocol": "VC",
+        "campaign": "Russia_5",
+        "verdict": "thua",
+        "p": 0.03125,
+        "p_holm": 0.0625
+      },
+      {
+        "pair": "B1_chuan|B2_LOCO",
+        "mode": "v4",
+        "protocol": "VC",
+        "campaign": "Russia_5",
+        "verdict": "vượt",
+        "p": 0.03125,
+        "p_holm": 0.0625
+      }
+    ]
+  },
+  "loco_ties": [
+    {
+      "loco": "B2_coRT_LOCO",
+      "mode": "W1",
+      "protocol": "GOC",
+      "campaign": "Thailand",
+      "config": "coRT_a10_k05",
+      "tied_with": "coRT_a10_k10"
+    },
+    {
+      "loco": "B2_coRT_LOCO",
+      "mode": "W1",
+      "protocol": "VC",
+      "campaign": "Catalonia",
+      "config": "coRT_a10_k05",
+      "tied_with": "coRT_a10_k10"
+    },
+    {
+      "loco": "B2_coRT_LOCO",
+      "mode": "W1",
+      "protocol": "VC",
+      "campaign": "Iran_5",
+      "config": "coRT_a10_k05",
+      "tied_with": "coRT_a10_k10"
+    },
+    {
+      "loco": "B2_coRT_LOCO",
+      "mode": "W1",
+      "protocol": "VC",
+      "campaign": "Thailand",
+      "config": "coRT_a10_k05",
+      "tied_with": "coRT_a10_k10"
+    },
+    {
+      "loco": "B2_coRT_LOCO",
+      "mode": "v4",
+      "protocol": "GOC",
+      "campaign": "Catalonia",
+      "config": "coRT_a10_k05",
+      "tied_with": "coRT_a10_k10"
+    },
+    {
+      "loco": "B2_coRT_LOCO",
+      "mode": "v4",
+      "protocol": "GOC",
+      "campaign": "Iran_5",
+      "config": "coRT_a10_k05",
+      "tied_with": "coRT_a10_k10"
+    },
+    {
+      "loco": "B2_coRT_LOCO",
+      "mode": "v4",
+      "protocol": "GOC",
+      "campaign": "Russia_5",
+      "config": "coRT_a10_k05",
+      "tied_with": "coRT_a10_k10"
+    },
+    {
+      "loco": "B2_coRT_LOCO",
+      "mode": "v4",
+      "protocol": "GOC",
+      "campaign": "Thailand",
+      "config": "coRT_a10_k05",
+      "tied_with": "coRT_a10_k10"
+    },
+    {
+      "loco": "B2_coRT_LOCO",
+      "mode": "v4",
+      "protocol": "VC",
+      "campaign": "Thailand",
+      "config": "coRT_a10_k05",
+      "tied_with": "coRT_a10_k10"
+    },
+    {
+      "loco": "B2_hseq_LOCO",
+      "mode": "v4",
+      "protocol": "GOC",
+      "campaign": "Russia_5",
+      "config": "hseq_L3",
+      "tied_with": "hseq_L4"
+    },
+    {
+      "loco": "B2_LOCO",
+      "mode": "W1",
+      "protocol": "VC",
+      "campaign": "Catalonia",
+      "config": "coRT_a10_k05",
+      "tied_with": "coRT_a10_k10"
+    },
+    {
+      "loco": "B2_LOCO",
+      "mode": "v4",
+      "protocol": "GOC",
+      "campaign": "Catalonia",
+      "config": "coRT_a10_k05",
+      "tied_with": "coRT_a10_k10"
+    },
+    {
+      "loco": "B2_LOCO",
+      "mode": "v4",
+      "protocol": "GOC",
+      "campaign": "Iran_5",
+      "config": "coRT_a10_k05",
+      "tied_with": "coRT_a10_k10"
+    },
+    {
+      "loco": "B2_LOCO",
+      "mode": "v4",
+      "protocol": "GOC",
+      "campaign": "Russia_5",
+      "config": "coRT_a10_k05",
+      "tied_with": "coRT_a10_k10"
+    },
+    {
+      "loco": "B2_LOCO",
+      "mode": "v4",
+      "protocol": "GOC",
+      "campaign": "Thailand",
+      "config": "coRT_a10_k05",
+      "tied_with": "coRT_a10_k10"
+    },
+    {
+      "loco": "B2_LOCO",
+      "mode": "v4",
+      "protocol": "VC",
+      "campaign": "Thailand",
+      "config": "coRT_a10_k05",
+      "tied_with": "coRT_a10_k10"
+    }
+  ],
+  "pool4": {
+    "GOC|Catalonia": "days_history/high",
+    "GOC|Iran_5": "days_history/high",
+    "GOC|Russia_5": "days_history/high",
+    "GOC|Thailand": "days_history/high",
+    "VC|Catalonia": "days_history/high",
+    "VC|Iran_5": "days_history/high",
+    "VC|Russia_5": "days_history/high",
+    "VC|Thailand": "days_history/high"
+  },
+  "gate_b1_triv": [
+    {
+      "mode": "v4",
+      "protocol": "GOC",
+      "campaign": "Catalonia",
+      "n": 23,
+      "mean_d": -0.11275669025802784,
+      "committed": -0.11275669025802784,
+      "verdict": "thua",
+      "passed": true
+    },
+    {
+      "mode": "v4",
+      "protocol": "GOC",
+      "campaign": "Iran_5",
+      "n": 10,
+      "mean_d": -0.3214197486166383,
+      "committed": -0.3214197486166383,
+      "verdict": "thua",
+      "passed": true
+    },
+    {
+      "mode": "v4",
+      "protocol": "GOC",
+      "campaign": "Thailand",
+      "n": 3,
+      "mean_d": -0.27468487043145845,
+      "committed": -0.27468487043145845,
+      "verdict": "chỉ mô tả",
+      "passed": true
+    },
+    {
+      "mode": "v4",
+      "protocol": "GOC",
+      "campaign": "Russia_5",
+      "n": 6,
+      "mean_d": -0.4974465203059731,
+      "committed": -0.4974465203059731,
+      "verdict": "thua",
+      "passed": true
+    },
+    {
+      "mode": "v4",
+      "protocol": "VC",
+      "campaign": "Catalonia",
+      "n": 23,
+      "mean_d": -0.05061336264279688,
+      "committed": -0.05061336264279688,
+      "verdict": "thua",
+      "passed": true
+    },
+    {
+      "mode": "v4",
+      "protocol": "VC",
+      "campaign": "Iran_5",
+      "n": 10,
+      "mean_d": -0.07441735765056336,
+      "committed": -0.07441735765056336,
+      "verdict": "thua",
+      "passed": true
+    },
+    {
+      "mode": "v4",
+      "protocol": "VC",
+      "campaign": "Thailand",
+      "n": 3,
+      "mean_d": -0.19948977514387153,
+      "committed": -0.19948977514387153,
+      "verdict": "chỉ mô tả",
+      "passed": true
+    },
+    {
+      "mode": "v4",
+      "protocol": "VC",
+      "campaign": "Russia_5",
+      "n": 6,
+      "mean_d": -0.3989606577408538,
+      "committed": -0.3989606577408538,
+      "verdict": "thua",
+      "passed": true
+    },
+    {
+      "mode": "W1",
+      "protocol": "GOC",
+      "campaign": "Catalonia",
+      "n": 33,
+      "mean_d": -0.5176362997687491,
+      "committed": -0.5176362997687491,
+      "verdict": "thua",
+      "passed": true
+    },
+    {
+      "mode": "W1",
+      "protocol": "GOC",
+      "campaign": "Iran_5",
+      "n": 11,
+      "mean_d": -0.6341115381983777,
+      "committed": -0.6341115381983777,
+      "verdict": "thua",
+      "passed": true
+    },
+    {
+      "mode": "W1",
+      "protocol": "GOC",
+      "campaign": "Thailand",
+      "n": 3,
+      "mean_d": -0.4290883772785479,
+      "committed": -0.4290883772785479,
+      "verdict": "chỉ mô tả",
+      "passed": true
+    },
+    {
+      "mode": "W1",
+      "protocol": "GOC",
+      "campaign": "Russia_5",
+      "n": 7,
+      "mean_d": -0.3194908529958229,
+      "committed": -0.3194908529958229,
+      "verdict": "thua",
+      "passed": true
+    },
+    {
+      "mode": "W1",
+      "protocol": "VC",
+      "campaign": "Catalonia",
+      "n": 33,
+      "mean_d": -0.18967648127621706,
+      "committed": -0.18967648127621706,
+      "verdict": "thua",
+      "passed": true
+    },
+    {
+      "mode": "W1",
+      "protocol": "VC",
+      "campaign": "Iran_5",
+      "n": 11,
+      "mean_d": -0.4644156688799216,
+      "committed": -0.4644156688799216,
+      "verdict": "thua",
+      "passed": true
+    },
+    {
+      "mode": "W1",
+      "protocol": "VC",
+      "campaign": "Thailand",
+      "n": 3,
+      "mean_d": -0.3141163572730649,
+      "committed": -0.3141163572730649,
+      "verdict": "chỉ mô tả",
+      "passed": true
+    },
+    {
+      "mode": "W1",
+      "protocol": "VC",
+      "campaign": "Russia_5",
+      "n": 7,
+      "mean_d": -0.20588197067865455,
+      "committed": -0.20588197067865455,
+      "verdict": "thua",
+      "passed": true
+    }
+  ],
+  "notes_for_review09": [
+    "TRIV_LOCO_v4_pool4 chọn days_history/high ở 8/8 ô, trùng TRIV_LOCO_v4: các dòng pool4 trùng hệt bản chính; đây là bằng chứng độ bền của lựa chọn, không phải so sánh độc lập.",
+    "G vượt null của B1 dưới v4 chỉ có ở Russia_5 (r5_null_g.csv); Catalonia, Iran_5 để trống.",
+    "|G vượt null| < 1e-12 đặt bằng 0 và cờ > P95 có dung sai 1e-12 (SV_DECISIONS_POST_TAG 1).",
+    "Verdict theo bootstrap (protocol_v3.compare); p sign-flip, p_Holm chỉ báo kèm (reporting.compare_tests.role: GVHD xác nhận (Review-2026-12-20 §6.1, B1)).",
+    "Ô có áp dụng nhưng 0 đơn vị gắn cờ trong tập đánh giá có nên giữ quy tắc ô rỗng như hiện tại không? Giai đoạn A, coRT_a05_k05, v4, số đơn vị gắn cờ trong tập đánh giá so với trên mọi nút: Russia_5 VC 0/6 so với 5/6; Iran_5 GOC 2/10 so với 9/10. Quy tắc ô rỗng không đổi ở b2-v4. Giai đoạn B: 9 ô (cấu hình × chiến dịch × giao thức × chế độ) có áp dụng nhưng 0 đơn vị gắn cờ trong tập đánh giá (zero_flag_eval).",
+    "LOCO hòa (chọn theo thứ tự chữ cái): 16 ô."
+  ]
+}
