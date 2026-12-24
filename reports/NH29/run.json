@@ -1,0 +1,76 @@
+{
+  "experiment": "NH29",
+  "parts": {
+    "nh29": {
+      "part": "nh29",
+      "started_utc": "2026-12-24T16:50:41+00:00",
+      "updated_utc": "2026-12-24T16:50:42+00:00",
+      "tag": null,
+      "commit": "133e1521a1ffbed3ab6d0a0b12fb6174e897a8e5",
+      "code_dirty": false,
+      "git_diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "untracked_sha256": {},
+      "git_heads": [
+        "133e1521a1ffbed3ab6d0a0b12fb6174e897a8e5"
+      ],
+      "tags": [
+        null
+      ],
+      "packages": {
+        "numpy": "2.5.4",
+        "pandas": "3.1.1",
+        "networkx": "3.7",
+        "igraph": "1.0.0",
+        "leidenalg": "0.12.0",
+        "scipy": "1.18.1",
+        "scikit-learn": "1.9.1",
+        "time-aware-collaboration": "0.1.0"
+      },
+      "invocations": [
+        {
+          "started_utc": "2026-12-24T16:50:41+00:00",
+          "pid": 5824,
+          "runtime_s_by_run": {},
+          "code_dirty": false,
+          "updated_utc": "2026-12-24T16:50:42+00:00",
+          "args": {
+            "output_dir": null
+          },
+          "git_head": "133e1521a1ffbed3ab6d0a0b12fb6174e897a8e5",
+          "tag": null
+        }
+      ],
+      "runtime_s_by_run": {},
+      "task": "NH29 summarize",
+      "definitions": {
+        "d": "ctrl_accounts − io_accounts của một ngày",
+        "equal": "d = 0",
+        "plus10": "d = 10, đúng bằng 10, không dùng dung sai",
+        "both_active": "io_accounts ≥ 1 và ctrl_accounts ≥ 1 (số chính)",
+        "covered_c1": "cột covered_c1 của T9: ≥ 2 IO và ≥ 1 control (báo kèm)",
+        "share": "phân số 0–1 trên số ngày của đúng chiến dịch và tập ngày"
+      },
+      "gate_tol": 1e-12,
+      "gates": {
+        "gate1_sums": true,
+        "gate2_relationship": true,
+        "gate3_selection": true,
+        "gate4_sources_unchanged": true
+      },
+      "n_rows": 16,
+      "sources_sha256_before": {
+        "reports/T9c/T9/p2_daily_coverage.csv": "eab71d2d7a2867d74152e917506c5510801c95f1daddde5383232fe0260eb1e7",
+        "reports/T9c/T9/p2_daily_relationship.csv": "c87c81d039a834b1eae07423b539c0c77ba7b547c5fb14dd86ed58ec3ca16b5e",
+        "reports/T9c/T9/p3_campaign_selection.csv": "62185568337b73eb0b1d9f830b7da163dc7986e25248518f179c4a954f5efb94"
+      },
+      "sources_sha256_after": {
+        "reports/T9c/T9/p2_daily_coverage.csv": "eab71d2d7a2867d74152e917506c5510801c95f1daddde5383232fe0260eb1e7",
+        "reports/T9c/T9/p2_daily_relationship.csv": "c87c81d039a834b1eae07423b539c0c77ba7b547c5fb14dd86ed58ec3ca16b5e",
+        "reports/T9c/T9/p3_campaign_selection.csv": "62185568337b73eb0b1d9f830b7da163dc7986e25248518f179c4a954f5efb94"
+      },
+      "outputs": [
+        "nh29_control_rule.csv"
+      ]
+    }
+  }
+}
