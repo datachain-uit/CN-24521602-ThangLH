@@ -331,6 +331,18 @@ Ra: `reports/NH23/`
 | `nh23_summary.json` | Bảng 6 ô R1, R3, các họ báo kèm, `disagreements`, `notes_for_review08`, `review_match` với §4 NH23, cổng kiểm, SHA-256 nguồn trước/sau |
 | `run.json` | Khóa `parts.nh23`: tag, commit, `code_dirty`, `config_matches_tag`, SHA-256 tệp nguồn trước/sau |
 
+### 5.7i. NH29 – Tỷ lệ ngày theo quy tắc lấy control ("bằng", "+10")
+
+```powershell
+.\.venv-kltn\Scripts\python.exe -m scripts.summarize_nh29
+```
+
+Chỉ đọc `reports/T9c/T9/p2_daily_coverage.csv` (8 chiến dịch), đối chiếu với `p2_daily_relationship.csv` và `p3_campaign_selection.csv` cùng thư mục. Với d = `ctrl_accounts` − `io_accounts` mỗi ngày: "bằng" là d = 0, "+10" là d đúng bằng 10. Số chính tính trên ngày có cả hai nhóm (`both_active`); báo kèm ngày được phủ (`covered_c1`). Script bổ sung cho `equal_share` của T9, không chạy lại notebook.
+
+Chạy khói: thêm `--output-dir <thư mục tạm>`.
+
+Ra: `reports/NH29/nh29_control_rule.csv` (16 dòng: 8 chiến dịch × 2 tập ngày) và `run.json`.
+
 ### 5.8. T11b – Kiểm tra độ phủ tệp thử Russia_5_part_1
 
 ```powershell
