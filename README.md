@@ -298,6 +298,8 @@ Ra: `reports/NH22/`
 
 Cấu hình: `configs/qt20.json` (tag `qt20-v1`). Chỉ đọc CSV đã commit trong `reports/W1` và `reports/QT19`; không chạy lại B1, B0, TRIV hay null. Quy tắc nằm ở `src/eval/episode_rule.py`: trung bình 3 Leiden seed theo ngày, trung bình các ngày hợp lệ theo đợt, rồi trung bình theo đợt với CI 95% bootstrap (2.000 lần, seed 42). "Vượt" khi cận dưới > 0, "dưới" khi cận trên < 0, còn lại "chưa kết luận"; chiến dịch dưới 5 đợt chỉ mô tả. AUC áp cùng quy tắc lên AUC − 0,5 (GVHD xác nhận ở review 08; không gắn tag qt20-v2). Kết quả theo ngày và theo trung vị đợt là độ nhạy.
 
+B0 không dùng hành động nên dưới W1 hai giao thức GOC và VC cho cùng kết quả: 12 dòng B0 của ba chiến dịch chính chỉ là 6 ô. Khi báo cáo, ghi B0 một lần (6 ô) kèm chú thích "không phụ thuộc giao thức" và không đưa bản trùng vào họ Holm (kiểm bằng `tests/test_nh30.py`).
+
 Chạy khói: thêm `--output-dir <thư mục tạm>`.
 
 Ra: `reports/QT20/`
