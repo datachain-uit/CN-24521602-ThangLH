@@ -141,10 +141,11 @@ def blank_day_row(base, method, direction=np.nan, leiden_seed=np.nan):
     return row
 
 
-def run_day(stream, unit, campaign, protocol, mark, w1, t7, day_hook=None):
+def run_day(stream, unit, campaign, protocol, mark, w1, t7, day_hook=None, pair_store="edges"):
     """Một (đợt, ngày) tại mốc mark trên luồng của giao thức: trả dict(rows, nulls, vectors {(method, seed): null}, g {(method, seed): G}, ttd {seed: bool}, eligible, x = số dòng DW1, wall).
 
     day_hook (tùy chọn, mặc định None; W1-ext, W1-drop): gọi một lần sau mỗi ngày hợp lệ với dict(base, day, tau, current, truth, layers, graphs, info, partitions, rows); không ảnh hưởng dòng kết quả, không tính vào day_wall_s.
+    pair_store (tùy chọn, mặc định "edges"): cách lưu cặp của B1, xem t7_checkpoints.checkpoint_pairs. reports/W1 (tag w1-real-v1) sinh bằng cách lưu "table".
     """
     clock = perf_counter()
     day, episode = unit["day"], int(unit["episode"])
@@ -191,7 +192,7 @@ def run_day(stream, unit, campaign, protocol, mark, w1, t7, day_hook=None):
                 built.update(graphs=graphs, info=info)
 
     events_fn = lambda history: build_events(history[MODEL_COLUMNS], layers)  # noqa: E731
-    model_rows = list(iter_campaign_rows(stream_d, marks, events_fn, key, t7, layers, seeds, done=skip, progress=lambda _: None, partition_fn=keep, graphs_fn=keep_graphs))
+    model_rows = list(iter_campaign_rows(stream_d, marks, events_fn, key, t7, layers, seeds, done=skip, progress=lambda _: None, partition_fn=keep, graphs_fn=keep_graphs, pair_store=pair_store))
     if sorted((row["method"], row["seed"]) for row in model_rows) != sorted((method, seed) for method in model_methods for seed in seeds):
         raise AssertionError(f"Dòng mô hình của iter_campaign_rows khác {model_methods} × seed.")
     population = set(current["accountid"])
@@ -244,12 +245,12 @@ def run_day(stream, unit, campaign, protocol, mark, w1, t7, day_hook=None):
     return out
 
 
-def run_episode(stream, days, campaign, protocol, mark, w1, t7, day_hook=None):
-    """Mọi ngày phủ của một đợt; tại τend thêm null cấp đợt (D5) theo (method, seed) và TTD. Trả (dòng ngày, dòng null, dòng đợt row_kind = seed, giây). day_hook: xem run_day."""
+def run_episode(stream, days, campaign, protocol, mark, w1, t7, day_hook=None, pair_store="edges"):
+    """Mọi ngày phủ của một đợt; tại τend thêm null cấp đợt (D5) theo (method, seed) và TTD. Trả (dòng ngày, dòng null, dòng đợt row_kind = seed, giây). day_hook, pair_store: xem run_day."""
     clock = perf_counter()
     rows, nulls, vectors, gains = [], [], {}, {}
     for unit in days.sort_values("day").to_dict("records"):
-        found = run_day(stream, unit, campaign, protocol, mark, w1, t7, day_hook)
+        found = run_day(stream, unit, campaign, protocol, mark, w1, t7, day_hook, pair_store)
         rows += found["rows"]
         nulls += found["nulls"]
         for key, null in found["vectors"].items():

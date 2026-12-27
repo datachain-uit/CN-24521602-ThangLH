@@ -33,6 +33,13 @@
       "trivial_scores": {"file": "configs/w1.json", "key": "trivial_scores"},
       "layers": {"file": "configs/t7.json", "key": "ds1_layers"}
     },
+    "pair_store": {
+      "fn": "src/eval/t7_checkpoints.py:checkpoint_pairs",
+      "real": "table",
+      "sim": "edges",
+      "why": "reports/W1 (tag w1-real-v1) sinh trước B1-R5, bằng bảng cặp (table). EdgePairs (edges) cộng trọng số cạnh theo đường tính khác, lệch cỡ 1e-15, nên beta có thể khác ở lớp có rất ít cạnh, nơi modularity gần như không đổi theo beta (đã xem 8 trong 14 ngày lệch: lớp có 1-2 cạnh); F1*, G và null không đổi ở mọi dòng đã so. Dữ liệu thật dùng table để so được với reports/W1, kể cả beta. Mô phỏng giữ edges vì G2 đã trùng hoàn toàn.",
+      "decided": "Chốt sau khi G1 trượt ở cột beta, trước mọi kết quả mới"
+    },
     "compare": {
       "fn": "protocol_v3.compare",
       "delta": {"file": "configs/w1.json", "key": "comparison.delta"},

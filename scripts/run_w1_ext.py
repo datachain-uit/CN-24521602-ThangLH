@@ -240,9 +240,14 @@ def day_counts(valid, k_c):
     return [len(valid), len(ok), int(ok["episode"].nunique()), int(k_c)]
 
 
+def pair_store_of(cfgs):
+    """Cách lưu cặp của mọi phần B1 trên dữ liệu thật (common.pair_store.real)."""
+    return cfgs["ext"]["common"]["pair_store"]["real"]
+
+
 def identity_of(variant, campaign, protocol, kind, state, cfgs):
     experiment = experiment_of(variant)
-    return dict(experiment=cfgs[experiment]["experiment"], kind=kind, variant=variant, campaign=campaign, protocol=protocol, extras=kind == "run", official=kind == "run", commit=state["commit"], config_sha256=wx.config_hashes(PATHS[f"w1_{experiment}_config"], EXTRA_CONFIGS))
+    return dict(experiment=cfgs[experiment]["experiment"], kind=kind, variant=variant, campaign=campaign, protocol=protocol, extras=kind == "run", official=kind == "run", pair_store=pair_store_of(cfgs), commit=state["commit"], config_sha256=wx.config_hashes(PATHS[f"w1_{experiment}_config"], EXTRA_CONFIGS))
 
 
 def part_dir(work_dir, kind, variant, campaign, protocol):
@@ -317,7 +322,7 @@ def run_b1_part(store, variant, campaign, protocol, data, valid, w1, t7, common,
         rows = dict(b1_score=[], recall=[])
         hook = extras_hook(rows, variant, data["streams"]["GOC"], w1, common) if with_extras else None
         clock = perf_counter()
-        day_rows, nulls, episode_rows, _ = rw.run_episode(stream, days, campaign, protocol, MARK, w1, t7, hook)
+        day_rows, nulls, episode_rows, _ = rw.run_episode(stream, days, campaign, protocol, MARK, w1, t7, hook, pair_store=common["pair_store"]["real"])
         if variant != FULL:
             gate = gate_triv(day_rows, campaign, protocol, int(episode), tolerance)
             if not gate["passed"]:
@@ -445,7 +450,7 @@ def cmd_estimate(args, base, cfgs):
                 cells += [dict(variant=variant if kind == "b1" else "B2", campaign=campaign, protocol=protocol, x=ok["x"].to_numpy()) for kind in kinds]
                 for unit in ok.iloc[picks].to_dict("records"):
                     clock = perf_counter()
-                    rw.run_day(stream, dict(unit, day=pd.Timestamp(unit["day"], tz="UTC")), campaign, protocol, MARK, w1, t7, hook)
+                    rw.run_day(stream, dict(unit, day=pd.Timestamp(unit["day"], tz="UTC")), campaign, protocol, MARK, w1, t7, hook, pair_store=pair_store_of(cfgs))
                     points.append(dict(variant=variant, x=unit["x"], s=perf_counter() - clock))
                     print(f"[{variant} {campaign} {protocol}] x={unit['x']} dòng: {points[-1]['s']:.2f}s", flush=True)
                     if variant == FULL:
@@ -541,7 +546,7 @@ def cmd_merge(args, cfgs):
     variants = [FULL] if experiment == "ext" else [name for name in cfg["run_order"] if name in (args.variant or cfg["run_order"])]
     schema = {name: columns for name, (_, columns) in tables_of(cfgs).items()}
     directories = [part_dir(work_dir, "run", variant, campaign, protocol) for variant in variants for campaign in campaigns_for(variant, cfgs) for protocol in PROTOCOLS]
-    identity = {key: identity_of(variants[0], "", "", "run", state, cfgs)[key] for key in ("experiment", "kind", "official", "commit", "config_sha256")}
+    identity = {key: identity_of(variants[0], "", "", "run", state, cfgs)[key] for key in ("experiment", "kind", "official", "pair_store", "commit", "config_sha256")}
     frames, runs = wx.merge_parts(directories, schema, MERGE_KEYS, identity)
     fresh = new_campaigns(cfgs)
     if experiment == "ext":
@@ -568,7 +573,7 @@ def cmd_merge(args, cfgs):
         cells = [row for item in info.values() for row in item["b2_na_cells"]]
         wx.write_rows(out_dir / cfg["outputs"]["b2_na_cells"], pd.DataFrame(cells), run_b2.NA_COLUMNS)
     before = gate_status(work_dir, "gate", cfgs, state)
-    payload = dict(experiment=cfg["experiment"], review=cfg["review"], tag=cfg["tag"], **state, config_sha256=identity["config_sha256"], environment=wx.environment(), variants=variants, args=wx.clean_args(args), merged_utc=wx.now(), n_rows=found, gates=gate_log(runs), g1_before_tag="không có đủ trong thư mục làm việc" if before[0] else dict(passed=True, n_rows=before[1]), seconds={part_name(run): run["seconds"] for run in runs}, peak_rss_mb={part_name(run): run["peak_rss_mb"] for run in runs}, repost_source={name: item["repost_source"] for name, item in info.items()}, deviations=cfg.get("deviations", []), outputs=cfg["outputs"])
+    payload = dict(experiment=cfg["experiment"], review=cfg["review"], tag=cfg["tag"], **state, pair_store=identity["pair_store"], config_sha256=identity["config_sha256"], environment=wx.environment(), variants=variants, args=wx.clean_args(args), merged_utc=wx.now(), n_rows=found, gates=gate_log(runs), g1_before_tag="không có đủ trong thư mục làm việc" if before[0] else dict(passed=True, n_rows=before[1]), seconds={part_name(run): run["seconds"] for run in runs}, peak_rss_mb={part_name(run): run["peak_rss_mb"] for run in runs}, repost_source={name: item["repost_source"] for name, item in info.items()}, deviations=cfg.get("deviations", []), outputs=cfg["outputs"])
     wx.write_json(out_dir / cfg["outputs"]["run"], payload)
     print(f"Đã ghép {len(runs)} phần vào {out_dir.name}: {found}.", flush=True)
 

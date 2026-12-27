@@ -135,11 +135,12 @@ EDGE_BLOCK_PAIRS = 4_000_000  # số cặp tối đa mỗi khối khi cộng tr�
 
 
 class EdgePairs:
-    """Cặp của một lớp gom theo cạnh (B1-R5, Review-2026-12-07 §6.2 điều kiện 8): chỉ đổi cách lưu, mọi kết quả như bảng của prepare_action_pairs.
+    """Cặp của một lớp gom theo cạnh (B1-R5, Review-2026-12-07 §6.2 điều kiện 8): chỉ đổi cách lưu, cùng cặp và cùng cạnh như bảng của prepare_action_pairs.
 
     Cạnh (u, v) sắp theo (mã u, mã v) như groupby(["u", "v"], sort=True); mã = vị trí của ID trong sorted(ID). Cặp của mỗi cạnh nằm liền nhau, giữ đúng thứ tự dòng của find_next_action_pairs.
     Mỗi cặp chỉ giữ Δt (int32 khi timestamp nguyên, ngược lại float64) và n_users (int32); cột t chỉ giữ max (kiểm U2).
-    Trọng số cạnh tại β = tổng w0·exp(−β·dd) theo cạnh, tính theo khối cạnh liền nhau bằng cùng groupby().sum() của pandas (cộng bù Kahan theo thứ tự dòng): trùng từng bit với bản bảng.
+    Trọng số cạnh tại β = tổng w0·exp(−β·dd) theo cạnh, tính theo khối cạnh liền nhau bằng groupby().sum() của pandas (cộng bù Kahan theo thứ tự dòng).
+    Không luôn trùng từng bit với bản bảng: trọng số có thể lệch cỡ 1e-15 (thấy ở lớp chỉ có 1–2 cạnh), nên β có thể khác ở lớp chỉ có vài cạnh, nơi modularity gần như không đổi theo β.
     """
 
     def __init__(self, ids, edge_u, edge_v, counts, delta, n_users, max_t, filtered=False):
@@ -178,7 +179,7 @@ class EdgePairs:
         return 1.0 / (self.n_users[lo:hi].astype(np.float64) - 1.0)
 
     def edge_weights(self, beta: float, limit=None) -> np.ndarray:
-        """Trọng số mỗi cạnh tại β, theo khối; trùng từng bit groupby(["u", "v"]).sum() của bản bảng."""
+        """Trọng số mỗi cạnh tại β, theo khối; so với groupby(["u", "v"]).sum() của bản bảng có thể lệch cỡ 1e-15."""
         out = np.empty(self.n_edges, dtype=np.float64)
         for e0, e1 in self.blocks(limit):
             lo, hi = int(self.starts[e0]), int(self.starts[e1])

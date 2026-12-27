@@ -1,5 +1,6 @@
 """W1-ext, W1-drop, W1-sim mở rộng: móc, biến thể, B1-score, recall theo mức, chạy tiếp, hash, run.json, LOCO, họ Holm, dòng đọc, điều kiện chạy. Không cần data/."""
 import argparse
+import importlib.util
 import json
 import subprocess
 
@@ -11,12 +12,13 @@ from test_w1_real import day, make_frame
 
 from scripts import run_w1_ext as re1, run_w1_real as rw, run_w1_sim as rs, run_w1_sim_ext as rx, summarize_w1_ext as sx
 from scripts.run_t13 import load_config as load_t13
-from src.eval import w1_extras as wx
+from src.eval import t7_checkpoints as t7c, w1_extras as wx
 from src.eval.p6_variants import vc_stream
 from src.eval.protocol_v3 import DESCRIPTIVE, INCONCLUSIVE, LOSE, WIN
 from src.eval.seckin_protocol import MODEL_COLUMNS, EpisodeRules, build_events, daily_coverage, make_episodes
 from src.eval.t7_checkpoints import iter_campaign_rows, load_config
 from src.eval.w1 import covered_days, day_window, load_w1_config, tau_end
+from src.graph.time_aware import EdgePairs, prepare_action_pairs
 
 W1, T7, T13 = load_w1_config(), load_config(), load_t13()
 CFGS, SIM = re1.load_cfgs(), rx.load_cfg()
@@ -616,3 +618,125 @@ def test_so_dong_ky_vong_khop_cong_thuc():
     assert expected["per_day"] == valid * 20 + (covered - valid) * 14 and expected["null_g"] == valid * 9 and expected["per_episode_seed"] == episodes * 9
     assert expected["b2_per_unit"] == valid * 9 * seeds and expected["b1_score"]["new"] == valid and expected["recall"]["new"] == valid * seeds * 2
     assert SIM["expected_rows"]["cells"] == len(rx.new_specs(SIM)) and SIM["expected_rows"]["per_seed_if_all_valid"] == 390 * 23
+
+
+# 13. Cách lưu cặp (pair_store)
+def day_events(data, protocol="GOC"):
+    stream = day_window(data["streams"][protocol], data["units"]["day"].iloc[0])
+    return build_events(stream[MODEL_COLUMNS], tuple(T7["ds1_layers"])), tau_end(stream)
+
+
+@pytest.mark.parametrize("protocol", ["GOC", "VC"])
+def test_pair_store_table_trung_prepare_action_pairs(data, protocol):
+    events, tau = day_events(data, protocol)
+    found = t7c.checkpoint_pairs(events, T7["ds1_layers"], tau, "table")
+    assert list(found) == list(T7["ds1_layers"]) and sum(map(len, found.values())) > 0
+    for layer, pairs in found.items():
+        pd.testing.assert_frame_equal(pairs, prepare_action_pairs(events, layer, keep_zero=True, with_time=True), check_exact=True)
+
+
+@pytest.mark.parametrize("value", ["bang", "", None, "EDGES", True])
+def test_pair_store_la_thi_loi(data, value):
+    events, tau = day_events(data)
+    with pytest.raises(ValueError, match="pair_store"):
+        t7c.checkpoint_pairs(events, T7["ds1_layers"], tau, value)
+    with pytest.raises(ValueError, match="pair_store"):
+        rw.run_episode(data["streams"]["GOC"], data["units"], "Catalonia", "GOC", "tau_end", W1, T7, pair_store=value)
+
+
+def old_code(path, name, folder):
+    """Tệp mã tại commit trước khi thêm pair_store, nạp thành module riêng."""
+    text = subprocess.run(["git", "show", f"304dd138f868a249e2e937ff53377c05e73bbb6e:{path}"], cwd=re1.ROOT, capture_output=True, check=True).stdout
+    (folder / f"{name}.py").write_bytes(text)
+    spec = importlib.util.spec_from_file_location(name, folder / f"{name}.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+@pytest.mark.parametrize("protocol", ["GOC", "VC"])
+def test_pair_store_mac_dinh_trung_truoc_khi_sua(tmp_path, monkeypatch, data, protocol):
+    folder = tmp_path / "a" / "b"
+    folder.mkdir(parents=True)
+    old_t7, old_real = old_code("src/eval/t7_checkpoints.py", "t7_old", folder), old_code("scripts/run_w1_real.py", "w1_real_old", folder)
+    monkeypatch.setattr(old_real, "iter_campaign_rows", old_t7.iter_campaign_rows)
+    args = (data["streams"][protocol], data["units"], "Catalonia", protocol, "tau_end", W1, T7)
+    for before, default, named in zip(old_real.run_episode(*args)[:3], rw.run_episode(*args)[:3], rw.run_episode(*args, pair_store="edges")[:3]):
+        same_rows(before, default)
+        same_rows(before, named)
+    events, tau = day_events(data, protocol)
+    assert all(isinstance(pairs, EdgePairs) for pairs in t7c.checkpoint_pairs(events, T7["ds1_layers"], tau).values())
+
+
+@pytest.mark.parametrize("deltas", [[0, 3, 11], [7], [0, 0], [1, 60, 61, 400, 401, 1200]])
+def test_pair_store_lop_mot_canh_cung_canh_va_phan_hoach(deltas):
+    """Không so β: β có thể khác, và khác hay không phụ thuộc hệ điều hành."""
+    rows = [dict(user_id=user, timestamp=time, action_type="url", content_id=f"c{index}") for index, delta in enumerate(deltas) for user, time in (("a", 10), ("b", 10 + delta))]
+    events, nodes, tau = pd.DataFrame(rows), ["a", "b", "c", "d"], pd.Timestamp("1970-01-02", tz="UTC")
+    found = {}
+    for store in t7c.PAIR_STORES:
+        pairs = t7c.checkpoint_pairs(events, ["url"], tau, store)
+        graphs, info = t7c.build_b1_graphs(pairs, nodes, True, tau, tuple(T7["beta_bounds"]), T7["community_seeds"][0], T7["edge_tolerance"], T7["brent_xatol"])
+        partitions = [{frozenset(group) for group in t7c.leiden_multiplex(graphs, nodes, seed, [info["url"]["edges_author"]])} for seed in (42, 43, 44)]
+        found[store] = ([set(map(frozenset, graph.edges)) for graph in graphs], info["url"]["edges_author"], partitions)
+    assert found["edges"] == found["table"] and found["table"][0] == [{frozenset("ab")}]
+
+
+@pytest.fixture
+def stores(monkeypatch):
+    """Ghi lại pair_store mà checkpoint_pairs nhận được."""
+    seen, original = [], t7c.checkpoint_pairs
+
+    def spy(events, layers, tau, pair_store="edges"):
+        seen.append(pair_store)
+        return original(events, layers, tau, pair_store)
+
+    monkeypatch.setattr(t7c, "checkpoint_pairs", spy)
+    return seen
+
+
+@pytest.mark.parametrize("kind,variant", [("gate", "full"), *[("run", variant) for variant in re1.variants_of(CFGS)]])
+def test_run_w1_ext_truyen_pair_store(tmp_path, monkeypatch, data, full, stores, kind, variant):
+    assert len(re1.variants_of(CFGS)) == 6
+    monkeypatch.setattr(re1, "reference", lambda campaign, protocol: dict(per_day=wx.as_text(full[0], rw.DAY_COLUMNS)))
+    monkeypatch.setattr(re1, "gate_full", lambda *_: dict(per_day=dict(passed=True, n_rows=0)))
+    base = dict(w1=W1, t7=T7, k_c={})
+    store = re1.run_part(tmp_path, kind, variant, "Catalonia", "GOC", data, base, CFGS, dict(commit="c"))
+    assert stores and set(stores) == {"table"}
+    assert wx.read_json(store.dir / "run.json")["pair_store"] == "table"
+
+
+def test_estimate_truyen_pair_store(monkeypatch, capsys, data, stores):
+    original = re1.valid_table
+    monkeypatch.setattr(re1, "load_data", lambda *_: data)
+    monkeypatch.setattr(re1, "valid_table", lambda *args: original(*args).assign(io_actions=lambda frame: frame["io_actions"] + range(len(frame))))  # hai ngày giả có cùng số dòng
+    base = dict(w1=W1, t7=T7, k_c={})
+    for variant, campaign in (("full", "Spain"), ("drop_hashtag", "Catalonia"), ("goc", "Catalonia")):
+        stores.clear()
+        re1.cmd_estimate(argparse.Namespace(variant=[variant], campaign=[campaign], protocol=["GOC"], sample_quantiles=[0.0, 1.0]), base, CFGS)
+        assert stores and set(stores) == {"table"}
+    capsys.readouterr()
+
+
+def test_pair_store_khac_nhau_thi_tu_choi(tmp_path):
+    ident = re1.identity_of("full", "Catalonia", "GOC", "run", dict(commit="c"), CFGS)
+    assert ident["pair_store"] == "table"
+    make_part(tmp_path / "a", ident)
+    make_part(tmp_path / "b", dict(ident, pair_store="edges"), episodes=(3, 4))
+    keys = {key: ident[key] for key in ("experiment", "kind", "official", "pair_store", "commit", "config_sha256")}
+    with pytest.raises(SystemExit, match="pair_store"):
+        wx.merge_parts([tmp_path / "a", tmp_path / "b"], {"t": PART["t"][1]}, {"t": ["episode", "v"]}, keys)
+    with pytest.raises(SystemExit, match="pair_store"):
+        wx.PartStore(tmp_path / "b", PART, ident)
+
+
+def test_mo_phong_giu_edges(monkeypatch, sim_jobs, stores):
+    seed, mean, specs = sim_jobs
+    rs.run_seed(seed, specs[:1], W1, T13, mean, null_columns=rs.NULL_COLUMNS_DAY)
+    assert stores and set(stores) == {"edges"}
+    assert rx.identity_of("run", dict(commit="c"))["pair_store"] == "edges"
+    changed = json.loads(json.dumps(SIM))
+    changed["common"]["pair_store"]["sim"] = "table"
+    monkeypatch.setattr(rx, "load_cfg", lambda: changed)
+    with pytest.raises(SystemExit, match="pair_store"):
+        rx.identity_of("run", dict(commit="c"))

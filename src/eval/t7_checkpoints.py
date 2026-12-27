@@ -42,12 +42,21 @@ def observe(stream, tau, episode=None, time_col="t_min"):
     return history, current
 
 
-def checkpoint_pairs(events, layers, tau):
+PAIR_STORES = ("edges", "table")  # edges: EdgePairs (B1-R5, mặc định); table: bảng cặp của prepare_action_pairs, như trước B1-R5
+
+
+def checkpoint_pairs(events, layers, tau, pair_store="edges"):
     """Ghép cặp một lần tại tau cho mỗi lớp (keep_zero=True); lớp là giá trị cột action_type, n_k tính trên D(tau).
 
-    B1-R5 (Review-2026-12-07 §6.2 điều kiện 8): trả EdgePairs — cặp gom theo cạnh, chỉ Δt và n_users mỗi cặp, trọng số cạnh cộng theo khối; chỉ đổi cách lưu, β, đồ thị và Leiden trùng từng bit bản bảng (tests/test_b1_r5.py).
+    pair_store = "edges" (mặc định; B1-R5, Review-2026-12-07 §6.2 điều kiện 8): trả EdgePairs — cặp gom theo cạnh, chỉ Δt và n_users mỗi cặp, trọng số cạnh cộng theo khối.
+    pair_store = "table": trả bảng của prepare_action_pairs(keep_zero=True, with_time=True), như trước B1-R5 (tag w1-real-v1).
+    Hai cách lưu cho cùng cặp và cùng cạnh, nhưng không luôn trùng từng bit: trọng số cạnh có thể lệch cỡ 1e-15, nên β có thể khác ở lớp chỉ có vài cạnh, nơi modularity gần như không đổi theo β.
     """
+    if pair_store not in PAIR_STORES:
+        raise ValueError(f"pair_store phải là một trong {PAIR_STORES}, nhận {pair_store!r}.")
     assert_not_future(events["timestamp"], tau_minutes(tau), "checkpoint_pairs")
+    if pair_store == "table":
+        return {layer: prepare_action_pairs(events, layer, keep_zero=True, with_time=True) for layer in layers}
     return {layer: prepare_action_pairs_edges(events, layer, keep_zero=True) for layer in layers}
 
 
@@ -272,7 +281,7 @@ def _row(base, method, seed, metrics=None, runtime=float("nan"), betas=None):
     return row
 
 
-def iter_campaign_rows(stream, marks, events_fn, campaign, cfg, layers, seeds, done=frozenset(), trivial_fn=trivial_rows, time_col="t_min", progress=print, partition_fn=None, graphs_fn=None):
+def iter_campaign_rows(stream, marks, events_fn, campaign, cfg, layers, seeds, done=frozenset(), trivial_fn=trivial_rows, time_col="t_min", progress=print, partition_fn=None, graphs_fn=None, pair_store="edges"):
     """Sinh từng dòng kết quả của một chiến dịch theo thứ tự marks; bỏ qua khóa đã có trong done.
 
     marks: episode, q, tau, n_io, n_ctrl, eligible và tùy chọn pre_t0 (mốc trước t0 của DS2: chạy B0/B1 để kiểm S3, TRIV ghi NaN).
@@ -280,6 +289,7 @@ def iter_campaign_rows(stream, marks, events_fn, campaign, cfg, layers, seeds, d
     Suy luận chỉ dùng D(tau); nhãn (is_control) chỉ dùng cho tập đánh giá và chấm điểm.
     partition_fn(base, records) (tùy chọn, mặc định None): gọi một lần mỗi mốc đạt với danh sách dict(method, seed, accountid, cluster, in_eval) của B0/B1 trên toàn bộ nút được phân hoạch (B1: mọi tài khoản của D(tau); B0: tập đánh giá), để lưu phân hoạch; không ảnh hưởng chỉ số.
     graphs_fn(base, method, graphs, info) (tùy chọn, mặc định None; W1-real): gọi một lần mỗi (mốc đạt, biến thể B1) với các đồ thị lớp (thứ tự layers, sau khi chọn β, trước Leiden) và info của build_b1_graphs; không ảnh hưởng chỉ số.
+    pair_store (tùy chọn, mặc định "edges"): cách lưu cặp của B1, xem checkpoint_pairs.
     runtime_s của B1 = ghép cặp tại tau chia đều cho 2 biến thể × len(seeds) + (Brent + dựng đồ thị của biến thể) / len(seeds) + Leiden của seed đó.
     """
     bounds, beta_seed = tuple(cfg["beta_bounds"]), cfg["community_seeds"][0]
@@ -314,7 +324,7 @@ def iter_campaign_rows(stream, marks, events_fn, campaign, cfg, layers, seeds, d
         b1_todo = [(method, seed) for method, seed in todo if method.startswith("B1_")]
         if b1_todo:
             clock = perf_counter()
-            pairs = checkpoint_pairs(events_fn(history), layers, mark["tau"])
+            pairs = checkpoint_pairs(events_fn(history), layers, mark["tau"], pair_store)
             pair_s = perf_counter() - clock
             for method, keep_zero in B1_VARIANTS:
                 variant_seeds = [seed for name, seed in b1_todo if name == method]

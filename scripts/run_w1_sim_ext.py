@@ -115,8 +115,16 @@ def run_units(directory, specs, seeds, w1, t13, cfg, null_columns, with_extras, 
 
 
 # --- run.json của phần ---
+def pair_store_of():
+    """Mô phỏng dùng cách lưu mặc định của checkpoint_pairs (run_w1_sim không truyền tham số); config ghi khác thì dừng."""
+    found = load_cfg()["common"]["pair_store"]["sim"]
+    if found != "edges":
+        raise SystemExit(f"Mô phỏng chỉ chạy với pair_store = edges, config ghi {found!r}.")
+    return found
+
+
 def identity_of(kind, state):
-    return dict(experiment="W1-sim", kind=kind, official=kind == "run", commit=state["commit"], config_sha256=wx.config_hashes(PATHS[CONFIG_KEY], EXTRA_CONFIGS))
+    return dict(experiment="W1-sim", kind=kind, official=kind == "run", pair_store=pair_store_of(), commit=state["commit"], config_sha256=wx.config_hashes(PATHS[CONFIG_KEY], EXTRA_CONFIGS))
 
 
 def open_part(directory, identity):
@@ -233,7 +241,7 @@ def cmd_merge(args, cfg, w1, t13):
     g2 = work_dir_of(args) / "G2_sim" / "run.json"
     before = wx.read_json(g2) if g2.is_file() else {}
     same = all(before.get(key) == value for key, value in identity_of("gate", state).items())
-    payload = dict(experiment=cfg["experiment"], review=cfg["review"], tag=cfg["tag"], **state, config_sha256=identity["config_sha256"], environment=wx.environment(), args=wx.clean_args(args), merged_utc=wx.now(), n_rows=run["n_rows"], gates=run["gates"], g2_before_tag=before["gates"].get("G2") if same else "không có trong thư mục làm việc", seconds=run["seconds"], peak_rss_mb=run["peak_rss_mb"], outputs=cfg["outputs"])
+    payload = dict(experiment=cfg["experiment"], review=cfg["review"], tag=cfg["tag"], **state, pair_store=identity["pair_store"], config_sha256=identity["config_sha256"], environment=wx.environment(), args=wx.clean_args(args), merged_utc=wx.now(), n_rows=run["n_rows"], gates=run["gates"], g2_before_tag=before["gates"].get("G2") if same else "không có trong thư mục làm việc", seconds=run["seconds"], peak_rss_mb=run["peak_rss_mb"], outputs=cfg["outputs"])
     wx.write_json(out_dir / cfg["outputs"]["run"], payload)
     print(f"Đã ghi W1-sim vào {out_dir.name}: {run['n_rows']}.", flush=True)
 
