@@ -37,6 +37,8 @@
   "nh23_output_dir": "reports/NH23",
   "g_v4_config": "configs/g_v4.json",
   "g_v4_output_dir": "reports/G_v4",
+  "g_v4b_config": "configs/g_v4b.json",
+  "g_v4b_output_dir": "reports/G_v4b",
   "nh29_output_dir": "reports/NH29",
   "p1_extra_output_dir": "reports/P1_extra"
 }

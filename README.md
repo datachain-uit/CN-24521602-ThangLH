@@ -383,6 +383,8 @@ Cấu hình: `configs/d2.json`. Ra `reports/D2/`: `d2_per_episode.csv`, `d2_r2.c
 
 G-v4: G vượt null của B1 dưới v4 (Catalonia, Iran_5 từ phân hoạch D2, 1 Leiden seed; Russia_5 3 seed và seed 42), `scripts/run_g_v4.py` (`check`, `run`, `summarize`), cấu hình `configs/g_v4.json`, ra `reports/G_v4/` (tag `g-v4-v1`).
 
+G-v4b: như G-v4 nhưng đủ Leiden seed 42, 43, 44 và thêm B0_K2, B0_K3, `scripts/run_g_v4b.py` (`check`, `run`, `summarize`), cấu hình `configs/g_v4b.json`, ra `reports/G_v4b/` (tag `g-v4-v2`). Phân hoạch seed 43, 44 ghi vào `data/partitions/g_v4b/` (có accountid, không commit). Chạy tiếp được: gọi lại cùng lệnh.
+
 ### 5.10. D1 – Điểm số ngày hiện diện trong P5 (Review 05 §6.2)
 
 P5 với 5 điểm × 2 chiều (thêm `days_episode`, `days_history`) ở GOC và VC, 20 hoán vị bí danh, TRIV_LOCO-v4 và so sánh B1-chuẩn ở q = 25%. Không chạy lại B1: B1 đọc từ CSV đã commit theo `b1_sources`. Script từ chối chạy khi `code_dirty`, HEAD chưa có tag hoặc đã có `run.json` ở thư mục ra.

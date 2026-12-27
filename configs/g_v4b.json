@@ -1,0 +1,91 @@
+{
+  "experiment": "G-v4b",
+  "review": "Review-2026-12-26 §4 NH32, §6.3, §6.4",
+  "tag": "g-v4-v2",
+  "question": "G vượt null của B1 dưới v4 có ổn định giữa các Leiden seed không, và B0 có ở mức ngẫu nhiên không?",
+  "note": "Chốt ngày 27/12/2026, trước khi phân cụm lại seed 43, 44 và trước khi tính null của B0 ở Catalonia, Iran_5. Đã thấy khi chốt: (1) G vượt null của B1 seed 42 ở cả 6 ô, và 3 seed ở Russia_5 (reports/G_v4): cả 6 ô 'vượt'; (2) F1* của B1 seed 42, 43, 44 trùng nhau ở mọi đợt của Catalonia, Iran_5, gốc và VC (reports/P6, reports/VC); (3) F1* của B0 ở giao thức gốc (reports/T7); (4) B0 dưới v4 của Russia_5 (reports/T9c/B1/r5_null_g.csv) đọc theo cùng quy tắc: 3 ô 'chưa kết luận', ô B0_K3 VC 'dưới' (trung bình -0,0061, 6 đợt, p = 0,03125). Vì (4) đã biết trước, 4 ô này báo riêng và không dùng để chọn dòng đọc; cách đọc B0 chỉ áp cho 8 ô chưa biết của Catalonia, Iran_5. Chưa thấy: null, G vượt null của B1 seed 43, 44 và của B0 ở Catalonia, Iran_5.",
+  "partitions": {
+    "subdir": {"file": "configs/d2.json", "key": "partitions_subdir"},
+    "leiden_seed": {"file": "configs/d2.json", "key": "seed"},
+    "q": {"file": "configs/d2.json", "key": "q"},
+    "campaigns": ["Catalonia", "Iran_5"],
+    "protocol_labels": {"main": "GOC", "VC": "VC"},
+    "verify_sha256_from": "reports/D2/run.json",
+    "per_episode": "reports/D2/d2_per_episode.csv",
+    "rule": "Seed 42: chỉ đọc phân hoạch D2 đã lưu, không phân cụm lại."
+  },
+  "new_partitions": {
+    "seeds": [43, 44],
+    "subdirs": {"43": "g_v4b/s43", "44": "g_v4b/s44"},
+    "fn": {"main": "src/eval/p6_variants.py:p6_rows, biến thể main", "VC": "src/eval/p6_variants.py:method_rows, B1_chuan"},
+    "rule": "Truyền cả hai seed trong một lần gọi mỗi đợt, nên mạng và β chỉ tính một lần. Đợt đã có đủ hai phân hoạch hợp lệ thì bỏ qua; thiếu một thì chạy lại cả hai. F1* khớp cổng 2 rồi mới ghi. Có accountid: chỉ ở data/partitions, kiểm bằng git check-ignore, không commit."
+  },
+  "null_g": {
+    "params": {"file": "configs/null.json", "key": "null_g"},
+    "tolerance": {"file": "configs/null.json", "key": "reproduction.tolerance"},
+    "same_as": {"file": "configs/t9c_b1/d1.json", "key": "null_g"},
+    "fn": "scripts/run_b1_r5.py:NullRecorder; D2 main truyền vào là (P6, main), VC là (VC, B1_chuan), cột protocol ghi ra là GOC, VC.",
+    "methods": ["B1_chuan", "B0_K2", "B0_K3"],
+    "b0_clusters": {"file": "configs/t7.json", "key": "b0_clusters"},
+    "b0": "random_partition trên tập đánh giá của mốc, seed = Leiden seed 42, 43, 44, như r5_null_g.csv."
+  },
+  "episode_value": {
+    "text": "Giá trị của đợt = g − g_null_mean tại mốc q = 25%. Trung bình 3 Leiden seed trong đợt trước, rồi mới thống kê giữa các đợt.",
+    "zero_tol": {"file": "configs/nh23.json", "key": "zero_tol"},
+    "zero_rule": "|giá trị| < zero_tol đặt bằng 0 ở cấp đơn vị và cấp đợt, như G-v4."
+  },
+  "reading_rule": {
+    "n_boot": {"file": "configs/qt20.json", "key": "n_boot"},
+    "bootstrap_seed": {"file": "configs/qt20.json", "key": "bootstrap_seed"},
+    "ci": {"file": "configs/qt20.json", "key": "ci"},
+    "min_episodes": {"file": "configs/qt20.json", "key": "min_episodes"},
+    "fn": "src/eval/episode_rule.py:read_rule",
+    "verdict": "Theo CI bootstrap so với 0; p sign-flip chính xác, p_min, p_Holm chỉ báo kèm, không đổi verdict."
+  },
+  "cells": {
+    "mode": "v4",
+    "seeds": [42, 43, 44],
+    "protocols": ["GOC", "VC"],
+    "campaigns": {"Catalonia": "g_v4b_null_g", "Iran_5": "g_v4b_null_g", "Russia_5": "reports/T9c/B1/r5_null_g.csv"},
+    "n_episodes": {"Catalonia": 23, "Iran_5": 10, "Russia_5": 6},
+    "roles": {"B1_chuan": "main", "B0_K2": "calibration", "B0_K3": "calibration"}
+  },
+  "holm": {
+    "family": "v4_main",
+    "method": "B1_chuan",
+    "cells": 6,
+    "p_col": "p_sign_flip",
+    "b0": "B0 không vào họ nào: p_holm, holm_m, holm_family để trống, chỉ báo p (quy ước của tests/test_nh30.py)."
+  },
+  "seed_spread": "Cột seed_mean_range, chỉ cho B1: max − min giữa 3 seed của trung bình G vượt null theo đợt.",
+  "table4": {
+    "w1_g_excess": {"file": "reports/QT20/qt20_w1_g_excess.csv", "filter": {"method": "B1_chuan", "mark": "tau_end", "role": "main"}},
+    "w1_floor_g": {"file": "reports/W1/w1_null_g.csv"},
+    "leiden_seeds_note": {"3": "3 Leiden seeds (42–44)"},
+    "previous": "reports/G_v4/g_v4_table4.csv",
+    "rule": "6 dòng v4 là B1 đủ 3 seed; 6 dòng W1 phải trùng bảng cũ (chữ trùng hẳn, số lệch không quá 1e-12)."
+  },
+  "gates": {
+    "1": {"text": "Phân hoạch D2 trùng sha256 trong reports/D2/run.json; tập đợt, tau, n_io, n_ctrl của mọi đợt trùng D2."},
+    "2": {"text": "F1* của B1 seed 43, 44 trùng reports/P6 (main) và reports/VC (vc).", "tolerance": 1e-9, "rows": 132},
+    "3": {"text": "Dòng B1 seed 42 trùng g và g_null_mean của reports/G_v4/g_v4_null_g.csv.", "file": "reports/G_v4/g_v4_null_g.csv", "columns": ["g", "g_null_mean"], "tolerance": 1e-12, "rows": 66},
+    "4": {"text": "F1* của B0 ở giao thức gốc, seed 42–44, trùng reports/T7/t7_results.csv (q = 0,25, eligible = True).", "file": "reports/T7/t7_results.csv", "tolerance": 1e-9, "rows": 198},
+    "5": {"text": "B0 ở VC chưa có số cũ để so F1*: chỉ có cổng 1.", "checked": false},
+    "on_fail": "Dừng, không ghi bảng tổng hợp, không nới dung sai."
+  },
+  "reading_prespecified": {
+    "B1_same": {"when": "Verdict của cả 6 ô B1 giống G-v4.", "read": "G vượt null dưới v4 ổn định giữa các Leiden seed. Vẫn chỉ để mô tả."},
+    "B1_changed": {"when": "Có ô B1 đổi verdict.", "read": "Dùng số 3 seed, nêu rõ ô đó và độ lệch. Báo SV."},
+    "B0_scope": "Dòng đọc B0 chỉ chọn theo 8 ô mới: Catalonia, Iran_5 × GOC, VC × B0_K2, B0_K3. Có cả 'vượt' và 'dưới' thì theo B0_above.",
+    "B0_open": {"when": "Cả 8 ô mới 'chưa kết luận'.", "read": "B0 ở mức ngẫu nhiên ở Catalonia và Iran_5."},
+    "B0_below": {"when": "Có ô mới 'dưới', không ô mới nào 'vượt'.", "read": "Không có ô B0 mới nào trên mức ngẫu nhiên; báo từng ô 'dưới' kèm trung bình, p, số đợt. Báo SV."},
+    "B0_above": {"when": "Có ít nhất 1 ô mới 'vượt'.", "read": "Báo ô đó kèm trung bình, p, số đợt; chưa dùng B0 làm bằng chứng null được hiệu chỉnh đúng cho đến khi rõ nguyên nhân. Báo SV để báo GVHD."},
+    "B0_known": "4 ô của Russia_5 đã biết trước, luôn báo riêng: 3 ô 'chưa kết luận', 1 ô 'dưới' (B0_K3 VC, -0,0061, 6 đợt, p = 0,03125). Không dùng để chọn dòng.",
+    "B0_caution": "p của B0 không hiệu chỉnh cho nhiều ô, nên một ô lệch lẻ có thể do ngẫu nhiên. Không kết luận null sai hoặc đúng chỉ từ một ô.",
+    "status": "cách hiểu của SV, báo ở review 10"
+  },
+  "runtime": {"estimate_hours": 2.7, "stop_hours": 5.5, "stop_rule": "Quá stop_hours thì SV dừng và báo GVHD."},
+  "expected_rows": {"null_g": 594, "g_excess": 18, "table4": 12},
+  "privacy": "CSV và run.json chỉ có số tổng hợp: không accountid, không phân hoạch, không đường dẫn thư mục cá nhân.",
+  "outputs": {"dir_key": "g_v4b_output_dir", "null_g": "g_v4b_null_g.csv", "g_excess": "g_v4b_g_excess.csv", "table4": "g_v4b_table4.csv", "run": "run.json"}
+}
