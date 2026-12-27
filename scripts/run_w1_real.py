@@ -31,7 +31,7 @@ from src.eval.p6_variants import ceil_k, vc_stream  # noqa: E402
 from src.eval.presence import presence_baseline_scores  # noqa: E402
 from src.eval.protocol_v3 import f1_floor, normalized_gain  # noqa: E402
 from src.eval.seckin_protocol import MODEL_COLUMNS, build_events  # noqa: E402
-from src.eval.t7_checkpoints import TRIV_METHODS as T7_TRIV_METHODS, format_tau, iter_campaign_rows, load_config, observe, result_key  # noqa: E402
+from src.eval.t7_checkpoints import B1_VARIANTS, TRIV_METHODS as T7_TRIV_METHODS, format_tau, iter_campaign_rows, load_config, observe, result_key  # noqa: E402
 from src.eval.t9c import predict_hours, runtime_fit  # noqa: E402
 from src.eval.w1 import R3_NA, W1_SCORES, assert_w1_cut, config_matches_tag, covered_days, day_window, episode_null, f_verdict, g_observed, g_permutation_null, git_tag, hashtag_edge_share, load_w1_config, null_summary, r3_verdict, tau_end, tau_q50, ttd_hit, valid_day, w1_day_units, w1_trivial_table, write_run_json  # noqa: E402
 
@@ -141,8 +141,11 @@ def blank_day_row(base, method, direction=np.nan, leiden_seed=np.nan):
     return row
 
 
-def run_day(stream, unit, campaign, protocol, mark, w1, t7):
-    """Một (đợt, ngày) tại mốc mark trên luồng của giao thức: trả dict(rows, nulls, vectors {(method, seed): null}, g {(method, seed): G}, ttd {seed: bool}, eligible, x = số dòng DW1, wall)."""
+def run_day(stream, unit, campaign, protocol, mark, w1, t7, day_hook=None):
+    """Một (đợt, ngày) tại mốc mark trên luồng của giao thức: trả dict(rows, nulls, vectors {(method, seed): null}, g {(method, seed): G}, ttd {seed: bool}, eligible, x = số dòng DW1, wall).
+
+    day_hook (tùy chọn, mặc định None; W1-ext, W1-drop): gọi một lần sau mỗi ngày hợp lệ với dict(base, day, tau, current, truth, layers, graphs, info, partitions, rows); không ảnh hưởng dòng kết quả, không tính vào day_wall_s.
+    """
     clock = perf_counter()
     day, episode = unit["day"], int(unit["episode"])
     stream_d = day_window(stream, day)
@@ -171,8 +174,10 @@ def run_day(stream, unit, campaign, protocol, mark, w1, t7):
     key = f"W1_{campaign}_{protocol}_{mark}_{base['day']}"
     marks = pd.DataFrame([dict(episode=episode, q=np.nan, tau=tau, n_io=check["n_io"], n_ctrl=check["n_ctrl"], eligible=True)])
     skip = {result_key(dict(campaign=key, episode=episode, q=np.nan, tau=tau, method=method, seed=np.nan)) for method in T7_TRIV_METHODS}
-    skip |= {result_key(dict(campaign=key, episode=episode, q=np.nan, tau=tau, method="B1_goc", seed=seed)) for seed in seeds}
-    partitions, graphs_hashtag = {}, {}
+    skip |= {result_key(dict(campaign=key, episode=episode, q=np.nan, tau=tau, method=name, seed=seed)) for name, _ in B1_VARIANTS if name != methods["b1"] for seed in seeds}
+    share_layer = w1["sv_decisions"]["hashtag_edge_share"]["params"]["layer"]
+    has_share = share_layer in layers
+    partitions, graphs_hashtag, built = {}, {}, {}
 
     def keep(_, records):
         for record in records:
@@ -180,15 +185,18 @@ def run_day(stream, unit, campaign, protocol, mark, w1, t7):
 
     def keep_graphs(_, method, graphs, info):
         if method == methods["b1"]:
-            graphs_hashtag["graph"] = graphs[layers.index(w1["sv_decisions"]["hashtag_edge_share"]["params"]["layer"])]
+            if has_share:
+                graphs_hashtag["graph"] = graphs[layers.index(share_layer)]
+            if day_hook is not None:
+                built.update(graphs=graphs, info=info)
 
     events_fn = lambda history: build_events(history[MODEL_COLUMNS], layers)  # noqa: E731
     model_rows = list(iter_campaign_rows(stream_d, marks, events_fn, key, t7, layers, seeds, done=skip, progress=lambda _: None, partition_fn=keep, graphs_fn=keep_graphs))
     if sorted((row["method"], row["seed"]) for row in model_rows) != sorted((method, seed) for method in model_methods for seed in seeds):
-        raise AssertionError("Dòng mô hình của iter_campaign_rows khác B1_chuan, B0_K2, B0_K3 × seed.")
+        raise AssertionError(f"Dòng mô hình của iter_campaign_rows khác {model_methods} × seed.")
     population = set(current["accountid"])
     truth = set(current.loc[~current["is_control"], "accountid"])
-    share = hashtag_edge_share(graphs_hashtag["graph"], truth) if at_end else dict(unweighted=np.nan, weighted=np.nan)
+    share = hashtag_edge_share(graphs_hashtag["graph"], truth) if at_end and has_share else dict(unweighted=np.nan, weighted=np.nan)
     ttd_cfg = w1["marks"]["ttd_day"]
     for model in model_rows:
         row = blank_day_row(base, model["method"], leiden_seed=int(model["seed"]))
@@ -230,15 +238,18 @@ def run_day(stream, unit, campaign, protocol, mark, w1, t7):
     for row in out["rows"]:
         row["day_wall_s"] = wall
     out["wall"] = wall
+    if day_hook is not None:
+        ordered = {name: [clusters[index] for index in sorted(clusters)] for name, clusters in partitions.items()}
+        day_hook(dict(base=base, day=day, tau=tau, current=current, truth=truth, layers=layers, graphs=built["graphs"], info=built["info"], partitions=ordered, rows=out["rows"]))
     return out
 
 
-def run_episode(stream, days, campaign, protocol, mark, w1, t7):
-    """Mọi ngày phủ của một đợt; tại τend thêm null cấp đợt (D5) theo (method, seed) và TTD. Trả (dòng ngày, dòng null, dòng đợt row_kind = seed, giây)."""
+def run_episode(stream, days, campaign, protocol, mark, w1, t7, day_hook=None):
+    """Mọi ngày phủ của một đợt; tại τend thêm null cấp đợt (D5) theo (method, seed) và TTD. Trả (dòng ngày, dòng null, dòng đợt row_kind = seed, giây). day_hook: xem run_day."""
     clock = perf_counter()
     rows, nulls, vectors, gains = [], [], {}, {}
     for unit in days.sort_values("day").to_dict("records"):
-        found = run_day(stream, unit, campaign, protocol, mark, w1, t7)
+        found = run_day(stream, unit, campaign, protocol, mark, w1, t7, day_hook)
         rows += found["rows"]
         nulls += found["nulls"]
         for key, null in found["vectors"].items():

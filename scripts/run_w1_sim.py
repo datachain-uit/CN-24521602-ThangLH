@@ -32,6 +32,8 @@ UNIT = ["scenario", "mode", "p1_methods", "window_day_index", "data_seed"]
 PER_SEED_COLUMNS = [*UNIT, "method", "leiden_seed", "tau_end", "n_io", "n_ctrl", "eligible", "f1_star", "precision_star", "recall_star", "floor", "g", "g_null_mean", "nmi", "n_clusters_ge2", "n_io_clusters_ge2", "largest_io_cluster_share", "auc", "f1_seed42", "best_of", "beta_retweet", "beta_hashtag", "beta_mention", "beta_url", "runtime_s", "ds_version", "gamma_shape", "world_mean"]
 NULL_COLUMNS = ["dataset", "scenario", "mode", "p1_methods", "data_seed", "method", "leiden_seed", "mark", "n_io", "n_eval", "g_observed", "g_null_mean", "g_null_p95", "above_p95", "n_perm", "perm_seed"]
 NULL_UNIT = ["scenario", "mode", "p1_methods", "data_seed"]
+# Schema có ngày (W1-sim mở rộng): thêm window_day_index để nhiều ngày của cùng (kịch bản, mode, p1, data seed) không bị đếm gộp.
+NULL_COLUMNS_DAY = [*NULL_COLUMNS[:4], "window_day_index", *NULL_COLUMNS[4:]]
 TRIV_W1 = [f"TRIV_{score}_{direction}" for score in W1_SCORES for direction in ("high", "low")] + ["TRIV_best"]
 T13_KEYS_USED = ["ds_version", "data_seeds", "world", "modes", "ctrl_cap_per_day", "clean_sample_from", "episode_control_min", "layers", "t7_params", "tiebreak", "triv_tiebreak_seed", "stats"]
 DEVIATIONS = [
@@ -69,8 +71,12 @@ def w1_scores_fn(p1_on, tau):
     return seconds
 
 
-def run_unit(spec, job, data_seed, w1, t13, mean):
-    """Một lượt × data seed: trả (dòng per_seed, dòng null, runtime giây)."""
+def run_unit(spec, job, data_seed, w1, t13, mean, unit_hook=None, null_columns=NULL_COLUMNS):
+    """Một lượt × data seed: trả (dòng per_seed, dòng null, runtime giây).
+
+    unit_hook (tùy chọn, mặc định None): gọi một lần sau mỗi đơn vị hợp lệ với dict(base, tau, current, truth, layers, graphs, info, partitions, rows) của B1 chính; không ảnh hưởng dòng kết quả.
+    null_columns: NULL_COLUMNS (cũ) hoặc NULL_COLUMNS_DAY (dòng null có thêm window_day_index).
+    """
     clock = perf_counter()
     name, scenario, mode, p1, day_index = spec
     p1_on = p1 == "on"
@@ -90,14 +96,19 @@ def run_unit(spec, job, data_seed, w1, t13, mean):
     campaign = f"W1_{scenario}_{mode}_p1{p1}_d{day_index}_s{data_seed}"
     marks = pd.DataFrame([dict(episode=episode, q=np.nan, tau=tau, **check)])
     skip = {result_key(dict(campaign=campaign, episode=episode, q=np.nan, tau=tau, method=method, seed=np.nan)) for method in T7_TRIV_METHODS}
-    partitions = {}
+    partitions, built = {}, {}
 
     def keep(base, records):
         for record in records:
             partitions.setdefault((record["method"], record["seed"]), {}).setdefault(record["cluster"], set()).add(record["accountid"])
 
     methods = w1["methods"]
-    model_rows = list(iter_campaign_rows(stream_d, marks, events_p1(t13["layers"]) if p1_on else events_seconds, campaign, t13["t7_params"], t13["layers"], methods["leiden_seeds"], done=skip, progress=lambda _: None, partition_fn=keep))
+
+    def keep_graphs(_, method, graphs, info):
+        if method == methods["b1"]:
+            built.update(graphs=graphs, info=info)
+
+    model_rows = list(iter_campaign_rows(stream_d, marks, events_p1(t13["layers"]) if p1_on else events_seconds, campaign, t13["t7_params"], t13["layers"], methods["leiden_seeds"], done=skip, progress=lambda _: None, partition_fn=keep, graphs_fn=None if unit_hook is None else keep_graphs))
     if any(row["method"].startswith("TRIV_") for row in model_rows):
         raise AssertionError("Dòng TRIV của T7 không được bỏ qua.")
     triv = {}
@@ -127,7 +138,8 @@ def run_unit(spec, job, data_seed, w1, t13, mean):
                 raise AssertionError("Null không đủ số hoán vị.")
             summary = null_summary(g_obs, null, nf["quantile"])
             out["g_null_mean"] = summary["g_null_mean"]
-            nulls.append(dict(dataset=DATASET, scenario=scenario, mode=mode, p1_methods=p1, data_seed=int(data_seed), method=row["method"], leiden_seed=int(row["seed"]), mark=w1["marks"]["main"], n_io=check["n_io"], n_eval=len(population), g_observed=g_obs, **summary, n_perm=nf["n_perm"], perm_seed=nf["seed"]))
+            day_key = dict(window_day_index=int(day_index)) if "window_day_index" in null_columns else {}
+            nulls.append(dict(dataset=DATASET, scenario=scenario, mode=mode, p1_methods=p1, **day_key, data_seed=int(data_seed), method=row["method"], leiden_seed=int(row["seed"]), mark=w1["marks"]["main"], n_io=check["n_io"], n_eval=len(population), g_observed=g_obs, **summary, n_perm=nf["n_perm"], perm_seed=nf["seed"]))
         per_seed.append(out)
     for method in TRIV_W1:
         out = {column: np.nan for column in PER_SEED_COLUMNS}
@@ -136,10 +148,14 @@ def run_unit(spec, job, data_seed, w1, t13, mean):
             row = triv[method]
             out.update(f1_star=row["f1_star"], auc=row["auc"], f1_seed42=row["f1_seed42"], best_of=row.get("best_of", np.nan), runtime_s=row["runtime_s"], g=normalized_gain(row["f1_star"], floor))
         per_seed.append(out)
-    return per_seed, nulls, perf_counter() - clock
+    seconds = perf_counter() - clock
+    if unit_hook is not None and check["eligible"]:
+        ordered = {key: [clusters[index] for index in sorted(clusters)] for key, clusters in partitions.items()}
+        unit_hook(dict(base=extra, tau=tau, current=current, truth=truth, layers=tuple(t13["layers"]), graphs=built["graphs"], info=built["info"], partitions=ordered, rows=per_seed))
+    return per_seed, nulls, seconds
 
 
-def run_seed(data_seed, specs, w1, t13, mean):
+def run_seed(data_seed, specs, w1, t13, mean, unit_hook=None, null_columns=NULL_COLUMNS):
     """Mọi lượt của một data seed: [(spec, dòng per_seed, dòng null, runtime)]."""
     wcfg = dict(t13["world"], mean_actions_per_day=float(mean))
     shape = float(wcfg["gamma_shape"])
@@ -149,7 +165,7 @@ def run_seed(data_seed, specs, w1, t13, mean):
         _, _, modes = world_jobs(data_seed, int(scenario[3:]), shape, wcfg, t13, background)
         for spec in specs:
             if spec[1] == scenario:
-                out.append((spec, *run_unit(spec, modes, data_seed, w1, t13, mean)))
+                out.append((spec, *run_unit(spec, modes, data_seed, w1, t13, mean, unit_hook, null_columns)))
     return out
 
 
@@ -168,25 +184,40 @@ def unit_of(spec, data_seed):
     return (spec[1], spec[2], spec[3], str(int(spec[4])), str(int(data_seed)))
 
 
-def done_units(per_path, null_path, specs, w1):
+def check_null_schema(specs, null_columns):
+    """Khóa null của schema: đủ năm cột như UNIT khi có window_day_index; schema cũ mà có hơn một ngày cho cùng (kịch bản, mode, p1) thì báo lỗi."""
+    if "window_day_index" in null_columns:
+        return UNIT
+    days = {}
+    for spec in specs:
+        days.setdefault((spec[1], spec[2], spec[3]), set()).add(int(spec[4]))
+    many = sorted(key for key, found in days.items() if len(found) > 1)
+    if many:
+        raise ValueError(f"Schema null cũ không có window_day_index nhưng lượt chạy có nhiều ngày: {many}.")
+    return NULL_UNIT
+
+
+def done_units(per_path, null_path, specs, w1, null_columns=NULL_COLUMNS):
     """Đơn vị đã xong: đủ dòng per_seed (model + TRIV) và, nếu eligible, đủ dòng null. Đơn vị dở dang bị xóa khỏi cả hai CSV (ghi qua tệp tạm)."""
-    per, null = read_csv(per_path, PER_SEED_COLUMNS), read_csv(null_path, NULL_COLUMNS)
+    null_unit = check_null_schema(specs, null_columns)
+    positions = [UNIT.index(column) for column in null_unit]
+    per, null = read_csv(per_path, PER_SEED_COLUMNS), read_csv(null_path, null_columns)
     ds2 = null.loc[null["dataset"].eq(DATASET)]
     methods = w1["methods"]
     n_model = (2 + len(methods["b0"])) * len(methods["leiden_seeds"])
     n_null = (1 + len(methods["b0"])) * len(methods["leiden_seeds"])
     wanted = {unit[:4] for unit in (unit_of(spec, 0) for spec in specs)}
-    null_count = ds2.groupby(NULL_UNIT).size().to_dict() if len(ds2) else {}
+    null_count = ds2.groupby(null_unit).size().to_dict() if len(ds2) else {}
     done = set()
     for key, part in per.groupby(UNIT, sort=False):
         eligible = part["eligible"].eq("True").all()
         expected = n_model + len(TRIV_W1) if eligible else 2 + len(methods["b0"]) + len(TRIV_W1)
-        if tuple(key[:4]) in wanted and len(part) == expected and null_count.get((key[0], key[1], key[2], key[4]), 0) == (n_null if eligible else 0):
+        if tuple(key[:4]) in wanted and len(part) == expected and null_count.get(tuple(key[i] for i in positions), 0) == (n_null if eligible else 0):
             done.add(tuple(key))
-    done_null = {(unit[0], unit[1], unit[2], unit[4]) for unit in done}
+    done_null = {tuple(unit[i] for i in positions) for unit in done}
     keep_per = per.loc[[tuple(row) in done for row in per[UNIT].itertuples(index=False)]]
-    keep_null = null.loc[[dataset != DATASET or tuple(row) in done_null for dataset, row in zip(null["dataset"], null[NULL_UNIT].itertuples(index=False))]]
-    for path, frame, old, columns in ((per_path, keep_per, per, PER_SEED_COLUMNS), (null_path, keep_null, null, NULL_COLUMNS)):
+    keep_null = null.loc[[dataset != DATASET or tuple(row) in done_null for dataset, row in zip(null["dataset"], null[null_unit].itertuples(index=False))]]
+    for path, frame, old, columns in ((per_path, keep_per, per, PER_SEED_COLUMNS), (null_path, keep_null, null, null_columns)):
         if len(frame) != len(old):
             temp = Path(path).with_suffix(".csv.tmp")
             frame.to_csv(temp, index=False, columns=columns)

@@ -1,0 +1,179 @@
+{
+  "experiment": "W1-sim",
+  "review": "Review-2026-12-26 §6.3, §6.4, §6.8",
+  "tag": "w1-sim-v2",
+  "question": "W1 còn phát hiện được phối hợp khi control lấy theo ngày không?",
+  "common": {
+    "locked": {
+      "date": "2026-12-27",
+      "text": "Chốt ngày 27/12/2026, trước khi có kết quả nào của W1-ext, W1-drop, W1-sim mở rộng. Các thí nghiệm này được thêm sau khi đã thấy kết quả chính. Không sửa sau khi gắn tag.",
+      "seen": [
+        "Toàn bộ kết quả W1, S4 (gồm sim0 với seckin_u0, seckin_h0; sim1, sim2 ở chế độ clean) và B2 của Catalonia, Iran_5, Russia_5, Thailand",
+        "P1-extra: B1 so với co-retweet không lọc và G vượt null chuẩn hóa, dưới v4 và W1, ở ba chiến dịch chính",
+        "P6, VC và G vượt null dưới v4 của các chiến dịch cũ, gồm bỏ lớp hashtag và B1_goc dưới v4",
+        "Bốn chiến dịch mới: số ngày hợp lệ, số đợt, AUC khối lượng (review), AUC và F1* của điểm số tầm thường dưới v4 (D1, T9c)",
+        "T13: sim1, sim2, sim3 dưới v4, gồm seckin_u0 và seckin_h0",
+        "Lựa chọn LOCO của TRIV và B2 cho chiến dịch mới; số IO hoạt động của mô phỏng"
+      ],
+      "not_seen": [
+        "F1*, G của B1, B0, B2 dưới W1 ở bốn chiến dịch mới",
+        "Mọi biến thể bỏ lớp và B1_goc dưới W1 trên dữ liệu thật",
+        "sim1, sim2 với control theo ngày và sim3, dưới W1",
+        "B1-score; recall theo mức hoạt động"
+      ],
+      "dev_exposure": "Khi phát triển, vài lượt test đã chạy sim3 seckin_u0 với một data seed chính thức (20261108) và ghi CSV vào thư mục tạm. Không ai mở hay in các số này; tệp không còn. Quy tắc đọc và họ Holm đã chốt trước đó và không đổi. Test hiện dùng data seed 1."
+    },
+    "status_added": "cách hiểu của SV, báo ở review 10",
+    "protocol": {
+      "base_config": "configs/w1.json",
+      "mark": {"file": "configs/w1.json", "key": "marks.main"},
+      "valid_day": {"file": "configs/w1.json", "key": "valid_day"},
+      "leiden_seeds": {"file": "configs/w1.json", "key": "methods.leiden_seeds"},
+      "null_g": {"file": "configs/w1.json", "key": "null_g"},
+      "trivial_scores": {"file": "configs/w1.json", "key": "trivial_scores"},
+      "layers": {"file": "configs/t7.json", "key": "ds1_layers"}
+    },
+    "compare": {
+      "fn": "protocol_v3.compare",
+      "delta": {"file": "configs/w1.json", "key": "comparison.delta"},
+      "n_boot": {"file": "configs/w1.json", "key": "comparison.n_boot"},
+      "bootstrap_seed": {"file": "configs/w1.json", "key": "comparison.bootstrap_seed"},
+      "min_episodes": {"file": "configs/w1.json", "key": "comparison.min_episodes"},
+      "weighting": "equal",
+      "zero_tol": {"file": "configs/nh23.json", "key": "zero_tol"},
+      "zero_rule": "Hiệu có trị tuyệt đối < zero_tol đặt bằng 0 trước khi so; áp cho cả G vượt null trước read_rule.",
+      "unit": {"real": "đợt; từ min_episodes đợt mới có verdict", "sim": "data seed; dưới min_valid_seeds seed hợp lệ thì ghi 'không kết luận'"},
+      "min_valid_seeds": {"file": "configs/w1.json", "key": "sv_decisions.s4_min_seeds.params.min_valid_seeds"},
+      "seed_shortage": {
+        "columns": ["n_valid_seeds", "insufficient_seeds"],
+        "rule": "insufficient_seeds = (n_valid_seeds < min_valid_seeds). Thiếu data seed chỉ xét cột này, không suy từ chữ verdict, vì compare cũng trả 'không kết luận' khi đủ seed."
+      }
+    },
+    "g_excess": {
+      "fn": "episode_rule.read_rule",
+      "rule": {"n_boot": {"file": "configs/qt20.json", "key": "n_boot"}, "bootstrap_seed": {"file": "configs/qt20.json", "key": "bootstrap_seed"}, "ci": {"file": "configs/qt20.json", "key": "ci"}, "min_episodes": {"file": "configs/qt20.json", "key": "min_episodes"}},
+      "text": "G vượt null = G - trung bình null. Chỉ đọc so với 0, không dùng để so phương pháp."
+    },
+    "tests": {
+      "p": "episode_rule.sign_flip_exact (hai phía, chính xác)",
+      "holm": "episode_rule.add_holm",
+      "role": "Verdict theo bootstrap. p, p_min, p_holm, holm_m chỉ báo kèm, không đổi verdict và không đổi dòng đọc."
+    },
+    "seed_average": {
+      "real": "Trung bình Leiden seed 42, 43, 44 trong từng ngày trước, rồi trung bình các ngày hợp lệ trong đợt.",
+      "sim": "Kết luận bằng Leiden seed 42; seed 43, 44 báo kèm."
+    },
+    "reporting": "Báo mọi ô đã chạy, ở bảng riêng. Verdict R3 của ba chiến dịch chính giữ nguyên. Phép so không có dòng đọc thì chỉ báo verdict từng ô, không viết câu kết luận.",
+    "extras": {
+      "b1_score": {
+        "fn": "src/eval/w1_extras.py:multiplex_strength",
+        "text": "Tổng theo lớp của (edges_author của lớp / tổng edges_author) x (bậc có trọng số). Làm tròn 12 chữ số có nghĩa trước khi xếp hạng.",
+        "significant_digits": 12,
+        "scoring": "presence.permutation_scores, permutation_seeds của trivial_scores.tiebreak, chỉ giữ chiều high",
+        "direction": "high",
+        "columns": ["auc", "f1_mean20", "f1_min", "f1_max", "f1_std", "n_io", "n_ctrl", "share_zero"],
+        "note": "Phụ thuộc beta nên chỉ so các lượt chạy trên cùng một máy."
+      },
+      "recall_by_activity": {
+        "bins": [[1, 1], [2, 3], [4, 9], [10, null]],
+        "cluster": "Cụm của metrics.best_cluster_scores(return_index=True), phân hoạch của biến thể B1 đang chạy",
+        "count_by": {"own": "số bài trong ngày trên luồng của chính giao thức", "goc": "số bài trong ngày trên luồng gốc"},
+        "main": "goc",
+        "why": "Dưới VC, K_c = 3 hoặc 5 làm mức cao rỗng.",
+        "rows": "Mỗi (ngày, Leiden seed, cách đếm): n_io_bin, n_hit_bin cho từng mức. Mô phỏng chỉ có một cách đếm.",
+        "aggregate": "Cộng n_hit, n_io trong đợt, trung bình các seed, rồi trung bình các đợt có mức đó, kèm số đợt.",
+        "assert": "tổng n_hit / n_io = recall_star",
+        "role": "chỉ mô tả, không verdict"
+      },
+      "no_comparison": "W1-cfg và lượt chạy chỉ lưu số theo ngày của B1-score và các biến thể; không xuất bảng so sánh B1-score, B1-LOCO."
+    },
+    "gates": {
+      "tolerance": 1e-9,
+      "rule": "Cột số lệch không quá tolerance; cột chữ và tập khóa trùng hẳn; cột beta cũng phải trùng; bỏ cột thời gian. Dòng seed cấp đợt chỉ so khóa và các cột null của đợt.",
+      "time_columns": ["runtime_s", "day_wall_s"],
+      "on_fail": "Dừng, chỉ chẩn đoán bằng cách đọc. Báo riêng cột lệch: chỉ beta, hay cả F1*, G, g_null_mean. Không nới dung sai.",
+      "machine": "Mỗi thí nghiệm chạy trọn trên một máy, là máy của SV. Không ghép với phần chạy ở máy khác."
+    },
+    "run": {
+      "config_sha256": "Tính sau khi đổi CRLF thành LF; nằm trong điều kiện chạy tiếp và merge. Ghi thêm hash của mọi config được dẫn.",
+      "official": "Cây sạch; src, scripts, configs trùng tag; tag nằm trong danh sách tag trỏ vào HEAD.",
+      "parts": "Mỗi tiến trình ghi vào một thư mục riêng ngoài reports/. merge chỉ nhận khi các phần cùng commit, cùng hash config, đủ dòng, không trùng khóa, mọi cổng đạt.",
+      "privacy": "CSV và run.json không có accountid, phân hoạch, nội dung bài, đường dẫn cá nhân, tên máy, tên người dùng."
+    }
+  },
+  "world": {
+    "config": "configs/t13.json",
+    "data_seeds": {"file": "configs/t13.json", "key": "data_seeds"},
+    "modes": {"file": "configs/t13.json", "key": "modes"},
+    "world": {"file": "configs/t13.json", "key": "world"}
+  },
+  "p1_methods": "on",
+  "runs": [
+    {"scenarios": ["sim1", "sim2"], "modes": ["seckin_u0", "seckin_h0"], "window_day_index": [1]},
+    {"scenarios": ["sim3"], "modes": ["clean", "seckin_u0", "seckin_h0"], "window_day_index": [1, 3, 5]}
+  ],
+  "control_names": {"clean": "dòng thời gian đầy đủ", "seckin_u0": "rút đều theo ngày", "seckin_h0": "rút theo hashtag của ngày"},
+  "leiden_seed": {"main": {"file": "configs/w1.json", "key": "sv_decisions.ds2_v2_leiden_seed.params.main"}, "report": {"file": "configs/w1.json", "key": "sv_decisions.ds2_v2_leiden_seed.params.report"}},
+  "methods": {
+    "b1": "B1_chuan",
+    "b0": {"file": "configs/w1.json", "key": "methods.b0"},
+    "b1_goc": "run_unit luôn chạy cả B1_goc: báo đủ, chỉ mô tả, ngoài mọi họ Holm và mọi dòng đọc."
+  },
+  "triv_loco": "Chọn (điểm, chiều) trên 29 data seed còn lại của cùng kịch bản, cùng kiểu control, cùng ngày; 5 điểm x 2 chiều.",
+  "null_schema": "Khóa null = scenario, mode, p1_methods, window_day_index, data_seed; CSV null có thêm cột window_day_index.",
+  "sim3_note": "Ngày 1 và 3 chỉ có 3/6 IO phối hợp nên F1* tối đa 0,67: chỉ mô tả. Ngày 5 có cả hai nhóm nhưng cách nhau 12 giờ: nếu B1 tách hai nhóm thành hai cụm thì F1* cũng tối đa 0,67.",
+  "holm": {
+    "status": "cách hiểu của SV, báo ở review 10",
+    "H6": {"kind": "compare", "pair": ["B1_chuan", "TRIV_LOCO"], "scenarios": ["sim1", "sim2"], "modes": ["seckin_u0", "seckin_h0"], "cells": 4},
+    "H7": {"kind": "g_excess", "method": "B1_chuan", "scenarios": ["sim1", "sim2"], "modes": ["seckin_u0", "seckin_h0"], "cells": 4},
+    "H8": {"kind": "g_excess", "method": "B1_chuan", "scenarios": ["sim3"], "window_day_index": 5, "modes": ["clean", "seckin_u0", "seckin_h0"], "cells": 3},
+    "outside": "B0, B1_goc; G vượt null của sim3 ngày 1 và 3; mọi phép so B1_chuan - TRIV_LOCO ở sim3, kể cả ngày 5: p_holm để trống. Phép so F1* ở sim3 chỉ mô tả, không có dòng đọc."
+  },
+  "readings": {
+    "review_6_4_verbatim": {
+      "sim1_sim2": [
+        ["Vượt TRIV_LOCO với cả hai kiểu control", "W1 vẫn phát hiện được phối hợp trong ngày khi control lấy theo ngày."],
+        ["Chỉ vượt khi control rút đều", "Control chọn theo hashtag làm mất khả năng phát hiện; đọc cùng W1-drop."],
+        ["Không vượt với cả hai", "Khả năng phát hiện của W1 chỉ chứng minh được khi control có dòng thời gian đầy đủ. Báo GVHD trước giai đoạn 2."],
+        ["Chỉ vượt khi control rút theo hashtag", "Trái kỳ vọng: kiểm tra mã trước."]
+      ],
+      "sim3": [["G vượt null có CI trên 0 ở ngày chỉ số 5", "W1 thấy được phần phối hợp xảy ra trong ngày. Nếu không, ghi hạn chế: W1 không đánh giá được phối hợp luân phiên nhiều ngày."]]
+    },
+    "order": "Xét từ trên xuống, dừng ở dòng đúng đầu tiên. sim1 và sim2 đọc riêng.",
+    "sim1_sim2": [
+      {"id": "sim_insufficient", "when": "Có ô insufficient_seeds = True (dưới 20 seed hợp lệ)", "read": "Không kết luận cho kịch bản đó; báo SV.", "added": true, "report_gvhd": false},
+      {"id": "sim_both", "when": "Vượt TRIV_LOCO với cả hai kiểu control", "read": "W1 vẫn phát hiện được phối hợp trong ngày khi control lấy theo ngày.", "report_gvhd": false},
+      {"id": "sim_uniform_only", "when": "Chỉ vượt khi control rút đều", "read": "Control chọn theo hashtag làm mất khả năng phát hiện; đọc cùng W1-drop.", "report_gvhd": false},
+      {"id": "sim_hashtag_only", "when": "Chỉ vượt khi control rút theo hashtag", "read": "Trái kỳ vọng: kiểm tra mã trước.", "report_gvhd": false},
+      {"id": "sim_none", "when": "Không vượt với cả hai", "read": "Khả năng phát hiện của W1 chỉ chứng minh được khi control có dòng thời gian đầy đủ. Báo GVHD trước giai đoạn 2.", "report_gvhd": true}
+    ],
+    "sim3": {
+      "status": "phần theo kiểu control: cách hiểu của SV, báo ở review 10",
+      "measure": "G vượt null của B1_chuan, Leiden seed 42, ngày chỉ số 5",
+      "insufficient": "Chỉ xét cột insufficient_seeds (common.compare.seed_shortage), không xét chữ verdict: có ô của họ H8 bằng True thì chưa đọc sim3, báo SV.",
+      "rows": [
+        {"id": "sim3_both", "when": "CI trên 0 với cả seckin_u0 và seckin_h0", "read": "W1 thấy được phần phối hợp xảy ra trong ngày.", "report_gvhd": false},
+        {"id": "sim3_one", "when": "CI trên 0 chỉ với một trong hai", "read": "W1 thấy được phần phối hợp xảy ra trong ngày, với control {control}.", "report_gvhd": false},
+        {"id": "sim3_none", "when": "Không với cả hai", "read": "Hạn chế: W1 không đánh giá được phối hợp luân phiên nhiều ngày.", "report_gvhd": false}
+      ],
+      "clean_note": "Ở dòng sim3_none, nếu clean có CI trên 0 thì nêu thêm."
+    }
+  },
+  "gates": {
+    "G2": {"when": "trước tag", "text": "7 lượt mô phỏng cũ, 30 data seed, tắt phần ghi thêm", "rows": {"w1_sim_per_seed.csv": 4806, "w1_null_g.csv (dataset = DS2-v2)": 1863}},
+    "G6": {"when": "khi chạy", "text": "Mỗi ô có ít nhất 20 data seed hợp lệ; ô không đạt đọc theo dòng thiếu seed"}
+  },
+  "expected_rows": {"cells": 13, "units": 390, "per_seed_if_all_valid": 8970, "null_g_if_all_valid": 3510, "b1_score_if_all_valid": 390, "recall_if_all_valid": 1170},
+  "outputs": {
+    "dir_key": "w1_sim_ext_output_dir",
+    "per_seed": "w1_sim_ext_per_seed.csv",
+    "null_g": "w1_sim_ext_null_g.csv",
+    "b1_score": "w1_sim_ext_b1_score.csv",
+    "recall": "w1_sim_ext_recall.csv",
+    "recall_summary": "w1_sim_ext_recall_summary.csv",
+    "compare": "w1_sim_ext_compare.csv",
+    "g_excess": "w1_sim_ext_g_excess.csv",
+    "reading": "w1_sim_ext_reading.json",
+    "run": "run.json"
+  }
+}

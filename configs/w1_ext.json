@@ -1,0 +1,219 @@
+{
+  "experiment": "W1-ext",
+  "review": "Review-2026-12-26 §6.3, §6.4, §6.6, §6.8, §A.2",
+  "tag": "w1-ext-v1",
+  "question": "Kết luận dưới W1 có đúng ngoài ba chiến dịch chính không?",
+  "common": {
+    "locked": {
+      "date": "2026-12-27",
+      "text": "Chốt ngày 27/12/2026, trước khi có kết quả nào của W1-ext, W1-drop, W1-sim mở rộng. Các thí nghiệm này được thêm sau khi đã thấy kết quả chính. Không sửa sau khi gắn tag.",
+      "seen": [
+        "Toàn bộ kết quả W1, S4 (gồm sim0 với seckin_u0, seckin_h0; sim1, sim2 ở chế độ clean) và B2 của Catalonia, Iran_5, Russia_5, Thailand",
+        "P1-extra: B1 so với co-retweet không lọc và G vượt null chuẩn hóa, dưới v4 và W1, ở ba chiến dịch chính",
+        "P6, VC và G vượt null dưới v4 của các chiến dịch cũ, gồm bỏ lớp hashtag và B1_goc dưới v4",
+        "Bốn chiến dịch mới: số ngày hợp lệ, số đợt, AUC khối lượng (review), AUC và F1* của điểm số tầm thường dưới v4 (D1, T9c)",
+        "T13: sim1, sim2, sim3 dưới v4, gồm seckin_u0 và seckin_h0",
+        "Lựa chọn LOCO của TRIV và B2 cho chiến dịch mới; số IO hoạt động của mô phỏng"
+      ],
+      "not_seen": [
+        "F1*, G của B1, B0, B2 dưới W1 ở bốn chiến dịch mới",
+        "Mọi biến thể bỏ lớp và B1_goc dưới W1 trên dữ liệu thật",
+        "sim1, sim2 với control theo ngày và sim3, dưới W1",
+        "B1-score; recall theo mức hoạt động"
+      ],
+      "dev_exposure": "Khi phát triển, vài lượt test đã chạy sim3 seckin_u0 với một data seed chính thức (20261108) và ghi CSV vào thư mục tạm. Không ai mở hay in các số này; tệp không còn. Quy tắc đọc và họ Holm đã chốt trước đó và không đổi. Test hiện dùng data seed 1."
+    },
+    "status_added": "cách hiểu của SV, báo ở review 10",
+    "protocol": {
+      "base_config": "configs/w1.json",
+      "mark": {"file": "configs/w1.json", "key": "marks.main"},
+      "valid_day": {"file": "configs/w1.json", "key": "valid_day"},
+      "leiden_seeds": {"file": "configs/w1.json", "key": "methods.leiden_seeds"},
+      "null_g": {"file": "configs/w1.json", "key": "null_g"},
+      "trivial_scores": {"file": "configs/w1.json", "key": "trivial_scores"},
+      "layers": {"file": "configs/t7.json", "key": "ds1_layers"}
+    },
+    "compare": {
+      "fn": "protocol_v3.compare",
+      "delta": {"file": "configs/w1.json", "key": "comparison.delta"},
+      "n_boot": {"file": "configs/w1.json", "key": "comparison.n_boot"},
+      "bootstrap_seed": {"file": "configs/w1.json", "key": "comparison.bootstrap_seed"},
+      "min_episodes": {"file": "configs/w1.json", "key": "comparison.min_episodes"},
+      "weighting": "equal",
+      "zero_tol": {"file": "configs/nh23.json", "key": "zero_tol"},
+      "zero_rule": "Hiệu có trị tuyệt đối < zero_tol đặt bằng 0 trước khi so; áp cho cả G vượt null trước read_rule.",
+      "unit": {"real": "đợt; từ min_episodes đợt mới có verdict", "sim": "data seed; dưới min_valid_seeds seed hợp lệ thì ghi 'không kết luận'"},
+      "min_valid_seeds": {"file": "configs/w1.json", "key": "sv_decisions.s4_min_seeds.params.min_valid_seeds"},
+      "seed_shortage": {
+        "columns": ["n_valid_seeds", "insufficient_seeds"],
+        "rule": "insufficient_seeds = (n_valid_seeds < min_valid_seeds). Thiếu data seed chỉ xét cột này, không suy từ chữ verdict, vì compare cũng trả 'không kết luận' khi đủ seed."
+      }
+    },
+    "g_excess": {
+      "fn": "episode_rule.read_rule",
+      "rule": {"n_boot": {"file": "configs/qt20.json", "key": "n_boot"}, "bootstrap_seed": {"file": "configs/qt20.json", "key": "bootstrap_seed"}, "ci": {"file": "configs/qt20.json", "key": "ci"}, "min_episodes": {"file": "configs/qt20.json", "key": "min_episodes"}},
+      "text": "G vượt null = G - trung bình null. Chỉ đọc so với 0, không dùng để so phương pháp."
+    },
+    "tests": {
+      "p": "episode_rule.sign_flip_exact (hai phía, chính xác)",
+      "holm": "episode_rule.add_holm",
+      "role": "Verdict theo bootstrap. p, p_min, p_holm, holm_m chỉ báo kèm, không đổi verdict và không đổi dòng đọc."
+    },
+    "seed_average": {
+      "real": "Trung bình Leiden seed 42, 43, 44 trong từng ngày trước, rồi trung bình các ngày hợp lệ trong đợt.",
+      "sim": "Kết luận bằng Leiden seed 42; seed 43, 44 báo kèm."
+    },
+    "reporting": "Báo mọi ô đã chạy, ở bảng riêng. Verdict R3 của ba chiến dịch chính giữ nguyên. Phép so không có dòng đọc thì chỉ báo verdict từng ô, không viết câu kết luận.",
+    "extras": {
+      "b1_score": {
+        "fn": "src/eval/w1_extras.py:multiplex_strength",
+        "text": "Tổng theo lớp của (edges_author của lớp / tổng edges_author) x (bậc có trọng số). Làm tròn 12 chữ số có nghĩa trước khi xếp hạng.",
+        "significant_digits": 12,
+        "scoring": "presence.permutation_scores, permutation_seeds của trivial_scores.tiebreak, chỉ giữ chiều high",
+        "direction": "high",
+        "columns": ["auc", "f1_mean20", "f1_min", "f1_max", "f1_std", "n_io", "n_ctrl", "share_zero"],
+        "note": "Phụ thuộc beta nên chỉ so các lượt chạy trên cùng một máy."
+      },
+      "recall_by_activity": {
+        "bins": [[1, 1], [2, 3], [4, 9], [10, null]],
+        "cluster": "Cụm của metrics.best_cluster_scores(return_index=True), phân hoạch của biến thể B1 đang chạy",
+        "count_by": {"own": "số bài trong ngày trên luồng của chính giao thức", "goc": "số bài trong ngày trên luồng gốc"},
+        "main": "goc",
+        "why": "Dưới VC, K_c = 3 hoặc 5 làm mức cao rỗng.",
+        "rows": "Mỗi (ngày, Leiden seed, cách đếm): n_io_bin, n_hit_bin cho từng mức. Mô phỏng chỉ có một cách đếm.",
+        "aggregate": "Cộng n_hit, n_io trong đợt, trung bình các seed, rồi trung bình các đợt có mức đó, kèm số đợt.",
+        "assert": "tổng n_hit / n_io = recall_star",
+        "role": "chỉ mô tả, không verdict"
+      },
+      "no_comparison": "W1-cfg và lượt chạy chỉ lưu số theo ngày của B1-score và các biến thể; không xuất bảng so sánh B1-score, B1-LOCO."
+    },
+    "gates": {
+      "tolerance": 1e-9,
+      "rule": "Cột số lệch không quá tolerance; cột chữ và tập khóa trùng hẳn; cột beta cũng phải trùng; bỏ cột thời gian. Dòng seed cấp đợt chỉ so khóa và các cột null của đợt.",
+      "time_columns": ["runtime_s", "day_wall_s"],
+      "on_fail": "Dừng, chỉ chẩn đoán bằng cách đọc. Báo riêng cột lệch: chỉ beta, hay cả F1*, G, g_null_mean. Không nới dung sai.",
+      "machine": "Mỗi thí nghiệm chạy trọn trên một máy, là máy của SV. Không ghép với phần chạy ở máy khác."
+    },
+    "run": {
+      "config_sha256": "Tính sau khi đổi CRLF thành LF; nằm trong điều kiện chạy tiếp và merge. Ghi thêm hash của mọi config được dẫn.",
+      "official": "Cây sạch; src, scripts, configs trùng tag; tag nằm trong danh sách tag trỏ vào HEAD.",
+      "parts": "Mỗi tiến trình ghi vào một thư mục riêng ngoài reports/. merge chỉ nhận khi các phần cùng commit, cùng hash config, đủ dòng, không trùng khóa, mọi cổng đạt.",
+      "privacy": "CSV và run.json không có accountid, phân hoạch, nội dung bài, đường dẫn cá nhân, tên máy, tên người dùng."
+    }
+  },
+  "data_source": {"file": "configs/w1.json", "key": "data_source"},
+  "campaigns": {
+    "verdict": ["Ghana_Nigeria", "Bangladesh"],
+    "descriptive": ["Spain", "Armenia"],
+    "gate": ["Catalonia", "Iran_5", "Russia_5", "Thailand"],
+    "gate_note": "Bản đủ lớp của bốn chiến dịch cũ chạy trước, để làm cổng G4 và lấy B1-score, recall. Dòng ngày của chúng trùng reports/W1 nên không ghi lại vào reports/W1_ext."
+  },
+  "protocols": {"file": "configs/w1.json", "key": "protocols"},
+  "methods": {
+    "b1": "B1_chuan",
+    "b0": {"file": "configs/w1.json", "key": "methods.b0"},
+    "triv": "5 điểm x 2 chiều như configs/w1.json",
+    "b0_note": "B0 không phụ thuộc giao thức dưới W1: báo một lần, ngoài mọi họ Holm."
+  },
+  "expected_days": {
+    "columns": ["covered_days", "valid_days", "episodes_with_valid_day", "k_c"],
+    "Ghana_Nigeria": [94, 73, 28, 16],
+    "Bangladesh": [72, 7, 6, 19],
+    "Spain": [46, 44, 1, 62],
+    "Armenia": [42, 7, 1, 64],
+    "same_valid_days_goc_vc": true,
+    "k_c_source": {"file": "configs/t9c/vc.json", "key": "k_c"}
+  },
+  "triv_loco": {
+    "pool": {"file": "configs/w1.json", "key": "sv_decisions.triv_loco_w1_pool.params.pool"},
+    "source": "reports/W1/w1_real_per_day.csv",
+    "rule": "Mỗi chiến dịch mới chọn từ cả bốn chiến dịch của pool, cùng giao thức. Chiến dịch mới không vào nhóm chọn của nhau hay của chiến dịch cũ.",
+    "expected": {"GOC": ["actions_per_active_day", "low"], "VC": ["actions_per_active_day", "low"]}
+  },
+  "b2": {
+    "grid": {"file": "configs/b2.json", "key": "sv_decisions.b2_loco.params.pools"},
+    "nofilter": {"file": "configs/b2.json", "key": "sensitivity.nofilter.config_id"},
+    "loco_rule": {"file": "configs/b2.json", "key": "sv_decisions.b2_loco"},
+    "empty_flag_rule": {"file": "configs/b2.json", "key": "sv_decisions.empty_flag_rule"},
+    "clustering": "Leiden seed 42, 43, 44; không chạy _cc, _repo.",
+    "source": "reports/B2/b2_per_unit.csv",
+    "expected_first_choice": {
+      "B2_coRT_LOCO": {"GOC": "coRT_a10_k10", "VC": "coRT_a10_k05"},
+      "B2_hseq_LOCO": {"GOC": "hseq_L6", "VC": "hseq_L4"},
+      "B2_LOCO": {"GOC": "hseq_L6", "VC": "hseq_L4"}
+    },
+    "fallback_order": {
+      "B2_coRT_LOCO": {"GOC": ["coRT_a10_k10", "coRT_a10_k05", "coRT_a05_k10", "coRT_a05_k05"], "VC": ["coRT_a10_k05", "coRT_a10_k10", "coRT_a05_k05", "coRT_a05_k10"]},
+      "B2_hseq_LOCO": {"GOC": ["hseq_L6", "hseq_L5", "hseq_L3", "hseq_L4"], "VC": ["hseq_L4", "hseq_L3"]},
+      "B2_LOCO": {"GOC": ["hseq_L6", "hseq_L5", "hseq_L3", "hseq_L4", "coRT_a10_k10", "coRT_a10_k05", "coRT_a05_k10", "coRT_a05_k05"], "VC": ["hseq_L4", "hseq_L3", "coRT_a10_k05", "coRT_a10_k10", "coRT_a05_k05", "coRT_a05_k10"]}
+    },
+    "fallback_rule": "Lấy cấu hình đầu tiên có áp dụng ở ô đích. Hòa trong 1e-12 thì theo chữ cái. Không còn cấu hình nào thì ghi 'không áp dụng'.",
+    "applicability": "Xác định trên mọi ngày hợp lệ của ô, không dùng nhãn IO/control, trước khi tính chỉ số.",
+    "repost_source": "expected_violations chưa có số cho chiến dịch mới: chỉ đếm và ghi vào run.json, không dừng.",
+    "limitation": "hseq_L6 (GOC) và hseq_L4 (VC) đứng đầu nhờ chỉ có số của một chiến dịch (Russia_5): hạn chế đã biết của applicable_pool_rule. Bốn cấu hình co-retweet ở GOC cách nhau dưới 0,001. Mọi cấu hình hashtag đứng trên mọi cấu hình co-retweet, nên B2_LOCO trùng B2_hseq_LOCO ở mọi ô có cấu hình hashtag áp dụng."
+  },
+  "holm": {
+    "status": "cách hiểu của SV, báo ở review 10",
+    "scope": "Ghana_Nigeria, Bangladesh x GOC, VC",
+    "H1": {"kind": "compare", "pairs": [["B1_chuan", "TRIV_LOCO"]], "cells": 4},
+    "H2": {"kind": "compare", "pairs": [["B2_coRT_LOCO", "TRIV_LOCO"], ["B2_hseq_LOCO", "TRIV_LOCO"], ["B2_coRT_nofilter", "TRIV_LOCO"], ["B1_chuan", "B2_LOCO"], ["B1_chuan", "B2_coRT_nofilter"]], "cells_max": 4, "rule": "Mỗi cặp một họ, bỏ ô không áp dụng, ghi holm_m."},
+    "H3": {"kind": "g_excess", "methods": ["B1_chuan", "B2_coRT_LOCO", "B2_hseq_LOCO", "B2_LOCO", "B2_coRT_nofilter"], "cells_max": 4, "rule": "Mỗi phương pháp một họ, bỏ ô không áp dụng, ghi holm_m."},
+    "outside": "B0, Spain, Armenia: p_holm để trống.",
+    "reason": "Theo tiền lệ GVHD đã xác nhận cho B2: mỗi cặp x chế độ một họ, bỏ ô không áp dụng.",
+    "limitation": "Bangladesh có 6 đợt nên p nhỏ nhất là 0,03125. Trong họ đủ 4 ô, p_holm của hai ô Bangladesh không thể dưới 0,0625, dù hiệu lớn đến đâu."
+  },
+  "readings": {
+    "review_6_4_verbatim": [
+      ["Thua TRIV ở cả 4 ô", "Kết luận dưới W1 đúng ở năm chiến dịch."],
+      ["Có ô chưa kết luận, không ô nào vượt", "Nêu điều kiện; đọc cùng AUC khối lượng và số đợt của ô đó."],
+      ["Vượt TRIV ở ít nhất 1 ô", "Kiểm tra mã và dữ liệu, rồi báo GVHD trước giai đoạn 2."]
+    ],
+    "order": "Xét từ trên xuống, dừng ở dòng đúng đầu tiên.",
+    "b1": [
+      {"id": "ext_win", "when": "Vượt TRIV ở ít nhất 1 ô", "read": "Kiểm tra mã và dữ liệu, báo GVHD trước giai đoạn 2.", "report_gvhd": true},
+      {"id": "ext_all_lose", "when": "Thua TRIV ở cả 4 ô", "read": "Kết luận dưới W1 đúng ở năm chiến dịch.", "report_gvhd": false},
+      {"id": "ext_mixed", "when": "Còn lại", "read": "Nêu điều kiện; đọc cùng AUC khối lượng và số đợt của ô đó.", "report_gvhd": false}
+    ],
+    "auc_note": {
+      "status": "cách hiểu của SV, báo ở review 10",
+      "text": "AUC khối lượng dùng để đọc là AUC của actions_per_active_day/low dưới W1, tính từ chính lượt chạy này. AUC khối lượng ở Mục 6.4 của review (0,81; 0,66; 0,51; 0,62) lấy từ đề cương, chỉ báo kèm."
+    },
+    "b2": {
+      "status": "cách hiểu của SV, báo ở review 10",
+      "methods": ["B2_coRT_LOCO", "B2_hseq_LOCO", "B2_coRT_nofilter"],
+      "template": "{method} thua TRIV ở {a}/{b} ô có áp dụng; {c} ô không áp dụng.",
+      "count": "a chỉ đếm ô 'thua'; ô 'không kết luận' nằm trong b, báo riêng số ô.",
+      "if_win": "Có ô vượt thì kiểm mã rồi báo GVHD."
+    },
+    "descriptive": {
+      "status": "cách hiểu của SV, báo ở review 10",
+      "campaigns": ["Spain", "Armenia"],
+      "read": "Một đợt, luôn chỉ mô tả: không verdict, không p. Báo G đợt so với phân vị 95% của null đợt và tỷ lệ ngày vượt; ghi rõ các ngày không độc lập."
+    }
+  },
+  "stage3_rules": {"file": "configs/w1_drop.json", "key": "stage3_rules"},
+  "gates": {
+    "G1": {"when": "trước tag", "text": "Biến thể full, tắt B1-score và recall, bốn chiến dịch cũ, GOC và VC, tau_end", "rows": {"w1_real_per_day.csv": 48716, "w1_real_per_episode.csv (row_kind = seed)": 972, "w1_null_g.csv (dataset = real)": 11880}},
+    "G3": {"when": "trước tag", "text": "count khớp expected_days"},
+    "G4": {"when": "khi chạy", "text": "Bản full của bốn chiến dịch cũ, có ghi thêm, qua lại G1 trước khi chạy chiến dịch mới"}
+  },
+  "expected_rows": {"per_day": 8684, "null_g": 2358, "per_episode_seed": 648, "b2_per_unit": 7074, "b1_score": {"new": 262, "old": 1320}, "recall": {"new": 1572, "old": 7920}},
+  "outputs": {
+    "dir_key": "w1_ext_output_dir",
+    "valid_days": "w1_ext_valid_days.csv",
+    "per_day": "w1_ext_per_day.csv",
+    "null_g": "w1_ext_null_g.csv",
+    "per_episode": "w1_ext_per_episode.csv",
+    "b1_score": "w1_ext_b1_score.csv",
+    "recall": "w1_ext_recall.csv",
+    "recall_summary": "w1_ext_recall_summary.csv",
+    "b2_per_unit": "w1_ext_b2_per_unit.csv",
+    "b2_null_g": "w1_ext_b2_null_g.csv",
+    "b2_na_cells": "w1_ext_b2_na_cells.csv",
+    "auc": "w1_ext_auc.csv",
+    "compare": "w1_ext_compare.csv",
+    "g_excess": "w1_ext_g_excess.csv",
+    "reading": "w1_ext_reading.json",
+    "run": "run.json"
+  }
+}

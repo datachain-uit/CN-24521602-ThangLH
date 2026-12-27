@@ -40,5 +40,11 @@
   "g_v4b_config": "configs/g_v4b.json",
   "g_v4b_output_dir": "reports/G_v4b",
   "nh29_output_dir": "reports/NH29",
-  "p1_extra_output_dir": "reports/P1_extra"
+  "p1_extra_output_dir": "reports/P1_extra",
+  "w1_ext_config": "configs/w1_ext.json",
+  "w1_ext_output_dir": "reports/W1_ext",
+  "w1_drop_config": "configs/w1_drop.json",
+  "w1_drop_output_dir": "reports/W1_drop",
+  "w1_sim_ext_config": "configs/w1_sim_ext.json",
+  "w1_sim_ext_output_dir": "reports/W1_sim_ext"
 }
