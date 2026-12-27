@@ -285,14 +285,14 @@ def write_table(path, frame, columns):
 
 
 def ds2_digest(path):
-    """sha256 của các dòng dataset = DS2-v2 (cột W1-sim, dạng chuỗi) trong w1_null_g.csv; tệp chưa có thì băm bảng rỗng."""
+    """sha256 của các dòng dataset = DS2-v2 (cột W1-sim, dạng chuỗi) trong w1_null_g.csv; tệp chưa có thì băm bảng rỗng. Luôn băm với CRLF, vì giá trị đã ghi sinh trên Windows."""
     path = Path(path)
     if not path.is_file() or path.stat().st_size == 0:
         frame = pd.DataFrame(columns=SIM_NULL_COLUMNS)
     else:
         frame = pd.read_csv(path, dtype=str, keep_default_na=False)
         frame = frame.loc[frame["dataset"].eq("DS2-v2"), SIM_NULL_COLUMNS]
-    return hashlib.sha256(frame.to_csv(index=False).encode("utf-8")).hexdigest()
+    return hashlib.sha256(frame.to_csv(index=False, lineterminator="\r\n").encode("utf-8")).hexdigest()
 
 
 def ensure_null_schema(path):

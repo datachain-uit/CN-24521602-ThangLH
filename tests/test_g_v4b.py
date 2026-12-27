@@ -200,7 +200,7 @@ def test_run_json_la_cua_g_v4b(tmp_path):
     for part in ("run", "summarize"):
         gb.write_run(path, part, state, CFG, rows=1)
         found = read_json(path)
-        assert (found["task"], found["tag"], found["config"], found["config_sha256"]) == ("G-v4b", "g-v4-v2", "configs/g_v4b.json", run_d2.sha256(ROOT / "configs/g_v4b.json"))
+        assert (found["task"], found["tag"], found["config"], found["config_sha256"]) == ("G-v4b", "g-v4-v2", "configs/g_v4b.json", gb.config_sha())
         assert all(found[key] != old[key] for key in ("task", "tag", "config", "config_sha256", "review"))
         assert part in found and not re.search(r"[A-Za-z]:[\\/]|Users|/home/", path.read_text(encoding="utf-8"))
     for key in ("task", "tag", "config", "config_sha256"):

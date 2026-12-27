@@ -8,6 +8,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import platform
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -281,7 +282,7 @@ def main(argv=None):
     temp.write_text(json.dumps(to_json(out), ensure_ascii=False, indent=2), encoding="utf-8")
     temp.replace(path)
     per_unit = in_dir / ncfg["outputs"]["per_unit"]
-    payload = dict(task="NULL summarize", interpreter=sys.executable, per_unit=per_unit.name, per_unit_sha256=hashlib.sha256(per_unit.read_bytes()).hexdigest(), summary=path.name, deviations=SUMMARIZE_DEVIATIONS)
+    payload = dict(task="NULL summarize", interpreter=f"python {platform.python_version()}", per_unit=per_unit.name, per_unit_sha256=hashlib.sha256(per_unit.read_bytes()).hexdigest(), summary=path.name, deviations=SUMMARIZE_DEVIATIONS)
     write_run_json(in_dir / ncfg["outputs"]["run"], "null_t13_summarize", payload, args, {}, started_utc, experiment="NULL")
     print(f"Ghi {path}.", flush=True)
 

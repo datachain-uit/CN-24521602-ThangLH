@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import platform
 import re
 import sys
 from datetime import datetime, timezone
@@ -479,7 +480,7 @@ def main(argv=None):
     after = sha256_files(src.values())
     if after != before:
         raise AssertionError("Tệp nguồn đổi trong lúc chạy.")
-    payload = dict(task="QT19 summarize", review="Review-2026-12-07 §4 QT19, §6.4", interpreter=sys.executable, sources_sha256_before=before, sources_sha256_after=after, sources_unchanged=True, comparison=dict(n_boot=c["n_boot"], bootstrap_seed=c["bootstrap_seed"], delta=c["delta"], min_episodes=c["min_episodes"], source="configs/w1.json → comparison"), leiden_pool_method=POOL_METHOD, leiden_pool_reason=POOL_REASON, episode_null=EPISODE_NULL, coverage=COVERAGE, review_match=to_json(log), deviations=DEVIATIONS, outputs=["qt19_ds2_table.csv", "qt19_mode_diff.csv", "qt19_s4.json", "qt19_w1_real.csv", "qt19_protocol_diff.csv"])
+    payload = dict(task="QT19 summarize", review="Review-2026-12-07 §4 QT19, §6.4", interpreter=f"python {platform.python_version()}", sources_sha256_before=before, sources_sha256_after=after, sources_unchanged=True, comparison=dict(n_boot=c["n_boot"], bootstrap_seed=c["bootstrap_seed"], delta=c["delta"], min_episodes=c["min_episodes"], source="configs/w1.json → comparison"), leiden_pool_method=POOL_METHOD, leiden_pool_reason=POOL_REASON, episode_null=EPISODE_NULL, coverage=COVERAGE, review_match=to_json(log), deviations=DEVIATIONS, outputs=["qt19_ds2_table.csv", "qt19_mode_diff.csv", "qt19_s4.json", "qt19_w1_real.csv", "qt19_protocol_diff.csv"])
     write_run_json(out_dir / "run.json", "qt19", payload, args, {}, started_utc, experiment="QT19")
     print(f"Ghi {out_dir}: {len(log)} số review khớp.", flush=True)
 

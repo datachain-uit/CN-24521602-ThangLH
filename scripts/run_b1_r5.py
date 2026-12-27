@@ -39,6 +39,7 @@ from src.eval.protocol_v3 import WIN  # noqa: E402
 from src.eval.p6_variants import _q_text, append_rows, io_marks, read_shard, vc_marks, vc_stream  # noqa: E402
 from src.eval.t7_checkpoints import _int_text, format_tau, observe, random_partition  # noqa: E402
 from src.eval.t9c import file_sha256, predict_hours  # noqa: E402
+from src.eval.w1 import repo_path  # noqa: E402
 
 CONFIG_DIR = "configs/t9c_b1"
 PART = {"GOC": "P6", "VC": "VC"}
@@ -234,18 +235,18 @@ def host_label(args):
 
 
 def host_info(cfgs, label):
-    """Thông tin máy ghi vào run.json/shard.json: tên, CPU, RAM, Python, phiên bản gói, đường dẫn dữ liệu thật đã dùng."""
+    """Thông tin máy ghi vào run.json/shard.json: tên, CPU, RAM, Python, phiên bản gói, thư mục dữ liệu đã dùng. hostname = nhãn máy; thư mục qua repo_path (NH40)."""
     import os
     from importlib import metadata
     import psutil
-    memory = psutil.virtual_memory()
+    memory, extra = psutil.virtual_memory(), os.environ.get("KLTN_EXTRA_INPUT_DIR")
     versions = {}
     for name in GATED_PACKAGES:
         try:
             versions[name] = metadata.version(name)
         except metadata.PackageNotFoundError:
             versions[name] = None
-    return dict(label=label, hostname=platform.node(), platform=platform.platform(), processor=platform.processor(), python=sys.version.split()[0], cpu_logical=os.cpu_count(), cpu_physical=psutil.cpu_count(logical=False), ram_total_mb=round(memory.total / 2**20), ram_available_mb=round(memory.available / 2**20), packages=versions, seckin_dir=str(run_p6_vc.seckin_dir(cfgs["paths"])), extra_input_dir=os.environ.get("KLTN_EXTRA_INPUT_DIR"), pythonhashseed=os.environ.get("PYTHONHASHSEED"))
+    return dict(label=label, hostname=label, platform=platform.platform(), processor=platform.processor(), python=sys.version.split()[0], cpu_logical=os.cpu_count(), cpu_physical=psutil.cpu_count(logical=False), ram_total_mb=round(memory.total / 2**20), ram_available_mb=round(memory.available / 2**20), packages=versions, seckin_dir=repo_path(run_p6_vc.seckin_dir(cfgs["paths"])), extra_input_dir=repo_path(extra) if extra else None, pythonhashseed=os.environ.get("PYTHONHASHSEED"))
 
 
 def shard_root(path):

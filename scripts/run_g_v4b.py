@@ -7,6 +7,7 @@ run và summarize chỉ chạy khi cây sạch và src, scripts, configs trùng 
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import sys
@@ -39,7 +40,8 @@ def load_cfg():
 
 
 def config_sha():
-    return run_d2.sha256(ROOT / PATHS["g_v4b_config"])
+    """sha256 của config ở dạng LF, vì giá trị đã ghi sinh từ tệp LF."""
+    return hashlib.sha256((ROOT / PATHS["g_v4b_config"]).read_bytes().replace(b"\r\n", b"\n")).hexdigest()
 
 
 def make_recorder(path, cfg):

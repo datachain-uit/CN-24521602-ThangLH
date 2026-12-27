@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import platform
 import sys
 from contextlib import contextmanager
 from datetime import datetime, timezone
@@ -293,7 +294,7 @@ def main(argv=None):
     summary = dict(task="NH23", review=cfg["review"], locked_note=cfg["locked_note"], role=cfg["role"], alpha=cfg["alpha"], holm_rule=cfg["holm"]["rule"], holm_status=cfg["holm"]["status"], r1=families["R1"], r3=families["R3"], families_extra={name: families[name] for name in families if name not in ("R1", "R3")}, loco_v4_equals_r1=True, disagreements=disagreements(r1, r3), notes_for_review08=notes_for_review08(r1, r3, cfg), review_match=log, gate=gate_log, r5_note=cfg["r5_note"], sources_sha256_before=before, sources_sha256_after=after)
     (out_dir / out["summary"]).write_text(json.dumps(plain(summary), ensure_ascii=False, indent=2), encoding="utf-8")
     matches = config_matches_tag(PATHS["nh23_config"], cfg["tag"])
-    payload = dict(task="NH23 summarize", review=cfg["review"], interpreter=sys.executable, config=PATHS["nh23_config"], config_tag=cfg["tag"], config_matches_tag=matches, alpha=cfg["alpha"]["value"], zero_tol=cfg["zero_tol"], gate_tol=cfg["gate_tol"], sources_sha256_before=before, sources_sha256_after=after, sources_unchanged=True, outputs=[out[k] for k in ("r3", "r1", "episode_diff", "summary")])
+    payload = dict(task="NH23 summarize", review=cfg["review"], interpreter=f"python {platform.python_version()}", config=PATHS["nh23_config"], config_tag=cfg["tag"], config_matches_tag=matches, alpha=cfg["alpha"]["value"], zero_tol=cfg["zero_tol"], gate_tol=cfg["gate_tol"], sources_sha256_before=before, sources_sha256_after=after, sources_unchanged=True, outputs=[out[k] for k in ("r3", "r1", "episode_diff", "summary")])
     write_run_json(out_dir / out["run"], "nh23", payload, args, {}, started_utc, experiment="NH23")
     print(f"Ghi {out_dir}: R3 {len(r3)} dòng, R1 {len(r1)} dòng, {len(diffs)} hiệu theo đợt; cổng kiểm {sum(len(v) for v in gate_log.values())} ô đạt; config_matches_tag = {matches}.", flush=True)
 

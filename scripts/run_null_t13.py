@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import platform
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -223,7 +224,7 @@ def main(argv=None):
     specs = run_specs(ncfg)
     done = done_units(csv_path, specs, ncfg)
     source = ncfg["source_t13"]
-    payload = dict(task="NULL", review=ncfg["review"], interpreter=sys.executable, python_version=sys.version, config_null=ncfg, config_null_tag=NULL_CONFIG_TAG, config_null_matches_tag=config_matches_tag(PATHS["null_config"], NULL_CONFIG_TAG), config_t13_tag=source["tag"], config_t13_matches_tag=config_matches_tag(PATHS["t13_config"], source["tag"]), config_t13_used={key: t13[key] for key in T13_KEYS_USED}, world_mean=float(wcfg["mean_actions_per_day"]), runs=[dict(scenario=s, mode=m, p1_methods=p, marks=r) for s, m, p, r in specs], deviations=DEVIATIONS, outputs=dict(per_unit=csv_path.name))
+    payload = dict(task="NULL", review=ncfg["review"], interpreter=f"python {platform.python_version()}", python_version=sys.version, config_null=ncfg, config_null_tag=NULL_CONFIG_TAG, config_null_matches_tag=config_matches_tag(PATHS["null_config"], NULL_CONFIG_TAG), config_t13_tag=source["tag"], config_t13_matches_tag=config_matches_tag(PATHS["t13_config"], source["tag"]), config_t13_used={key: t13[key] for key in T13_KEYS_USED}, world_mean=float(wcfg["mean_actions_per_day"]), runs=[dict(scenario=s, mode=m, p1_methods=p, marks=r) for s, m, p, r in specs], deviations=DEVIATIONS, outputs=dict(per_unit=csv_path.name))
     for key, tag in (("config_null_matches_tag", NULL_CONFIG_TAG), ("config_t13_matches_tag", source["tag"])):
         if not payload[key]:
             print(f"CẢNH BÁO: {key} = False (tag {tag}).", flush=True)

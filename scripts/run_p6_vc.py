@@ -69,9 +69,14 @@ def load_all(config_dir=None):
     return paths, load_config(), cfgs["p6"], cfgs["vc"]
 
 
+def crlf_bytes(path):
+    """Nội dung tệp văn bản với xuống dòng CRLF, dù tệp đang dùng LF hay CRLF."""
+    return Path(path).read_bytes().replace(b"\r\n", b"\n").replace(b"\n", b"\r\n")
+
+
 def config_hash(t7, p6, vc, p2_path):
-    """sha256 của JSON chuẩn hóa {p6, vc, t7, sha256(p2_account_day_activity.csv)}."""
-    payload = dict(p6=p6, vc=vc, t7=t7, p2_sha256=hashlib.sha256(Path(p2_path).read_bytes()).hexdigest())
+    """sha256 của JSON chuẩn hóa {p6, vc, t7, sha256(p2_account_day_activity.csv)}. Tệp p2 băm ở dạng CRLF, vì các giá trị đã ghi sinh trên Windows."""
+    payload = dict(p6=p6, vc=vc, t7=t7, p2_sha256=hashlib.sha256(crlf_bytes(p2_path)).hexdigest())
     return hashlib.sha256(json.dumps(payload, sort_keys=True, ensure_ascii=False, separators=(",", ":")).encode("utf-8")).hexdigest()
 
 

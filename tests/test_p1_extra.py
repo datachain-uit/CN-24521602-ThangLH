@@ -1,4 +1,7 @@
 """P1-extra (Review-2026-12-26 §3.2, §3.3, §A.1): hai bảng 12 ô khớp số của người review; null của điểm số khớp phép liệt kê đủ."""
+import argparse
+import json
+import re
 from itertools import combinations
 
 import numpy as np
@@ -6,6 +9,7 @@ import pandas as pd
 import pytest
 
 from scripts import summarize_p1_extra as p1
+from src.eval import w1
 from src.eval.episode_rule import ABOVE, BELOW, OPEN
 from src.eval.protocol_v3 import INCONCLUSIVE, LOSE, WIN, f1_floor
 
@@ -19,7 +23,7 @@ TABLE1 = {
 }
 # §3.3: G vượt null B1, TRIV, hiệu; bản chuẩn hóa B1, TRIV, hiệu; kết luận của hai hiệu
 TABLE2 = {
-    ("v4", "GOC", "Catalonia"): (1.123, 0.882, 0.240, 0.800, 0.980, -0.180, ABOVE, BELOW), ("v4", "GOC", "Iran_5"): (0.627, 0.853, -0.225, 0.519, 0.926, -0.407, OPEN, BELOW), ("v4", "GOC", "Russia_5"): (0.163, 0.783, -0.620, 0.179, 0.822, -0.644, BELOW, BELOW),
+    ("v4", "GOC", "Catalonia"): (1.123, 0.882, 0.240, 0.800, 0.980, -0.180, ABOVE, BELOW), ("v4", "GOC", "Iran_5"): (0.625, 0.853, -0.228, 0.518, 0.926, -0.409, OPEN, BELOW), ("v4", "GOC", "Russia_5"): (0.163, 0.783, -0.620, 0.179, 0.822, -0.644, BELOW, BELOW),
     ("v4", "VC", "Catalonia"): (1.239, 0.857, 0.382, 0.898, 0.953, -0.056, ABOVE, OPEN), ("v4", "VC", "Iran_5"): (1.044, 0.847, 0.197, 0.833, 0.921, -0.088, ABOVE, BELOW), ("v4", "VC", "Russia_5"): (0.278, 0.784, -0.506, 0.310, 0.823, -0.513, BELOW, BELOW),
     ("W1", "GOC", "Catalonia"): (-0.040, 0.673, -0.713, -0.004, 0.768, -0.772, BELOW, BELOW), ("W1", "GOC", "Iran_5"): (-0.095, 0.653, -0.749, -0.058, 0.692, -0.750, BELOW, BELOW), ("W1", "GOC", "Russia_5"): (0.170, 0.519, -0.349, 0.160, 0.599, -0.438, BELOW, BELOW),
     ("W1", "VC", "Catalonia"): (0.792, 0.561, 0.231, 0.506, 0.639, -0.132, ABOVE, BELOW), ("W1", "VC", "Iran_5"): (0.177, 0.519, -0.342, 0.128, 0.550, -0.422, OPEN, BELOW), ("W1", "VC", "Russia_5"): (0.350, 0.513, -0.163, 0.330, 0.592, -0.262, BELOW, BELOW),
@@ -59,10 +63,58 @@ def test_bang_2_gan_review(tables):
 
 def test_g_vuot_null_cua_b1_trung_bang_4(tables):
     """Vế B1 của bảng 2 dựng lại đúng G vượt null, CI, p đã commit."""
-    ref = pd.read_csv(p1.ROOT / "reports/G_v4/g_v4_table4.csv").set_index(KEY).loc[tables[1].index]
+    ref = pd.read_csv(p1.ROOT / "reports/G_v4b/g_v4b_table4.csv").set_index(KEY).loc[tables[1].index]
     ours = tables[1][["g_exc_b1", "b1_g_exc_vs0_lo", "b1_g_exc_vs0_hi", "b1_g_exc_vs0_p", "b1_g_exc_vs0_p_holm"]]
     assert np.allclose(ours.to_numpy(float), ref[["mean", "lo", "hi", "p", "p_holm"]].to_numpy(float), rtol=0, atol=1e-9)
     assert (tables[1]["b1_g_exc_vs0_reading"] == ref["verdict"]).all()
+
+
+def test_moi_o_du_ba_leiden_seed(tables):
+    assert tables[1]["leiden_seeds"].eq("42;43;44").all()
+
+
+def test_run_json_khong_co_duong_dan():
+    text = (p1.ROOT / "reports/P1_extra/run.json").read_text(encoding="utf-8")
+    assert not re.search(r"[A-Za-z]:[\\/]|Users|/home/", text)
+
+
+ROOTS = ("D:\\Cpp\\repo", "/local/home/ai/repo")
+
+
+@pytest.mark.parametrize("root", ROOTS)
+@pytest.mark.parametrize("inside, outside", [("{root}\\reports\\X", "D:\\Ca nhan\\ai\\X"), ("{root}/reports/X/", "/home/ai/X"), ("{root}/tam/../reports/X", "C:/Users/ai/X"), ("{root}/reports/X", "\\\\may\\chung\\ai\\X"), ("{root}/reports/X", "{root}2/X"), ("{root}/reports/X", "{root}/../X")])
+def test_repo_path_hai_kieu_duong_dan(root, inside, outside):
+    """So bằng chữ nên không phụ thuộc hệ điều hành chạy test."""
+    assert w1.repo_path(inside.format(root=root), root) == "reports/X"
+    assert w1.repo_path(outside.format(root=root), root) == "X"
+
+
+def test_repo_path_tuong_doi_theo_thu_muc_hien_tai(monkeypatch):
+    monkeypatch.chdir(w1.ROOT / "scripts")
+    assert w1.repo_path("../reports/X") == w1.repo_path("..\\reports\\X") == w1.repo_path(w1.ROOT / "reports" / "X") == "reports/X"
+
+
+@pytest.mark.parametrize("path", ["..\\..\\Users\\ten\\out", "../../home/ten/out", "../../../../../../../../home/ten/out", "reports/../../out", "..\\out"])
+def test_repo_path_tuong_doi_ra_ngoai_repo_chi_giu_ten_cuoi(monkeypatch, path):
+    monkeypatch.chdir(w1.ROOT)
+    assert w1.repo_path(path) == "out"
+
+
+@pytest.mark.parametrize("folder", ["D:\\Ca nhan\\ai\\X", "/home/ai/X", w1.ROOT / "reports/X"])
+def test_write_run_json_khong_ghi_duong_dan(tmp_path, folder):
+    args = argparse.Namespace(output_dir=str(folder), input_dir=folder, output_root=None, seed=3)
+    w1.write_run_json(tmp_path / "run.json", "p", dict(interpreter="python 3"), args, {}, "2026-12-27T00:00:00+00:00")
+    text = (tmp_path / "run.json").read_text(encoding="utf-8")
+    found = json.loads(text)["parts"]["p"]["invocations"][0]["args"]
+    want = "reports/X" if str(folder).startswith(str(w1.ROOT)) else "X"
+    assert found == dict(output_dir=want, input_dir=want, output_root=None, seed=3)
+    assert not re.search(r"[A-Za-z]:[\\/]|Users|/home/", text)
+
+
+@pytest.mark.parametrize("name", ["summarize_qt19", "summarize_qt20", "summarize_nh23", "summarize_null_t13", "run_null_t13"])
+def test_script_khong_ghi_duong_dan_trinh_thong_dich(name):
+    text = (p1.ROOT / "scripts" / f"{name}.py").read_text(encoding="utf-8")
+    assert "sys.executable" not in text and 'interpreter=f"python {platform.python_version()}"' in text and "import platform\n" in text
 
 
 def exact_null(n_io, n_ctrl):

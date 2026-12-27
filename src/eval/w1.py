@@ -6,10 +6,11 @@ Mọi tham số đọc từ configs/w1.json (tag w1-v1) ở nơi gọi.
 from __future__ import annotations
 
 import json
+import ntpath
 import os
 import subprocess
 from datetime import datetime, timezone
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 
 import numpy as np
 import pandas as pd
@@ -129,6 +130,20 @@ def config_matches_tag(path, tag):
     return bool(exists and not diff.strip())
 
 
+def repo_path(path, root=ROOT):
+    """Đường dẫn so với gốc repo; ngoài repo chỉ giữ tên cuối. So bằng chữ theo quy tắc Windows (hiểu cả \\ và /), nên D:\\... và /home/... cho cùng kết quả trên mọi hệ điều hành."""
+    text = str(path)
+    if not PureWindowsPath(text).drive and not text.startswith(("/", "\\")):
+        text = f"{Path.cwd()}/{text}"
+    found, base = (PureWindowsPath(ntpath.normpath(str(item))) for item in (text, root))
+    return found.relative_to(base).as_posix() if found.is_relative_to(base) else found.name
+
+
+def run_args(args):
+    """vars(args) để ghi vào run.json; mọi tham số thư mục (*_dir, *_root) qua repo_path."""
+    return {key: repo_path(value) if key.endswith(("_dir", "_root")) and value else value for key, value in vars(args).items()}
+
+
 def write_run_json(path, part, payload, args, runtimes, started_utc, experiment="W1"):
     """Ghi run.json gộp theo lần chạy như T13, dưới parts[part]: mỗi lần gọi (started_utc, pid) là một mục trong invocations; runtime_s_by_run cộng qua các lần; code_dirty xét mọi lần.
 
@@ -149,7 +164,7 @@ def write_run_json(path, part, payload, args, runtimes, started_utc, experiment=
     if mine is None:
         mine = dict(started_utc=started_utc, pid=key[1], runtime_s_by_run={}, code_dirty=False)
         runs.append(mine)
-    mine.update(updated_utc=now, args=vars(args), git_head=git["git_head"], tag=git_tag(), code_dirty=mine["code_dirty"] or git["code_dirty"])
+    mine.update(updated_utc=now, args=run_args(args), git_head=git["git_head"], tag=git_tag(), code_dirty=mine["code_dirty"] or git["code_dirty"])
     mine["runtime_s_by_run"].update(runtimes)
     total = {}
     for run in runs:

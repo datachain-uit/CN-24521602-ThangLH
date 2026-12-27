@@ -5,6 +5,7 @@ Dùng luồng tổng hợp build_campaign của tests/test_p6_variants.py (khôn
 import copy
 import importlib.util
 import json
+import re
 import subprocess
 import types
 from pathlib import Path
@@ -57,13 +58,14 @@ def plan_keys(module, campaign, cfgs, **extra):
 # --- Mặc định không đổi ---
 @pytest.mark.parametrize("config_dir", [None, "configs/t9c"])
 @pytest.mark.parametrize("no_b1", [False, True])
-def test_ke_hoach_va_config_hash_mac_dinh_trung_ban_truoc_b1_r5(old_module, config_dir, no_b1):
+def test_ke_hoach_va_config_hash_mac_dinh_trung_ban_truoc_b1_r5(old_module, config_dir, no_b1, tmp_path):
     cfgs = run_p6_vc.load_all(config_dir)
     paths, t7, p6, vc = cfgs
     campaigns = sorted(set(p6["campaigns"]) | set(vc["p5_campaigns"]))
     for campaign in campaigns:
         assert plan_keys(run_p6_vc, campaign, cfgs, no_b1=no_b1) == plan_keys(old_module, campaign, cfgs, no_b1=no_b1)
-    p2 = ROOT / paths["t9_output_dir"] / run_p6_vc.P2_FILE
+    p2 = tmp_path / "p2.csv"  # hàm cũ băm byte của tệp, nên so trên bản CRLF
+    p2.write_bytes(run_p6_vc.crlf_bytes(ROOT / paths["t9_output_dir"] / run_p6_vc.P2_FILE))
     assert run_p6_vc.config_hash(t7, p6, vc, p2) == old_module.config_hash(t7, p6, vc, p2)
 
 
@@ -314,7 +316,14 @@ def test_config_hash_khong_doi_khi_doi_seckin_dir(monkeypatch, tmp_path):
     monkeypatch.setenv("KLTN_SECKIN_DIR", str(tmp_path))
     cfgs = run_b1_r5.load_cfgs()
     assert run_b1_r5.digest(cfgs) == base and run_p6_vc.seckin_dir(cfgs["paths"]) == tmp_path
-    assert run_b1_r5.host_info(cfgs, "x")["seckin_dir"] == str(tmp_path)
+    monkeypatch.delenv("KLTN_EXTRA_INPUT_DIR", raising=False)
+    host = run_b1_r5.host_info(cfgs, "x")
+    assert (host["hostname"], host["seckin_dir"], host["extra_input_dir"]) == ("x", tmp_path.name, None)
+    monkeypatch.setenv("KLTN_EXTRA_INPUT_DIR", str(tmp_path / "extra"))
+    assert run_b1_r5.host_info(cfgs, "x")["extra_input_dir"] == "extra"
+    monkeypatch.delenv("KLTN_SECKIN_DIR")
+    text = json.dumps(run_b1_r5.host_info(cfgs, "x"))
+    assert run_b1_r5.host_info(cfgs, "x")["seckin_dir"] == cfgs["paths"]["seckin_dir"] and not re.search(r"[A-Za-z]:[\\/]|Users|/home/", text)
 
 
 # --- tệp đơn vị ---
