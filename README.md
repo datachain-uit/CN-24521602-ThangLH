@@ -253,7 +253,7 @@ Ra: `reports/NULL/`
 .\.venv-kltn\Scripts\python.exe -m scripts.summarize_qt19
 ```
 
-Chỉ đọc kết quả đã commit (`reports/W1`, `reports/NULL`, `reports/T13/criteria.json`); không chạy lại B1, B0, TRIV hay null. G vượt null (G_excess) = G − trung bình G của null hoán vị nhãn; là chỉ số chính khi so giữa chế độ, giao thức, chiến dịch; G thô và mức sàn báo kèm. Tham số bootstrap đọc từ `configs/w1.json` → `comparison` (2.000 lần, seed 42). S4(i) báo với cả G thô và G_excess; quy tắc đã chốt (`s4_w1.i`: mean < 0,10 HOẶC CI 95% chứa 0) là quy tắc một phía, `passes_locked_rule` áp đủ hai vế; các cờ khác chỉ mô tả. Không đổi kết luận S4(i), S4(ii), F, R3, S3b, H1(c). Script dừng nếu không tái lập được số của Review-2026-12-07 §3.1, §3.2 tới 3 chữ số, hoặc nếu SHA-256 tệp nguồn đổi.
+Chỉ đọc kết quả đã commit (`reports/W1`, `reports/NULL`, `reports/T13/criteria.json`); không chạy lại B1, B0, TRIV hay null. G vượt null (G_excess) = G − trung bình G của null hoán vị nhãn; chỉ đọc so với 0; so các phương pháp bằng F1\*, vì trần 1 − G_null khác nhau giữa phương pháp và giữa ô; G thô và mức sàn báo kèm. Tham số bootstrap đọc từ `configs/w1.json` → `comparison` (2.000 lần, seed 42). S4(i) báo với cả G thô và G_excess; quy tắc đã chốt (`s4_w1.i`: mean < 0,10 HOẶC CI 95% chứa 0) là quy tắc một phía, `passes_locked_rule` áp đủ hai vế; các cờ khác chỉ mô tả. Không đổi kết luận S4(i), S4(ii), F, R3, S3b, H1(c). Script dừng nếu không tái lập được số của Review-2026-12-07 §3.1, §3.2 tới 3 chữ số, hoặc nếu SHA-256 tệp nguồn đổi.
 
 Phạm vi null: `w1_null_g.csv` chỉ có sim0–sim2 (không có sim3); sim0 chỉ có p1 = on; B1_goc không có null (`null_available = false`). Gộp Leiden 42–44 trên DS2-v2 = trung vị trên mọi cặp (data seed, Leiden seed). Cột G vượt null của §3.2 được tái lập theo (ngày hợp lệ × Leiden 42–44); `qt19_w1_real.csv` ghi thêm theo ngày L42, theo đợt L42 và theo đợt (trung bình 3 seed).
 
@@ -344,6 +344,18 @@ Chỉ đọc `reports/T9c/T9/p2_daily_coverage.csv` (8 chiến dịch), đối c
 Chạy khói: thêm `--output-dir <thư mục tạm>`.
 
 Ra: `reports/NH29/nh29_control_rule.csv` (16 dòng: 8 chiến dịch × 2 tập ngày) và `run.json`.
+
+### 5.7j. P1-extra – Hai bảng bổ sung cho bài 1 (Review-2026-12-26 §3.2, §3.3, §6.4)
+
+```powershell
+.\.venv-kltn\Scripts\python.exe -m scripts.summarize_p1_extra
+```
+
+Chỉ đọc CSV đã commit, không chạy lại mô hình. Bản chuẩn hóa thêm sau khi đã thấy kết quả, chỉ dùng ở phụ lục.
+
+Chạy khói: thêm `--output-dir <thư mục tạm>`.
+
+Ra: `reports/P1_extra/p1_b1_vs_nofilter.csv` (F1* của B1 so với co-retweet không lọc, 12 ô), `p1_normalized_gain.csv` (G vượt null và bản chuẩn hóa của B1, TRIV_LOCO, 12 ô) và `run.json`.
 
 ### 5.8. T11b – Kiểm tra độ phủ tệp thử Russia_5_part_1
 
