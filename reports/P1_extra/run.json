@@ -4,13 +4,14 @@
     "p1_extra": {
       "part": "p1_extra",
       "started_utc": "2026-12-27T04:28:25+00:00",
-      "updated_utc": "2026-12-27T04:28:37+00:00",
+      "updated_utc": "2026-12-27T15:10:29+00:00",
       "tag": null,
-      "commit": "b5dd864afcddeba50a7646a87d5dd76ebd6e15ef",
+      "commit": "ae9b6d1cf9e336bd26faf6c740dcccde857f19dd",
       "code_dirty": false,
       "git_diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "untracked_sha256": {},
       "git_heads": [
+        "ae9b6d1cf9e336bd26faf6c740dcccde857f19dd",
         "b5dd864afcddeba50a7646a87d5dd76ebd6e15ef"
       ],
       "tags": [
@@ -36,6 +37,16 @@
           "args": {},
           "git_head": "b5dd864afcddeba50a7646a87d5dd76ebd6e15ef",
           "tag": null
+        },
+        {
+          "started_utc": "2026-12-27T15:10:25+00:00",
+          "pid": 30080,
+          "runtime_s_by_run": {},
+          "code_dirty": false,
+          "updated_utc": "2026-12-27T15:10:29+00:00",
+          "args": {},
+          "git_head": "ae9b6d1cf9e336bd26faf6c740dcccde857f19dd",
+          "tag": null
         }
       ],
       "runtime_s_by_run": {},
@@ -46,14 +57,14 @@
       "added_after_results": true,
       "sources_sha256_before": {
         "reports/B2/b2_per_episode.csv": "1cea477e7645e36bbfb45fb8e3fd62341ff28d2d8e7b04ffa9acb0a64c76f554",
-        "reports/G_v4/g_v4_null_g.csv": "f6130e18dd406d45adc1fed4780b7285a007487dddf41b57a710a41f392d0141",
+        "reports/G_v4b/g_v4b_null_g.csv": "2a2a95e0d8e2d70319828b2a309c28645215f74c02efa6a1260a315ddf5a346d",
         "reports/T9c/B1/r5_null_g.csv": "51f8c4f10ff5ca45861c83302929b48c8d31c244b1568eeace524e403cfd3fdc",
         "reports/W1/w1_null_g.csv": "94e907e3728cf59a1b4d53c9db77b8986079164f879e1ddd38b0c2f9c7226120",
         "reports/W1/w1_real_per_day.csv": "4c55e4f7ff711d4b0d73f1965a4e458a6b7b95ea4983d2c45e2f1778b71ac347"
       },
       "sources_sha256_after": {
         "reports/B2/b2_per_episode.csv": "1cea477e7645e36bbfb45fb8e3fd62341ff28d2d8e7b04ffa9acb0a64c76f554",
-        "reports/G_v4/g_v4_null_g.csv": "f6130e18dd406d45adc1fed4780b7285a007487dddf41b57a710a41f392d0141",
+        "reports/G_v4b/g_v4b_null_g.csv": "2a2a95e0d8e2d70319828b2a309c28645215f74c02efa6a1260a315ddf5a346d",
         "reports/T9c/B1/r5_null_g.csv": "51f8c4f10ff5ca45861c83302929b48c8d31c244b1568eeace524e403cfd3fdc",
         "reports/W1/w1_null_g.csv": "94e907e3728cf59a1b4d53c9db77b8986079164f879e1ddd38b0c2f9c7226120",
         "reports/W1/w1_real_per_day.csv": "4c55e4f7ff711d4b0d73f1965a4e458a6b7b95ea4983d2c45e2f1778b71ac347"
