@@ -359,7 +359,7 @@ Ra: `reports/P1_extra/p1_b1_vs_nofilter.csv` (F1* của B1 so với co-retweet k
 
 ### 5.7k. W1-ext, W1-drop, W1-sim mở rộng – Mở rộng giao thức cửa sổ cùng ngày
 
-Cấu hình: `configs/w1_ext.json` (tag `w1-ext-v1`), `configs/w1_drop.json` (tag `w1-drop-v1`), `configs/w1_sim_ext.json` (tag `w1-sim-v2`); ba tag cùng một commit, khối `common` giống hệt nhau. Họ Holm và cách đọc chốt trong config trước khi có kết quả.
+Cấu hình: `configs/w1_ext.json` (tag `w1-ext-v2`), `configs/w1_drop.json` (tag `w1-drop-v2`), `configs/w1_sim_ext.json` (tag `w1-sim-v3`); ba tag cùng một commit, khối `common` giống hệt nhau. Các tag `w1-ext-v1`, `w1-drop-v1`, `w1-sim-v2` đã được thay, không có lượt chính thức nào chạy từ đó. Họ Holm và cách đọc chốt trong config trước khi có kết quả.
 
 - **W1-ext:** B1, B0, B2, TRIV ở Ghana_Nigeria, Bangladesh (có verdict), Spain, Armenia (chỉ mô tả).
 - **W1-drop:** B1 bỏ từng lớp (`drop_hashtag`, `drop_retweet`, `drop_mention`, `drop_url`) và B1_goc (`goc`) ở Catalonia, Iran_5, Russia_5, Thailand.
@@ -368,9 +368,10 @@ Cấu hình: `configs/w1_ext.json` (tag `w1-ext-v1`), `configs/w1_drop.json` (ta
 Lượt chính thức chạy từ một `git worktree` tại tag; `<repo>` là repo chính, `<phần>` là thư mục làm việc ngoài repo:
 
 ```powershell
-git worktree add --detach <worktree> w1-ext-v1
+git worktree add --detach <worktree> w1-ext-v2
 cd <worktree>
 $env:KLTN_SECKIN_DIR = '<repo>\data\Seckin'; $env:PYTHONHASHSEED = '0'; $env:TQDM_DISABLE = '1'
+$env:KLTN_MACHINE = 'may_sv'   # nhãn máy: may_sv hoặc may_khoa; gate và run từ chối khi thiếu
 $env:OMP_NUM_THREADS = '1'; $env:MKL_NUM_THREADS = '1'; $env:OPENBLAS_NUM_THREADS = '1'
 $py = '<repo>\.venv-kltn\Scripts\python.exe'
 # trước tag: đếm ngày, đo giờ, cổng so với reports/W1
@@ -398,7 +399,9 @@ $py = '<repo>\.venv-kltn\Scripts\python.exe'
 ```
 
 - **Chạy song song, chạy tiếp:** thêm `--campaign`, `--protocol` để chia tiến trình. Mỗi biến thể × chiến dịch × giao thức ghi một thư mục phần; bị ngắt thì gọi lại cùng lệnh, đơn vị chạy tiếp là đợt (mô phỏng: kịch bản × control × ngày × data seed).
-- **Cổng:** G1, G2 (trước tag) và G4 so với `reports/W1`, lệch không quá 1e-9 kể cả β; G3 số ngày hợp lệ; G5 TRIV từng ngày trùng `reports/W1`; G6 mỗi ô mô phỏng có ít nhất 20 data seed hợp lệ. `run` và `merge` từ chối khi cây không sạch, tag không trỏ vào HEAD, hoặc các phần khác commit, config, `pair_store`.
+- **Hai máy (W1-drop):** `drop_hashtag` chạy trên máy của SV, bốn biến thể còn lại trên máy của khoa, nơi tám phần `full` được chạy lại để làm cổng G4. Ghép bằng `merge --experiment drop --work-dir <phần máy SV> <phần máy khoa>`: mỗi thư mục có đủ tám phần `full` đạt G4, mỗi biến thể nằm trọn trong một thư mục và cùng môi trường với `full` ở đó. `run.json` ghi môi trường từng máy, máy của từng phần và môi trường của máy ghép. B1-score chỉ so trong cùng một máy.
+- **Hai loại CI:** `_compare` và `_g_excess` có thêm `lo_t`, `hi_t`, `verdict_t`, `ci_dependent`, `n_same_sign`, `p_min`, `p_holm_min`. Verdict theo bootstrap; ô `ci_dependent` phụ thuộc loại CI, không dùng một mình làm bằng chứng. `*_reading.json` có `ci_check` ở mỗi dòng đọc.
+- **Cổng:** G1, G2 (trước tag) và G4 so với `reports/W1`, lệch không quá 1e-9 kể cả β; G3 số ngày hợp lệ; G5 TRIV và B0 của từng đợt trùng `reports/W1` ở mọi cột trừ thời gian, gồm null của B0, rồi bị bỏ trước khi ghi; G6 mỗi ô mô phỏng có ít nhất 20 data seed hợp lệ. `run` và `merge` từ chối khi cây không sạch, tag không trỏ vào HEAD, hoặc các phần khác commit, config (hash JSON chuẩn hóa), `pair_store`, môi trường.
 - **Cách lưu cặp (`common.pair_store`):** dữ liệu thật dùng `table` (như tag `w1-real-v1`), mô phỏng dùng `edges`. Hai cách cho cùng cặp và cùng cạnh, nhưng trọng số có thể lệch cỡ 1e-15, nên β có thể khác ở lớp có rất ít cạnh.
 
 Ra (mỗi thư mục có `run.json`):

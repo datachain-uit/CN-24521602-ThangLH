@@ -124,9 +124,18 @@ def read_json(path):
     return json.loads(Path(path).read_text(encoding="utf-8"))
 
 
+def _unique_keys(pairs):
+    """object_pairs_hook: khóa trùng thì báo lỗi, vì json.loads lặng lẽ giữ khóa sau."""
+    out = dict(pairs)
+    if len(out) != len(pairs):
+        raise ValueError(f"Khóa JSON trùng: {sorted({key for key, _ in pairs if [name for name, _ in pairs].count(key) > 1})}.")
+    return out
+
+
 def config_sha256(path):
-    """sha256 sau khi đổi CRLF thành LF, nên không phụ thuộc core.autocrlf."""
-    return hashlib.sha256(Path(path).read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+    """sha256 của nội dung JSON chuẩn hóa: không phụ thuộc xuống dòng, thụt lề, thứ tự khóa."""
+    node = json.loads(Path(path).read_text(encoding="utf-8"), object_pairs_hook=_unique_keys)
+    return hashlib.sha256(json.dumps(node, sort_keys=True, ensure_ascii=False, separators=(",", ":")).encode("utf-8")).hexdigest()
 
 
 def is_ref(node):
@@ -157,7 +166,7 @@ def referenced_configs(node):
 
 
 def config_hashes(path, extra=(), root=ROOT):
-    """{tệp: hash LF} của config và mọi config nó dẫn tới (một bước), cùng các tệp trong extra."""
+    """{tệp: hash JSON chuẩn hóa} của config và mọi config nó dẫn tới (một bước), cùng các tệp trong extra."""
     names = {str(path)} | referenced_configs(read_json(Path(root) / path)) | set(extra)
     return {name: config_sha256(Path(root) / name) for name in sorted(names)}
 
@@ -217,8 +226,9 @@ def check_private(text, env=None):
 
 
 def clean_args(args):
-    """vars(args), mọi tham số thư mục chỉ giữ tên thư mục cuối. PureWindowsPath hiểu cả \\ và /, nên đúng trên Windows lẫn Linux."""
-    return {key: PureWindowsPath(value).name if key.endswith("_dir") and value else value for key, value in vars(args).items()}
+    """vars(args), mọi tham số thư mục (một hoặc danh sách) chỉ giữ tên thư mục cuối. PureWindowsPath hiểu cả \\ và /, nên đúng trên Windows lẫn Linux."""
+    last = lambda value: [PureWindowsPath(item).name for item in value] if isinstance(value, (list, tuple)) else PureWindowsPath(value).name  # noqa: E731
+    return {key: last(value) if key.endswith("_dir") and value else value for key, value in vars(args).items()}
 
 
 def write_json(path, payload, env=None):
@@ -229,10 +239,42 @@ def write_json(path, payload, env=None):
     os.replace(temp, path)
 
 
-def environment():
+def machine_label(spec, required=True):
+    """Nhãn máy từ biến spec["env"] (KLTN_MACHINE), chỉ nhận spec["labels"]; không lấy từ tên máy. required=False (merge): thiếu thì trả None."""
+    label = os.environ.get(spec["env"], "").strip()
+    if label in spec["labels"]:
+        return label
+    if not label and not required:
+        return None
+    raise SystemExit(f"TỪ CHỐI: {spec['env']} phải là một trong {spec['labels']}.")
+
+
+def system_name():
+    """Windows: tên và bản chính, không có số build. Linux: tên và phiên bản bản phân phối, không có kernel."""
+    if platform.system() != "Linux":
+        return f"{platform.system()} {platform.release()}"
+    try:
+        found = platform.freedesktop_os_release()
+    except OSError:
+        return "Linux"
+    return f"{found.get('NAME', 'Linux')} {found.get('VERSION_ID', '')}".strip()
+
+
+def cpu_name():
+    if platform.system() == "Windows":
+        import winreg
+
+        with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, r"HARDWARE\DESCRIPTION\System\CentralProcessor\0") as key:
+            return str(winreg.QueryValueEx(key, "ProcessorNameString")[0]).strip()
+    info = Path("/proc/cpuinfo")
+    found = re.search(r"^model name\s*:\s*(.+)$", info.read_text(encoding="utf-8"), re.MULTILINE) if info.is_file() else None
+    return found.group(1).strip() if found else platform.processor()
+
+
+def environment(machine=None):
     from scripts.run_t7 import package_versions
 
-    return dict(python=platform.python_version(), system=platform.system(), packages=package_versions())
+    return dict(machine=machine, python=platform.python_version(), system=system_name(), cpu=cpu_name(), packages=package_versions())
 
 
 def now():
@@ -306,21 +348,28 @@ def gate_compare(new, old, keys, columns, tolerance):
 DONE_COLUMNS = ["stage", "unit", "rows", "seconds"]
 
 
+def check_same_part(name, run, identity, environment=None):
+    """Chỉ chạy tiếp khi run.json của phần có cùng identity và cùng môi trường."""
+    wrong = [key for key, value in identity.items() if run.get(key) != value]
+    if environment is not None and run.get("environment") != environment:
+        wrong.append("environment")
+    if wrong:
+        raise SystemExit(f"TỪ CHỐI chạy tiếp {name}: {', '.join(wrong)} khác run.json của phần.")
+
+
 class PartStore:
     """Một thư mục phần (biến thể × chiến dịch × giao thức), chạy tiếp theo đợt.
 
     tables: {tên: (giai đoạn, cột)}; mọi bảng có cột episode. Đợt chỉ tính là xong khi có dòng trong done.csv (ghi sau cùng) và đủ số dòng; đợt dở dang bị xóa rồi chạy lại.
-    identity (commit, hash config, tên phần) phải trùng run.json có sẵn.
+    identity (commit, hash config, tên phần) và environment (nhãn máy, phiên bản) phải trùng run.json có sẵn. environment nằm ngoài identity vì hai máy khác nhau.
     """
 
-    def __init__(self, directory, tables, identity):
+    def __init__(self, directory, tables, identity, environment=None):
         self.dir, self.tables, self.identity = Path(directory), tables, identity
         self.dir.mkdir(parents=True, exist_ok=True)
         self.run_path = self.dir / "run.json"
-        self.run = read_json(self.run_path) if self.run_path.is_file() else dict(identity, created_utc=now(), complete=False, gates={}, seconds={}, peak_rss_mb=None, info={})
-        wrong = [key for key, value in identity.items() if self.run.get(key) != value]
-        if wrong:
-            raise SystemExit(f"TỪ CHỐI chạy tiếp {self.dir.name}: {', '.join(wrong)} khác run.json của phần.")
+        self.run = read_json(self.run_path) if self.run_path.is_file() else dict(identity, environment=environment, created_utc=now(), complete=False, gates={}, seconds={}, peak_rss_mb=None, info={})
+        check_same_part(self.dir.name, self.run, identity, environment)
         self.done = self._trim()
         self.save()
 

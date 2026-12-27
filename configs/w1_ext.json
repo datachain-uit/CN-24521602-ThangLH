@@ -1,11 +1,19 @@
 {
   "experiment": "W1-ext",
-  "review": "Review-2026-12-26 §6.3, §6.4, §6.6, §6.8, §A.2",
-  "tag": "w1-ext-v1",
+  "review": "Review-2026-12-26 §6.3, §6.4, §6.6, §6.8, §A.2; Review-2026-12-27 §3.2, §4 (NH43), §6.3, §6.4",
+  "tag": "w1-ext-v2",
   "question": "Kết luận dưới W1 có đúng ngoài ba chiến dịch chính không?",
   "common": {
     "locked": {
       "date": "2026-12-27",
+      "revision": {
+        "replaces": ["w1-ext-v1", "w1-drop-v1", "w1-sim-v2"],
+        "official_runs_from_old_tags": "Không có. Chỉ cổng G1, G2 đã chạy, so với số cũ.",
+        "changes": ["CI theo t, p_min, p_holm_min và cột ci_dependent ở mọi bảng", "Hash config theo JSON chuẩn hóa", "B0 làm cổng của W1-drop", "W1-drop chạy trên hai máy"],
+        "why": "Review bổ sung ngày 27/12/2026 đến sau khi gắn tag cũ.",
+        "seen_since": "CI theo t của các ô cũ (v4 và W1, ba chiến dịch chính): bốn ô đổi kết luận. Chưa có số mới nào của W1-ext, W1-drop, W1-sim mở rộng.",
+        "unchanged": "Bảng cách đọc, họ Holm, delta, số bootstrap, danh sách chiến dịch."
+      },
       "text": "Chốt ngày 27/12/2026, trước khi có kết quả nào của W1-ext, W1-drop, W1-sim mở rộng. Các thí nghiệm này được thêm sau khi đã thấy kết quả chính. Không sửa sau khi gắn tag.",
       "seen": [
         "Toàn bộ kết quả W1, S4 (gồm sim0 với seckin_u0, seckin_h0; sim1, sim2 ở chế độ clean) và B2 của Catalonia, Iran_5, Russia_5, Thailand",
@@ -64,7 +72,22 @@
     "tests": {
       "p": "episode_rule.sign_flip_exact (hai phía, chính xác)",
       "holm": "episode_rule.add_holm",
-      "role": "Verdict theo bootstrap. p, p_min, p_holm, holm_m chỉ báo kèm, không đổi verdict và không đổi dòng đọc."
+      "role": "Verdict theo bootstrap. p, p_min, p_holm, holm_m chỉ báo kèm, không đổi verdict và không đổi dòng đọc.",
+      "ci_t": {
+        "formula": "trung bình ± t(0,975; n - 1) x s / căn(n), ddof = 1; n < 2 thì để trống. Tính trên cùng vector với bootstrap, sau zero_rule.",
+        "columns": {
+          "lo_t, hi_t": "CI 95% theo t",
+          "verdict_t": "cùng quy tắc với verdict, thay CI bootstrap bằng CI theo t",
+          "ci_dependent": "verdict_t khác verdict; để trống ở ô chỉ mô tả, không áp dụng hoặc thiếu seed",
+          "p_min": "p nhỏ nhất có thể đạt, bằng 2^(1 - số đơn vị có giá trị khác 0)",
+          "n_neg, n_zero": "số đơn vị âm, bằng 0",
+          "n_same_sign": "số đơn vị cùng dấu với trung bình; trung bình bằng 0 (dưới zero_tol) thì ghi 0",
+          "p_holm_min": "holm_adjust trên p_min của cùng họ: mức thấp nhất p_holm có thể đạt"
+        },
+        "rule": "Verdict theo bootstrap. Ô ci_dependent ghi 'phụ thuộc loại CI' và không dùng một mình làm bằng chứng.",
+        "reading_check": "Mỗi dòng đọc có ci_check: ô ci_dependent, dòng đọc khi thay bằng verdict_t, changed. Dòng đọc chính không đổi.",
+        "why": "Mô phỏng của người review khi không có hiệu ứng: CI bootstrap kết luận nhầm 6,6% / 12,4% / 16,4% với 23 / 10 / 6 đợt; CI theo t khoảng 4%."
+      }
     },
     "seed_average": {
       "real": "Trung bình Leiden seed 42, 43, 44 trong từng ngày trước, rồi trung bình các ngày hợp lệ trong đợt.",
@@ -79,7 +102,7 @@
         "scoring": "presence.permutation_scores, permutation_seeds của trivial_scores.tiebreak, chỉ giữ chiều high",
         "direction": "high",
         "columns": ["auc", "f1_mean20", "f1_min", "f1_max", "f1_std", "n_io", "n_ctrl", "share_zero"],
-        "note": "Phụ thuộc beta nên chỉ so các lượt chạy trên cùng một máy."
+        "note": "Phụ thuộc beta nên chỉ so trong cùng một máy. Muốn so drop_*, goc với full thì dùng full của máy đã chạy biến thể đó."
       },
       "recall_by_activity": {
         "bins": [[1, 1], [2, 3], [4, 9], [10, null]],
@@ -99,10 +122,22 @@
       "rule": "Cột số lệch không quá tolerance; cột chữ và tập khóa trùng hẳn; cột beta cũng phải trùng; bỏ cột thời gian. Dòng seed cấp đợt chỉ so khóa và các cột null của đợt.",
       "time_columns": ["runtime_s", "day_wall_s"],
       "on_fail": "Dừng, chỉ chẩn đoán bằng cách đọc. Báo riêng cột lệch: chỉ beta, hay cả F1*, G, g_null_mean. Không nới dung sai.",
-      "machine": "Mỗi thí nghiệm chạy trọn trên một máy, là máy của SV. Không ghép với phần chạy ở máy khác."
+      "machine": {
+        "env": "KLTN_MACHINE",
+        "labels": ["may_sv", "may_khoa"],
+        "assign": {
+          "may_sv": ["full", "W1-ext", "W1-sim", "drop_hashtag"],
+          "may_khoa": ["full (chạy lại để làm cổng)", "drop_retweet", "drop_mention", "drop_url", "goc"]
+        },
+        "assign_note": "Phân công dự kiến; mã không ép theo.",
+        "rule": "Tám phần full đạt G4 trên từng máy, cùng một môi trường. Mỗi biến thể nằm trọn trên một máy, cùng môi trường với full của máy đó. Mọi phần cùng commit và cùng hash config. Phiên bản Python được khác giữa hai máy vì G4 đã kiểm số.",
+        "on_fail": "Cổng trượt trên máy khoa, kể cả chỉ lệch beta: dừng, báo GVHD, không ghép.",
+        "fallback": "Không dùng được máy khoa thì chạy phần còn lại trên máy SV và báo GVHD."
+      }
     },
     "run": {
-      "config_sha256": "Tính sau khi đổi CRLF thành LF; nằm trong điều kiện chạy tiếp và merge. Ghi thêm hash của mọi config được dẫn.",
+      "config_sha256": "sha256 của JSON chuẩn hóa (json.dumps, sort_keys, không khoảng trắng); khóa trùng thì báo lỗi. Nằm trong điều kiện chạy tiếp và merge. Ghi thêm hash của mọi config được dẫn.",
+      "environment": "run.json của mỗi phần ghi nhãn máy, Python, hệ điều hành, phiên bản gói, tên CPU lúc tạo. Môi trường khác thì từ chối chạy tiếp.",
       "official": "Cây sạch; src, scripts, configs trùng tag; tag nằm trong danh sách tag trỏ vào HEAD.",
       "parts": "Mỗi tiến trình ghi vào một thư mục riêng ngoài reports/. merge chỉ nhận khi các phần cùng commit, cùng hash config, đủ dòng, không trùng khóa, mọi cổng đạt.",
       "privacy": "CSV và run.json không có accountid, phân hoạch, nội dung bài, đường dẫn cá nhân, tên máy, tên người dùng."
@@ -167,7 +202,7 @@
     "H3": {"kind": "g_excess", "methods": ["B1_chuan", "B2_coRT_LOCO", "B2_hseq_LOCO", "B2_LOCO", "B2_coRT_nofilter"], "cells_max": 4, "rule": "Mỗi phương pháp một họ, bỏ ô không áp dụng, ghi holm_m."},
     "outside": "B0, Spain, Armenia: p_holm để trống.",
     "reason": "Theo tiền lệ GVHD đã xác nhận cho B2: mỗi cặp x chế độ một họ, bỏ ô không áp dụng.",
-    "limitation": "Bangladesh có 6 đợt nên p nhỏ nhất là 0,03125. Trong họ đủ 4 ô, p_holm của hai ô Bangladesh không thể dưới 0,0625, dù hiệu lớn đến đâu."
+    "limitation": "Bangladesh có 6 đợt nên p nhỏ nhất là 0,03125. Trong họ đủ 4 ô, p_holm của hai ô Bangladesh không thể dưới 0,0625, dù hiệu lớn đến đâu. Báo số đợt cùng dấu (n_same_sign) của hai ô này."
   },
   "readings": {
     "review_6_4_verbatim": [

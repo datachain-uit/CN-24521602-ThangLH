@@ -127,13 +127,11 @@ def identity_of(kind, state):
     return dict(experiment="W1-sim", kind=kind, official=kind == "run", pair_store=pair_store_of(), commit=state["commit"], config_sha256=wx.config_hashes(PATHS[CONFIG_KEY], EXTRA_CONFIGS))
 
 
-def open_part(directory, identity):
+def open_part(directory, identity, environment=None):
     path = Path(directory) / "run.json"
     Path(directory).mkdir(parents=True, exist_ok=True)
-    run = wx.read_json(path) if path.is_file() else dict(identity, created_utc=wx.now(), complete=False, gates={}, seconds=0.0)
-    wrong = [key for key, value in identity.items() if run.get(key) != value]
-    if wrong:
-        raise SystemExit(f"TỪ CHỐI chạy tiếp {Path(directory).name}: {', '.join(wrong)} khác run.json của phần.")
+    run = wx.read_json(path) if path.is_file() else dict(identity, environment=environment, created_utc=wx.now(), complete=False, gates={}, seconds=0.0)
+    wx.check_same_part(Path(directory).name, run, identity, environment)
     wx.write_json(path, run)
     return run
 
@@ -170,11 +168,15 @@ def gate_seeds(per, specs, minimum):
 
 
 # --- Lệnh con ---
+def current_environment(cfg):
+    return wx.environment(wx.machine_label(cfg["common"]["gates"]["machine"]))
+
+
 def cmd_gate(args, cfg, w1, t13):
-    state = wx.code_state()
+    state, environment = wx.code_state(), current_environment(cfg)
     wx.check_clean(state)
     directory = work_dir_of(args) / "G2_sim"
-    run = open_part(directory, identity_of("gate", state))
+    run = open_part(directory, identity_of("gate", state), environment)
     seconds = run_units(directory, rs.run_specs(w1, t13), t13["data_seeds"], w1, t13, cfg, rs.NULL_COLUMNS, False)
     found = gate_old(directory, cfg["common"]["gates"]["tolerance"])
     rows = [item["n_expected"] for item in found.values()]
@@ -195,10 +197,10 @@ def cmd_estimate(args, cfg, w1, t13):
 
 
 def cmd_run(args, cfg, w1, t13):
-    state = wx.code_state()
+    state, environment = wx.code_state(), current_environment(cfg)
     wx.check_official(state, cfg["tag"])
     directory, specs = work_dir_of(args) / "sim_ext", new_specs(cfg)
-    run = open_part(directory, identity_of("run", state))
+    run = open_part(directory, identity_of("run", state), environment)
     seconds = run_units(directory, specs, t13["data_seeds"], w1, t13, cfg, rs.NULL_COLUMNS_DAY, True)
     files, common = files_of(directory), wx.resolve_refs(cfg["common"])
     per = rs.read_csv(files["per_seed"], rs.PER_SEED_COLUMNS)
@@ -215,7 +217,7 @@ def cmd_merge(args, cfg, w1, t13):
     out_dir, directory, specs = output_dir_of(args, cfg), work_dir_of(args) / "sim_ext", new_specs(cfg)
     if not (directory / "run.json").is_file():
         raise SystemExit("TỪ CHỐI merge: thiếu phần sim_ext.")
-    identity = identity_of("run", state)
+    identity, label = identity_of("run", state), wx.machine_label(cfg["common"]["gates"]["machine"], required=False)
     run = open_part(directory, identity)
     if not run["complete"]:
         raise SystemExit("TỪ CHỐI merge: sim_ext chưa xong.")
@@ -241,7 +243,7 @@ def cmd_merge(args, cfg, w1, t13):
     g2 = work_dir_of(args) / "G2_sim" / "run.json"
     before = wx.read_json(g2) if g2.is_file() else {}
     same = all(before.get(key) == value for key, value in identity_of("gate", state).items())
-    payload = dict(experiment=cfg["experiment"], review=cfg["review"], tag=cfg["tag"], **state, pair_store=identity["pair_store"], config_sha256=identity["config_sha256"], environment=wx.environment(), args=wx.clean_args(args), merged_utc=wx.now(), n_rows=run["n_rows"], gates=run["gates"], g2_before_tag=before["gates"].get("G2") if same else "không có trong thư mục làm việc", seconds=run["seconds"], peak_rss_mb=run["peak_rss_mb"], outputs=cfg["outputs"])
+    payload = dict(experiment=cfg["experiment"], review=cfg["review"], tag=cfg["tag"], **state, pair_store=identity["pair_store"], config_sha256=identity["config_sha256"], machines={run["environment"]["machine"]: run["environment"]}, part_machine={"sim_ext": run["environment"]["machine"]}, merge_environment=wx.environment(label), args=wx.clean_args(args), merged_utc=wx.now(), n_rows=run["n_rows"], gates=run["gates"], g2_before_tag=before["gates"].get("G2") if same else "không có trong thư mục làm việc", seconds=run["seconds"], peak_rss_mb=run["peak_rss_mb"], outputs=cfg["outputs"])
     wx.write_json(out_dir / cfg["outputs"]["run"], payload)
     print(f"Đã ghi W1-sim vào {out_dir.name}: {run['n_rows']}.", flush=True)
 

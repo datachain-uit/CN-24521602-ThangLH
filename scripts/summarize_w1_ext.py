@@ -1,6 +1,6 @@
 """Tổng hợp W1-ext, W1-drop, W1-sim mở rộng: so sánh F1*, G vượt null, họ Holm và dòng đọc chốt trước (configs/w1_ext.json, w1_drop.json, w1_sim_ext.json).
 
-Đọc các CSV do merge ghi trong thư mục kết quả và CSV đã commit của W1, B2; không chạy phương pháp nào. Verdict theo bootstrap; p, p_holm chỉ báo kèm.
+Đọc các CSV do merge ghi trong thư mục kết quả và CSV đã commit của W1, B2; không chạy phương pháp nào. Verdict theo bootstrap; CI theo t, p, p_holm chỉ báo kèm; ô đổi kết luận khi thay loại CI có ci_dependent = True (common.tests.ci_t).
 B1-score và B1-LOCO không được so sánh ở đây (stage3_rules).
 """
 from __future__ import annotations
@@ -15,12 +15,13 @@ if str(ROOT) not in sys.path:
 
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
+from scipy import stats  # noqa: E402
 
 from scripts import run_w1_ext as re1, run_w1_sim_ext as rx, summarize_b2 as sb  # noqa: E402
 from scripts.summarize_w1_real import LOCO, episode_table, read_day  # noqa: E402
 from scripts.summarize_w1_sim import NUMERIC, loco  # noqa: E402
 from src.eval import w1_extras as wx  # noqa: E402
-from src.eval.episode_rule import ABOVE, add_holm, episode_values, read_rule, sign_flip_row  # noqa: E402
+from src.eval.episode_rule import ABOVE, add_holm, episode_values, read_rule, sign_flip_row, verdict_of  # noqa: E402
 from src.eval.protocol_v3 import DESCRIPTIVE, INCONCLUSIVE, LOSE, WIN, compare  # noqa: E402
 
 PATHS = re1.PATHS
@@ -33,6 +34,8 @@ SEEDS = ["n_valid_seeds", "insufficient_seeds"]
 GX_REAL_KEY = ["family", "method", "campaign", "protocol", "campaign_role", "config", "applicable"]
 GX_SIM_KEY = ["family", "method", "scenario", "mode", "window_day_index", "leiden_seed", "applicable"]
 GX_STATS = ["n", "mean", "lo", "hi", "median", "n_pos", "verdict", "p", "p_holm", "holm_m"]
+CI_COLUMNS = ["lo_t", "hi_t", "verdict_t", "ci_dependent", "n_same_sign", "p_holm_min"]  # NH43, luôn ở cuối bảng
+GX_CI_COLUMNS = ["p_min", "n_neg", "n_zero", *CI_COLUMNS]
 DESCRIPTIVE_COLUMNS = ["share_days_above_p95", "share_seeds_above_p95_episode"]
 
 
@@ -40,6 +43,31 @@ DESCRIPTIVE_COLUMNS = ["share_days_above_p95", "share_seeds_above_p95_episode"]
 def snap(values, tolerance):
     """Trị tuyệt đối dưới tolerance đặt bằng 0."""
     return values.where(values.abs().ge(tolerance), 0.0)
+
+
+def t_interval(values):
+    """CI 95% theo t của trung bình (ddof = 1); dưới 2 đơn vị thì trống."""
+    x = np.asarray(values, dtype=float)
+    if x.size < 2:
+        return np.nan, np.nan
+    half = float(stats.t.ppf(0.975, x.size - 1) * x.std(ddof=1) / np.sqrt(x.size))
+    return float(x.mean()) - half, float(x.mean()) + half
+
+
+def ci_part(values, verdict, read, zero_tol):
+    """Các cột CI theo t của một ô. read(lo, hi): cùng quy tắc với verdict. Ô chỉ mô tả: verdict_t theo verdict, ci_dependent trống."""
+    x = np.asarray(values, dtype=float)
+    lo, hi = t_interval(x)
+    verdict_t, mean = read(lo, hi), x.mean()
+    same = 0 if abs(mean) < zero_tol else int((np.sign(x) == np.sign(mean)).sum())
+    return dict(lo_t=lo, hi_t=hi, verdict_t=verdict_t, ci_dependent=np.nan if verdict == DESCRIPTIVE else verdict_t != verdict, n_same_sign=same)
+
+
+def compare_verdict(mean, lo, hi, n, rule):
+    """Quy tắc của protocol_v3.compare với một CI cho trước."""
+    if n < rule["min_episodes"]:
+        return DESCRIPTIVE
+    return WIN if mean >= rule["delta"] and lo > 0 else LOSE if mean <= -rule["delta"] and hi < 0 else INCONCLUSIVE
 
 
 def snap_compare(method, ref, rule):
@@ -50,14 +78,15 @@ def snap_compare(method, ref, rule):
     long = pd.concat([pd.DataFrame(dict(episode=diff.index, method="M", f1=diff.to_numpy())), pd.DataFrame(dict(episode=diff.index, method="R", f1=0.0))], ignore_index=True)
     found = compare(long, "M", "R", rule["delta"], rule["n_boot"], rule["bootstrap_seed"], None, rule["min_episodes"])
     flip = sign_flip_row(diff.to_numpy(), rule["zero_tol"])
-    return dict(n=found["n"], mean_d=found["mean"], lo=found["lo"], hi=found["hi"], verdict=found["verdict"], **{key: flip[key] for key in ("p", "p_min", "n_neg", "n_pos", "n_zero")})
+    return dict(n=found["n"], mean_d=found["mean"], lo=found["lo"], hi=found["hi"], verdict=found["verdict"], **{key: flip[key] for key in ("p", "p_min", "n_neg", "n_pos", "n_zero")}, **ci_part(diff, found["verdict"], lambda lo, hi: compare_verdict(found["mean"], lo, hi, found["n"], rule), rule["zero_tol"]))
 
 
 def excess_row(values, common):
     """read_rule trên G vượt null theo đơn vị (đã đưa nhiễu về 0)."""
     values = snap(values.astype(float), common["compare"]["zero_tol"])
-    found = read_rule(values.sort_index().to_numpy(), common["g_excess"]["rule"])
-    return dict(n=found["n"], mean=found["mean"], lo=found["lo"], hi=found["hi"], median=found["median"], n_pos=found["n_pos"], verdict=found["verdict"], p=found["p_sign_flip"])
+    rule, tolerance = common["g_excess"]["rule"], common["compare"]["zero_tol"]
+    found, flip = read_rule(values.sort_index().to_numpy(), rule), sign_flip_row(values, tolerance)
+    return dict(n=found["n"], mean=found["mean"], lo=found["lo"], hi=found["hi"], median=found["median"], n_pos=found["n_pos"], verdict=found["verdict"], p=found["p_sign_flip"], **{key: flip[key] for key in ("p_min", "n_neg", "n_zero")}, **ci_part(values, found["verdict"], lambda lo, hi: verdict_of(lo, hi, found["n"], rule["min_episodes"]), tolerance))
 
 
 def blank(columns, **values):
@@ -67,15 +96,23 @@ def blank(columns, **values):
 
 
 def with_holm(rows, columns, family_columns):
-    """Holm trong từng họ; dòng có family trống nằm ngoài mọi họ; ô không áp dụng có p trống nên không vào holm_m."""
+    """Holm trong từng họ; dòng có family trống nằm ngoài mọi họ; ô không áp dụng có p trống nên không vào holm_m. p_holm_min: Holm trên p_min của cùng họ."""
     table = pd.DataFrame(rows, columns=columns)
     inside = table["family"].fillna("").ne("")
-    return add_holm(table.drop(columns=["p_holm", "holm_m"]), family_columns, in_family=inside)[columns]
+    out = add_holm(table.drop(columns=["p_holm", "holm_m"]), family_columns, in_family=inside)
+    if "p_holm_min" in columns:
+        out["p_holm_min"] = add_holm(table[[*family_columns, "p_min"]], family_columns, p_col="p_min", in_family=inside)["p_holm"]
+    return out[columns]
+
+
+def set_verdict(row, verdict):
+    """Ô chỉ mô tả, thiếu seed: verdict_t theo verdict, ci_dependent trống."""
+    row.update(verdict=verdict, **(dict(verdict_t=verdict, ci_dependent=np.nan) if "verdict_t" in row else {}))
 
 
 def describe_only(row, no_p):
     """Ô chỉ mô tả: verdict 'chỉ mô tả'; no_p bỏ cả p."""
-    row["verdict"] = DESCRIPTIVE
+    set_verdict(row, DESCRIPTIVE)
     if no_p:
         row.update(p=np.nan, **({"p_min": np.nan} if "p_min" in row else {}))
     return row
@@ -184,6 +221,49 @@ def reading_sim(table, excess, cfg):
     return out
 
 
+# --- Dòng đọc khi thay loại CI ---
+CHECK_KEYS = ("id", "read", "note", "if_win", "layers", "report_gvhd")
+
+
+def ci_check(line, other, part, label):
+    """Khối ci_check của một dòng đọc: ô ci_dependent, dòng đọc khi thay verdict bằng verdict_t (id_t nếu có id, và câu đọc read_t), changed."""
+    cells = [label(row) for row in part.to_dict("records") if row["ci_dependent"] == True]  # noqa: E712
+    out = dict(cells=cells, **({"id_t": other["id"]} if "id" in other else {}), read_t=other["read"], changed=any(line.get(key) != other.get(key) for key in CHECK_KEYS))
+    if out["changed"]:
+        out["note"] = f"Cách đọc này phụ thuộc loại CI ở ô {', '.join(cells)}; không dùng một mình làm bằng chứng."
+    return out
+
+
+def by_t(table):
+    return table.assign(verdict=table["verdict_t"])
+
+
+def checked_ext(table, cfg):
+    out, other = reading_ext(table, cfg), reading_ext(by_t(table), cfg)
+    label = lambda row: f"{row['campaign']} {row['protocol']}"  # noqa: E731
+    out["b1"]["ci_check"] = ci_check(out["b1"], other["b1"], table.loc[table["family"].eq("H1")], label)
+    for method, line in out["b2"].items():
+        line["ci_check"] = ci_check(line, other["b2"][method], table.loc[table["family"].eq("H2") & table["pair"].eq(f"{method} - {TRIV}")], label)
+    return out
+
+
+def checked_drop(table, cfg):
+    out, other = reading_drop(table, cfg), reading_drop(by_t(table), cfg)
+    inside = table.loc[table["family"].eq("H4")]
+    for name, line in out.items():
+        part = inside.loc[inside["method"].ne("goc") & inside["ref"].eq(TRIV)] if name == "layer_summary" else inside.loc[inside["method"].eq(name)]
+        line["ci_check"] = ci_check(line, other[name], part, lambda row: f"{row['pair']}: {row['campaign']} {row['protocol']}")
+    return out
+
+
+def checked_sim(table, excess, cfg):
+    out, other = reading_sim(table, excess, cfg), reading_sim(by_t(table), by_t(excess), cfg)
+    for name, line in out.items():
+        part = excess.loc[excess["family"].eq("H8")] if name == "sim3" else table.loc[table["family"].eq("H6") & table["scenario"].eq(name)]
+        line["ci_check"] = ci_check(line, other[name], part, lambda row: f"{row['scenario']} {row['mode']}")
+    return out
+
+
 # --- Dữ liệu thật ---
 def cell(frame, campaign, protocol):
     return frame.loc[frame["campaign"].eq(campaign) & frame["protocol"].eq(protocol)]
@@ -274,7 +354,7 @@ def summarize_ext(out_dir, cfgs, base, choices=None, orders=None):
             for family, (method, ref) in pairs:
                 (m, m_choice), (r, r_choice) = side(method), side(ref)
                 ok = m is not None and r is not None
-                row = blank([*REAL_KEY, *STATS], family=holm_family(family, campaign, main), pair=f"{method} - {ref}", method=method, ref=ref, campaign=campaign, protocol=protocol, campaign_role=role, method_choice=m_choice, ref_choice=r_choice, applicable=ok, verdict=NA)
+                row = blank([*REAL_KEY, *STATS, *CI_COLUMNS], family=holm_family(family, campaign, main), pair=f"{method} - {ref}", method=method, ref=ref, campaign=campaign, protocol=protocol, campaign_role=role, method_choice=m_choice, ref_choice=r_choice, applicable=ok, verdict=NA, verdict_t=NA)
                 if ok:
                     row.update(snap_compare(m, r, rule))
                     if role == "descriptive":
@@ -289,25 +369,25 @@ def summarize_ext(out_dir, cfgs, base, choices=None, orders=None):
                     if not np.allclose(values, other, atol=tolerance, rtol=0):
                         raise AssertionError(f"B0 của {campaign} khác nhau giữa GOC và VC.")
                     continue
-                row = blank([*GX_REAL_KEY, *GX_STATS, *DESCRIPTIVE_COLUMNS], family=holm_family("H3", campaign, main) if method == "B1_chuan" else "", method=method, campaign=campaign, protocol=protocol, campaign_role=role, config="", applicable=True, **excess_row(values, common), **share_columns(own, seeds.loc[seeds["method"].eq(method)]))
+                row = blank([*GX_REAL_KEY, *GX_STATS, *DESCRIPTIVE_COLUMNS, *GX_CI_COLUMNS], family=holm_family("H3", campaign, main) if method == "B1_chuan" else "", method=method, campaign=campaign, protocol=protocol, campaign_role=role, config="", applicable=True, **excess_row(values, common), **share_columns(own, seeds.loc[seeds["method"].eq(method)]))
                 gx_rows.append(describe_only(row, True) if role == "descriptive" else row)
             for method in cfg["holm"]["H3"]["methods"][1:]:
                 config = b2_config(method, orders, applicable, campaign, protocol, cfgs)
-                row = blank([*GX_REAL_KEY, *GX_STATS, *DESCRIPTIVE_COLUMNS], family=holm_family("H3", campaign, main), method=method, campaign=campaign, protocol=protocol, campaign_role=role, config=config or NA, applicable=config is not None, verdict=NA)
+                row = blank([*GX_REAL_KEY, *GX_STATS, *DESCRIPTIVE_COLUMNS, *GX_CI_COLUMNS], family=holm_family("H3", campaign, main), method=method, campaign=campaign, protocol=protocol, campaign_role=role, config=config or NA, applicable=config is not None, verdict=NA, verdict_t=NA)
                 if config is not None:
                     row.update(excess_row(b2_series(b2_ep, config, campaign, protocol, "g_excess"), common))
                     row["share_seeds_above_p95_episode"] = float(b2_series(b2_ep, config, campaign, protocol, "share_above_p95_episode").mean())
                     if role == "descriptive":
                         describe_only(row, True)
                 gx_rows.append(row)
-    table = with_holm(compare_rows, [*REAL_KEY, *STATS], ["family", "pair"])
-    excess = with_holm(gx_rows, [*GX_REAL_KEY, *GX_STATS, *DESCRIPTIVE_COLUMNS], ["family", "method"])
+    table = with_holm(compare_rows, [*REAL_KEY, *STATS, *CI_COLUMNS], ["family", "pair"])
+    excess = with_holm(gx_rows, [*GX_REAL_KEY, *GX_STATS, *DESCRIPTIVE_COLUMNS, *GX_CI_COLUMNS], ["family", "method"])
     triv = day.loc[day["eligible"] & day["method"].str.startswith("TRIV_") & day["method"].ne("TRIV_best")]
     keys = ["campaign", "protocol", "method", "direction"]
     auc = triv.groupby([*keys, "episode"])["auc"].mean().groupby(keys).agg(auc_mean_episode="mean", n_episodes="size").reset_index()
     auc = auc.merge(triv.groupby(keys)["auc"].agg(auc_median_day="median", n_days="size").reset_index(), on=keys)
     recall = pd.read_csv(out_dir / names["recall"], dtype={"day": str})
-    return dict(per_episode=per_episode.assign(variant=re1.FULL)[["variant", *re1.rw.EPISODE_COLUMNS]], compare=table, g_excess=excess, auc=auc, recall_summary=recall_table(recall, cfg, ["variant", "campaign", "protocol", "count_by"], "episode")), reading_ext(table, cfg)
+    return dict(per_episode=per_episode.assign(variant=re1.FULL)[["variant", *re1.rw.EPISODE_COLUMNS]], compare=table, g_excess=excess, auc=auc, recall_summary=recall_table(recall, cfg, ["variant", "campaign", "protocol", "count_by"], "episode")), checked_ext(table, cfg)
 
 
 def recall_table(recall, cfg, cell_columns, unit):
@@ -337,21 +417,21 @@ def summarize_drop(out_dir, cfgs, base, refs=None):
                     spec = cfg["refs"][name]
                     ref = episode_series(old, spec["method"], spec["row_kind"])
                     choice = old.loc[old["method"].eq(spec["method"]) & old["row_kind"].eq(spec["row_kind"]), "triv_choice"].iloc[0] if name == TRIV else ""
-                    row = blank([*REAL_KEY, *STATS], family=holm_family("H4", campaign, main), pair=f"{variant} - {name}", method=variant, ref=name, campaign=campaign, protocol=protocol, campaign_role=role, method_choice="", ref_choice=choice, applicable=True)
+                    row = blank([*REAL_KEY, *STATS, *CI_COLUMNS], family=holm_family("H4", campaign, main), pair=f"{variant} - {name}", method=variant, ref=name, campaign=campaign, protocol=protocol, campaign_role=role, method_choice="", ref_choice=choice, applicable=True)
                     row.update(snap_compare(own, ref, rule))
                     compare_rows.append(describe_only(row, False) if role == "descriptive" else row)
                 part = cell(null.loc[null["variant"].eq(variant)], campaign, protocol)
                 seeds = cell(seed_rows.loc[seed_rows["variant"].eq(variant)], campaign, protocol)
-                row = blank([*GX_REAL_KEY, *GX_STATS, *DESCRIPTIVE_COLUMNS], family=holm_family("H5", campaign, main), method=variant, campaign=campaign, protocol=protocol, campaign_role=role, config="", applicable=True, **excess_row(excess_by_episode(part, tolerance), common), **share_columns(part, seeds))
+                row = blank([*GX_REAL_KEY, *GX_STATS, *DESCRIPTIVE_COLUMNS, *GX_CI_COLUMNS], family=holm_family("H5", campaign, main), method=variant, campaign=campaign, protocol=protocol, campaign_role=role, config="", applicable=True, **excess_row(excess_by_episode(part, tolerance), common), **share_columns(part, seeds))
                 gx_rows.append(describe_only(row, False) if role == "descriptive" else row)
                 ok = mine.loc[mine["eligible"]]
                 g, floor, days = episode_values(ok, "g"), episode_values(ok, "floor"), ok.groupby("episode")["day"].nunique()
                 means += [blank(["variant", *re1.rw.EPISODE_COLUMNS], variant=variant, campaign=campaign, protocol=protocol, role=role, mark=re1.MARK, episode=episode, method=b1, row_kind="seed_mean", n_valid_days=int(days[episode]), f1=own[episode], g=g[episode], floor=floor[episode], n_seeds=ok["leiden_seed"].nunique()) for episode in own.index]
-    table = with_holm(compare_rows, [*REAL_KEY, *STATS], ["family", "pair"])
-    excess = with_holm(gx_rows, [*GX_REAL_KEY, *GX_STATS, *DESCRIPTIVE_COLUMNS], ["family", "method"])
+    table = with_holm(compare_rows, [*REAL_KEY, *STATS, *CI_COLUMNS], ["family", "pair"])
+    excess = with_holm(gx_rows, [*GX_REAL_KEY, *GX_STATS, *DESCRIPTIVE_COLUMNS, *GX_CI_COLUMNS], ["family", "method"])
     per_episode = pd.concat([seed_rows, pd.DataFrame(means)], ignore_index=True)[["variant", *re1.rw.EPISODE_COLUMNS]]
     recall = pd.read_csv(out_dir / names["recall"], dtype={"day": str})
-    return dict(per_episode=per_episode, compare=table, g_excess=excess, recall_summary=recall_table(recall, cfg, ["variant", "campaign", "protocol", "count_by"], "episode")), reading_drop(table, cfg)
+    return dict(per_episode=per_episode, compare=table, g_excess=excess, recall_summary=recall_table(recall, cfg, ["variant", "campaign", "protocol", "count_by"], "episode")), checked_drop(table, cfg)
 
 
 # --- Mô phỏng ---
@@ -392,31 +472,31 @@ def summarize_sim(out_dir, cfg):
         for method in (b1, "B1_goc"):
             for leiden in (main_seed, *report):
                 family = sim_family("H6", scenario, mode, day, leiden, main_seed, method, cfg)
-                row = blank([*SIM_KEY, *STATS, *SEEDS], family=family, pair=f"{method} - {TRIV}", method=method, ref=TRIV, leiden_seed=leiden, ref_choice="_".join(top) if top else "", applicable=n_valid > 1, **base, **seeds)
+                row = blank([*SIM_KEY, *STATS, *SEEDS, *CI_COLUMNS], family=family, pair=f"{method} - {TRIV}", method=method, ref=TRIV, leiden_seed=leiden, ref_choice="_".join(top) if top else "", applicable=n_valid > 1, **base, **seeds)
                 if n_valid > 1:
                     own = ok.loc[ok["method"].eq(method) & ok["leiden_seed"].eq(leiden)].set_index("data_seed")["f1_star"]
                     row.update(snap_compare(own, triv, rule))
                 if scenario == "sim3" or method != b1:
                     describe_only(row, False)
                 elif seeds["insufficient_seeds"]:
-                    row["verdict"] = INCONCLUSIVE
+                    set_verdict(row, INCONCLUSIVE)
                 compare_rows.append(row)
         for method in (b1, *b0):
             for leiden in (main_seed, *report):
                 family = sim_family("H7", scenario, mode, day, leiden, main_seed, method, cfg) or sim_family("H8", scenario, mode, day, leiden, main_seed, method, cfg)
-                row = blank([*GX_SIM_KEY, *GX_STATS, *SEEDS], family=family, method=method, leiden_seed=leiden, applicable=n_valid > 0, **base, **seeds)
+                row = blank([*GX_SIM_KEY, *GX_STATS, *SEEDS, *GX_CI_COLUMNS], family=family, method=method, leiden_seed=leiden, applicable=n_valid > 0, **base, **seeds)
                 own = own_null.loc[own_null["method"].eq(method) & own_null["leiden_seed"].eq(leiden)].set_index("data_seed")
                 if n_valid:
                     row.update(excess_row(own["g_observed"] - own["g_null_mean"], common))
                 if scenario == "sim3" and day != cfg["holm"]["H8"]["window_day_index"]:
                     describe_only(row, False)
                 elif seeds["insufficient_seeds"]:
-                    row["verdict"] = INCONCLUSIVE
+                    set_verdict(row, INCONCLUSIVE)
                 gx_rows.append(row)
-    table = with_holm(compare_rows, [*SIM_KEY, *STATS, *SEEDS], ["family"])
-    excess = with_holm(gx_rows, [*GX_SIM_KEY, *GX_STATS, *SEEDS], ["family"])
+    table = with_holm(compare_rows, [*SIM_KEY, *STATS, *SEEDS, *CI_COLUMNS], ["family"])
+    excess = with_holm(gx_rows, [*GX_SIM_KEY, *GX_STATS, *SEEDS, *GX_CI_COLUMNS], ["family"])
     recall = pd.read_csv(out_dir / cfg["outputs"]["recall"])
-    return dict(compare=table, g_excess=excess, recall_summary=recall_table(recall, cfg, [*rx.CELL, "count_by"], "data_seed")), reading_sim(table, excess, cfg)
+    return dict(compare=table, g_excess=excess, recall_summary=recall_table(recall, cfg, [*rx.CELL, "count_by"], "data_seed")), checked_sim(table, excess, cfg)
 
 
 # --- Lệnh ---
