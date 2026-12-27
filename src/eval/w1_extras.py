@@ -15,7 +15,7 @@ import re
 import socket
 import subprocess
 from datetime import datetime, timezone
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 
 import numpy as np
 import pandas as pd
@@ -217,8 +217,8 @@ def check_private(text, env=None):
 
 
 def clean_args(args):
-    """vars(args), mọi tham số thư mục chỉ giữ tên thư mục cuối."""
-    return {key: Path(value).name if key.endswith("_dir") and value else value for key, value in vars(args).items()}
+    """vars(args), mọi tham số thư mục chỉ giữ tên thư mục cuối. PureWindowsPath hiểu cả \\ và /, nên đúng trên Windows lẫn Linux."""
+    return {key: PureWindowsPath(value).name if key.endswith("_dir") and value else value for key, value in vars(args).items()}
 
 
 def write_json(path, payload, env=None):

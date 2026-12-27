@@ -357,6 +357,60 @@ Chạy khói: thêm `--output-dir <thư mục tạm>`.
 
 Ra: `reports/P1_extra/p1_b1_vs_nofilter.csv` (F1* của B1 so với co-retweet không lọc, 12 ô), `p1_normalized_gain.csv` (G vượt null và bản chuẩn hóa của B1, TRIV_LOCO, 12 ô) và `run.json`.
 
+### 5.7k. W1-ext, W1-drop, W1-sim mở rộng – Mở rộng giao thức cửa sổ cùng ngày
+
+Cấu hình: `configs/w1_ext.json` (tag `w1-ext-v1`), `configs/w1_drop.json` (tag `w1-drop-v1`), `configs/w1_sim_ext.json` (tag `w1-sim-v2`); ba tag cùng một commit, khối `common` giống hệt nhau. Họ Holm và cách đọc chốt trong config trước khi có kết quả.
+
+- **W1-ext:** B1, B0, B2, TRIV ở Ghana_Nigeria, Bangladesh (có verdict), Spain, Armenia (chỉ mô tả).
+- **W1-drop:** B1 bỏ từng lớp (`drop_hashtag`, `drop_retweet`, `drop_mention`, `drop_url`) và B1_goc (`goc`) ở Catalonia, Iran_5, Russia_5, Thailand.
+- **W1-sim:** sim1, sim2 với control lấy theo ngày; sim3 ở ngày chỉ số 1, 3, 5.
+
+Lượt chính thức chạy từ một `git worktree` tại tag; `<repo>` là repo chính, `<phần>` là thư mục làm việc ngoài repo:
+
+```powershell
+git worktree add --detach <worktree> w1-ext-v1
+cd <worktree>
+$env:KLTN_SECKIN_DIR = '<repo>\data\Seckin'; $env:PYTHONHASHSEED = '0'; $env:TQDM_DISABLE = '1'
+$env:OMP_NUM_THREADS = '1'; $env:MKL_NUM_THREADS = '1'; $env:OPENBLAS_NUM_THREADS = '1'
+$py = '<repo>\.venv-kltn\Scripts\python.exe'
+# trước tag: đếm ngày, đo giờ, cổng so với reports/W1
+& $py scripts/run_w1_ext.py count
+& $py scripts/run_w1_ext.py estimate
+& $py scripts/run_w1_sim_ext.py estimate
+& $py scripts/run_w1_sim_ext.py gate --work-dir <phần>
+& $py scripts/run_w1_ext.py gate --work-dir <phần>
+# 1. bản đủ lớp của bốn chiến dịch cũ (cổng G4), phải đạt trước các bước sau
+& $py scripts/run_w1_ext.py run --campaign Catalonia Iran_5 Russia_5 Thailand --work-dir <phần>
+# 2. W1-ext và W1-sim
+& $py scripts/run_w1_ext.py run --campaign Ghana_Nigeria Bangladesh Spain Armenia --work-dir <phần>
+& $py scripts/run_w1_ext.py merge --experiment ext --work-dir <phần> --output-dir <repo>\reports\W1_ext
+& $py scripts/summarize_w1_ext.py --experiment ext --output-dir <repo>\reports\W1_ext
+& $py scripts/run_w1_sim_ext.py run --work-dir <phần>
+& $py scripts/run_w1_sim_ext.py merge --work-dir <phần> --output-dir <repo>\reports\W1_sim_ext
+& $py scripts/summarize_w1_ext.py --experiment sim --output-dir <repo>\reports\W1_sim_ext
+# 3. W1-drop: bỏ hashtag trước, rồi các biến thể còn lại
+& $py scripts/run_w1_ext.py run --variant drop_hashtag --work-dir <phần>
+& $py scripts/run_w1_ext.py merge --experiment drop --variant drop_hashtag --work-dir <phần> --output-dir <repo>\reports\W1_drop
+& $py scripts/summarize_w1_ext.py --experiment drop --output-dir <repo>\reports\W1_drop
+& $py scripts/run_w1_ext.py run --variant drop_retweet drop_mention drop_url goc --work-dir <phần>
+& $py scripts/run_w1_ext.py merge --experiment drop --work-dir <phần> --output-dir <repo>\reports\W1_drop
+& $py scripts/summarize_w1_ext.py --experiment drop --output-dir <repo>\reports\W1_drop
+```
+
+- **Chạy song song, chạy tiếp:** thêm `--campaign`, `--protocol` để chia tiến trình. Mỗi biến thể × chiến dịch × giao thức ghi một thư mục phần; bị ngắt thì gọi lại cùng lệnh, đơn vị chạy tiếp là đợt (mô phỏng: kịch bản × control × ngày × data seed).
+- **Cổng:** G1, G2 (trước tag) và G4 so với `reports/W1`, lệch không quá 1e-9 kể cả β; G3 số ngày hợp lệ; G5 TRIV từng ngày trùng `reports/W1`; G6 mỗi ô mô phỏng có ít nhất 20 data seed hợp lệ. `run` và `merge` từ chối khi cây không sạch, tag không trỏ vào HEAD, hoặc các phần khác commit, config, `pair_store`.
+- **Cách lưu cặp (`common.pair_store`):** dữ liệu thật dùng `table` (như tag `w1-real-v1`), mô phỏng dùng `edges`. Hai cách cho cùng cặp và cùng cạnh, nhưng trọng số có thể lệch cỡ 1e-15, nên β có thể khác ở lớp có rất ít cạnh.
+
+Ra (mỗi thư mục có `run.json`):
+
+| Thư mục | Tệp chính |
+|---|---|
+| `reports/W1_ext/` | `w1_ext_per_day.csv`, `_per_episode`, `_null_g`, `_b2_per_unit`, `_b2_null_g`, `_b2_na_cells`, `_valid_days`, `_auc`, `_compare`, `_g_excess`, `w1_ext_reading.json` |
+| `reports/W1_drop/` | `w1_drop_per_day.csv`, `_per_episode`, `_null_g`, `_compare`, `_g_excess`, `w1_drop_reading.json` |
+| `reports/W1_sim_ext/` | `w1_sim_ext_per_seed.csv`, `_null_g`, `_compare`, `_g_excess`, `w1_sim_ext_reading.json` |
+
+Cả ba có thêm `_b1_score`, `_recall`, `_recall_summary`: điểm theo bậc trên mạng đa lớp của B1 và recall của cụm tốt nhất theo mức hoạt động của IO. Hai bảng `_b1_score`, `_recall` của W1-ext gồm cả bốn chiến dịch cũ.
+
 ### 5.8. T11b – Kiểm tra độ phủ tệp thử Russia_5_part_1
 
 ```powershell
@@ -447,7 +501,7 @@ $py = '.\.venv-kltn\Scripts\python.exe'
 & $py -m scripts.run_b1_r5 verify
 ```
 
-- **Lưu cặp (điều kiện 8: chỉ đổi cách lưu).** `checkpoint_pairs` trả `EdgePairs`: cặp gom theo cạnh (thứ tự dòng trong cạnh giữ nguyên), mỗi cặp chỉ Δt và n_users (int32); trọng số cạnh float64 cộng bù Kahan theo khối cạnh bằng cùng `groupby().sum()` của pandas (nhãn giảm dần + dòng giả để pandas dùng nhánh Kahan). β, đồ thị, Leiden trùng từng bit bản bảng cặp: `tests/test_b1_r5.py` (so với Kahan viết tay) và `tests/fixtures/b1r5_equivalence.json` (37 mốc dữ liệu thật: Catalonia, Iran_5 mọi mốc P6 main q = 25%, Russia_5 GOC/VC 12–13; F1* trùng `reports/P6/results_<c>.csv`). Bộ nhớ còn lại theo số cạnh duy nhất (`memory_model`, `pair_counts.json`).
+- **Lưu cặp (điều kiện 8: chỉ đổi cách lưu).** `checkpoint_pairs` trả `EdgePairs`: cặp gom theo cạnh (thứ tự dòng trong cạnh giữ nguyên), mỗi cặp chỉ Δt và n_users (int32); trọng số cạnh float64 cộng bù Kahan theo khối cạnh bằng cùng `groupby().sum()` của pandas (nhãn giảm dần + dòng giả để pandas dùng nhánh Kahan). Trên các mốc đã so, β, đồ thị, Leiden trùng từng bit bản bảng cặp (không đúng với mọi lớp: xem `pair_store` ở 5.7k): `tests/test_b1_r5.py` (so với Kahan viết tay) và `tests/fixtures/b1r5_equivalence.json` (37 mốc dữ liệu thật: Catalonia, Iran_5 mọi mốc P6 main q = 25%, Russia_5 GOC/VC 12–13; F1* trùng `reports/P6/results_<c>.csv`). Bộ nhớ còn lại theo số cạnh duy nhất (`memory_model`, `pair_counts.json`).
 - **Tùy chọn của `run_p6_vc`** (mặc định tắt; kế hoạch khóa và `config_hash` mặc định không đổi, test so với bản ở tag `null-v1.1`): `--only P6|VC`; khóa `b1_only` của `vc.json` (chỉ kèm `--config-dir`, không cùng `--no-b1`); `main(..., partition_fn=...)`; `KLTN_SECKIN_DIR` ghi đè thư mục parquet (không vào `config_hash`).
 - **Shard.** `run` ghi vào `--shard-dir` ngoài `reports/` (`shard.json`: máy, CPU, RAM, Python, gói, đường dẫn dữ liệu thật). Mỗi (giao thức, đợt) là một lượt `run_p6_vc --resume`, ghi ngay từng dòng (fsync); bảo vệ bộ nhớ dừng trước khi ghép cặp nếu dự kiến vượt 70% RAM trống. `merge` từ chối khi khác tag/commit/`config_hash`, trùng khóa, có accountid hoặc thiếu crosscheck đạt.
 - **Kaggle (Review-2026-12-07 §6.2).** `kaggle-extract` (máy SV): sự kiện B1 của D(τ24) (⊇ D(τ16), D(τ13)) chỉ gồm `user`, `t_min`, `action_type`, `content`, kèm bảng nút có cờ theo đợt và `marks.json`; assert D(τ16) ⊆ D(τ24) và sự kiện cắt tại mỗi τ trùng `build_events`. Bí danh giữ thứ tự `<thứ hạng>_<HMAC-SHA256>` cho tài khoản và mọi ID nội dung; khóa ở `D:\Cpp\secrets\b1r5_hmac.key` (ngoài repo); không bảng ánh xạ, không nhãn. `kaggle-pack`: tệp trích, mã ở tag (`git archive`), wheel đúng phiên bản local, `b1_r5_kaggle.py`, `upload_manifest.json`; ghi `reports/T9c/B1/kaggle_manifest.json`. Trên Kaggle (Internet OFF), `scripts/kaggle/b1_r5_kaggle.py` assert không có mạng, kiểm sha256, cài wheel offline trong venv và assert phiên bản, chạy Kahan self-check, rồi chỉ dựng đồ thị, chọn β và Leiden (GOC 13 kiểm chéo; MODE = run thêm GOC 16, 24). `kaggle-local` + `kaggle-crosscheck`: Kaggle ↔ local trên cùng tệp băm (β, trọng số cạnh, F1* ≤ 1e-9) và bản băm ↔ ID gốc trên máy SV. `kaggle-import` ánh xạ ngược, tính F1*, mức sàn, G, null; `kaggle-manifest` ghi môi trường, thời gian, RAM đỉnh, thời điểm tải lên và xóa (cần ảnh); `kaggle-cleanup-check` in việc phải xóa. Phân hoạch (bí danh hay ID gốc) chỉ ở ngoài repo, không commit.
@@ -467,7 +521,7 @@ src/
 ├── simulation/  synthetic.py (DS2), synthetic_v2.py (DS2-v2)
 ├── graph/       time_aware.py (Eq. 2), b2_filters.py (bộ lọc co-retweet của B2; biến thể nofilter (b2-v4))
 ├── community/   modularity.py, leiden.py
-└── eval/        metrics.py, reproduce_table2.py, t7_checkpoints.py, seckin_protocol.py, protocol_v3.py, p6_variants.py, presence.py, d2_presence_tiers.py, t9c.py, w1.py, episode_rule.py (quy tắc đọc theo đợt, sign-flip, Holm)
+└── eval/        metrics.py, reproduce_table2.py, t7_checkpoints.py, seckin_protocol.py, protocol_v3.py, p6_variants.py, presence.py, d2_presence_tiers.py, t9c.py, w1.py, w1_extras.py (B1-score, recall theo mức hoạt động, cổng, ghép phần của W1-ext, W1-drop, W1-sim), episode_rule.py (quy tắc đọc theo đợt, sign-flip, Holm)
 tests/       pytest
 reports/     kết quả đã chạy
 ```
