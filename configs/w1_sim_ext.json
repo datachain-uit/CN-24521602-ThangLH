@@ -1,7 +1,7 @@
 {
   "experiment": "W1-sim",
   "review": "Review-2026-12-26 §6.3, §6.4, §6.8; Review-2026-12-27 §3.2, §4 (NH43), §6.3, §6.4",
-  "tag": "w1-sim-v3",
+  "tag": "w1-sim-v4",
   "question": "W1 còn phát hiện được phối hợp khi control lấy theo ngày không?",
   "common": {
     "locked": {
@@ -14,7 +14,17 @@
         "seen_since": "CI theo t của các ô cũ (v4 và W1, ba chiến dịch chính): bốn ô đổi kết luận. Chưa có số mới nào của W1-ext, W1-drop, W1-sim mở rộng.",
         "unchanged": "Bảng cách đọc, họ Holm, delta, số bootstrap, danh sách chiến dịch."
       },
-      "text": "Chốt ngày 27/12/2026, trước khi có kết quả nào của W1-ext, W1-drop, W1-sim mở rộng. Các thí nghiệm này được thêm sau khi đã thấy kết quả chính. Không sửa sau khi gắn tag.",
+      "revision_2": {
+        "date": "2026-12-29",
+        "replaces": ["w1-ext-v2", "w1-drop-v2", "w1-sim-v3"],
+        "official_runs_from_old_tags": "Có. W1-ext, W1-sim mở rộng và drop_hashtag đã chạy xong trên máy của SV từ tag cũ, từ 23:39 ngày 27/12 đến 00:57 ngày 28/12/2026. Không ai mở hay đọc số nào của ba lượt này. Kết quả bị bỏ toàn bộ, không commit, không dùng.",
+        "changes": ["pair_store.real = edges", "NH45: điều kiện của ô vượt B1 đủ lớp trong W1-drop", "Mọi phần chạy trên một máy của khoa", "Bỏ G1 vì G4 kiểm cùng nội dung; G2 chạy trong chuỗi job", "Điều kiện chạy chung env-khoa-v1"],
+        "timing": "Các thay đổi này được chốt sau khi các lượt trên chạy xong và trước khi đọc bất kỳ kết quả nào của chúng.",
+        "why": "Review-2026-12-28 §3.4, §6.2, §6.3, §6.5: mọi thí nghiệm chạy lại trong một môi trường.",
+        "seen_since": "Hai lượt W1 đủ lớp của Iran_5 trên máy của khoa trùng nhau tuyệt đối, và lệch bản Windows ở 3/834 dòng beta_mention, lớn nhất 1,73e-9. b1_score và recall của hai lượt này chỉ được so trùng, chưa ai đọc giá trị.",
+        "unchanged": "Họ Holm, delta, số bootstrap, danh sách chiến dịch, các dòng đọc khác."
+      },
+      "text": "Bản đầu chốt ngày 27/12/2026, sửa ngày 29/12/2026 (revision_2). Các thí nghiệm này được thêm sau khi đã thấy kết quả chính. Không sửa sau khi gắn tag.",
       "seen": [
         "Toàn bộ kết quả W1, S4 (gồm sim0 với seckin_u0, seckin_h0; sim1, sim2 ở chế độ clean) và B2 của Catalonia, Iran_5, Russia_5, Thailand",
         "P1-extra: B1 so với co-retweet không lọc và G vượt null chuẩn hóa, dưới v4 và W1, ở ba chiến dịch chính",
@@ -31,7 +41,7 @@
       ],
       "dev_exposure": "Khi phát triển, vài lượt test đã chạy sim3 seckin_u0 với một data seed chính thức (20261108) và ghi CSV vào thư mục tạm. Không ai mở hay in các số này; tệp không còn. Quy tắc đọc và họ Holm đã chốt trước đó và không đổi. Test hiện dùng data seed 1."
     },
-    "status_added": "cách hiểu của SV, báo ở review 10",
+    "status_added": "GVHD đồng ý ngày 28/12/2026 (Review-2026-12-28 §3.4)",
     "protocol": {
       "base_config": "configs/w1.json",
       "mark": {"file": "configs/w1.json", "key": "marks.main"},
@@ -43,10 +53,15 @@
     },
     "pair_store": {
       "fn": "src/eval/t7_checkpoints.py:checkpoint_pairs",
-      "real": "table",
+      "real": "edges",
       "sim": "edges",
-      "why": "reports/W1 (tag w1-real-v1) sinh trước B1-R5, bằng bảng cặp (table). EdgePairs (edges) cộng trọng số cạnh theo đường tính khác, lệch cỡ 1e-15, nên beta có thể khác ở lớp có rất ít cạnh, nơi modularity gần như không đổi theo beta (đã xem 8 trong 14 ngày lệch: lớp có 1-2 cạnh); F1*, G và null không đổi ở mọi dòng đã so. Dữ liệu thật dùng table để so được với reports/W1, kể cả beta. Mô phỏng giữ edges vì G2 đã trùng hoàn toàn.",
-      "decided": "Chốt sau khi G1 trượt ở cột beta, trước mọi kết quả mới"
+      "why": "Mọi kết quả, gồm reports/W1, được sinh lại bằng edges trên máy của khoa, nên dữ liệu thật và mô phỏng dùng cùng một cách lưu cặp.",
+      "decided": "Đổi theo Review-2026-12-28, sau khi các lượt từ tag cũ đã chạy xong và trước khi đọc kết quả nào của chúng",
+      "previous": {
+        "real": "table",
+        "why": "reports/W1 (tag w1-real-v1) sinh trước B1-R5, bằng bảng cặp (table). EdgePairs (edges) cộng trọng số cạnh theo đường tính khác, lệch cỡ 1e-15, nên beta có thể khác ở lớp có rất ít cạnh, nơi modularity gần như không đổi theo beta (đã xem 8 trong 14 ngày lệch: lớp có 1-2 cạnh); F1*, G và null không đổi ở mọi dòng đã so. Dữ liệu thật dùng table để so được với reports/W1, kể cả beta. Mô phỏng giữ edges vì G2 đã trùng hoàn toàn.",
+        "decided": "Chốt sau khi G1 trượt ở cột beta, trước mọi kết quả mới"
+      }
     },
     "compare": {
       "fn": "protocol_v3.compare",
@@ -102,7 +117,7 @@
         "scoring": "presence.permutation_scores, permutation_seeds của trivial_scores.tiebreak, chỉ giữ chiều high",
         "direction": "high",
         "columns": ["auc", "f1_mean20", "f1_min", "f1_max", "f1_std", "n_io", "n_ctrl", "share_zero"],
-        "note": "Phụ thuộc beta nên chỉ so trong cùng một máy. Muốn so drop_*, goc với full thì dùng full của máy đã chạy biến thể đó."
+        "note": "Phụ thuộc beta nên chỉ so trong cùng một môi trường. full và mọi biến thể chạy cùng máy."
       },
       "recall_by_activity": {
         "bins": [[1, 1], [2, 3], [4, 9], [10, null]],
@@ -119,26 +134,22 @@
     },
     "gates": {
       "tolerance": 1e-9,
-      "rule": "Cột số lệch không quá tolerance; cột chữ và tập khóa trùng hẳn; cột beta cũng phải trùng; bỏ cột thời gian. Dòng seed cấp đợt chỉ so khóa và các cột null của đợt.",
+      "rule": "Cột số lệch không quá tolerance; cột chữ và tập khóa trùng hẳn; cột beta cũng phải trùng; bỏ cột thời gian. Dòng seed cấp đợt chỉ so khóa và các cột null của đợt. So với reports/W1 sinh trong cùng môi trường.",
       "time_columns": ["runtime_s", "day_wall_s"],
       "on_fail": "Dừng, chỉ chẩn đoán bằng cách đọc. Báo riêng cột lệch: chỉ beta, hay cả F1*, G, g_null_mean. Không nới dung sai.",
       "machine": {
         "env": "KLTN_MACHINE",
-        "labels": ["may_sv", "may_khoa"],
-        "assign": {
-          "may_sv": ["full", "W1-ext", "W1-sim", "drop_hashtag"],
-          "may_khoa": ["full (chạy lại để làm cổng)", "drop_retweet", "drop_mention", "drop_url", "goc"]
-        },
-        "assign_note": "Phân công dự kiến; mã không ép theo.",
-        "rule": "Tám phần full đạt G4 trên từng máy, cùng một môi trường. Mỗi biến thể nằm trọn trên một máy, cùng môi trường với full của máy đó. Mọi phần cùng commit và cùng hash config. Phiên bản Python được khác giữa hai máy vì G4 đã kiểm số.",
-        "on_fail": "Cổng trượt trên máy khoa, kể cả chỉ lệch beta: dừng, báo GVHD, không ghép.",
-        "fallback": "Không dùng được máy khoa thì chạy phần còn lại trên máy SV và báo GVHD."
+        "labels": ["may_khoa"],
+        "assign": {"may_khoa": ["mọi phần"]},
+        "rule": "Mọi phần cùng commit, cùng hash config, cùng môi trường.",
+        "on_fail": "Cổng trượt, kể cả chỉ lệch beta: dừng, báo GVHD, không ghép.",
+        "fallback": "Không dùng được máy thì dừng và báo GVHD."
       }
     },
     "run": {
       "config_sha256": "sha256 của JSON chuẩn hóa (json.dumps, sort_keys, không khoảng trắng); khóa trùng thì báo lỗi. Nằm trong điều kiện chạy tiếp và merge. Ghi thêm hash của mọi config được dẫn.",
       "environment": "run.json của mỗi phần ghi nhãn máy, Python, hệ điều hành, phiên bản gói, tên CPU lúc tạo. Môi trường khác thì từ chối chạy tiếp.",
-      "official": "Cây sạch; src, scripts, configs trùng tag; tag nằm trong danh sách tag trỏ vào HEAD.",
+      "official": "official_run(): src, scripts, configs, tests và notebook T9 sạch và trùng tag env-khoa-v1; jobs/ khác tag thì chỉ cảnh báo. HEAD được có thêm commit chỉ chứa kết quả. Tag của từng thí nghiệm chỉ là nhãn.",
       "parts": "Mỗi tiến trình ghi vào một thư mục riêng ngoài reports/. merge chỉ nhận khi các phần cùng commit, cùng hash config, đủ dòng, không trùng khóa, mọi cổng đạt.",
       "privacy": "CSV và run.json không có accountid, phân hoạch, nội dung bài, đường dẫn cá nhân, tên máy, tên người dùng."
     }
@@ -165,7 +176,7 @@
   "null_schema": "Khóa null = scenario, mode, p1_methods, window_day_index, data_seed; CSV null có thêm cột window_day_index.",
   "sim3_note": "Ngày 1 và 3 chỉ có 3/6 IO phối hợp nên F1* tối đa 0,67: chỉ mô tả. Ngày 5 có cả hai nhóm nhưng cách nhau 12 giờ: nếu B1 tách hai nhóm thành hai cụm thì F1* cũng tối đa 0,67.",
   "holm": {
-    "status": "cách hiểu của SV, báo ở review 10",
+    "status": "GVHD đồng ý ngày 28/12/2026 (Review-2026-12-28 §3.4)",
     "H6": {"kind": "compare", "pair": ["B1_chuan", "TRIV_LOCO"], "scenarios": ["sim1", "sim2"], "modes": ["seckin_u0", "seckin_h0"], "cells": 4},
     "H7": {"kind": "g_excess", "method": "B1_chuan", "scenarios": ["sim1", "sim2"], "modes": ["seckin_u0", "seckin_h0"], "cells": 4},
     "H8": {"kind": "g_excess", "method": "B1_chuan", "scenarios": ["sim3"], "window_day_index": 5, "modes": ["clean", "seckin_u0", "seckin_h0"], "cells": 3},
@@ -190,7 +201,7 @@
       {"id": "sim_none", "when": "Không vượt với cả hai", "read": "Khả năng phát hiện của W1 chỉ chứng minh được khi control có dòng thời gian đầy đủ. Báo GVHD trước giai đoạn 2.", "report_gvhd": true}
     ],
     "sim3": {
-      "status": "phần theo kiểu control: cách hiểu của SV, báo ở review 10",
+      "status": "phần theo kiểu control: GVHD đồng ý ngày 28/12/2026 (Review-2026-12-28 §3.4)",
       "measure": "G vượt null của B1_chuan, Leiden seed 42, ngày chỉ số 5",
       "insufficient": "Chỉ xét cột insufficient_seeds (common.compare.seed_shortage), không xét chữ verdict: có ô của họ H8 bằng True thì chưa đọc sim3, báo SV.",
       "rows": [
@@ -202,7 +213,7 @@
     }
   },
   "gates": {
-    "G2": {"when": "trước tag", "text": "7 lượt mô phỏng cũ, 30 data seed, tắt phần ghi thêm", "rows": {"w1_sim_per_seed.csv": 4806, "w1_null_g.csv (dataset = DS2-v2)": 1863}},
+    "G2": {"when": "trong job w1a, sau W1-sim", "text": "7 lượt mô phỏng cũ, 30 data seed, tắt phần ghi thêm", "rows": {"w1_sim_per_seed.csv": 4806, "w1_null_g.csv (dataset = DS2-v2)": 1863}},
     "G6": {"when": "khi chạy", "text": "Mỗi ô có ít nhất 20 data seed hợp lệ; ô không đạt đọc theo dòng thiếu seed"}
   },
   "expected_rows": {"cells": 13, "units": 390, "per_seed_if_all_valid": 8970, "null_g_if_all_valid": 3510, "b1_score_if_all_valid": 390, "recall_if_all_valid": 1170},

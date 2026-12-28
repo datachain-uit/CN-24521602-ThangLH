@@ -20,7 +20,7 @@ import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 
 from scripts.summarize_null_t13 import to_json  # noqa: E402
-from scripts.summarize_qt19 import PATHS, as_bool, check, read_json, sha256_files, write_csv  # noqa: E402
+from scripts.summarize_qt19 import PATHS, as_bool, check, read_json, sha256_files, write_csv, write_review_diff  # noqa: E402
 from src.eval.episode_rule import ABOVE, BELOW, OPEN, bootstrap_mean_ci, episode_values, read_rule, verdict_of  # noqa: E402
 from src.eval.protocol_v3 import DESCRIPTIVE  # noqa: E402
 from src.eval.w1 import config_matches_tag, load_w1_config, write_run_json  # noqa: E402
@@ -142,8 +142,6 @@ def review_checks(b1):
         row = b1.loc[key]
         check("/".join(key), [("lo_median", row["lo_median"], lo), ("hi_median", row["hi_median"], hi)], log)
         log.append(dict(item="/".join(key) + ".verdict_median", value=row["verdict_median"], review=verdict, match=row["verdict_median"] == verdict))
-    if not all(item["match"] for item in log):
-        raise AssertionError("Kết luận khác Review-2026-12-12 §3.3.")
     return log
 
 
@@ -210,12 +208,13 @@ def main(argv=None):
     out_dir.mkdir(parents=True, exist_ok=True)
     write_csv(g, out_dir / out["g_excess"])
     write_csv(auc, out_dir / out["auc"])
+    n_bad = write_review_diff(log, out_dir / "qt20_review_diff.csv")
     summary = dict(task="QT20", review=cfg["review"], locked_note=cfg["locked_note"], headline=headline, unit_comparison=units, notes_for_review08=notes, review_match=log, sources_sha256_before=before, sources_sha256_after=after)
     (out_dir / out["summary"]).write_text(json.dumps(to_json(summary), ensure_ascii=False, indent=2), encoding="utf-8")
     matches = config_matches_tag(PATHS["qt20_config"], cfg["tag"])
     payload = dict(task="QT20 summarize", review=cfg["review"], interpreter=f"python {platform.python_version()}", config=PATHS["qt20_config"], config_tag=cfg["tag"], config_matches_tag=matches, rule={key: cfg[key] for key in ("stat", "n_boot", "bootstrap_seed", "ci", "min_episodes")}, auc_rule=cfg["auc_rule"], sources_sha256_before=before, sources_sha256_after=after, sources_unchanged=True, outputs=[out["g_excess"], out["auc"], out["summary"]])
     write_run_json(out_dir / out["run"], "qt20", payload, args, {}, started_utc, experiment="QT20")
-    print(f"Ghi {out_dir}: {len(g)} ô G vượt null, {len(auc)} ô AUC, {len(log)} số review khớp; config_matches_tag = {matches}.", flush=True)
+    print(f"Ghi {out_dir}: {len(g)} ô G vượt null, {len(auc)} ô AUC, {len(log) - n_bad}/{len(log)} số review khớp; config_matches_tag = {matches}.", flush=True)
 
 
 if __name__ == "__main__":

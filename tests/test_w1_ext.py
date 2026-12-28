@@ -340,8 +340,8 @@ def test_doc_w1_ext():
     assert read(verdicts={(b2, "Ghana_Nigeria", "GOC"): WIN})["b2"]["B2_coRT_LOCO"]["if_win"] and pair
 
 
-def drop_table(verdicts=None, variants=None):
-    """Bảng so sánh giả của W1-drop; mặc định thua TRIV và không kết luận so với B1 đủ lớp."""
+def drop_table(verdicts=None, variants=None, weak=()):
+    """Bảng so sánh giả của W1-drop; mặc định thua TRIV và không kết luận so với B1 đủ lớp. weak: {(biến thể, chiến dịch, giao thức): cột đổi} làm ô không đủ điều kiện NH45."""
     rows = []
     for variant in variants or CFGS["drop"]["run_order"]:
         for ref in ("TRIV_LOCO", "B1_full"):
@@ -350,7 +350,10 @@ def drop_table(verdicts=None, variants=None):
                     verdict = (verdicts or {}).get((variant, ref, campaign, protocol), LOSE if ref == "TRIV_LOCO" else INCONCLUSIVE)
                     row = sx.blank([*sx.REAL_KEY, *sx.STATS], family=sx.holm_family("H4", campaign, MAIN), pair=f"{variant} - {ref}", method=variant, ref=ref, campaign=campaign, protocol=protocol, applicable=True, verdict=verdict, p=0.01)
                     rows.append(row if campaign in MAIN else sx.describe_only(row, False))
-    return sx.with_holm(rows, [*sx.REAL_KEY, *sx.STATS], ["family", "pair"])
+    table = sx.with_holm(rows, [*sx.REAL_KEY, *sx.STATS], ["family", "pair"]).assign(p_holm=lambda f: f["p_holm"].where(f["p_holm"].isna(), 0.03), ci_dependent=False)
+    for (variant, campaign, protocol), change in dict(weak).items():
+        table.loc[table["pair"].eq(f"{variant} - B1_full") & table["campaign"].eq(campaign) & table["protocol"].eq(protocol), list(change)] = list(change.values())
+    return table
 
 
 @pytest.mark.parametrize("variant,prefix", [("drop_hashtag", "hashtag"), ("drop_retweet", "layer"), ("drop_mention", "layer"), ("drop_url", "layer")])
@@ -362,6 +365,35 @@ def test_doc_w1_drop(variant, prefix):
     assert found["id"] == f"{prefix}_beats_full" and (prefix == "hashtag" or found["read"] == f"Lớp {variant[5:]} làm giảm điểm của B1 ở ô Iran_5 VC.")
     both = read({**full_win, (variant, "TRIV_LOCO", "Catalonia", "GOC"): INCONCLUSIVE})
     assert both[variant]["id"] == f"{prefix}_not_lose" and both["layer_summary"]["layers"] == [variant]
+
+
+@pytest.mark.parametrize("change", [dict(p_holm=0.05), dict(p_holm=0.0625), dict(ci_dependent=True)])
+@pytest.mark.parametrize("variant,prefix", [("drop_hashtag", "hashtag"), ("drop_url", "layer")])
+def test_nh45_o_vuot_khong_du_dieu_kien(variant, prefix, change):
+    won = {(variant, "B1_full", "Russia_5", protocol): WIN for protocol in re1.PROTOCOLS}
+    found = sx.reading_drop(drop_table(won, weak={(variant, "Russia_5", protocol): change for protocol in re1.PROTOCOLS}), CFGS["drop"])[variant]
+    assert found["id"] == f"{prefix}_weak" and not found["report_gvhd"]
+    assert found["read"] == f"Có dấu hiệu lớp {variant[5:]} làm giảm điểm ở ô Russia_5 GOC, Russia_5 VC, chưa đủ bằng chứng."
+    assert (found["cells_qualified"], found["cells_weak"]) == ([], ["Russia_5 GOC", "Russia_5 VC"]) and "có dấu hiệu, chưa đủ bằng chứng" in found["lists"]["cells_weak"]
+
+
+@pytest.mark.parametrize("variant,prefix", [("drop_hashtag", "hashtag"), ("drop_url", "layer")])
+def test_nh45_co_ca_hai_loai_o(variant, prefix):
+    """Câu đọc chỉ nêu ô đủ điều kiện; ô còn lại chỉ ở cells_weak."""
+    won = {(variant, "B1_full", campaign, "GOC"): WIN for campaign in ("Iran_5", "Russia_5")}
+    found = sx.reading_drop(drop_table(won, weak={(variant, "Russia_5", "GOC"): dict(p_holm=0.0625)}), CFGS["drop"])[variant]
+    assert found["id"] == f"{prefix}_beats_full" and "Russia_5" not in found["read"] and (prefix == "hashtag" or "ở ô Iran_5 GOC." in found["read"])
+    assert (found["cells_qualified"], found["cells_weak"]) == (["Iran_5 GOC"], ["Russia_5 GOC"])
+    none = sx.reading_drop(drop_table(), CFGS["drop"])[variant]
+    assert none["id"] == f"{prefix}_not_cause" and none["cells_qualified"] == none["cells_weak"] == []
+
+
+def test_nh45_ci_check_giu_hai_dieu_kien():
+    """Thay bằng verdict_t: ô ci_dependent vẫn không đủ điều kiện, nên chỉ có thể rơi vào dòng 'weak'."""
+    table = drop_table()
+    here = table["pair"].eq("drop_hashtag - B1_full") & table["campaign"].eq("Iran_5") & table["protocol"].eq("GOC")
+    line = sx.checked_drop(table.assign(verdict_t=table["verdict"].mask(here, WIN), ci_dependent=here), CFGS["drop"])["drop_hashtag"]
+    assert line["id"] == "hashtag_not_cause" and line["ci_check"]["id_t"] == "hashtag_weak" and line["ci_check"]["changed"]
 
 
 def test_doc_goc_va_cau_khong_lop_don_le():
@@ -464,34 +496,6 @@ def test_f1_theo_dot_trung_ban_da_commit():
 
 
 # 11. Điều kiện chạy, chạy tiếp, merge
-def git(path, *args):
-    subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@example.com", "-c", "core.autocrlf=false", *args], cwd=path, check=True, capture_output=True)
-
-
-def test_luot_chinh_thuc_tu_choi(tmp_path):
-    for name in ("src", "scripts", "configs", "tests"):
-        (tmp_path / name).mkdir()
-        (tmp_path / name / "a.txt").write_text("1")
-    git(tmp_path, "init")
-    git(tmp_path, "add", ".")
-    git(tmp_path, "commit", "-m", "a")
-    with pytest.raises(SystemExit, match="không trỏ vào HEAD"):
-        wx.check_official(wx.code_state(tmp_path), "t1", tmp_path)
-    git(tmp_path, "tag", "t1")
-    git(tmp_path, "tag", "t2")
-    state = wx.code_state(tmp_path)
-    assert state["tags"] == ["t1", "t2"] and not state["code_dirty"]
-    wx.check_official(state, "t2", tmp_path)
-    (tmp_path / "src" / "a.txt").write_text("2")
-    with pytest.raises(SystemExit, match="code_dirty"):
-        wx.check_official(wx.code_state(tmp_path), "t1", tmp_path)
-    git(tmp_path, "commit", "-am", "b")
-    with pytest.raises(SystemExit, match="không trỏ vào HEAD"):
-        wx.check_official(wx.code_state(tmp_path), "t1", tmp_path)
-    with pytest.raises(SystemExit, match="khác tag t1"):
-        wx.check_official(dict(wx.code_state(tmp_path), tags=["t1"]), "t1", tmp_path)
-
-
 PART = {"t": ("b1", ["episode", "v"])}
 
 
@@ -555,7 +559,7 @@ def test_ghep_nhieu_bien_the_khong_trung_khoa(tmp_path, monkeypatch, data, full)
         store = wx.PartStore(tmp_path / variant, tables, ident)
         valid = re1.valid_table(data["streams"]["GOC"], data["units"], "Catalonia", "GOC", w1)
         re1.run_b1_part(store, variant, "Catalonia", "GOC", data, valid, w1, t7, COMMON, True)
-        store.save(complete=True, gates=re1.finish_gates(store, variant, "Catalonia", "GOC", "run", valid, {}, CFGS, 1e-9))
+        store.save(complete=True, gates=re1.finish_gates(store, variant, "Catalonia", "GOC", valid, {}, CFGS, 1e-9))
     frames, _ = wx.merge_parts([tmp_path / "drop_hashtag", tmp_path / "goc"], {name: columns for name, (_, columns) in tables.items()}, re1.MERGE_KEYS, ident)
     assert {name: len(frame) for name, frame in frames.items()} == dict(per_day=14, null_g=12, per_episode=6, valid_days=0, b1_score=4, recall=24, b2_per_unit=0, b2_null_g=0)
 
@@ -572,7 +576,7 @@ def test_gate_compare_bao_rieng_beta():
     assert compare(new.head(1))["note"] == "tập khóa khác" and compare(new.assign(name=["x", "a"]))["failed"] == {"name": 1}
 
 
-def test_bang_doi_chieu_g1_g2_du_dong_va_khoa_duy_nhat(tmp_path):
+def test_bang_doi_chieu_g4_g2_du_dong_va_khoa_duy_nhat(tmp_path):
     """So CSV đã commit với chính nó qua mã của cổng: đúng số dòng của config, khóa duy nhất, đủ cột."""
     total = dict(per_day=0, per_episode=0, null_g=0)
     for campaign in CFGS["ext"]["campaigns"]["gate"]:
@@ -581,7 +585,7 @@ def test_bang_doi_chieu_g1_g2_du_dong_va_khoa_duy_nhat(tmp_path):
             assert all(item["passed"] for item in found.values())
             for name in total:
                 total[name] += found[name]["n_rows"]
-    assert list(total.values()) == list(CFGS["ext"]["gates"]["G1"]["rows"].values())
+    assert list(total.values()) == list(CFGS["ext"]["gates"]["G4"]["rows"].values()) and "G1" not in CFGS["ext"]["gates"]
     null = pd.read_csv(re1.ROOT / "reports/W1/w1_null_g.csv", dtype=str, keep_default_na=False)
     null.loc[null["dataset"].eq("DS2-v2"), rs.NULL_COLUMNS].to_csv(tmp_path / "null_g.csv", index=False)
     (tmp_path / "per_seed.csv").write_bytes((re1.ROOT / "reports/W1/w1_sim_per_seed.csv").read_bytes())
@@ -632,7 +636,7 @@ def test_tham_chieu_phan_giai_duoc():
 def test_khoi_common_giong_nhau_va_duong_dan():
     commons = [cfg["common"] for cfg in (*CFGS.values(), SIM)]
     assert commons[0] == commons[1] == commons[2]
-    assert commons[0]["gates"]["machine"]["labels"] == ["may_sv", "may_khoa"] and {"revision", "seen", "not_seen"} <= set(commons[0]["locked"]) and "ci_t" in commons[0]["tests"]
+    assert commons[0]["gates"]["machine"]["labels"] == ["may_khoa"] and {"revision", "revision_2", "seen", "not_seen"} <= set(commons[0]["locked"]) and "ci_t" in commons[0]["tests"]
     assert wx.resolve_refs(CFGS["drop"]["b0"]) == W1["methods"]["b0"]
     for cfg in (*CFGS.values(), SIM):
         assert cfg["outputs"]["dir_key"] in re1.PATHS
@@ -723,15 +727,15 @@ def stores(monkeypatch):
     return seen
 
 
-@pytest.mark.parametrize("kind,variant", [("gate", "full"), *[("run", variant) for variant in re1.variants_of(CFGS)]])
-def test_run_w1_ext_truyen_pair_store(tmp_path, monkeypatch, data, full, stores, kind, variant):
+@pytest.mark.parametrize("variant", re1.variants_of(CFGS))
+def test_run_w1_ext_truyen_pair_store(tmp_path, monkeypatch, data, full, stores, variant):
     assert len(re1.variants_of(CFGS)) == 6
     monkeypatch.setattr(re1, "reference", lambda campaign, protocol: committed_like(full))
     monkeypatch.setattr(re1, "gate_full", lambda *_: dict(per_day=dict(passed=True, n_rows=0)))
     base = dict(w1=W1, t7=T7, k_c={})
-    store = re1.run_part(tmp_path, kind, variant, "Catalonia", "GOC", data, base, CFGS, dict(commit="c"))
-    assert stores and set(stores) == {"table"}
-    assert wx.read_json(store.dir / "run.json")["pair_store"] == "table"
+    store = re1.run_part(tmp_path, variant, "Catalonia", "GOC", data, base, CFGS, dict(commit="c"))
+    assert stores and set(stores) == {"edges"}
+    assert wx.read_json(store.dir / "run.json")["pair_store"] == "edges"
 
 
 def test_estimate_truyen_pair_store(monkeypatch, capsys, data, stores):
@@ -742,15 +746,15 @@ def test_estimate_truyen_pair_store(monkeypatch, capsys, data, stores):
     for variant, campaign in (("full", "Spain"), ("drop_hashtag", "Catalonia"), ("goc", "Catalonia")):
         stores.clear()
         re1.cmd_estimate(argparse.Namespace(variant=[variant], campaign=[campaign], protocol=["GOC"], sample_quantiles=[0.0, 1.0]), base, CFGS)
-        assert stores and set(stores) == {"table"}
+        assert stores and set(stores) == {"edges"}
     capsys.readouterr()
 
 
 def test_pair_store_khac_nhau_thi_tu_choi(tmp_path):
-    ident = re1.identity_of("full", "Catalonia", "GOC", "run", dict(commit="c"), CFGS)
-    assert ident["pair_store"] == "table"
+    ident = re1.identity_of("full", "Catalonia", "GOC", dict(commit="c"), CFGS)
+    assert ident["pair_store"] == "edges"
     make_part(tmp_path / "a", ident)
-    make_part(tmp_path / "b", dict(ident, pair_store="edges"), episodes=(3, 4))
+    make_part(tmp_path / "b", dict(ident, pair_store="table"), episodes=(3, 4))
     keys = {key: ident[key] for key in ("experiment", "kind", "official", "pair_store", "commit", "config_sha256")}
     with pytest.raises(SystemExit, match="pair_store"):
         wx.merge_parts([tmp_path / "a", tmp_path / "b"], {"t": PART["t"][1]}, {"t": ["episode", "v"]}, keys)
@@ -891,14 +895,17 @@ def test_tong_hop_ext_co_cot_moi(results):
 
 
 def without_check(node):
-    return {key: without_check(value) for key, value in node.items() if key != "ci_check"} if isinstance(node, dict) else node
+    return {key: without_check(value) for key, value in node.items() if key not in ("ci_check", "cells_qualified", "cells_weak", "lists")} if isinstance(node, dict) else node
 
 
 def test_cot_cu_va_dong_doc_chinh_khong_doi(tmp_path, fake_out, results, sim_out, sim_result):
     folder = tmp_path / "a" / "b"
     folder.mkdir(parents=True)
     old = old_code("scripts/summarize_w1_ext.py", "summarize_old", folder, "3a82bd306a0bff0632c2d21742c01ecb558eac9b")
-    before = dict(ext=old.summarize_ext(fake_out["ext"], CFGS, BASE), drop=old.summarize_drop(fake_out["drop"], CFGS, BASE, committed_refs()), sim=old.summarize_sim(sim_out, SIM))
+    text = {name: subprocess.run(["git", "show", f"3a82bd306a0bff0632c2d21742c01ecb558eac9b:configs/w1_{name}.json"], cwd=re1.ROOT, capture_output=True, check=True).stdout for name in ("ext", "drop", "sim_ext")}
+    ext, drop, sim = (json.loads(text[name]) for name in ("ext", "drop", "sim_ext"))
+    cfgs = dict(ext=ext, drop=drop)
+    before = dict(ext=old.summarize_ext(fake_out["ext"], cfgs, BASE), drop=old.summarize_drop(fake_out["drop"], cfgs, BASE, committed_refs()), sim=old.summarize_sim(sim_out, sim))
     for name, (tables, reading) in dict(results, sim=sim_result).items():
         assert set(tables) == set(before[name][0])
         for key, table in before[name][0].items():
@@ -926,11 +933,24 @@ def test_ci_check_doi_va_khong_doi():
     assert line["ci_check"]["changed"] and "3/4" in line["ci_check"]["read_t"]
 
 
-def test_ci_check_cung_id_khac_cau_doc():
+@pytest.mark.parametrize("variant, prefix", [("drop_hashtag", "hashtag"), ("drop_url", "layer")])
+def test_ci_check_o_vuot_duy_nhat_phu_thuoc_loai_ci(variant, prefix):
+    """NH45: ô duy nhất vượt theo bootstrap nhưng verdict_t không kết luận: câu chính là 'weak', theo verdict_t là 'not_cause', nên changed = True."""
+    won = drop_table({(variant, "B1_full", "Iran_5", "GOC"): WIN})
+    line = sx.checked_drop(with_t(won, {(f"{variant} - B1_full", "Iran_5", "GOC"): INCONCLUSIVE}), CFGS["drop"])[variant]
+    assert (line["id"], line["cells_qualified"], line["cells_weak"]) == (f"{prefix}_weak", [], ["Iran_5 GOC"])
+    check = line["ci_check"]
+    assert check["id_t"] == f"{prefix}_not_cause" and check["changed"] is True and check["cells"] == [f"{variant} - B1_full: Iran_5 GOC"]
+    assert "Iran_5 GOC" in check["note"]
+
+
+def test_ci_check_o_phu_thuoc_loai_ci_khong_vao_cau_doc():
+    """NH45: ô ci_dependent đã bị loại khỏi câu đọc chính, nên thay verdict bằng verdict_t không đổi câu."""
     won = {("drop_url", "B1_full", campaign, "GOC"): WIN for campaign in ("Catalonia", "Iran_5")}
     found = sx.checked_drop(with_t(drop_table(won), {("drop_url - B1_full", "Iran_5", "GOC"): INCONCLUSIVE}), CFGS["drop"])
     line = found["drop_url"]
-    assert line["id"] == line["ci_check"]["id_t"] == "layer_beats_full" and line["ci_check"]["changed"] and "Iran_5" not in line["ci_check"]["read_t"]
+    assert line["id"] == line["ci_check"]["id_t"] == "layer_beats_full" and not line["ci_check"]["changed"] and "Iran_5" not in line["read"]
+    assert (line["cells_qualified"], line["cells_weak"]) == (["Catalonia GOC"], ["Iran_5 GOC"]) and line["ci_check"]["cells"] == ["drop_url - B1_full: Iran_5 GOC"]
     assert not found["layer_summary"]["ci_check"]["changed"] and not found["goc"]["ci_check"]["changed"]
     lost = sx.checked_drop(with_t(drop_table(), {("drop_url - TRIV_LOCO", "Iran_5", "GOC"): INCONCLUSIVE}), CFGS["drop"])["layer_summary"]["ci_check"]
     assert lost["changed"] and lost["cells"] == ["drop_url - TRIV_LOCO: Iran_5 GOC"]
@@ -952,7 +972,7 @@ def test_thieu_seed_de_trong_ci_dependent(sim_result):
 
 # 15. Cổng G5 khi chạy
 def drop_part(tmp_path, data, env=None):
-    return re1.run_part(tmp_path, "run", "drop_hashtag", "Catalonia", "GOC", data, dict(w1=W1, t7=T7, k_c={}), CFGS, dict(commit="c"), env)
+    return re1.run_part(tmp_path, "drop_hashtag", "Catalonia", "GOC", data, dict(w1=W1, t7=T7, k_c={}), CFGS, dict(commit="c"), env)
 
 
 def test_g5_truot_roi_dat(tmp_path, monkeypatch, data, full):
@@ -962,7 +982,7 @@ def test_g5_truot_roi_dat(tmp_path, monkeypatch, data, full):
     monkeypatch.setattr(re1, "reference", lambda campaign, protocol: bad)
     with pytest.raises(SystemExit, match="Cổng G5 trượt"):
         drop_part(tmp_path, data)
-    path = re1.part_dir(tmp_path, "run", "drop_hashtag", "Catalonia", "GOC")
+    path = re1.part_dir(tmp_path, "drop_hashtag", "Catalonia", "GOC")
     run = wx.read_json(path / "run.json")
     gate = run["gates"]["G5"]
     assert not run["complete"] and not gate["passed"] and gate["tables"]["null_g"]["failed"] == {"g_null_mean": 1} and gate["tables"]["per_day"]["passed"]
@@ -985,10 +1005,9 @@ def test_phan_truot_cong_goi_lai_thi_thoat_khac_0(tmp_path, monkeypatch, data, f
     assert error.value.code not in (0, None)
 
 
-# 16. Hai máy
-STATE = dict(commit="c", tags=["t"], code_dirty=False)
-ENV_SV = dict(machine="may_sv", python="3.13.15", system="Windows 11", cpu="A", packages=dict(numpy="2"))
-ENV_KHOA = dict(machine="may_khoa", python="3.13.9", system="Ubuntu 24.04", cpu="B", packages=dict(numpy="2"))
+# 16. Một máy
+STATE = dict(commit="c", tags=["t"], run_tag="t", code_dirty=False)
+ENV = dict(machine="may_khoa", python="3.13.14", system="Ubuntu 24.04", cpu="B", packages=dict(numpy="2"))
 REST = ["drop_retweet", "drop_mention", "drop_url", "goc"]
 
 
@@ -998,112 +1017,97 @@ def small(monkeypatch):
     cfgs = copy.deepcopy(CFGS)
     cfgs["drop"]["expected_rows_per_variant"] = dict.fromkeys(cfgs["drop"]["expected_rows_per_variant"], 8)
     monkeypatch.setattr(wx, "code_state", lambda: dict(STATE))
-    monkeypatch.setattr(wx, "check_official", lambda *_: None)
+    monkeypatch.setattr(wx, "require_official", lambda *_: None)
     monkeypatch.setattr(wx, "config_hashes", lambda *_: dict(a="0"))
-    monkeypatch.setenv("KLTN_MACHINE", "may_sv")
+    monkeypatch.setenv("KLTN_MACHINE", "may_khoa")
     return cfgs
 
 
-def make_tree(work, variants, env, cfgs, state=STATE, kind="run", campaigns=(*MAIN, "Thailand")):
-    totals = dict(zip(("per_day", "per_episode", "null_g"), CFGS["ext"]["gates"]["G1"]["rows"].values()))
+def make_tree(work, variants, env, cfgs, state=STATE, campaigns=(*MAIN, "Thailand")):
+    totals = dict(zip(("per_day", "per_episode", "null_g"), CFGS["ext"]["gates"]["G4"]["rows"].values()))
     tables = re1.tables_of(cfgs)
     for variant in variants:
         for i, (campaign, protocol) in enumerate((c, p) for c in campaigns for p in re1.PROTOCOLS):
-            store = wx.PartStore(re1.part_dir(work, kind, variant, campaign, protocol), tables, re1.identity_of(variant, campaign, protocol, kind, state, cfgs), env)
+            store = wx.PartStore(re1.part_dir(work, variant, campaign, protocol), tables, re1.identity_of(variant, campaign, protocol, state, cfgs), env)
             rows = {name: [sx.blank(tables[name][1], variant=variant, campaign=campaign, protocol=protocol, scenario=campaign, mode=protocol, episode=1, day="2020-01-01")] for name in ("per_day", "null_g", "per_episode", "b1_score", "recall")}
             store.add("b1", 1, {name: [{key: row[key] for key in tables[name][1]} for row in found] for name, found in rows.items()}, 1.0)
             gate = dict(passed=True, tables={name: dict(passed=True, n_rows=total if i == 0 else 0, max_diff=0.0, failed={}) for name, total in totals.items()})
-            store.save(complete=True, gates={"G1" if kind == "gate" else "G4" if variant == "full" else "G5": gate})
+            store.save(complete=True, gates={"G4" if variant == "full" else "G5": gate})
 
 
-def merge(cfgs, out, *works, variant=None):
-    re1.cmd_merge(argparse.Namespace(command="merge", experiment="drop", variant=variant, work_dir=[str(work) for work in works], output_dir=str(out)), cfgs)
+def merge(cfgs, out, work, variant=None):
+    re1.cmd_merge(argparse.Namespace(command="merge", experiment="drop", variant=variant, work_dir=str(work), output_dir=str(out)), cfgs)
     return wx.read_json(out / "run.json")
 
 
-@pytest.mark.parametrize("swap", [False, True])
-def test_merge_hai_may(tmp_path, small, swap):
-    a, b, out = tmp_path / "w1_run", tmp_path / "w1_khoa", tmp_path / "W1_drop"
-    make_tree(a, ["full"], ENV_SV, small, kind="gate")
-    make_tree(a, ["full", "drop_hashtag"], ENV_SV, small)
-    make_tree(b, ["full", *REST], ENV_KHOA, small)
-    first = merge(small, out, a, variant=["drop_hashtag"])
-    assert set(first["machines"]) == {"may_sv"}
+def test_merge_mot_may(tmp_path, small):
+    work, out = tmp_path / "w1_run", tmp_path / "W1_drop"
+    make_tree(work, ["full", "drop_hashtag"], ENV, small)
+    merge(small, out, work, variant=["drop_hashtag"])
     before = pd.read_csv(out / "w1_drop_per_day.csv", dtype=str, keep_default_na=False)
-    run = merge(small, out, *((b, a) if swap else (a, b)))
+    make_tree(work, REST, ENV, small)
+    run = merge(small, out, work)
     after = pd.read_csv(out / "w1_drop_per_day.csv", dtype=str, keep_default_na=False)
     assert len(before) == 8 and len(after) == 40 and after.loc[after["variant"].eq("drop_hashtag")].reset_index(drop=True).equals(before)
-    assert run["machines"] == dict(may_sv=ENV_SV, may_khoa=ENV_KHOA) and run["merge_environment"]["machine"] == "may_sv" and "environment" not in run
-    assert {name.split("__")[0]: label for name, label in run["part_machine"].items()} == {"drop_hashtag": "may_sv", **dict.fromkeys(REST, "may_khoa")} and len(run["part_machine"]) == 40
-    assert set(run["g4_by_machine"]) == {"may_sv", "may_khoa"} and run["g1_before_tag"]["passed"]
-    assert sorted(run["args"]["work_dir"]) == ["w1_khoa", "w1_run"] and str(tmp_path) not in json.dumps(run)
+    assert run["machines"] == dict(may_khoa=ENV) and run["merge_environment"]["machine"] == "may_khoa" and run["run_tag"] == "t"
+    assert run["g4"]["passed"] and "g1_before_tag" not in run and len(run["peak_rss_mb"]) == 40
+    assert run["args"]["work_dir"] == "w1_run" and str(tmp_path) not in json.dumps(run)
 
 
-def test_du_phong_moi_bien_the_tren_may_sv(tmp_path, small):
-    make_tree(tmp_path / "a", ["full", "drop_hashtag", *REST], ENV_SV, small)
-    run = merge(small, tmp_path / "W1_drop", tmp_path / "a")
-    assert set(run["machines"]) == {"may_sv"} and isinstance(run["g1_before_tag"], str)
-
-
-@pytest.mark.parametrize("case, match", [("thieu_full", "G4 chưa đạt"), ("hai_noi", "nhiều thư mục"), ("khong_co", "không có trong"), ("tron_moi_truong", "khác môi trường"), ("full_tron", "không cùng một môi trường"), ("khac_commit", "G4 chưa đạt|commit"), ("bien_the_khac_commit", "commit"), ("khac_hash", "config_sha256"), ("cung_nhan", "hai môi trường"), ("lap", "lặp lại")])
-def test_merge_hai_may_tu_choi(tmp_path, small, monkeypatch, case, match):
-    a, b = tmp_path / "a", tmp_path / "b"
-    make_tree(a, ["full", "drop_hashtag"], ENV_SV, small)
-    other = dict(STATE, commit="d")
-    env = dict(ENV_KHOA, machine="may_sv") if case == "cung_nhan" else ENV_KHOA
+@pytest.mark.parametrize("case, match", [("thieu_full", "G4 chưa đạt"), ("thieu_bien_the", "thiếu phần"), ("tron_moi_truong", "khác môi trường"), ("full_tron", "không cùng một môi trường"), ("khac_commit", "G4 chưa đạt"), ("bien_the_khac_commit", "commit"), ("khac_hash", "config_sha256")])
+def test_merge_tu_choi_khi_khong_cung_moi_truong_hoac_commit(tmp_path, small, case, match):
+    work, other = tmp_path / "a", dict(STATE, commit="d")
     if case != "thieu_full":
-        make_tree(b, ["full"], env, small, other if case == "khac_commit" else STATE, campaigns=MAIN if case == "full_tron" else (*MAIN, "Thailand"))
+        make_tree(work, ["full"], ENV, small, other if case == "khac_commit" else STATE, campaigns=MAIN if case == "full_tron" else (*MAIN, "Thailand"))
     if case == "full_tron":
-        make_tree(b, ["full"], dict(ENV_KHOA, python="3.12"), small, campaigns=["Thailand"])
-        path = re1.part_dir(b, "run", "full", "Thailand", "GOC") / "run.json"
+        make_tree(work, ["full"], dict(ENV, python="3.12"), small, campaigns=["Thailand"])
+        path = re1.part_dir(work, "full", "Thailand", "GOC") / "run.json"
         run = wx.read_json(path)
         run["gates"]["G4"]["tables"] = {name: dict(item, n_rows=0) for name, item in run["gates"]["G4"]["tables"].items()}
         wx.write_json(path, run)
-    make_tree(b, REST[:-1], env, small, other if case in ("khac_commit", "bien_the_khac_commit") else STATE)
-    if case != "khong_co":
-        make_tree(b, REST[-1:], env, small, other if case == "khac_commit" else STATE, campaigns=MAIN)
-        make_tree(b, REST[-1:], dict(env, cpu="C") if case == "tron_moi_truong" else env, small, other if case == "khac_commit" else STATE, campaigns=["Thailand"])
-    if case == "hai_noi":
-        make_tree(a, ["drop_url"], ENV_SV, small, campaigns=["Iran_5"])
+    make_tree(work, ["drop_hashtag", *REST[:-1]], ENV, small, other if case == "bien_the_khac_commit" else STATE)
+    make_tree(work, REST[-1:], ENV, small, campaigns=MAIN)
+    if case != "thieu_bien_the":
+        make_tree(work, REST[-1:], dict(ENV, cpu="C") if case == "tron_moi_truong" else ENV, small, campaigns=["Thailand"])
     if case == "khac_hash":
-        path = re1.part_dir(b, "run", "goc", "Iran_5", "VC") / "run.json"
+        path = re1.part_dir(work, "goc", "Iran_5", "VC") / "run.json"
         wx.write_json(path, dict(wx.read_json(path), config_sha256=dict(a="1")))
     with pytest.raises(SystemExit, match=match):
-        merge(small, tmp_path / "W1_drop", *((a, b, b) if case == "lap" else (a, b)))
+        merge(small, tmp_path / "W1_drop", work)
     assert not (tmp_path / "W1_drop").exists()
 
 
-def test_chi_merge_drop_nhan_nhieu_thu_muc(tmp_path, small):
-    args = argparse.Namespace(command="merge", experiment="ext", variant=None, work_dir=[str(tmp_path / "a"), str(tmp_path / "b")], output_dir=str(tmp_path / "W1_ext"))
-    with pytest.raises(SystemExit, match="chỉ nhận một"):
-        re1.cmd_merge(args, small)
-    with pytest.raises(SystemExit, match="chỉ nhận một"):
-        re1.cmd_parts(argparse.Namespace(**{**vars(args), "campaign": None, "protocol": None}), BASE, small, "run")
+def test_chi_nhan_mot_thu_muc_lam_viec_va_bo_lenh_gate():
+    for argv in (["merge", "--experiment", "drop", "--work-dir", "a", "b"], ["gate", "--work-dir", "a"]):
+        with pytest.raises(SystemExit):
+            re1.parse_args(argv)
+    assert re1.parse_args(["merge", "--experiment", "drop", "--work-dir", "a"]).work_dir == "a"
 
 
-@pytest.mark.parametrize("label", [None, "", "may_la", "MAY_SV"])
+@pytest.mark.parametrize("label", [None, "", "may_la", "may_sv"])
 def test_nhan_may_thieu_hoac_la_thi_tu_choi(tmp_path, monkeypatch, label):
     monkeypatch.delenv("KLTN_MACHINE", raising=False)
     if label is not None:
         monkeypatch.setenv("KLTN_MACHINE", label)
-    args = argparse.Namespace(work_dir=[str(tmp_path / "w")], variant=None, campaign=None, protocol=None)
-    for call in (lambda: re1.cmd_parts(args, BASE, CFGS, "gate"), lambda: re1.cmd_parts(args, BASE, CFGS, "run"), lambda: rx.cmd_gate(args, SIM, W1, T13), lambda: rx.cmd_run(args, SIM, W1, T13)):
+    args = argparse.Namespace(work_dir=str(tmp_path / "w"), variant=None, campaign=None, protocol=None)
+    for call in (lambda: re1.cmd_parts(args, BASE, CFGS), lambda: rx.cmd_gate(args, SIM, W1, T13), lambda: rx.cmd_run(args, SIM, W1, T13)):
         with pytest.raises(SystemExit, match="KLTN_MACHINE"):
             call()
     assert not (tmp_path / "w").exists()
 
 
 def test_chay_tiep_trong_moi_truong_khac_thi_tu_choi(tmp_path, small):
-    make_tree(tmp_path, ["full"], ENV_SV, small)
-    assert re1.require_full(tmp_path, "run", small, STATE, ENV_SV)[1] == ENV_SV
+    make_tree(tmp_path, ["full"], ENV, small)
+    assert re1.require_full(tmp_path, small, STATE, ENV)[1] == ENV
+    other = dict(ENV, python="3.13.9")
     with pytest.raises(SystemExit, match="môi trường hiện tại"):
-        re1.require_full(tmp_path, "run", small, STATE, dict(ENV_SV, python="3.13.9"))
+        re1.require_full(tmp_path, small, STATE, other)
     with pytest.raises(SystemExit, match="environment"):
-        make_tree(tmp_path, ["full"], ENV_KHOA, small)
-    rx.open_part(tmp_path / "s", dict(commit="c"), ENV_SV)
-    assert rx.open_part(tmp_path / "s", dict(commit="c"), ENV_SV)["environment"] == ENV_SV
+        make_tree(tmp_path, ["full"], other, small)
+    rx.open_part(tmp_path / "s", dict(commit="c"), ENV)
+    assert rx.open_part(tmp_path / "s", dict(commit="c"), ENV)["environment"] == ENV
     with pytest.raises(SystemExit, match="environment"):
-        rx.open_part(tmp_path / "s", dict(commit="c"), ENV_KHOA)
+        rx.open_part(tmp_path / "s", dict(commit="c"), other)
 
 
 @pytest.mark.parametrize("env", [dict(COMPUTERNAME="MAY-TINH-A", USERNAME="nguoidung"), dict(HOSTNAME="may-chu-b", USER="nguoidung", LOGNAME="nguoidung", HOME="/local/home/nguoidung")])

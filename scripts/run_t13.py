@@ -28,6 +28,7 @@ from src.eval.metrics import clustering_nmi  # noqa: E402
 from src.eval.presence import permutation_scores  # noqa: E402
 from src.eval.seckin_protocol import BASELINES, MODEL_COLUMNS, EpisodeRules, baseline_scores, build_events, daily_coverage, harmonize_time, make_episodes, zero_delta_share  # noqa: E402
 from src.eval.t7_checkpoints import EPOCH, KEY_COLUMNS, RESULT_COLUMNS, TRIV_METHODS as T7_TRIV_METHODS, _missing, _rows_from_scores, format_tau, iter_campaign_rows, observe, result_key  # noqa: E402
+from src.eval.w1 import run_args  # noqa: E402
 from src.simulation.synthetic_v2 import START, make_modes, make_world, table2_datasets, to_posts, world_background  # noqa: E402
 
 PATHS = json.loads((ROOT / "configs" / "paths.json").read_text(encoding="utf-8"))
@@ -399,7 +400,7 @@ def write_run_json(path, cfg, args, runtimes, outputs, started_utc):
     if mine is None:
         mine = dict(started_utc=started_utc, pid=key[1], runtime_s_by_part={}, code_dirty=False)
         runs.append(mine)
-    mine.update(updated_utc=now, args=vars(args), git_head=git["git_head"], code_dirty=mine["code_dirty"] or git["code_dirty"])
+    mine.update(updated_utc=now, args=run_args(args), git_head=git["git_head"], code_dirty=mine["code_dirty"] or git["code_dirty"])
     mine["runtime_s_by_part"].update(runtimes)
     # ASSUMPTION: runtime của --world-mean fallback ghi khóa riêng (<part>_fallback), không cộng vào lần primary.
     total = {}
@@ -408,7 +409,7 @@ def write_run_json(path, cfg, args, runtimes, outputs, started_utc):
         for part, seconds in run["runtime_s_by_part"].items():
             total[part + suffix] = round(total.get(part + suffix, 0.0) + seconds, 1)
     git["code_dirty"] = any(run["code_dirty"] for run in runs)
-    payload = dict(task="T13", review=cfg["review"], started_utc=old.get("started_utc", started_utc), updated_utc=now, **git, git_heads=sorted({run["git_head"] for run in runs}, key=str), packages=package_versions(), args=vars(args), invocations=runs, config=cfg, runtime_s_by_part=total, deviations=cfg["deviations"], raised_shares=raised_summary(outputs["meta"]), outputs={name: Path(value).name for name, value in outputs.items()})
+    payload = dict(task="T13", review=cfg["review"], started_utc=old.get("started_utc", started_utc), updated_utc=now, **git, git_heads=sorted({run["git_head"] for run in runs}, key=str), packages=package_versions(), args=run_args(args), invocations=runs, config=cfg, runtime_s_by_part=total, deviations=cfg["deviations"], raised_shares=raised_summary(outputs["meta"]), outputs={name: Path(value).name for name, value in outputs.items()})
     temp = path.with_suffix(".json.tmp")
     temp.write_text(json.dumps(payload, ensure_ascii=False, indent=2, default=str), encoding="utf-8")
     os.replace(temp, path)

@@ -8,7 +8,7 @@ Các bước con, chạy theo thứ tự (T9 chạy bằng notebook với KLTN_C
   loco       Bước 5: loco_7_vs_8.csv, compare_7_vs_8_q25.csv.
   summary    Bước 5: russia5_summary.json (chỉ số đọc từ tệp).
   estimate   Bước 6: ước tính giờ CPU của B1/P6 trên Russia_5 từ runtime_s đã có.
-Mọi bước ghi vào reports/T9c/run.json (steps, deviations). Chạy thật cần cây sạch và HEAD có tag t9c-*; --output-root (ngoài reports/) cho chạy thử.
+Mọi bước ghi vào reports/T9c/run.json (steps, deviations). Chạy thật cần đạt require_official() (tag env-khoa-v1); --output-root (ngoài reports/) cho chạy thử.
 """
 from __future__ import annotations
 
@@ -32,11 +32,11 @@ from scripts.analyze_p6_vc import p5_frame, read_results  # noqa: E402
 from scripts.run_t7 import campaign_files  # noqa: E402
 from src.eval.p6_variants import KEY_COLUMNS, io_marks, vc_marks, vc_stream  # noqa: E402
 from src.eval.seckin_protocol import INPUT_COLUMNS, harmonize_time  # noqa: E402
-from src.eval.t9c import CODE_SCOPE  # noqa: E402
 from src.eval.t9c import (  # noqa: E402
     DEFAULT_CAMPAIGNS, check_loco_reference, check_parts, check_presence, compare_old_rows, config_with_k, dump_config, file_sha256, forbidden_columns, k_values, loco_7_vs_8,
-    manifest, p4b_check, auc_q25_table, eligible_flags, paired_compare, predict_hours, preexisting_entries, presence_rows, runtime_fit, t9_settings, verify_k,
+    manifest, p4b_check, auc_q25_table, eligible_flags, paired_compare, predict_hours, presence_rows, runtime_fit, t9_settings, verify_k,
 )
+from src.eval.w1_extras import code_changes, require_official  # noqa: E402
 
 STEPS = ("manifest", "t9-check", "k", "vc-check", "loco", "summary", "estimate")
 STOP = 2  # mã thoát khi một kiểm tra trùng khớp lệch (DỪNG, báo SV)
@@ -79,22 +79,15 @@ class Context:
         self.old = [c for c in self.campaigns if c in DEFAULT_CAMPAIGNS]
         self.new = [c for c in self.campaigns if c not in DEFAULT_CAMPAIGNS]
         self.state = run_p6_vc.git_state()
-        git = lambda *extra: subprocess.run(["git", "status", "--porcelain", *extra], cwd=ROOT, capture_output=True, text=True, encoding="utf-8", check=True).stdout
-        self.scope_dirty = git("--", *CODE_SCOPE).splitlines()
-        self.preexisting = preexisting_entries(git())
+        self.scope_dirty = code_changes()
         if args.output_root:
             root = Path(args.output_root).resolve()
             if root == ROOT or ROOT / "reports" in [root, *root.parents]:
                 raise SystemExit("--output-root phải nằm ngoài reports/ của repo.")
             self.out = root
         else:
-            if self.state["code_dirty"] or self.scope_dirty or not any(tag.startswith("t9c-") for tag in self.state["tags"]):
-                raise SystemExit(f"TỪ CHỐI: cần {' '.join(CODE_SCOPE)} sạch và HEAD có tag t9c-* (thay đổi: {self.scope_dirty}, tags={self.state['tags']}).")
+            require_official()
             self.out = ROOT / self.paths["t9c_output_dir"]
-            run = self.out / "run.json"
-            stored = json.loads(run.read_text(encoding="utf-8")).get("preexisting_untracked_or_modified") if run.is_file() else None
-            if stored is not None and stored != self.preexisting:
-                raise SystemExit(f"TỪ CHỐI: các mục có sẵn ngoài phạm vi code đã đổi so với run.json (thêm {sorted(set(self.preexisting) - set(stored))}, mất {sorted(set(stored) - set(self.preexisting))}).")
         self.out.mkdir(parents=True, exist_ok=True)
         self.t9_dir = ROOT / self.paths["t9_output_dir"]
         self.vc_dir = ROOT / self.vc["output_dir"]
@@ -119,9 +112,7 @@ class Context:
         """Ghi bước vào <out>/run.json: git, tag, code_dirty, thời gian, sha256 config, kết quả; gộp deviations (không trùng)."""
         path = self.out / "run.json"
         payload = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else dict(task="T9c", review="Review-2026-11-28 §6.1, §6.4, §6.6, §6.7 câu 4", license="CC BY-NC-ND (chỉ số tổng hợp)", steps={}, deviations=[])
-        payload.setdefault("preexisting_untracked_or_modified", self.preexisting)
-        payload.setdefault("preexisting_note", "git status --porcelain ngoài " + ", ".join(CODE_SCOPE) + " và reports/T9c/ lúc bước đầu tiên; mọi bước sau phải trùng (Context từ chối nếu khác).")
-        payload["steps"][step] = dict(commit=self.state["commit"], tags=self.state["tags"], code_dirty=self.state["code_dirty"], scope_dirty=self.scope_dirty, preexisting_unchanged=payload["preexisting_untracked_or_modified"] == self.preexisting, started_utc=started, ended_utc=now(), runtime_s=round(perf_counter() - clock, 1), config_dir=self.args.config_dir, config_sha256=self.config_sha256(), outputs=list(outputs), result=result)
+        payload["steps"][step] = dict(commit=self.state["commit"], tags=self.state["tags"], run_tag=self.state["run_tag"], code_dirty=self.state["code_dirty"], scope_dirty=self.scope_dirty, started_utc=started, ended_utc=now(), runtime_s=round(perf_counter() - clock, 1), config_dir=self.args.config_dir, config_sha256=self.config_sha256(), outputs=list(outputs), result=result)
         for item in [*deviations, *self.args.deviation]:
             if item not in payload["deviations"]:
                 payload["deviations"].append(item)

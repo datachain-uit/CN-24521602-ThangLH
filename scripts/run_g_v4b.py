@@ -212,7 +212,7 @@ def cmd_check(cfg):
 
 
 def cmd_run(cfg):
-    state, clock = run_g_v4.guard(cfg), perf_counter()
+    state, clock = run_g_v4.guard(), perf_counter()
     print(f"commit {state['commit']} tag {cfg['tag']} | giữ máy thức: {'có' if keep_awake() else 'KHÔNG'}", flush=True)
     paths, _, p6, _, t7 = run_d2.load_cfgs()
     out_dir, out, new = ROOT / PATHS[cfg["outputs"]["dir_key"]], cfg["outputs"], cfg["new_partitions"]
@@ -253,7 +253,7 @@ def cmd_run(cfg):
 
 
 def cmd_summarize(cfg):
-    state = run_g_v4.guard(cfg)
+    state = run_g_v4.guard()
     out_dir, out = ROOT / PATHS[cfg["outputs"]["dir_key"]], cfg["outputs"]
     check_run(out_dir / out["run"], cfg)
     null = pd.read_csv(out_dir / out["null_g"])

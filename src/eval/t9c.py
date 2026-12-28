@@ -345,20 +345,3 @@ def forbidden_columns(frame):
             if len(values) and not (pd.api.types.is_numeric_dtype(values) or pd.api.types.is_bool_dtype(values)):
                 bad.append(column)
     return bad
-
-
-# --- Trạng thái cây làm việc ---
-CODE_SCOPE = ("src", "scripts", "configs", "tests", "notebooks/T9_EDA_Seckin.ipynb")  # phạm vi code_dirty của T9c (run_p6_vc + notebook T9)
-
-
-def preexisting_entries(porcelain, exclude=(T9C_ROOT,)):
-    """Dòng `git status --porcelain` ngoài CODE_SCOPE và ngoài thư mục kết quả T9c: các mục có sẵn (sửa, xóa, chưa track) phải giữ nguyên qua mọi commit T9c."""
-    out = []
-    for line in porcelain.splitlines():
-        if not line.strip():
-            continue
-        path = line[3:].strip().strip('"').split(" -> ")[-1]
-        if any(path == item or path.startswith(f"{item.rstrip('/')}/") for item in (*CODE_SCOPE, *exclude)):
-            continue
-        out.append(line.rstrip())
-    return sorted(out)

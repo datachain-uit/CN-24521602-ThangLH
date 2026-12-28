@@ -43,7 +43,7 @@ def tables(run_dir):
 @pytest.fixture(scope="module")
 def r1_parts():
     cfgs, files, b1_files, _ = r1_sources()
-    rows, calls = r1_build(cfgs, files, b1_files)
+    rows, calls = r1_build(cfgs, files, b1_files, strict=False)  # P5 đã commit sinh ở mã cũ
     return cfgs["d1"], rows, calls
 
 

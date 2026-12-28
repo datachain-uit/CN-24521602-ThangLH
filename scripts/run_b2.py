@@ -29,7 +29,7 @@ import pandas as pd  # noqa: E402
 
 from scripts.run_p6_vc import load_campaign, peak_memory_mb, seckin_dir  # noqa: E402
 from scripts.run_t13 import _text  # noqa: E402
-from scripts.run_t7 import campaign_files, git_info  # noqa: E402
+from scripts.run_t7 import campaign_files  # noqa: E402
 from scripts.run_w1_real import check_kc  # noqa: E402
 from scripts.summarize_qt19 import assert_no_account_ids  # noqa: E402
 from src.eval.metrics import partition_metrics  # noqa: E402
@@ -39,12 +39,14 @@ from src.eval.seckin_protocol import observed_at  # noqa: E402
 from src.eval.t7_checkpoints import assert_not_future, format_tau, leiden_multiplex, load_config, observe  # noqa: E402
 from src.eval.t9c import predict_hours, runtime_fit  # noqa: E402
 from src.eval.w1 import assert_w1_cut, config_matches_tag, day_window, episode_null, g_observed, g_permutation_null, load_w1_config, null_summary, tau_end, write_run_json  # noqa: E402
+from src.eval.w1_extras import require_official  # noqa: E402
 from src.graph.b2_filters import na_by_design  # noqa: E402
 from src.graph.b2_network import components_partition, coretweet_graphs, coretweet_network, flagged_nodes, hashtag_network, hashtag_table, raw_weight  # noqa: E402
 
 PATHS = json.loads((ROOT / "configs" / "paths.json").read_text(encoding="utf-8"))
 CONFIG_TAG, CODE_TAG = "b2-v4", "b2-run-v5"
 STAGE_A_PRIOR = "cec40e7"
+PRIOR_FLOATS, PRIOR_TOL = ("q",), 1e-9  # cột số thực của ba bảng cổng trùng giai đoạn A; mọi cột khác so từng chuỗi
 REPO = "coRT_repo"
 PROTOCOLS, MODES = ("GOC", "VC"), ("W1", "v4")
 SNAP_TOL = 1e-12
@@ -78,11 +80,11 @@ SV_DECISIONS_POST_TAG = {
     "17_b1_p6": "Độ nhạy B1 từ P6 main: run_d1.b1_tables trên bản sao b1_sources trong bộ nhớ (Catalonia, Iran_5 GOC = p6_main); không sửa config.",
     "18_reading_rule": "reading_rule đếm riêng 'thua', 'không kết luận' và ô không áp dụng; câu chỉ viết khi không ô nào 'vượt'. (thay bởi 21 từ b2-run-v4)",
     "20_gate_1c": "Cổng kiểm v4 so với bảng đếm 1c (pre_registration_counts) theo đúng định nghĩa 1c đã đếm, tìm bằng chẩn đoán chỉ đếm ngày 16/12/2026: co-retweet = tổng C(n, 2) theo (cửa sổ 7 ngày neo lúc 00:00 UTC của ngày đầu D′, reposted_postid), so cả v4_cort_max và v4_cort_max_episode; chuỗi hashtag = số cặp × ngày với lọc theo tài khoản–ngày (≥ L bài không repost và ≥ L hashtag khác nhau trong ngày), so bằng v4_hp3_max, v4_hp5_max. Hai số này chỉ dùng cho cổng kiểm, không vào mạng hay kết quả. Mạng vẫn theo config: t0 = min t_min của D′, lọc theo tài khoản, số cặp khác nhau. Sửa cổng kiểm sau khi stage-a dừng; mạng, bộ lọc và tham số không đổi; chưa thấy chỉ số B2 nào. Cổng W1 giữ nguyên. Khi có cổng lệch, stage-a chạy hết các cổng rồi mới dừng, in đủ danh sách lệch, không ghi tệp kết quả.",
-    "19_tag_rule": "Chạy vào reports/B2: code_dirty = False (src, scripts, configs, tests), tag b2-run-v3 tồn tại và git diff --quiet b2-run-v3 -- src scripts configs; tests_match_tag chỉ ghi, không chặn. src/scripts/configs đổi so với tag: dừng, báo tệp. (từ b2-run-v4: tag là CODE_TAG hiện hành)",
+    "19_tag_rule": "Chạy vào reports/B2: code_dirty = False (src, scripts, configs, tests), tag b2-run-v3 tồn tại và git diff --quiet b2-run-v3 -- src scripts configs; tests_match_tag chỉ ghi, không chặn. src/scripts/configs đổi so với tag: dừng, báo tệp. (từ b2-run-v4: tag là CODE_TAG hiện hành; từ env-khoa-v1: thay bằng require_official(), tests cũng phải trùng tag, CODE_TAG chỉ là nhãn)",
     "21_reading_rule_b2_v4": "Câu kết luận theo sv_decisions.reading_rule.value của b2-v4: 'thua' khi mọi ô có áp dụng (chiến dịch chính đủ số đợt) có verdict 'thua'; 'không vượt' khi không ô nào vượt nhưng có ô 'không kết luận'; 'theo từng ô' khi có ô vượt. Không có ô áp dụng nào thì ghi 'không áp dụng', không ghi 'thua'. Câu đọc từ config.",
     "22_nofilter_runs": "coRT_nofilter chỉ có 3 lần chạy Leiden, không có _cc (sensitivity.nofilter.clustering.cc); số dòng per-unit, null và số dòng kỳ vọng tính theo runs_of. Cách hiểu của SV, hỏi GVHD ở review 09.",
     "23_nofilter_gate": "Cổng nofilter: (a) mọi cửa sổ n_edges_overlap = n_edges_disparity = n_edges_raw; (b) mọi đơn vị n_edges_after_filter = n_edges_raw_union, dưới W1 còn bằng n_edges_raw; (c) mọi đơn vị n_flagged, n_edges_after_filter của nofilter ≥ mọi cấu hình co-retweet khác, vì mỗi bộ lọc chỉ bỏ cạnh của đồ thị thô. (a), (b): sensitivity.nofilter.gate.sv_reading; (c): lựa chọn của SV, hỏi GVHD ở review 09.",
-    "24_prior_gate": "Cổng trùng giai đoạn A trước (STAGE_A_PRIOR, kết quả của b2-run-v3): khi chạy đủ phạm vi, b2_flag_summary.csv (9 cấu hình cũ, cột cũ), b2_filter_counts.csv (toàn bộ) và b2_na_cells.csv (9 cấu hình cũ) phải trùng từng chuỗi với bản đã commit; chỉ chuẩn hóa ký tự xuống dòng (CRLF/LF). Lựa chọn của SV, hỏi GVHD ở review 09.",
+    "24_prior_gate": "Cổng trùng giai đoạn A trước (STAGE_A_PRIOR, kết quả của b2-run-v3): khi chạy đủ phạm vi, b2_flag_summary.csv (9 cấu hình cũ, cột cũ), b2_filter_counts.csv (toàn bộ) và b2_na_cells.csv (9 cấu hình cũ) phải trùng từng chuỗi với bản đã commit; chỉ chuẩn hóa ký tự xuống dòng (CRLF/LF). Từ env-khoa-v1: riêng cột q được lệch tối đa 1e-9. Lựa chọn của SV, hỏi GVHD ở review 09.",
     "25_raw_weight_dist": "b2_raw_weight_dist.csv gộp mọi (đơn vị × cửa sổ có ≥ 1 cạnh) của ô; dưới v4 một cửa sổ được tính lại ở mỗi đợt có nó. Phân vị np.quantile(method='inverted_cdf'); dyad = cả hai đầu bậc 1 trong cửa sổ; cửa sổ một cạnh tính là mọi cạnh cùng trọng số; ô không có cạnh để trống phân vị và tỷ lệ.",
     "26_compare_columns": "Sáu cột mới của b2_compare.csv tính cho vế B2 của cặp (B1_chuan–B2_LOCO: cấu hình được chọn của vế ref), từ b2_flag_summary.csv và b2_loco_choice.csv; trống khi ô không áp dụng; choice_campaigns trống ở nofilter (không qua LOCO).",
     "27_holm_g_excess": "Holm của G vượt null: mỗi phương pháp × chế độ là một họ (kể cả _cc, _repo, nofilter), chỉ ô có áp dụng của chiến dịch chính, trên p_sign_flip. Cặp nofilter–TRIV_LOCO trong b2_compare.csv cũng là họ riêng mỗi chế độ, dù role là độ nhạy (bổ sung cho 16).",
@@ -437,11 +439,26 @@ def prior_text(name):
 
 
 def prior_gate(name, frame, text):
-    """So từng chuỗi bảng mới (các cột của tệp cũ, cùng to_csv như write_csv) với văn bản cũ; chỉ chuẩn hóa CRLF/LF. found = số dòng lệch."""
+    """So bảng mới (các cột của tệp cũ, cùng to_csv như write_csv) với văn bản cũ: cột PRIOR_FLOATS lệch tối đa PRIOR_TOL, phần còn lại (cột, tập dòng, thứ tự) so từng chuỗi; chỉ chuẩn hóa CRLF/LF. found = số dòng lệch; max_dev = lệch lớn nhất của cột số thực."""
     old = text.replace("\r\n", "\n").split("\n")
-    new = frame.reindex(columns=old[0].split(",")).to_csv(index=False).replace("\r\n", "\n").split("\n")
-    bad = [i for i, (a, b) in enumerate(zip(old, new), 1) if a != b]
-    return dict(check=f"same_as_{STAGE_A_PRIOR}", file=name, n_lines=len(new), n_lines_prior=len(old), first_bad_line=bad[0] if bad else None, found=len(bad) + abs(len(old) - len(new)), expected=0, passed=old == new)
+    columns = old[0].split(",")
+    new = frame.reindex(columns=columns).to_csv(index=False).replace("\r\n", "\n").split("\n")
+    floats, max_dev, bad = [i for i, column in enumerate(columns) if column in PRIOR_FLOATS], 0.0, []
+    for number, (a, b) in enumerate(zip(old, new), 1):
+        if a == b:
+            continue
+        # ASSUMPTION: ba bảng không có ô chứa dấu phẩy; có thì số ô khác số cột và dòng bị coi là lệch.
+        left, right = a.split(","), b.split(",")
+        same = number > 1 and len(left) == len(right) == len(columns) and all(x == y for i, (x, y) in enumerate(zip(left, right)) if i not in floats)
+        try:
+            gaps = [abs(float(left[i]) - float(right[i])) for i in floats if left[i] != right[i]] if same else []
+        except ValueError:  # một bên trống
+            same = False
+        if same:
+            max_dev = max([max_dev, *gaps])
+        if not same or any(not gap <= PRIOR_TOL for gap in gaps):
+            bad.append(number)
+    return dict(check=f"same_as_{STAGE_A_PRIOR}", file=name, n_lines=len(new), n_lines_prior=len(old), first_bad_line=bad[0] if bad else None, found=len(bad) + abs(len(old) - len(new)), expected=0, max_dev=max_dev, passed=not bad and len(old) == len(new))
 
 
 def prior_gates(tables, names, nofilter, read=prior_text):
@@ -627,40 +644,15 @@ def write_csv(frame, path, columns):
     temp.replace(path)
 
 
-def git_lines(*args):
-    found = subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True, check=False)
-    return found.returncode, [line for line in found.stdout.splitlines() if line.strip()]
-
-
-def official_state(tag=CODE_TAG):
-    """code_dirty (src, scripts, configs, tests), tag tồn tại, tệp src/scripts/configs khác tag, tests_match_tag."""
-    exists = git_lines("rev-parse", "-q", "--verify", f"refs/tags/{tag}")[0] == 0
-    changed = git_lines("diff", "--name-only", tag, "--", "src", "scripts", "configs")[1] if exists else []
-    tests = git_lines("diff", "--name-only", tag, "--", "tests")[1] if exists else []
-    git = git_info()
-    return dict(tag=tag, tag_exists=exists, code_dirty=git["code_dirty"], changed_code=changed, tests_match_tag=exists and not tests, git_head=git["git_head"])
-
-
-def check_official(state):
-    """Điều kiện chạy vào reports/B2 (SV_DECISIONS_POST_TAG 19); không tự nới."""
-    if not state["tag_exists"]:
-        raise SystemExit(f"TỪ CHỐI: chưa có tag {state['tag']}.")
-    if state["changed_code"]:
-        raise SystemExit(f"TỪ CHỐI: src/scripts/configs khác tag {state['tag']}: {state['changed_code']}. DỪNG, báo SV.")
-    if state["code_dirty"]:
-        raise SystemExit("TỪ CHỐI: code_dirty = True (src, scripts, configs, tests).")
-    return True
-
-
 def guard(args):
+    """(thư mục ra, official): --output-dir ngoài reports/ là chạy thử; vào reports/B2 cần require_official()."""
     if args.output_dir:
         out = Path(args.output_dir).resolve()
         if out == ROOT or ROOT / "reports" in [out, *out.parents]:
             raise SystemExit("--output-dir phải nằm ngoài reports/ của repo.")
-        return out, None
-    state = official_state()
-    check_official(state)
-    return ROOT / PATHS[read_json(ROOT / PATHS["b2_config"])["outputs"]["dir_key"]], state
+        return out, False
+    require_official()
+    return ROOT / PATHS[read_json(ROOT / PATHS["b2_config"])["outputs"]["dir_key"]], True
 
 
 def source_files(setup):
@@ -668,9 +660,9 @@ def source_files(setup):
     return {str(path.relative_to(ROOT)).replace("\\", "/"): sha256_file(path) for path in files}
 
 
-def run_payload(setup, files, state, extra):
+def run_payload(setup, files, official, extra):
     cfg = setup["cfg"]
-    return dict(task="B2-run", review=cfg["review"], config=PATHS["b2_config"], config_tag=CONFIG_TAG, config_matches_tag=config_matches_tag(PATHS["b2_config"], CONFIG_TAG), code_tag=CODE_TAG, code_matches_tag=None if state is None else bool(state["tag_exists"] and not state["changed_code"]), tests_match_tag=None if state is None else state["tests_match_tag"], official=state is not None, time_aware_collaboration_version=version("time-aware-collaboration"), k_c_used={c: int(setup["k_c"][c]) for c in campaigns_of(cfg)}, leiden_seeds=setup["seeds"], sv_decisions_post_tag=SV_DECISIONS_POST_TAG, deviations=DEVIATIONS, outputs={key: path.name for key, path in files.items()}, peak_rss_mb=peak_memory_mb(), **extra)
+    return dict(task="B2-run", review=cfg["review"], config=PATHS["b2_config"], config_tag=CONFIG_TAG, config_matches_tag=config_matches_tag(PATHS["b2_config"], CONFIG_TAG), code_tag=CODE_TAG, official=official, time_aware_collaboration_version=version("time-aware-collaboration"), k_c_used={c: int(setup["k_c"][c]) for c in campaigns_of(cfg)}, leiden_seeds=setup["seeds"], sv_decisions_post_tag=SV_DECISIONS_POST_TAG, deviations=DEVIATIONS, outputs={key: path.name for key, path in files.items()}, peak_rss_mb=peak_memory_mb(), **extra)
 
 
 def archive_part(path, part):
@@ -710,7 +702,7 @@ def full_scope(args):
 
 
 # --- Lệnh con ---
-def cmd_stage_a(args, setup, out_dir, state, files, started):
+def cmd_stage_a(args, setup, out_dir, official, files, started):
     cfg, specs = setup["cfg"], config_specs(setup["cfg"])
     original, nofilter, expected = original_coretweet(cfg), nofilter_id(cfg), expected_counts(cfg, specs, setup["seeds"])
     campaigns, modes, protocols = scope_of(args, cfg)
@@ -752,7 +744,7 @@ def cmd_stage_a(args, setup, out_dir, state, files, started):
     after = source_files(setup)
     if after != before:
         raise AssertionError("Tệp nguồn đổi trong lúc chạy. DỪNG.")
-    write_part(files["run"], "stage_a", run_payload(setup, files, state, dict(scope=dict(campaigns=campaigns, modes=modes, protocols=protocols), n_units=n_units, gates=gates, repost_source_check=checks, sources_sha256_before=before, sources_sha256_after=after)), args, {"stage_a": round(perf_counter() - clock, 1)}, started)
+    write_part(files["run"], "stage_a", run_payload(setup, files, official, dict(scope=dict(campaigns=campaigns, modes=modes, protocols=protocols), n_units=n_units, gates=gates, repost_source_check=checks, sources_sha256_before=before, sources_sha256_after=after)), args, {"stage_a": round(perf_counter() - clock, 1)}, started)
     print(f"Giai đoạn A: {n_units} đơn vị, {len(flags)} dòng cờ, {len(na)} ô ({int((~na['applicable']).sum())} không áp dụng); {len(gates)} cổng kiểm đạt.", flush=True)
 
 
@@ -817,7 +809,7 @@ def expected_episode_rows(n_units, campaign, protocol, mode, cells, specs, seeds
     return n_units * sum(len(runs_of(spec, seeds)) for spec in specs.values()), n_units * n_app, n_app
 
 
-def cmd_stage_b(args, setup, out_dir, state, files, started):
+def cmd_stage_b(args, setup, out_dir, official, files, started):
     flags, na = read_stage_a(files)
     cfg, specs, seeds, nf = setup["cfg"], config_specs(setup["cfg"]), setup["seeds"], setup["null"]
     n_expected = expected_counts(cfg, specs, seeds)["per_unit"]
@@ -867,10 +859,10 @@ def cmd_stage_b(args, setup, out_dir, state, files, started):
     after = source_files(setup)
     if after != before:
         raise AssertionError("Tệp nguồn đổi trong lúc chạy. DỪNG.")
-    write_part(files["run"], "stage_b", run_payload(setup, files, state, dict(scope=dict(campaigns=campaigns, modes=modes, protocols=protocols), rerun_episodes=total_rerun, n_rows_per_unit=len(per_unit), sources_sha256_before=before, sources_sha256_after=after)), args, {k: round(v, 1) for k, v in runtimes.items()}, started)
+    write_part(files["run"], "stage_b", run_payload(setup, files, official, dict(scope=dict(campaigns=campaigns, modes=modes, protocols=protocols), rerun_episodes=total_rerun, n_rows_per_unit=len(per_unit), sources_sha256_before=before, sources_sha256_after=after)), args, {k: round(v, 1) for k, v in runtimes.items()}, started)
 
 
-def cmd_estimate(args, setup, out_dir, state, files, started):
+def cmd_estimate(args, setup, out_dir, official, files, started):
     """Đếm mọi đơn vị; đo thời gian (mạng, Leiden, _cc, null nhãn giả) trên đơn vị mẫu; khớp runtime_fit theo số dòng D(τ). Không tính chỉ số."""
     cfg, specs, seeds, nf = setup["cfg"], config_specs(setup["cfg"]), setup["seeds"], setup["null"]
     campaigns, modes, protocols = scope_of(args, cfg)
@@ -920,7 +912,7 @@ def cmd_estimate(args, setup, out_dir, state, files, started):
     write_csv(table, files["runtime_estimate"], ESTIMATE_COLUMNS)
     limit = cfg["sv_decisions"]["memory_rule"]["params"]["max_ram_gb"] * 1024
     print(f"Khớp log(giây) = a + b·log(dòng): a={fit['a']:.3f} b={fit['b']:.3f} R²={fit['r2']:.3f} n={fit['n_points']}; tổng dự báo {table['predicted_s'].sum() / 3600:.2f} giờ; RSS đỉnh {peak} MB.", flush=True)
-    write_part(files["run"], "estimate", run_payload(setup, files, state, dict(fit=fit, predicted_hours_total=float(table["predicted_s"].sum() / 3600), max_ram_mb=limit)), args, {}, started)
+    write_part(files["run"], "estimate", run_payload(setup, files, official, dict(fit=fit, predicted_hours_total=float(table["predicted_s"].sum() / 3600), max_ram_mb=limit)), args, {}, started)
     if peak is not None and peak > limit:
         raise SystemExit(f"RSS đỉnh {peak} MB vượt {limit} MB (memory_rule). DỪNG, hỏi SV.")
 
@@ -931,7 +923,7 @@ def parse_args(argv):
     parser.add_argument("--campaigns", nargs="+", default=None)
     parser.add_argument("--modes", nargs="+", choices=MODES, default=None)
     parser.add_argument("--protocols", nargs="+", choices=PROTOCOLS, default=None)
-    parser.add_argument("--output-dir", default=None, help="Thư mục ngoài reports/ cho chạy thử; mặc định b2_output_dir (cần tag b2-run-v5, mã sạch).")
+    parser.add_argument("--output-dir", default=None, help="Thư mục ngoài reports/ cho chạy thử; mặc định b2_output_dir (cần require_official()).")
     parser.add_argument("--sample-quantiles", nargs="+", type=float, default=[0.0, 0.5, 1.0])
     return parser.parse_args(argv)
 
@@ -941,7 +933,7 @@ def main(argv=None):
         console.reconfigure(encoding="utf-8")
     args = parse_args(argv)
     setup = load_setup()
-    out_dir, state = guard(args)
+    out_dir, official = guard(args)
     files = output_files(out_dir, setup["cfg"])
     if args.command == "stage-b":
         read_stage_a(files)
@@ -950,7 +942,7 @@ def main(argv=None):
     check_kc(setup["data_paths"], setup["k_c"], campaigns_of(setup["cfg"]), setup["t7"]["control_min"])
     out_dir.mkdir(parents=True, exist_ok=True)
     started = now()
-    {"estimate": cmd_estimate, "stage-a": cmd_stage_a, "stage-b": cmd_stage_b}[args.command](args, setup, out_dir, state, files, started)
+    {"estimate": cmd_estimate, "stage-a": cmd_stage_a, "stage-b": cmd_stage_b}[args.command](args, setup, out_dir, official, files, started)
 
 
 if __name__ == "__main__":

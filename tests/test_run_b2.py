@@ -1,5 +1,6 @@
 """B2-run: các bước của scripts/run_b2.py và scripts/summarize_b2.py trên dữ liệu giả và CSV đã commit (không dùng dữ liệu gốc, không tính chỉ số B2 thật)."""
 import json
+from types import SimpleNamespace
 
 import networkx as nx
 import numpy as np
@@ -9,6 +10,7 @@ import pytest
 from scripts import run_b2, summarize_b2
 from scripts.summarize_qt19 import assert_no_account_ids, sha256_files
 from scripts.summarize_qt20 import cell_row
+from src.eval import w1_extras
 from src.eval.episode_rule import OPEN
 from src.eval.w1 import g_observed, g_permutation_null
 
@@ -185,7 +187,7 @@ def test_stage_b_dau_cuoi_tren_du_lieu_gia(tmp_path, monkeypatch):
     stage_a = dict(code_tag="b2-run-v4", config_tag="b2-v4", runtime_s_by_run={"stage_a": 1.0}, invocations=[])
     files["run"].write_text(json.dumps(dict(experiment="B2", parts=dict(stage_a=stage_a))), encoding="utf-8")
     args = SimpleNamespace(campaigns=["Iran_5"], modes=None, protocols=["GOC"])
-    run = lambda: run_b2.cmd_stage_b(args, SETUP, tmp_path, None, files, "t")  # noqa: E731
+    run = lambda: run_b2.cmd_stage_b(args, SETUP, tmp_path, False, files, "t")  # noqa: E731
     run()
     first = {key: files[key].read_text(encoding="utf-8").splitlines() for key in ("per_unit", "null_g")}
     n_app = sum(len(run_b2.runs_of(SPECS[c], SETUP["seeds"])) for c in na.loc[na["applicable"] & na["mode"].eq("W1"), "config"])
@@ -272,7 +274,7 @@ def test_holm_bo_o_nan_va_thailand():
 # --- Nguồn đã commit ---
 @pytest.fixture(scope="module")
 def refs():
-    return summarize_b2.load_refs()
+    return summarize_b2.load_refs(strict=False)  # P5 đã commit sinh ở mã cũ
 
 
 def test_pool4_chon_days_history_high_o_8_o(refs):
@@ -314,12 +316,14 @@ def test_stage_b_tu_choi_khi_thieu_giai_doan_a(tmp_path):
         run_b2.main(["stage-a", "--output-dir", str(run_b2.ROOT / "reports" / "B2_tmp")])
 
 
-def test_dieu_kien_trung_tag():
-    good = dict(tag=run_b2.CODE_TAG, tag_exists=True, code_dirty=False, changed_code=[], tests_match_tag=False)
-    assert run_b2.check_official(good)
-    for bad in (dict(tag_exists=False), dict(changed_code=["src/x.py"]), dict(code_dirty=True)):
-        with pytest.raises(SystemExit):
-            run_b2.check_official(good | bad)
+def test_chay_vao_reports_can_dieu_kien_chung(tmp_path, monkeypatch):
+    monkeypatch.setattr(w1_extras, "RUN_TAG", "khong-co")
+    monkeypatch.setattr(w1_extras, "code_changes", lambda root: [])
+    with pytest.raises(SystemExit, match="thiếu tag khong-co"):
+        run_b2.guard(SimpleNamespace(output_dir=None))
+    assert run_b2.guard(SimpleNamespace(output_dir=str(tmp_path))) == (tmp_path.resolve(), False)
+    with pytest.raises(SystemExit, match="ngoài reports/"):
+        run_b2.guard(SimpleNamespace(output_dir=str(run_b2.ROOT / "reports/x")))
 
 
 def test_sv_decisions_ghi_ra_run_json():
@@ -479,6 +483,17 @@ def test_cong_trung_doi_mot_ky_tu_thi_lech(old, new):
     frame, text = pd.DataFrame(dict(config=["coRT_a05_k05"], n=[1], x=[0.1])), "config,n,x\ncoRT_a05_k05,1,0.1\n"
     assert run_b2.prior_gate("f.csv", frame, text)["passed"] and text.count(old) == 1
     assert not run_b2.prior_gate("f.csv", frame, text.replace(old, new))["passed"]
+
+
+@pytest.mark.parametrize("q, n, extra, passed", [(0.25, 7, "", True), (0.25 + 1e-12, 7, "", True), (0.25 + 1e-6, 7, "", False), (np.nan, 7, "", False), (0.25, 8, "", False), (0.25 + 1e-12, 8, "", False), (0.25, 7, "b,0.5,1\n", False)])
+def test_cong_trung_chi_cot_q_duoc_lech(q, n, extra, passed):
+    """Cột q lệch tối đa 1e-9; số đếm, tập dòng và thứ tự phải trùng hẳn."""
+    found = run_b2.prior_gate("f.csv", pd.DataFrame(dict(config=["a"], q=[q], n=[n])), "config,q,n\na,0.25,7\n" + extra)
+    assert found["passed"] is passed and (found["found"] == 0) is passed
+    if q == 0.25 + 1e-12 and n == 7:
+        assert 0 < found["max_dev"] <= 2e-12
+    swapped = run_b2.prior_gate("f.csv", pd.DataFrame(dict(config=["a", "b"], q=[0.25, 0.25], n=[1, 1])), "config,q,n\nb,0.25,1\na,0.25,1\n")
+    assert not swapped["passed"] and swapped["found"] == 2
 
 
 def test_run_json_tach_ban_ghi_theo_tag(tmp_path):

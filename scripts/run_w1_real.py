@@ -25,7 +25,6 @@ import pandas as pd  # noqa: E402
 
 from scripts.run_p6_vc import P2_FILE, load_campaign  # noqa: E402
 from scripts.run_t13 import PATHS, append_rows  # noqa: E402
-from scripts.run_t7 import git_info  # noqa: E402
 from scripts.run_w1_sim import NULL_COLUMNS as SIM_NULL_COLUMNS  # noqa: E402
 from src.eval.p6_variants import ceil_k, vc_stream  # noqa: E402
 from src.eval.presence import presence_baseline_scores  # noqa: E402
@@ -33,10 +32,11 @@ from src.eval.protocol_v3 import f1_floor, normalized_gain  # noqa: E402
 from src.eval.seckin_protocol import MODEL_COLUMNS, build_events  # noqa: E402
 from src.eval.t7_checkpoints import B1_VARIANTS, TRIV_METHODS as T7_TRIV_METHODS, format_tau, iter_campaign_rows, load_config, observe, result_key  # noqa: E402
 from src.eval.t9c import predict_hours, runtime_fit  # noqa: E402
-from src.eval.w1 import R3_NA, W1_SCORES, assert_w1_cut, config_matches_tag, covered_days, day_window, episode_null, f_verdict, g_observed, g_permutation_null, git_tag, hashtag_edge_share, load_w1_config, null_summary, r3_verdict, tau_end, tau_q50, ttd_hit, valid_day, w1_day_units, w1_trivial_table, write_run_json  # noqa: E402
+from src.eval.w1_extras import require_official  # noqa: E402
+from src.eval.w1 import R3_NA, W1_SCORES, assert_w1_cut, config_matches_tag, covered_days, day_window, episode_null, f_verdict, g_observed, g_permutation_null, hashtag_edge_share, load_w1_config, null_summary, r3_verdict, tau_end, tau_q50, ttd_hit, valid_day, w1_day_units, w1_trivial_table, write_run_json  # noqa: E402
 
 W1_CONFIG_TAG = "w1-v1"
-W1_REAL_TAG = "w1-real-v1"
+W1_REAL_TAG = "w1-real-v1"  # chỉ là nhãn ghi vào run.json
 DATASET = "real"
 PROTOCOLS = ("GOC", "VC")
 MARKS = ("tau_end", "tau_q50")
@@ -379,7 +379,7 @@ def output_files(out_dir, w1):
 
 
 def guard(args):
-    """Chạy chính thức vào reports/W1: code sạch (src scripts configs tests) và HEAD có tag w1-real-v1. --output-dir phải nằm ngoài reports/."""
+    """Chạy chính thức vào reports/W1: đạt require_official(). --output-dir phải nằm ngoài reports/."""
     if args.output_dir:
         out = Path(args.output_dir).resolve()
         if out == ROOT or ROOT / "reports" in [out, *out.parents]:
@@ -387,8 +387,7 @@ def guard(args):
         return out
     if args.command == "run" and args.episodes:
         raise SystemExit("--episodes chỉ dùng với --output-dir (chạy khói).")
-    if git_info()["code_dirty"] or git_tag() != W1_REAL_TAG:
-        raise SystemExit(f"TỪ CHỐI: chạy vào reports/ cần code_dirty = False và HEAD có tag {W1_REAL_TAG} (tag hiện tại: {git_tag()}).")
+    require_official()
     return ROOT / PATHS["w1_output_dir"]
 
 

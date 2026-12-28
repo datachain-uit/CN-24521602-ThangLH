@@ -30,6 +30,8 @@ from src.eval.p6_variants import COLUMNS, QUAL_COLUMNS, append_rows, ceil_k, io_
 from src.eval.seckin_protocol import INPUT_COLUMNS, EpisodeRules, daily_coverage, harmonize_time, make_checkpoints, make_episodes  # noqa: E402
 from src.eval.t7_checkpoints import format_tau, load_config  # noqa: E402
 from src.eval.t9c import check_parts, expected_parts, file_sha256  # noqa: E402
+from src.eval.w1 import run_args  # noqa: E402
+from src.eval.w1_extras import require_official, run_tag  # noqa: E402
 
 CONFIGS = {"p6": "configs/p6.json", "vc": "configs/vc.json"}
 CODE_DIRS = ["src", "scripts", "configs", "tests"]
@@ -94,10 +96,10 @@ def check_k(p6, vc, p2_path, control_min):
 
 
 def git_state():
-    """HEAD, tag trỏ vào HEAD, code_dirty như T7 (git status --porcelain -- src scripts configs tests)."""
+    """HEAD, tag trỏ vào HEAD, run_tag, code_dirty như T7 (git status --porcelain -- src scripts configs tests)."""
     def run(*args):
         return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True, check=False).stdout.strip()
-    return dict(commit=run("rev-parse", "HEAD") or None, tags=run("tag", "--points-at", "HEAD").split(), code_dirty=bool(run("status", "--porcelain", "--", *CODE_DIRS)))
+    return dict(commit=run("rev-parse", "HEAD") or None, tags=run("tag", "--points-at", "HEAD").split(), run_tag=run_tag(), code_dirty=bool(run("status", "--porcelain", "--", *CODE_DIRS)))
 
 
 STALE_EVENTS = []
@@ -455,10 +457,10 @@ def main(argv=None, partition_fn=None):
         if existing:
             raise SystemExit(f"TỪ CHỐI: đã có shard {existing}; dùng --resume để chạy tiếp.")
     state = git_state()
-    if args.config_dir and not args.output_root and not args.check and not state["tags"]:
-        raise SystemExit("TỪ CHỐI: chạy với --config-dir vào reports/ cần HEAD có tag (vd. t9c-k).")
+    if not args.output_root and not args.check:
+        require_official()
     active = {task: directory for task, directory in dirs.items() if not (args.no_b1 and task == "P6") and args.only in (None, task)}  # --no-b1: không ghi run.json/run.log vào thư mục P6; --only: chỉ phần đó
-    session = dict(session_id=uuid.uuid4().hex[:8], pid=os.getpid(), campaigns=args.campaigns, started_utc=now(), ended_utc=None, status="running", units_written=0, n_processes=args.n_processes, threads={name: os.environ.get(name) for name in THREAD_VARS}, args={k: v for k, v in vars(args).items() if k != "config_hash"}, peak_memory_mb=None)
+    session = dict(session_id=uuid.uuid4().hex[:8], pid=os.getpid(), campaigns=args.campaigns, started_utc=now(), ended_utc=None, status="running", units_written=0, n_processes=args.n_processes, threads={name: os.environ.get(name) for name in THREAD_VARS}, args={k: v for k, v in run_args(args).items() if k != "config_hash"}, peak_memory_mb=None)
     if args.only or vc.get("b1_only") or partition_fn is not None:  # chỉ ghi khi có tùy chọn B1-R5, run.json mặc định giữ nguyên
         session["options"] = dict(only=args.only, b1_only=bool(vc.get("b1_only", False)), partition_fn=None if partition_fn is None else f"{getattr(partition_fn, '__module__', '')}.{getattr(partition_fn, '__qualname__', type(partition_fn).__name__)}")
     for task, directory in active.items():
@@ -474,7 +476,7 @@ def main(argv=None, partition_fn=None):
             write_json_atomic(run_path, payload)
         log_line(directory, f"session {session['session_id']} start pid={os.getpid()} campaigns={args.campaigns} commit={state['commit']} dirty={state['code_dirty']}")
     print(f"commit {state['commit']} tags {state['tags']} code_dirty={state['code_dirty']} config_hash={args.config_hash[:12]}", flush=True)
-    status = "finished"
+    status, detail = "finished", ""
     total = 0
     try:
         for campaign in args.campaigns:
@@ -494,7 +496,7 @@ def main(argv=None, partition_fn=None):
             if not args.check:
                 print(f"[{campaign}] xong: {written} dòng mới, {seconds:.0f}s, bộ nhớ đỉnh {peak_memory_mb()} MB.", flush=True)
     except BaseException as error:
-        status = f"error: {type(error).__name__}: {error}"
+        status, detail = f"error: {type(error).__name__}", f": {error}"  # nội dung lỗi có thể chứa đường dẫn: chỉ ghi vào log
         raise
     finally:
         if not args.check:
@@ -504,7 +506,7 @@ def main(argv=None, partition_fn=None):
                         if item["session_id"] == session["session_id"]:
                             item.update(ended_utc=now(), status=status, units_written=total, peak_memory_mb=peak_memory_mb())
                 update_run(directory / "run.json", close)
-                log_line(directory, f"session {session['session_id']} end status={status} units_written={total} peak_memory_mb={peak_memory_mb()}")
+                log_line(directory, f"session {session['session_id']} end status={status}{detail} units_written={total} peak_memory_mb={peak_memory_mb()}")
 
 
 if __name__ == "__main__":

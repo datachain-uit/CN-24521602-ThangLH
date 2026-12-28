@@ -30,7 +30,7 @@ from scripts.summarize_null_t13 import to_json  # noqa: E402
 from scripts.summarize_t13 import mark_id  # noqa: E402
 from src.eval.protocol_v3 import f1_floor, normalized_gain  # noqa: E402
 from src.eval.t7_checkpoints import checkpoint_pairs, format_tau, observe  # noqa: E402
-from src.eval.w1 import config_matches_tag  # noqa: E402
+from src.eval.w1 import config_matches_tag, run_args  # noqa: E402
 
 COMBO = ["mode", "p1_methods"]
 MARK_KEY = ["scenario", "mode", "p1_methods", "data_seed", "checkpoint_type", "q", "tau"]
@@ -323,7 +323,7 @@ def main(argv=None):
     write_outputs(out_dir, pairs, identity, summary_table(pairs), result)
     if tree_hashes(t13_dir) != before:
         raise RuntimeError("reports/T13 đã đổi trong khi chạy.")
-    run = dict(task="NH22", review=ncfg["review"], started_utc=started_utc, runtime_s=round(perf_counter() - clock, 1), **git, git_tags=tags, python_version=sys.version, packages=package_versions(), args=vars(args), config_nh22=ncfg, config_t13_tag=source["tag"], config_t13_matches_tag=True, sha256={PATHS["t13_config"]: sha256_file(ROOT / PATHS["t13_config"]), source["results"]: before[source["results"]]}, t13_dir_unchanged=True, n_anomalies=result["n_anomalies"], deviations=DEVIATIONS, outputs=OUTPUTS)
+    run = dict(task="NH22", review=ncfg["review"], started_utc=started_utc, runtime_s=round(perf_counter() - clock, 1), **git, git_tags=tags, python_version=sys.version, packages=package_versions(), args=run_args(args), config_nh22=ncfg, config_t13_tag=source["tag"], config_t13_matches_tag=True, sha256={PATHS["t13_config"]: sha256_file(ROOT / PATHS["t13_config"]), source["results"]: before[source["results"]]}, t13_dir_unchanged=True, n_anomalies=result["n_anomalies"], deviations=DEVIATIONS, outputs=OUTPUTS)
     (out_dir / OUTPUTS["run"]).write_text(json.dumps(to_json(run), ensure_ascii=False, indent=2, default=str), encoding="utf-8", newline="\n")
     print(f"Xong: {len(pairs)} dòng cặp, {len(identity)} mốc, {result['n_anomalies']} anomalies; {out_dir}", flush=True)
 

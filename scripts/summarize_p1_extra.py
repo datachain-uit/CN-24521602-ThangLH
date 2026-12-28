@@ -143,9 +143,9 @@ def normalized_table(refs, cfg, qcfg, ncfg):
 
 
 # --- Chạy ---
-def build():
+def build(strict=True):
     cfg, qcfg, ncfg = sb.load_cfgs()
-    refs = sb.load_refs()
+    refs = sb.load_refs(strict)
     sb.gate_b1_triv(refs, cfg)  # B1 − TRIV tái lập bảng đã commit trước khi tính số mới
     return b1_vs_nofilter(refs, cfg, ncfg), normalized_table(refs, cfg, qcfg, ncfg), refs["inputs"]
 
@@ -159,7 +159,7 @@ def main(argv=None):
     started = datetime.now(timezone.utc).isoformat(timespec="seconds")
     files = [ROOT / path for path in SOURCES.values()]
     before = sha256_files(files)
-    table1, table2, inputs = build()
+    table1, table2, inputs = build(strict=not args.output_dir)
     extra = [path for path in inputs if path not in files]
     after = sha256_files(files)
     if after != before or len(table1) != 12 or len(table2) != 12:

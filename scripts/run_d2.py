@@ -30,6 +30,8 @@ from src.eval.d2_presence_tiers import assert_no_accountid, episode_metrics, r2_
 from src.eval.p6_variants import io_marks, method_rows, p6_rows, vc_marks, vc_stream  # noqa: E402
 from src.eval.protocol_v3 import f1_floor, normalized_gain  # noqa: E402
 from src.eval.t7_checkpoints import format_tau, load_config, observe  # noqa: E402
+from src.eval.w1 import run_args  # noqa: E402
+from src.eval.w1_extras import require_official  # noqa: E402
 
 PART_COLUMNS = ["campaign", "protocol", "episode", "q", "tau", "seed", "accountid", "cluster"]
 CONFIG_HASH = "d2"
@@ -192,7 +194,7 @@ def parse_args(argv):
     parser.add_argument("--from-partitions", action="store_true", help="Chỉ tính lại số đo từ phân hoạch đã lưu, không chạy Leiden.")
     parser.add_argument("--deviation", action="append", default=[], help="Ghi một sai lệch so với kế hoạch vào deviations của run.json (lặp được).")
     parser.add_argument("--output-dir", default=None, help="Chạy thử: thư mục ra ngoài reports/ (phân hoạch vào <partitions_subdir>/_dryrun).")
-    parser.add_argument("--allow-dirty", action="store_true", help="Chỉ dùng kèm --output-dir: cho chạy khi code_dirty hoặc HEAD chưa có tag d2-v1*.")
+    parser.add_argument("--allow-dirty", action="store_true", help="Chỉ dùng kèm --output-dir: cho chạy khi chưa đạt require_official().")
     args = parser.parse_args(argv)
     if args.allow_dirty and not args.output_dir:
         raise SystemExit("--allow-dirty chỉ dùng với --output-dir (chạy thử ngoài reports/).")
@@ -208,8 +210,8 @@ def main(argv=None):
     if float(d2["r2"]["ci_lo_gt"]) != 0.0:
         raise SystemExit("r2.ci_lo_gt phải bằng 0 (compare cố định cận dưới CI > 0).")
     state = git_state()
-    if not args.allow_dirty and (state["code_dirty"] or not any(tag.startswith("d2-v1") for tag in state["tags"])):
-        raise SystemExit(f"TỪ CHỐI: cần cây sạch và HEAD có tag d2-v1* (code_dirty={state['code_dirty']}, tags={state['tags']}).")
+    if not args.allow_dirty:
+        require_official()
     out_dir = Path(args.output_dir).resolve() if args.output_dir else ROOT / paths["d2_output_dir"]
     if args.output_dir and (out_dir == ROOT or ROOT / "reports" in [out_dir, *out_dir.parents]):
         raise SystemExit("--output-dir phải nằm ngoài reports/ của repo.")
@@ -227,7 +229,7 @@ def main(argv=None):
     outputs = {name: out_dir / file for name, file in d2["outputs"].items()}
     run = json.loads(outputs["run"].read_text(encoding="utf-8")) if outputs["run"].is_file() else dict(task="D2", review=d2["review"], created_utc=started, config=d2, combos={}, sessions=[], deviations=[])
     run["deviations"] = [*run.get("deviations", []), *({"utc": started, "text": text} for text in args.deviation)]
-    session = dict(started_utc=started, commit=state["commit"], tags=state["tags"], code_dirty=state["code_dirty"], args=vars(args), python=sys.version.split()[0], platform=platform.platform(), cpu_count=os.cpu_count())
+    session = dict(started_utc=started, commit=state["commit"], tags=state["tags"], run_tag=state["run_tag"], code_dirty=state["code_dirty"], args=run_args(args), python=sys.version.split()[0], platform=platform.platform(), cpu_count=os.cpu_count())
     per_episode = pd.read_csv(outputs["per_episode"]) if outputs["per_episode"].is_file() else pd.DataFrame(columns=output_columns(d2["tiers"]["labels"]))
     ids, data_cache = set(), {}
     for campaign, protocol in combos:
@@ -269,7 +271,7 @@ def main(argv=None):
     r2.to_csv(outputs["r2"], index=False)
     outputs["criteria"].write_text(json.dumps(criteria, ensure_ascii=False, indent=2, default=str) + "\n", encoding="utf-8")
     session.update(ended_utc=now(), runtime_s=round(perf_counter() - clock, 1))
-    run.update(commit=state["commit"], tags=state["tags"], code_dirty=state["code_dirty"], packages=package_versions(), partitions_dir=str(part_dir.relative_to(ROOT)).replace("\\", "/"), sessions=[*run["sessions"], session], updated_utc=now())
+    run.update(commit=state["commit"], tags=state["tags"], run_tag=state["run_tag"], code_dirty=state["code_dirty"], packages=package_versions(), partitions_dir=str(part_dir.relative_to(ROOT)).replace("\\", "/"), sessions=[*run["sessions"], session], updated_utc=now())
     outputs["run"].write_text(json.dumps(run, ensure_ascii=False, indent=2, default=str) + "\n", encoding="utf-8")
     print(f"Xong {perf_counter() - clock:.0f}s; ghi {', '.join(path.name for path in outputs.values())} vào {out_dir}.", flush=True)
 

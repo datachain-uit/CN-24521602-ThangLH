@@ -24,7 +24,9 @@ from src.eval.metrics import best_cluster_scores
 from src.eval.presence import permutation_scores
 
 ROOT = Path(__file__).resolve().parents[2]
-CODE_DIRS = ("src", "scripts", "configs")
+RUN_TAG = "env-khoa-v1"  # một tag cho mọi lượt chính thức; tag trong config chỉ là nhãn
+CODE = ("src", "scripts", "configs", "tests", "notebooks/T9_EDA_Seckin.ipynb")  # notebook T9 cũng sinh số liệu
+JOBS = "jobs"  # ngoài CODE: sửa tệp job rồi gửi lại được, chỉ cảnh báo
 SCORE_FIELDS = ["n_io", "n_ctrl", "auc", "f1_mean20", "f1_min", "f1_max", "f1_std", "share_zero"]
 
 
@@ -181,25 +183,53 @@ def head_tags(root=ROOT):
     return sorted(_git("tag", "--points-at", "HEAD", root=root).stdout.split())
 
 
+def code_changes(root=ROOT):
+    """Dòng `git status --porcelain` của CODE (sửa, xóa, chưa track)."""
+    return _git("status", "--porcelain", "--", *CODE, root=root).stdout.splitlines()
+
+
+def same_code(left, right=None, root=ROOT):
+    """CODE không đổi giữa hai commit hoặc tag; right trống thì so với cây làm việc. Thiếu commit thì False."""
+    return _git("diff", "--quiet", left, *([right] if right else []), "--", *CODE, root=root).returncode == 0
+
+
+def official_run(root=ROOT):
+    """Điều kiện của mọi lượt chính thức: CODE sạch và trùng RUN_TAG. HEAD được có thêm commit chỉ chứa kết quả."""
+    return not code_changes(root) and same_code(RUN_TAG, root=root)
+
+
+def run_tag(root=ROOT):
+    """Giá trị run_tag ghi vào run.json: RUN_TAG khi đạt official_run, ngược lại None."""
+    return RUN_TAG if official_run(root) else None
+
+
+def require_official(root=ROOT):
+    dirty = code_changes(root)
+    if dirty:
+        raise SystemExit(f"TỪ CHỐI: cây không sạch: {dirty}.")
+    if _git("rev-parse", "-q", "--verify", f"refs/tags/{RUN_TAG}", root=root).returncode:
+        raise SystemExit(f"TỪ CHỐI: thiếu tag {RUN_TAG}.")
+    if not same_code(RUN_TAG, root=root):
+        changed = _git("diff", "--name-only", RUN_TAG, "--", *CODE, root=root).stdout.split()
+        raise SystemExit(f"TỪ CHỐI: mã khác tag {RUN_TAG}: {changed}.")
+
+
+def warn_jobs(root=ROOT):
+    """Tệp trong jobs/ khác RUN_TAG: chỉ in cảnh báo vào log, không dừng."""
+    changed = _git("diff", "--name-only", RUN_TAG, "--", JOBS, root=root).stdout.split() + _git("ls-files", "--others", "--exclude-standard", "--", JOBS, root=root).stdout.split()
+    if changed:
+        print(f"CẢNH BÁO: jobs/ khác tag {RUN_TAG}: {sorted(changed)}.", flush=True)
+    return sorted(changed)
+
+
 def code_state(root=ROOT):
-    """commit, tag trỏ vào HEAD, code_dirty của src, scripts, configs, tests."""
-    dirty = _git("status", "--porcelain", "--", *CODE_DIRS, "tests", root=root).stdout.strip()
-    return dict(commit=_git("rev-parse", "HEAD", root=root).stdout.strip() or None, tags=head_tags(root), code_dirty=bool(dirty))
+    """commit, tag trỏ vào HEAD, run_tag, code_dirty của CODE."""
+    return dict(commit=_git("rev-parse", "HEAD", root=root).stdout.strip() or None, tags=head_tags(root), run_tag=run_tag(root), code_dirty=bool(code_changes(root)))
 
 
 def check_clean(state):
     if state["code_dirty"] or not state["commit"]:
-        raise SystemExit("TỪ CHỐI: code_dirty = True (src, scripts, configs, tests).")
-
-
-def check_official(state, tag, root=ROOT):
-    """Lượt chính thức: cây sạch, tag trỏ vào HEAD, src/scripts/configs trùng tag."""
-    check_clean(state)
-    if tag not in state["tags"]:
-        raise SystemExit(f"TỪ CHỐI: tag {tag} không trỏ vào HEAD (tag hiện có: {state['tags']}).")
-    changed = _git("diff", "--name-only", tag, "--", *CODE_DIRS, root=root).stdout.split()
-    if changed:
-        raise SystemExit(f"TỪ CHỐI: src/scripts/configs khác tag {tag}: {changed}.")
+        raise SystemExit(f"TỪ CHỐI: code_dirty = True ({', '.join(CODE)}).")
 
 
 # --- run.json ---

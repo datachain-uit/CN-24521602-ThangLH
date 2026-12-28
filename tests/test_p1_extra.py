@@ -32,7 +32,7 @@ TABLE2 = {
 
 @pytest.fixture(scope="module")
 def tables():
-    table1, table2, _ = p1.build()
+    table1, table2, _ = p1.build(strict=False)  # P5 đã commit sinh ở mã cũ
     return table1.set_index(KEY), table2.set_index(KEY)
 
 
@@ -78,7 +78,7 @@ def test_run_json_khong_co_duong_dan():
     assert not re.search(r"[A-Za-z]:[\\/]|Users|/home/", text)
 
 
-ROOTS = ("D:\\Cpp\\repo", "/local/home/ai/repo")
+ROOTS = ("D:\\Ca nhan\\repo", "/local/home/ai/repo")
 
 
 @pytest.mark.parametrize("root", ROOTS)

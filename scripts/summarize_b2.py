@@ -63,11 +63,11 @@ def campaigns_of(cfg):
 
 
 # --- B1 và TRIV (đọc tệp đã commit) ---
-def load_refs():
+def load_refs(strict=True):
     """Bộ nạp B1/TRIV: v4 như run_b1_r5 summarize (load_p5, loco_tables, b1_tables); W1 từ w1_real_per_episode.csv."""
     cfgs, files, b1_files, inputs = r1_sources()
     d1 = cfgs["d1"]
-    p5, _ = load_p5(cfgs)
+    p5, _ = load_p5(cfgs, strict)
     _, picks = run_d1.loco_tables(p5, d1, files)
     tables, _ = run_d1.b1_tables(d1, b1_files, "")
     w1_dir = ROOT / PATHS["w1_output_dir"]
@@ -516,7 +516,7 @@ def write_csv(frame, path, columns):
 
 def parse_args(argv):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--output-dir", default=None, help="Thư mục kết quả B2 ngoài reports/ (chạy thử); mặc định b2_output_dir (cần tag b2-run-v5, mã sạch).")
+    parser.add_argument("--output-dir", default=None, help="Thư mục kết quả B2 ngoài reports/ (chạy thử); mặc định b2_output_dir (cần require_official()).")
     return parser.parse_args(argv)
 
 
@@ -526,8 +526,8 @@ def main(argv=None):
     args = parse_args(argv)
     started = datetime.now(timezone.utc).isoformat(timespec="seconds")
     cfg, qcfg, ncfg = load_cfgs()
-    out_dir, state = run_b2.guard(args)
-    refs = load_refs()
+    out_dir, official = run_b2.guard(args)
+    refs = load_refs(strict=official)
     gates = gate_b1_triv(refs, cfg)
     print(f"Cổng kiểm B1 − TRIV: {len(gates)}/16 ô khớp.", flush=True)
     per_unit, null, na, flags, paths = read_outputs(out_dir, cfg)
@@ -555,7 +555,7 @@ def main(argv=None):
     if after != before:
         raise AssertionError("Tệp nguồn đổi trong lúc chạy. DỪNG.")
     (out_dir / EXTRA_OUTPUTS["summary"]).write_text(json.dumps(to_json(summary), ensure_ascii=False, indent=2), encoding="utf-8")
-    payload = run_b2.run_payload(run_b2.load_setup(), run_b2.output_files(out_dir, cfg), state, dict(summarize_outputs=[names["per_episode"], names["loco_choice"], names["compare"], *EXTRA_OUTPUTS.values()], sources_sha256_before=before, sources_sha256_after=after, sources_unchanged=True))
+    payload = run_b2.run_payload(run_b2.load_setup(), run_b2.output_files(out_dir, cfg), official, dict(summarize_outputs=[names["per_episode"], names["loco_choice"], names["compare"], *EXTRA_OUTPUTS.values()], sources_sha256_before=before, sources_sha256_after=after, sources_unchanged=True))
     run_b2.write_part(out_dir / names["run"], "summarize", payload, args, {}, started)
     print(f"Ghi {out_dir}: {len(ep_all)} dòng đợt, {len(loco)} LOCO, {len(cmp)} so sánh, {len(gx)} ô G vượt null.", flush=True)
 

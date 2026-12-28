@@ -124,10 +124,12 @@ RULES = {
     "ext_all_lose": lambda c: set(c["triv"]) == {LOSE},
     "ext_mixed": lambda c: True,
     "hashtag_not_lose": lambda c: set(c["triv"]) != {LOSE},
-    "hashtag_beats_full": lambda c: set(c["triv"]) == {LOSE} and WIN in c["full"],
+    "hashtag_beats_full": lambda c: set(c["triv"]) == {LOSE} and c["qualified"],
+    "hashtag_weak": lambda c: set(c["triv"]) == {LOSE} and WIN in c["full"] and not c["qualified"],
     "hashtag_not_cause": lambda c: set(c["triv"]) == {LOSE} and WIN not in c["full"],
     "layer_not_lose": lambda c: set(c["triv"]) != {LOSE},
-    "layer_beats_full": lambda c: set(c["triv"]) == {LOSE} and WIN in c["full"],
+    "layer_beats_full": lambda c: set(c["triv"]) == {LOSE} and c["qualified"],
+    "layer_weak": lambda c: set(c["triv"]) == {LOSE} and WIN in c["full"] and not c["qualified"],
     "layer_not_cause": lambda c: set(c["triv"]) == {LOSE} and WIN not in c["full"],
     "goc_all_lose": lambda c: set(c["triv"]) == {LOSE},
     "goc_mixed": lambda c: True,
@@ -177,20 +179,28 @@ def reading_ext(table, cfg):
     return out
 
 
+def beating_cells(table, variant, rule):
+    """NH45: ô vượt B1 đủ lớp, tách thành (đủ điều kiện, còn lại). Thay verdict bằng verdict_t thì hai điều kiện p_holm, ci_dependent giữ nguyên."""
+    part = table.loc[table["family"].eq("H4") & table["method"].eq(variant) & table["ref"].eq("B1_full") & table["verdict"].eq(rule["verdict"])]
+    found = {True: [], False: []}
+    for row in part.to_dict("records"):
+        found[bool(row["p_holm"] < rule["p_holm_lt"] and row["ci_dependent"] == rule["ci_dependent"])].append(f"{row['campaign']} {row['protocol']}")
+    return found[True], found[False]
+
+
 def reading_drop(table, cfg):
     reading, n = cfg["readings"], cfg["holm"]["H4"]["cells"]
     out = {}
     for variant in [name for name in cfg["run_order"] if name in set(table["method"])]:
         triv = need(cells_of(table, family="H4", method=variant, ref=TRIV), n)
         full = need(cells_of(table, family="H4", method=variant, ref="B1_full"), n)
-        won = ", ".join(name for name, verdict in full.items() if verdict == WIN)
-        facts = dict(triv=list(triv.values()), full=list(full.values()))
-        if variant == "drop_hashtag":
-            found = pick(reading["drop_hashtag"], facts)
-        elif variant == "goc":
-            found = pick(reading["goc"]["rows"], facts)
+        if variant == "goc":
+            found = pick(reading["goc"]["rows"], dict(triv=list(triv.values())))
         else:
-            found = pick(reading["drop_other"]["rows"], facts, layer=reading["drop_other"]["variants"][variant], cells=won)
+            rows, layer = (reading["drop_hashtag"], "hashtag") if variant == "drop_hashtag" else (reading["drop_other"]["rows"], reading["drop_other"]["variants"][variant])
+            qualified, weak = beating_cells(table, variant, reading["beats_full_rule"]["qualified"])
+            facts = dict(triv=list(triv.values()), full=list(full.values()), qualified=bool(qualified))
+            found = dict(pick(rows, facts, layer=layer, cells=", ".join(qualified or weak)), cells_qualified=qualified, cells_weak=weak, lists=reading["beats_full_rule"]["lists"])
         out[variant] = dict(found, vs_triv=triv, vs_full=full)
     drops = [name for name in cfg["run_order"] if name != "goc"]
     if set(drops) <= set(out):
@@ -513,7 +523,7 @@ def main(argv=None):
             console.reconfigure(encoding="utf-8")
     args, cfgs = parse_args(argv), dict(re1.load_cfgs(), sim=rx.load_cfg())
     cfg, state = cfgs[args.experiment], wx.code_state()
-    wx.check_official(state, cfg["tag"])
+    wx.require_official()
     out_dir = re1.output_dir_of(args, cfg)
     run = wx.read_json(out_dir / cfg["outputs"]["run"])
     if run["commit"] != state["commit"]:

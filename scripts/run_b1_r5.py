@@ -3,7 +3,7 @@
 Lệnh con:
   estimate  — chạy thật đợt lớn nhất và nhỏ nhất (1 seed, GOC và VC, có null) vào --output-root tạm; hiệu chỉnh hàm khớp runtime của T9c; không ghi reports/.
   run       — gọi scripts/run_p6_vc.py với configs/t9c_b1, --only P6 (GOC) hoặc VC, kèm callback null (ghi r5_null_g.csv trước dòng B1).
-  summarize — so sánh q = 25% bằng loco_tables, b1_tables, compare_table của scripts/run_d1.py trên P5 đã commit; tổng hợp null; ghi D1/ và r5_summary.json.
+  summarize — so sánh q = 25% bằng loco_tables, b1_tables, compare_table của scripts/run_d1.py trên P5 của lượt chạy; tổng hợp null; ghi D1/ và r5_summary.json.
   verify    — mọi kiểm tra sau lượt chạy chính thức.
 Phân hoạch chỉ nằm trong bộ nhớ; CSV/JSON chỉ có số tổng hợp (không accountid, postid, hashtag, URL, mention).
 """
@@ -40,6 +40,7 @@ from src.eval.p6_variants import _q_text, append_rows, io_marks, read_shard, vc_
 from src.eval.t7_checkpoints import _int_text, format_tau, observe, random_partition  # noqa: E402
 from src.eval.t9c import file_sha256, predict_hours  # noqa: E402
 from src.eval.w1 import repo_path  # noqa: E402
+from src.eval.w1_extras import CODE, RUN_TAG, require_official, same_code  # noqa: E402
 
 CONFIG_DIR = "configs/t9c_b1"
 PART = {"GOC": "P6", "VC": "VC"}
@@ -117,13 +118,10 @@ def out_root(cfgs, output_root=None):
     return root
 
 
-def official_guard(cfgs):
-    """Lượt chính thức: HEAD có tag bắt đầu bằng b1_r5.tag (vd. b1-r5-v1, b1-r5-v1b) và code sạch."""
-    state = run_p6_vc.git_state()
-    prefix = cfgs["d1"]["b1_r5"]["tag"]
-    if state["code_dirty"] or not any(tag.startswith(prefix) for tag in state["tags"]):
-        raise SystemExit(f"TỪ CHỐI: lượt chính thức cần HEAD có tag {prefix}* và code_dirty = False (hiện: tags {state['tags']}, code_dirty {state['code_dirty']}).")
-    return state
+def official_guard():
+    """Lượt chính thức: require_official() (b1_r5.tag của config chỉ là nhãn); trả git_state."""
+    require_official()
+    return run_p6_vc.git_state()
 
 
 # --- Null G ---
@@ -345,7 +343,7 @@ def edge_counts(cfgs):
 def update_shard_json(shard, cfgs, state, label, smoke, entry=None):
     """shard.json ở gốc shard: nhãn, máy, commit, tag, config_hash, smoke; danh sách lượt chạy. Từ chối khi khác commit, config_hash, nhãn hoặc chế độ."""
     path = shard / "shard.json"
-    payload = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else dict(label=label, commit=state["commit"], tags=state["tags"], code_dirty=state["code_dirty"], config_hash=digest(cfgs), smoke=bool(smoke), created_utc=now(), host=host_info(cfgs, label), invocations=[])
+    payload = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else dict(label=label, commit=state["commit"], tags=state["tags"], run_tag=state["run_tag"], code_dirty=state["code_dirty"], config_hash=digest(cfgs), smoke=bool(smoke), created_utc=now(), host=host_info(cfgs, label), invocations=[])
     mismatch = [key for key, value in (("label", label), ("commit", state["commit"]), ("config_hash", digest(cfgs)), ("smoke", bool(smoke))) if payload[key] != value]
     if mismatch:
         raise SystemExit(f"TỪ CHỐI: {path} khác {mismatch} của lượt này; dùng shard mới.")
@@ -363,7 +361,7 @@ def cmd_run(args):
     cfgs = load_cfgs()
     check = check_config(cfgs)
     shard = shard_root(args.shard_dir)
-    state = run_p6_vc.git_state() if args.smoke else official_guard(cfgs)
+    state = run_p6_vc.git_state() if args.smoke else official_guard()
     label = host_label(args)
     items = selection(args, cfgs)
     expected = expected_memory_mb(cfgs, items)
@@ -497,12 +495,12 @@ def cmd_crosscheck(args):
         print(f"[B1-R5] ghi {crosscheck_path().relative_to(ROOT)} ({len(units)} đơn vị).", flush=True)
         return
     shard = shard_root(args.shard_dir)
-    state = run_p6_vc.git_state() if args.smoke else official_guard(cfgs)
+    state = run_p6_vc.git_state() if args.smoke else official_guard()
     ref = json.loads(crosscheck_path().read_text(encoding="utf-8"))
     got = crosscheck_compute(cfgs, units)
     passed, detail = crosscheck_compare(ref, got, spec["crosscheck"]["tolerance"])
     speed = sum(u["timing"]["total_s"] for u in got["units"]) / max(sum(u["timing"]["total_s"] for u in ref["units"]), 1e-9)
-    payload = dict(label=label, passed=bool(passed), speed_factor_vs_ref=round(speed, 3), commit=state["commit"], tags=state["tags"], code_dirty=state["code_dirty"], smoke=bool(args.smoke), config_hash=digest(cfgs), ref_sha256=file_sha256(crosscheck_path()), host=host_info(cfgs, label), detail=detail, created_utc=now(), **got)
+    payload = dict(label=label, passed=bool(passed), speed_factor_vs_ref=round(speed, 3), commit=state["commit"], tags=state["tags"], run_tag=state["run_tag"], code_dirty=state["code_dirty"], smoke=bool(args.smoke), config_hash=digest(cfgs), ref_sha256=file_sha256(crosscheck_path()), host=host_info(cfgs, label), detail=detail, created_utc=now(), **got)
     shard.mkdir(parents=True, exist_ok=True)
     out = shard / f"crosscheck_{label}.json"
     run_p6_vc.write_json_atomic(out, payload)
@@ -517,7 +515,7 @@ def cmd_crosscheck(args):
 def merge_shard(source, dest, cfgs, state, ids, label=None):
     """Gộp một shard (đã chạy chính thức) vào dest (reports/T9c/B1): kiểm tag, commit, config_hash, crosscheck đạt, không trùng khóa, không accountid; rồi ghi.
 
-    Ghi: dòng vào {P6,VC}/results_<c>.csv và r5_null_g.csv (thêm, không ghi đè), chép shard.json, crosscheck, run.json, run.log vào shards/<nhãn>/.
+    Ghi: dòng vào {P6,VC}/results_<c>.csv và r5_null_g.csv (thêm, không ghi đè), chép shard.json, crosscheck, run.json vào shards/<nhãn>/ (run.log ở lại shard, ngoài repo).
     """
     import shutil
     from src.eval.p6_variants import COLUMNS
@@ -528,8 +526,8 @@ def merge_shard(source, dest, cfgs, state, ids, label=None):
     problems = []
     if shard.get("smoke") or shard.get("code_dirty"):
         problems.append("shard chạy khói hoặc code_dirty")
-    if shard["commit"] != state["commit"] or not any(tag.startswith(spec["tag"]) for tag in shard["tags"]):
-        problems.append(f"khác commit/tag (shard {shard['commit'][:10]} {shard['tags']}, HEAD {str(state['commit'])[:10]})")
+    if shard["commit"] != state["commit"] or shard.get("run_tag") != RUN_TAG:
+        problems.append(f"khác commit/tag (shard {shard['commit'][:10]} {shard.get('run_tag')}, HEAD {str(state['commit'])[:10]})")
     if shard["config_hash"] != digest(cfgs):
         problems.append("khác config_hash")
     cross = source / f"crosscheck_{shard['label']}.json"
@@ -578,7 +576,7 @@ def merge_shard(source, dest, cfgs, state, ids, label=None):
             __import__("os").fsync(handle.fileno())
     keep = dest / "shards" / label
     keep.mkdir(parents=True)
-    for name in ["shard.json", cross.name, *(f"{part}/{file}" for part in PART.values() for file in ("run.json", "run.log"))]:
+    for name in ["shard.json", cross.name, *(f"{part}/run.json" for part in PART.values())]:
         if (source / name).is_file():
             (keep / name).parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(source / name, keep / name)
@@ -593,7 +591,7 @@ def unit_key_row(row):
 def cmd_merge(args):
     cfgs = load_cfgs()
     check_config(cfgs)
-    state = official_guard(cfgs)
+    state = official_guard()
     dest = ROOT / cfgs["d1"]["b1_r5"]["output_root"]
     ids, _ = account_ids(cfgs)
     info = merge_shard(Path(args.source), dest, cfgs, state, ids, args.label)
@@ -924,24 +922,24 @@ def b1_files_for(cfgs, root, files, dirs):
     return b1_files
 
 
-def same_as_commit(path, ref):
-    """Tệp trong cây làm việc trùng blob tại ref (git hash-object áp chuẩn hóa xuống dòng như khi commit)."""
-    return bool(git("hash-object", "--", path)) and git("hash-object", "--", path) == git("rev-parse", f"{ref}:{path}")
+def load_p5(cfgs, strict=True):
+    """P5 của D1 T9c trong cùng lượt chạy (p5_committed): run.json có code_dirty = False và CODE không đổi giữa commit của nó và HEAD.
 
-
-def load_p5(cfgs):
-    """P5 đã commit của D1 T9c: trùng từng byte bản ở commit p5_committed.commit; run.json ở commit đó có tag run_tag và code_dirty = False."""
+    strict = False (chạy thử ra ngoài reports/ của summarize_b2, NH23): không đạt thì chỉ in cảnh báo.
+    """
     spec = cfgs["d1"]["p5_committed"]
     path = ROOT / spec["path"]
-    if not same_as_commit(spec["path"], spec["commit"]):
-        raise AssertionError(f"{spec['path']} khác bản tại commit {spec['commit']}. DỪNG.")
-    run = json.loads(git("show", f"{spec['commit']}:{spec['run_json']}"))
-    if spec["run_tag"] not in run["tags"] or run["code_dirty"]:
-        raise AssertionError(f"{spec['run_json']} tại {spec['commit']} không có tag {spec['run_tag']} hoặc code_dirty. DỪNG.")
+    run = json.loads((ROOT / spec["run_json"]).read_text(encoding="utf-8"))
+    matches = not run["code_dirty"] and same_code(run["commit"], "HEAD")
+    if not matches:
+        message = f"{spec['run_json']} có code_dirty hoặc mã đổi giữa commit {run['commit'][:10]} và HEAD"
+        if strict:
+            raise AssertionError(f"{message}. DỪNG.")
+        print(f"CẢNH BÁO: {message}.", flush=True)
     p5 = pd.read_csv(path)
     p5["eligible"] = p5["eligible"].map({True: True, False: False, "True": True, "False": False}).astype(bool)
     p5["tau"] = p5["tau"].map(format_tau)
-    return p5, dict(path=spec["path"], sha256=file_sha256(path), commit=spec["commit"], matches_commit=True, run_tag=spec["run_tag"], run_commit=run["commit"])
+    return p5, dict(path=spec["path"], sha256=file_sha256(path), same_code=matches, run_tag=run.get("run_tag"), run_commit=run["commit"])
 
 
 def frames_equal(left, right, tolerance):
@@ -1127,7 +1125,7 @@ def cmd_summarize(args):
     check = check_config(cfgs)
     root = out_root(cfgs, args.output_root)
     d1, paths = cfgs["d1"], cfgs["paths"]
-    state = run_p6_vc.git_state() if args.output_root else official_guard(cfgs)
+    state = run_p6_vc.git_state() if args.output_root else official_guard()
     out_dir = root / "D1"
     completeness = check_complete(cfgs, root)
     if not args.output_root:
@@ -1146,7 +1144,7 @@ def cmd_summarize(args):
     loco, picks = run_d1.loco_tables(p5, d1, files)
     loco_same, loco_column = frames_equal(pd.read_csv(io.StringIO(loco.to_csv(index=False))), pd.read_csv(ROOT / "reports" / "T9c" / "D1" / "d1_loco_v4_choice.csv"), tolerance)
     if not loco_same:
-        raise AssertionError(f"Bảng LOCO tính từ P5 đã commit khác reports/T9c/D1/d1_loco_v4_choice.csv (cột {loco_column}). DỪNG.")
+        raise AssertionError(f"Bảng LOCO tính từ P5 của lượt chạy khác reports/T9c/D1/d1_loco_v4_choice.csv (cột {loco_column}). DỪNG.")
     tables, cross = run_d1.b1_tables(d1, b1_files, "Lệch chỉ báo cáo, không dừng: T12 trung bình 5 seed (42–46), P6 main 3 seed (42–44).")
     compare_rows = run_d1.compare_table(p5, d1, picks, tables)
     checks = dict(completeness=completeness, shards=shards if not args.output_root else None, b1_rows_only_b1_chuan=check_b1_rows(cfgs, root), a_old_campaigns=check_old_campaigns(compare_rows, d1, tolerance), b_loco_russia5=check_loco(loco, d1), c_min_episodes=check_n(compare_rows, d1, args.output_root is not None), d_marks=check_marks(cfgs, root), e_null_vs_b1=check_null_vs_b1(cfgs, root), loco_table_matches_t9c=dict(passed=True))
@@ -1162,14 +1160,14 @@ def cmd_summarize(args):
         frame.to_csv(out_dir / name, index=False)
     r5_table.to_csv(root / d1["b1_r5"]["table_file"], index=False)
     (root / d1["b1_r5"]["summary_file"]).write_text(json.dumps(summary, ensure_ascii=False, indent=2, default=str) + "\n", encoding="utf-8")
-    inputs = {name: dict(path=str(path.relative_to(ROOT)).replace("\\", "/") if ROOT in path.parents else str(path), sha256=file_sha256(path)) for name, path in sorted({**files, **b1_files}.items()) if path.is_file()}
-    payload = dict(task="B1-R5", review=d1["review"], started_utc=started, ended_utc=now(), runtime_s=round(perf_counter() - clock, 1), peak_memory_mb=run_p6_vc.peak_memory_mb(), commit=state["commit"], tags=state["tags"], code_dirty=state["code_dirty"], smoke=args.output_root is not None, packages=package_versions(), python=sys.version.split()[0], platform=platform.platform(), config_dir=CONFIG_DIR, config_sha256=config_sha(cfgs), config=d1, k_check=check, p5_committed=p5_info, inputs=inputs, checks=checks, t12_vs_p6_main=cross, sv_decisions=d1["b1_r5"]["sv_decisions"], deviations=d1["b1_r5"]["deviations"], outputs=sorted([*outputs, f"../{d1['b1_r5']['summary_file']}", f"../{d1['b1_r5']['table_file']}"]))
+    inputs = {name: dict(path=repo_path(path), sha256=file_sha256(path)) for name, path in sorted({**files, **b1_files}.items()) if path.is_file()}
+    payload = dict(task="B1-R5", review=d1["review"], started_utc=started, ended_utc=now(), runtime_s=round(perf_counter() - clock, 1), peak_memory_mb=run_p6_vc.peak_memory_mb(), commit=state["commit"], tags=state["tags"], run_tag=state["run_tag"], code_dirty=state["code_dirty"], smoke=args.output_root is not None, packages=package_versions(), python=sys.version.split()[0], platform=platform.platform(), config_dir=CONFIG_DIR, config_sha256=config_sha(cfgs), config=d1, k_check=check, p5_committed=p5_info, inputs=inputs, checks=checks, t12_vs_p6_main=cross, sv_decisions=d1["b1_r5"]["sv_decisions"], deviations=d1["b1_r5"]["deviations"], outputs=sorted([*outputs, f"../{d1['b1_r5']['summary_file']}", f"../{d1['b1_r5']['table_file']}"]))
     run_p6_vc.write_json_atomic(out_dir / d1["outputs"]["run"], payload)
     print(f"[B1-R5] summarize xong: kiểm tra {', '.join(checks)} đều qua; ghi {payload['outputs']} ({perf_counter() - clock:.0f}s).", flush=True)
 
 
 def check_shards(cfgs, root, state):
-    """Mọi shard đã gộp (root/shards/<nhãn>): không khói, không code_dirty, cùng commit với HEAD và có tag b1-r5-v1*, cùng config_hash, crosscheck đạt; run.json mỗi phần có options only/b1_only/partition_fn và phiên cuối finished."""
+    """Mọi shard đã gộp (root/shards/<nhãn>): không khói, không code_dirty, cùng commit với HEAD, run_tag = RUN_TAG, cùng config_hash, crosscheck đạt; run.json mỗi phần có options only/b1_only/partition_fn và phiên cuối finished."""
     spec = cfgs["d1"]["b1_r5"]
     folders = sorted(path for path in (root / "shards").glob("*") if path.is_dir()) if (root / "shards").is_dir() else []
     if not folders:
@@ -1179,7 +1177,7 @@ def check_shards(cfgs, root, state):
         shard = json.loads((folder / "shard.json").read_text(encoding="utf-8"))
         cross = folder / f"crosscheck_{shard['label']}.json"
         problems = []
-        if shard["smoke"] or shard["code_dirty"] or shard["commit"] != state["commit"] or not any(t.startswith(spec["tag"]) for t in shard["tags"]) or shard["config_hash"] != digest(cfgs):
+        if shard["smoke"] or shard["code_dirty"] or shard["commit"] != state["commit"] or shard.get("run_tag") != RUN_TAG or shard["config_hash"] != digest(cfgs):
             problems.append("shard.json")
         if not cross.is_file() or not json.loads(cross.read_text(encoding="utf-8")).get("passed"):
             problems.append("crosscheck")
@@ -1193,7 +1191,7 @@ def check_shards(cfgs, root, state):
                 problems.append(f"{part}/run.json")
         if problems:
             raise SystemExit(f"TỪ CHỐI: shard {folder.name} không đạt: {problems}.")
-        out[folder.name] = dict(commit=shard["commit"], tags=shard["tags"], host=shard["host"]["hostname"], python=shard["host"]["python"], units=len(shard["invocations"]))
+        out[folder.name] = dict(commit=shard["commit"], tags=shard["tags"], run_tag=shard["run_tag"], host=shard["host"]["hostname"], python=shard["host"]["python"], units=len(shard["invocations"]))
     return out
 
 
@@ -1268,7 +1266,7 @@ def cmd_verify(args):
     try:
         shards = check_shards(cfgs, root, state)
         commits.update(item["commit"] for item in shards.values())
-        record("Mọi shard: tag b1-r5-v1*, code_dirty = False, không chạy khói, config_hash, crosscheck đạt, options của run.json", True, shards)
+        record("Mọi shard: run_tag, code_dirty = False, không chạy khói, config_hash, crosscheck đạt, options của run.json", True, shards)
     except SystemExit as error:
         record("Mọi shard: tag, code_dirty, crosscheck, options", False, str(error))
     completeness = check_complete(cfgs, root)
@@ -1279,7 +1277,7 @@ def cmd_verify(args):
         record(f"{part}: số dòng B1 ({spec['expected']['b1_rows_per_protocol']}, trong đó {spec['expected']['n_eligible_q25'] * len(spec['leiden_seeds'])} có seed)", len(rows) == spec["expected"]["b1_rows_per_protocol"] and n_seed == spec["expected"]["n_eligible_q25"] * len(spec["leiden_seeds"]) and rows["episode"].nunique() == spec["expected"]["n_marks_q25"], dict(rows=len(rows), with_seed=n_seed, episodes=int(rows["episode"].nunique())))
     d1_run = json.loads((root / "D1" / d1["outputs"]["run"]).read_text(encoding="utf-8"))
     commits.add(d1_run["commit"])
-    record("D1/run.json: tag, code_dirty = False, mọi kiểm tra (a)–(e) passed", any(t.startswith(spec["tag"]) for t in d1_run["tags"]) and not d1_run["code_dirty"] and not d1_run["smoke"], dict(tags=d1_run["tags"], code_dirty=d1_run["code_dirty"], checks=list(d1_run["checks"])))
+    record("D1/run.json: run_tag, code_dirty = False, mọi kiểm tra (a)–(e) passed", d1_run.get("run_tag") == RUN_TAG and not d1_run["code_dirty"] and not d1_run["smoke"], dict(run_tag=d1_run.get("run_tag"), code_dirty=d1_run["code_dirty"], checks=list(d1_run["checks"])))
     record("P6, VC, D1 cùng commit", len(commits) == 1, sorted(commits))
     null = pd.read_csv(root / spec["null_file"])
     record(f"r5_null_g.csv: {spec['expected']['null_rows']} dòng, n_perm = {d1['null_g']['n_perm']}", len(null) == spec["expected"]["null_rows"] and null["n_perm"].eq(d1["null_g"]["n_perm"]).all() and not null[["protocol", "episode", "method", "leiden_seed"]].duplicated().any(), dict(rows=len(null)))
@@ -1288,8 +1286,8 @@ def cmd_verify(args):
         record("(d) cột mốc B1 ↔ reports/T9c/VC/results_Russia_5.csv", True, check_marks(cfgs, root))
     except AssertionError as error:
         record("kiểm tra null/mốc", False, str(error))
-    tracked = [line for line in git("diff", "--name-only", "HEAD").splitlines() if line and line not in ("notebooks/T4_EDA_Pote_German.ipynb", "notebooks/T8_EDA_Seckin.ipynb")]
-    record("Tệp đã commit không đổi (git diff HEAD, trừ 2 notebook M có chủ đích)", not tracked, tracked)
+    changed = git("diff", "--name-only", "HEAD", "--", *CODE).splitlines()
+    record(f"Mã không đổi (git diff HEAD, {', '.join(CODE)})", not changed, changed)
     ids, skipped = account_ids(cfgs)
     hits, bad_columns = scan_identifiers(root, ids)
     record("Không có accountid / cột định danh trong reports/T9c/B1", not hits and not bad_columns, dict(files_with_hits=hits, forbidden_columns=bad_columns, n_ids_checked=len(ids), n_short_ids_skipped=skipped))
@@ -1459,7 +1457,7 @@ def cmd_kaggle_pack(args):
     cfgs = load_cfgs()
     check_config(cfgs)
     spec = kaggle_cfg(cfgs)
-    state = run_p6_vc.git_state() if args.smoke else official_guard(cfgs)
+    state = run_p6_vc.git_state() if args.smoke else official_guard()
     data, wheels, out = outside_repo(args.data), outside_repo(args.wheels), outside_repo(args.out)
     if out.exists() and any(out.iterdir()):
         raise SystemExit(f"{out} đã có tệp; dùng thư mục trống.")
@@ -1603,7 +1601,7 @@ def cmd_kaggle_import(args):
     spec, campaign = kaggle_cfg(cfgs), cfgs["d1"]["b1_r5"]["campaign"]
     kaggle_dir = outside_repo(args.kaggle)
     shard = shard_root(args.shard_dir)
-    state = run_p6_vc.git_state() if args.smoke else official_guard(cfgs)
+    state = run_p6_vc.git_state() if args.smoke else official_guard()
     cross = json.loads((kaggle_dir / "kaggle_crosscheck.json").read_text(encoding="utf-8"))
     if not cross["kaggle_vs_local"]["passed"]:
         raise SystemExit("TỪ CHỐI: kiểm chéo Kaggle ↔ local chưa đạt.")

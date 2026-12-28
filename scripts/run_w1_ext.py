@@ -3,10 +3,9 @@
 Lệnh con:
 - count (G3): ngày phủ, ngày hợp lệ, đợt, K_c của bốn chiến dịch mới; không chạy phương pháp nào, không ghi tệp.
 - estimate: chạy vài ngày mẫu mỗi ô rồi in số dòng và giây; không in, không ghi chỉ số.
-- gate (G1): bản đủ lớp, tắt phần ghi thêm, bốn chiến dịch cũ; so với reports/W1.
-- run: lượt chính thức (cần tag). Bản full của chiến dịch cũ là cổng G4, phải đạt trước chiến dịch mới và mọi biến thể; biến thể qua cổng G5 ở từng đợt.
+- run: lượt chính thức (cần require_official()). Bản full của chiến dịch cũ là cổng G4, phải đạt trước chiến dịch mới và mọi biến thể; biến thể qua cổng G5 ở từng đợt.
 - merge: ghép các phần vào thư mục kết quả.
-Mỗi biến thể × chiến dịch × giao thức là một thư mục phần trong --work-dir (ngoài reports/), chạy tiếp được theo đợt. gate và run cần KLTN_MACHINE (common.gates.machine); W1-drop ghép được từ hai máy. Phân hoạch, đồ thị, accountid chỉ giữ trong bộ nhớ.
+Mỗi biến thể × chiến dịch × giao thức là một thư mục phần trong --work-dir (ngoài reports/), chạy tiếp được theo đợt. run cần KLTN_MACHINE (common.gates.machine); mọi phần chạy trên một máy. Phân hoạch, đồ thị, accountid chỉ giữ trong bộ nhớ.
 """
 from __future__ import annotations
 
@@ -156,7 +155,7 @@ def compare_tables(tables, old, tolerance):
 
 
 def gate_full(tables, campaign, protocol, tolerance):
-    """G1, G4: ba bảng của bản full trùng reports/W1."""
+    """G4: ba bảng của bản full trùng reports/W1."""
     return compare_tables(tables, reference(campaign, protocol), tolerance)
 
 
@@ -258,13 +257,13 @@ def pair_store_of(cfgs):
     return cfgs["ext"]["common"]["pair_store"]["real"]
 
 
-def identity_of(variant, campaign, protocol, kind, state, cfgs):
+def identity_of(variant, campaign, protocol, state, cfgs):
     experiment = experiment_of(variant)
-    return dict(experiment=cfgs[experiment]["experiment"], kind=kind, variant=variant, campaign=campaign, protocol=protocol, extras=kind == "run", official=kind == "run", pair_store=pair_store_of(cfgs), commit=state["commit"], config_sha256=wx.config_hashes(PATHS[f"w1_{experiment}_config"], EXTRA_CONFIGS))
+    return dict(experiment=cfgs[experiment]["experiment"], kind="run", variant=variant, campaign=campaign, protocol=protocol, extras=True, official=True, pair_store=pair_store_of(cfgs), commit=state["commit"], config_sha256=wx.config_hashes(PATHS[f"w1_{experiment}_config"], EXTRA_CONFIGS))
 
 
-def part_dir(work_dir, kind, variant, campaign, protocol):
-    return Path(work_dir) / f"{'G1_' if kind == 'gate' else ''}{variant}__{campaign}__{protocol}"
+def part_dir(work_dir, variant, campaign, protocol):
+    return Path(work_dir) / f"{variant}__{campaign}__{protocol}"
 
 
 def b2_setup(cfgs):
@@ -351,16 +350,15 @@ def run_b1_part(store, variant, campaign, protocol, data, valid, w1, t7, common,
         print(f"[{store.dir.name}] đợt {int(episode)} ({index}/{len(episodes)}): {len(days)} ngày, {n_ok} hợp lệ, {perf_counter() - clock:.1f}s", flush=True)
 
 
-def finish_gates(store, variant, campaign, protocol, kind, valid, k_c, cfgs, tolerance):
-    """Cổng của phần khi đã xong: G1/G4 (full, chiến dịch cũ), G3 (chiến dịch mới), G5 (biến thể; mọi đợt đã qua trước khi ghi)."""
+def finish_gates(store, variant, campaign, protocol, valid, k_c, cfgs, tolerance):
+    """Cổng của phần khi đã xong: G4 (full, chiến dịch cũ), G3 (chiến dịch mới), G5 (biến thể; mọi đợt đã qua trước khi ghi)."""
     if variant != FULL:
         seen = store.run["info"].get("g5_max_diff", {})
         return dict(G5=dict(passed=True, tables={name: dict(passed=True, n_rows=len(frame), max_diff=seen.get(name, 0.0), failed={}) for name, frame in drop_reference(campaign, protocol).items()}))
     if campaign in new_campaigns(cfgs):
         return dict(G3=gate_days(valid, campaign, k_c, cfgs))
     found = gate_full({name: store.read(name) for name in ("per_day", "null_g", "per_episode")}, campaign, protocol, tolerance)
-    name = "G1" if kind == "gate" else "G4"
-    return {name: dict(passed=all(item["passed"] for item in found.values()), tables=found)}
+    return dict(G4=dict(passed=all(item["passed"] for item in found.values()), tables=found))
 
 
 def gate_days(valid, campaign, k_c, cfgs):
@@ -368,10 +366,10 @@ def gate_days(valid, campaign, k_c, cfgs):
     return dict(passed=counts == expected, counts=counts, expected=expected)
 
 
-def run_part(work_dir, kind, variant, campaign, protocol, data, base, cfgs, state, environment=None):
+def run_part(work_dir, variant, campaign, protocol, data, base, cfgs, state, environment=None):
     w1, t7 = variant_setup(variant, base["w1"], base["t7"], cfgs)
     common = common_of(cfgs)
-    store = wx.PartStore(part_dir(work_dir, kind, variant, campaign, protocol), tables_of(cfgs), identity_of(variant, campaign, protocol, kind, state, cfgs), environment)
+    store = wx.PartStore(part_dir(work_dir, variant, campaign, protocol), tables_of(cfgs), identity_of(variant, campaign, protocol, state, cfgs), environment)
     if store.run["complete"]:
         if not store.run["gates"] or wx.gate_failures(store.run["gates"]):
             raise SystemExit(f"[{store.dir.name}] đã chạy xong nhưng cổng TRƯỢT: {wx.gate_failures(store.run['gates'])}. DỪNG.")
@@ -381,11 +379,11 @@ def run_part(work_dir, kind, variant, campaign, protocol, data, base, cfgs, stat
     is_new = campaign in new_campaigns(cfgs)
     if is_new and not gate_days(valid, campaign, base["k_c"], cfgs)["passed"]:
         raise SystemExit(f"Cổng G3 trượt ở {store.dir.name}: {gate_days(valid, campaign, base['k_c'], cfgs)}. DỪNG.")
-    run_b1_part(store, variant, campaign, protocol, data, valid, w1, t7, common, kind == "run", is_new)
+    run_b1_part(store, variant, campaign, protocol, data, valid, w1, t7, common, True, is_new)
     if is_new:
         store.run["info"]["repost_source"] = data["source"]
         run_b2_part(store, data["streams"][protocol], valid, base["k_c"], cfgs)
-    gates = finish_gates(store, variant, campaign, protocol, kind, valid, base["k_c"], cfgs, common["gates"]["tolerance"])
+    gates = finish_gates(store, variant, campaign, protocol, valid, base["k_c"], cfgs, common["gates"]["tolerance"])
     store.save(gates=gates, complete=True)
     print(f"[{store.dir.name}] xong; cổng: {', '.join(f'{name} ' + ('đạt' if gate['passed'] else 'TRƯỢT') for name, gate in gates.items())}; {store.run['seconds']}; RAM đỉnh {store.run['peak_rss_mb']} MB", flush=True)
     if wx.gate_failures(gates):
@@ -393,32 +391,31 @@ def run_part(work_dir, kind, variant, campaign, protocol, data, base, cfgs, stat
     return store
 
 
-# --- G1, G4 trên cả tám phần ---
-def gate_status(work_dir, kind, cfgs, state):
+# --- G4 trên cả tám phần ---
+def gate_status(work_dir, cfgs, state):
     """(danh sách thiếu hoặc chưa đạt, tổng số dòng từng bảng, các môi trường khác nhau) của tám phần full × chiến dịch cũ × giao thức."""
     missing, rows, environments = [], {}, []
-    name = "G1" if kind == "gate" else "G4"
     for campaign in cfgs["ext"]["campaigns"]["gate"]:
         for protocol in PROTOCOLS:
-            path = part_dir(work_dir, kind, FULL, campaign, protocol)
+            path = part_dir(work_dir, FULL, campaign, protocol)
             run = wx.read_json(path / "run.json") if (path / "run.json").is_file() else {}
-            identity = identity_of(FULL, campaign, protocol, kind, state, cfgs)
-            if not run.get("complete") or not run["gates"].get(name, {}).get("passed") or any(run.get(key) != value for key, value in identity.items()):
+            identity = identity_of(FULL, campaign, protocol, state, cfgs)
+            if not run.get("complete") or not run["gates"].get("G4", {}).get("passed") or any(run.get(key) != value for key, value in identity.items()):
                 missing.append(path.name)
                 continue
-            for table, found in run["gates"][name]["tables"].items():
+            for table, found in run["gates"]["G4"]["tables"].items():
                 rows[table] = rows.get(table, 0) + found["n_rows"]
             if run.get("environment") not in environments:
                 environments.append(run.get("environment"))
     return missing, rows, environments
 
 
-def require_full(work_dir, kind, cfgs, state, environment=None):
+def require_full(work_dir, cfgs, state, environment=None):
     """Tám phần full đạt cổng trong cùng một môi trường; environment (khi run) phải là môi trường đó. Trả (số dòng, môi trường)."""
-    missing, rows, environments = gate_status(work_dir, kind, cfgs, state)
+    missing, rows, environments = gate_status(work_dir, cfgs, state)
     if missing:
-        raise SystemExit(f"TỪ CHỐI: cổng {'G1' if kind == 'gate' else 'G4'} chưa đạt đủ tám phần, còn {missing}.")
-    expected = list(cfgs["ext"]["gates"]["G1"]["rows"].values())
+        raise SystemExit(f"TỪ CHỐI: cổng G4 chưa đạt đủ tám phần, còn {missing}.")
+    expected = list(cfgs["ext"]["gates"]["G4"]["rows"].values())
     if [rows["per_day"], rows["per_episode"], rows["null_g"]] != expected:
         raise SystemExit(f"TỪ CHỐI: số dòng cổng {rows} khác config {expected}.")
     if len(environments) != 1 or not environments[0]:
@@ -501,55 +498,38 @@ def cmd_estimate(args, base, cfgs):
     print(f"RAM đỉnh {peak_memory_mb()} MB.", flush=True)
 
 
-def work_dirs_of(args):
+def work_dir_of(args):
     if not args.work_dir:
         raise SystemExit("Cần --work-dir (ngoài reports/).")
-    found = [Path(item).resolve() for item in (args.work_dir if isinstance(args.work_dir, list) else [args.work_dir])]
-    if any(out == ROOT or ROOT / "reports" in [out, *out.parents] for out in found):
+    out = Path(args.work_dir).resolve()
+    if out == ROOT or ROOT / "reports" in [out, *out.parents]:
         raise SystemExit("--work-dir phải nằm ngoài reports/ của repo.")
-    if len(set(found)) != len(found):
-        raise SystemExit("--work-dir có thư mục lặp lại.")
-    return found
+    return out
 
 
-def work_dir_of(args):
-    found = work_dirs_of(args)
-    if len(found) != 1:
-        raise SystemExit("Lệnh này chỉ nhận một --work-dir; chỉ merge --experiment drop nhận nhiều thư mục.")
-    return found[0]
-
-
-def cmd_parts(args, base, cfgs, kind):
+def cmd_parts(args, base, cfgs):
     environment = wx.environment(wx.machine_label(cfgs["ext"]["common"]["gates"]["machine"]))
     work_dir, state = work_dir_of(args), wx.code_state()
-    if kind == "gate":
-        wx.check_clean(state)
-        variants = [FULL]
-    else:
-        variants = args.variant or [FULL]
-        for variant in variants:
-            wx.check_official(state, cfgs[experiment_of(variant)]["tag"])
+    wx.require_official()
+    variants = args.variant or [FULL]
     gate_names = cfgs["ext"]["campaigns"]["gate"]
     plan = []
     for variant in variants:
-        names = args.campaign or (gate_names if kind == "gate" else campaigns_for(variant, cfgs))
-        unknown = set(names) - set(gate_names if kind == "gate" else campaigns_for(variant, cfgs))
+        names = args.campaign or campaigns_for(variant, cfgs)
+        unknown = set(names) - set(campaigns_for(variant, cfgs))
         if unknown:
             raise SystemExit(f"Chiến dịch không thuộc {variant}: {sorted(unknown)}.")
         plan += [(variant, name) for name in names]
     if any(variant != FULL or name not in gate_names for variant, name in plan):
-        require_full(work_dir, "run", cfgs, state, environment)
+        require_full(work_dir, cfgs, state, environment)
         triv_choice(cfgs, base["w1"])
         b2_orders(cfgs)
     for campaign in dict.fromkeys(name for _, name in plan):
         data = load_data(campaign, base, cfgs)
         for variant in [item[0] for item in plan if item[1] == campaign]:
             for protocol in args.protocol or PROTOCOLS:
-                run_part(work_dir, kind, variant, campaign, protocol, data, base, cfgs, state, environment)
+                run_part(work_dir, variant, campaign, protocol, data, base, cfgs, state, environment)
         del data
-    if kind == "gate":
-        missing, *_ = gate_status(work_dir, "gate", cfgs, state)
-        print(f"G1: còn thiếu {missing}." if missing else f"G1: ĐẠT đủ tám phần, {require_full(work_dir, 'gate', cfgs, state, environment)[0]}.", flush=True)
 
 
 def previous_rows(path, columns, variants, new):
@@ -572,41 +552,21 @@ def gate_log(runs):
     return {part_name(run): run["gates"] for run in runs}
 
 
-def variant_home(work_dirs, variant, cfgs):
-    """Thư mục làm việc chứa biến thể: phải đúng một thư mục."""
-    homes = [work for work in work_dirs if any(part_dir(work, "run", variant, campaign, protocol).is_dir() for campaign in campaigns_for(variant, cfgs) for protocol in PROTOCOLS)]
-    if len(homes) != 1:
-        raise SystemExit(f"TỪ CHỐI merge: {variant} {'có ở nhiều thư mục làm việc' if homes else 'không có trong thư mục làm việc nào'}.")
-    return homes[0]
-
-
-def machines_of(found, full):
-    """found: [(thư mục, run.json của phần)]; full: {thư mục: môi trường của tám phần full}. Trả {nhãn máy: môi trường}; mỗi phần phải cùng môi trường với full của thư mục đó."""
-    wrong = [part_name(run) for work, run in found if run.get("environment") != full[work]]
-    if wrong:
-        raise SystemExit(f"TỪ CHỐI merge: {wrong} khác môi trường với bản full cùng thư mục.")
-    out = {}
-    for environment in full.values():
-        if out.setdefault(environment["machine"], environment) != environment:
-            raise SystemExit(f"TỪ CHỐI merge: nhãn {environment['machine']} có hai môi trường khác nhau.")
-    return out
-
-
 def cmd_merge(args, cfgs):
-    experiment, state = args.experiment, wx.code_state()
-    work_dirs = work_dirs_of(args) if experiment == "drop" else [work_dir_of(args)]
+    experiment, state, work_dir = args.experiment, wx.code_state(), work_dir_of(args)
     label = wx.machine_label(cfgs["ext"]["common"]["gates"]["machine"], required=False)
     cfg = cfgs[experiment]
-    wx.check_official(state, cfg["tag"])
+    wx.require_official()
     out_dir = output_dir_of(args, cfg)
     variants = [FULL] if experiment == "ext" else [name for name in cfg["run_order"] if name in (args.variant or cfg["run_order"])]
     schema = {name: columns for name, (_, columns) in tables_of(cfgs).items()}
-    homes = {variant: work_dirs[0] if experiment == "ext" else variant_home(work_dirs, variant, cfgs) for variant in variants}
-    full = {work: require_full(work, "run", cfgs, state) for work in dict.fromkeys(homes.values())}
-    directories = [part_dir(homes[variant], "run", variant, campaign, protocol) for variant in variants for campaign in campaigns_for(variant, cfgs) for protocol in PROTOCOLS]
-    identity = {key: identity_of(variants[0], "", "", "run", state, cfgs)[key] for key in ("experiment", "kind", "official", "pair_store", "commit", "config_sha256")}
+    g4_rows, environment = require_full(work_dir, cfgs, state)
+    directories = [part_dir(work_dir, variant, campaign, protocol) for variant in variants for campaign in campaigns_for(variant, cfgs) for protocol in PROTOCOLS]
+    identity = {key: identity_of(variants[0], "", "", state, cfgs)[key] for key in ("experiment", "kind", "official", "pair_store", "commit", "config_sha256")}
     frames, runs = wx.merge_parts(directories, schema, MERGE_KEYS, identity)
-    machines = machines_of(list(zip([directory.parent for directory in directories], runs, strict=True)), {work: environment for work, (_, environment) in full.items()})
+    wrong = [part_name(run) for run in runs if run.get("environment") != environment]
+    if wrong:
+        raise SystemExit(f"TỪ CHỐI merge: {wrong} khác môi trường với bản full.")
     fresh = new_campaigns(cfgs)
     if experiment == "ext":
         frames.update({name: frames[name].loc[frames[name]["campaign" if name != "null_g" else "scenario"].isin(fresh)].reset_index(drop=True) for name in ("per_day", "null_g", "per_episode")})
@@ -631,8 +591,7 @@ def cmd_merge(args, cfgs):
     if experiment == "ext":
         cells = [row for item in info.values() for row in item["b2_na_cells"]]
         wx.write_rows(out_dir / cfg["outputs"]["b2_na_cells"], pd.DataFrame(cells), run_b2.NA_COLUMNS)
-    before = next((rows for missing, rows, _ in (gate_status(work, "gate", cfgs, state) for work in work_dirs) if not missing), None)
-    payload = dict(experiment=cfg["experiment"], review=cfg["review"], tag=cfg["tag"], **state, pair_store=identity["pair_store"], config_sha256=identity["config_sha256"], machines=machines, part_machine={part_name(run): run["environment"]["machine"] for run in runs}, merge_environment=wx.environment(label), g4_by_machine={environment["machine"]: dict(passed=True, n_rows=rows) for rows, environment in full.values()}, variants=variants, args=wx.clean_args(args), merged_utc=wx.now(), n_rows=found, gates=gate_log(runs), g1_before_tag=dict(passed=True, n_rows=before) if before else "không có đủ trong thư mục làm việc", seconds={part_name(run): run["seconds"] for run in runs}, peak_rss_mb={part_name(run): run["peak_rss_mb"] for run in runs}, repost_source={name: item["repost_source"] for name, item in info.items()}, deviations=cfg.get("deviations", []), outputs=cfg["outputs"])
+    payload = dict(experiment=cfg["experiment"], review=cfg["review"], tag=cfg["tag"], **state, pair_store=identity["pair_store"], config_sha256=identity["config_sha256"], machines={environment["machine"]: environment}, merge_environment=wx.environment(label), g4=dict(passed=True, n_rows=g4_rows), variants=variants, args=wx.clean_args(args), merged_utc=wx.now(), n_rows=found, gates=gate_log(runs), seconds={part_name(run): run["seconds"] for run in runs}, peak_rss_mb={part_name(run): run["peak_rss_mb"] for run in runs}, repost_source={name: item["repost_source"] for name, item in info.items()}, deviations=cfg.get("deviations", []), outputs=cfg["outputs"])
     wx.write_json(out_dir / cfg["outputs"]["run"], payload)
     print(f"Đã ghép {len(runs)} phần vào {out_dir.name}: {found}.", flush=True)
 
@@ -643,11 +602,11 @@ def part_name(run):
 
 def parse_args(argv):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("command", choices=["count", "estimate", "gate", "run", "merge"])
+    parser.add_argument("command", choices=["count", "estimate", "run", "merge"])
     parser.add_argument("--variant", nargs="+", default=None, help="full, drop_hashtag, drop_retweet, drop_mention, drop_url, goc (mặc định full).")
     parser.add_argument("--campaign", nargs="+", default=None)
     parser.add_argument("--protocol", nargs="+", choices=PROTOCOLS, default=None)
-    parser.add_argument("--work-dir", nargs="+", default=None, help="Thư mục chứa các phần, ngoài reports/. merge --experiment drop nhận nhiều thư mục (mỗi máy một thư mục).")
+    parser.add_argument("--work-dir", default=None, help="Thư mục chứa các phần, ngoài reports/.")
     parser.add_argument("--experiment", choices=["ext", "drop"], default=None, help="merge: thí nghiệm cần ghép.")
     parser.add_argument("--output-dir", default=None, help="merge: thư mục kết quả (mặc định theo configs/paths.json).")
     parser.add_argument("--sample-quantiles", nargs="+", type=float, default=[0.0, 0.5, 0.9, 1.0], help="estimate: phân vị số dòng của ngày mẫu.")
@@ -675,7 +634,7 @@ def main(argv=None):
     elif args.command == "estimate":
         cmd_estimate(args, base, cfgs)
     else:
-        cmd_parts(args, base, cfgs, args.command)
+        cmd_parts(args, base, cfgs)
 
 
 if __name__ == "__main__":

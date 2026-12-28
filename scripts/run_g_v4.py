@@ -9,7 +9,6 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
-import subprocess
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -33,6 +32,7 @@ from src.eval.metrics import partition_metrics  # noqa: E402
 from src.eval.protocol_v3 import f1_floor  # noqa: E402
 from src.eval.t7_checkpoints import observe  # noqa: E402
 from src.eval.w1 import load_w1_config  # noqa: E402
+from src.eval.w1_extras import require_official  # noqa: E402
 
 RECORDER_ARGS = {"main": ("P6", "main"), "VC": ("VC", "B1_chuan")}
 NULL_PARAMS = ["n_perm", "seed", "quantile"]
@@ -132,21 +132,15 @@ def verified_units(cfg):
 
 
 # --- Bảo vệ lượt chính thức ---
-def same_as_tag(tag):
-    return subprocess.run(["git", "diff", "--quiet", tag, "--", "src", "scripts", "configs"], cwd=ROOT, capture_output=True, check=False).returncode == 0
-
-
-def guard(cfg):
-    state = git_state()
-    if state["code_dirty"] or not same_as_tag(cfg["tag"]):
-        raise SystemExit(f"TỪ CHỐI: cần cây sạch và src, scripts, configs trùng tag {cfg['tag']} (code_dirty={state['code_dirty']}, tags={state['tags']}).")
-    return state
+def guard():
+    require_official()
+    return git_state()
 
 
 def update_run(path, part, state, cfg, **fields):
     """Cập nhật run.json: khóa chung và khối của lệnh con."""
     payload = read_json(path) if path.is_file() else dict(task="G-v4", review=cfg["review"])
-    payload.update(tag=cfg["tag"], commit=state["commit"], code_dirty=state["code_dirty"], packages=package_versions(), python=sys.version.split()[0], config=PATHS["g_v4_config"], config_sha256=config_sha())
+    payload.update(tag=cfg["tag"], run_tag=state["run_tag"], commit=state["commit"], code_dirty=state["code_dirty"], packages=package_versions(), python=sys.version.split()[0], config=PATHS["g_v4_config"], config_sha256=config_sha())
     payload[part] = dict(fields, commit=state["commit"], code_dirty=state["code_dirty"], updated_utc=datetime.now(timezone.utc).isoformat(timespec="seconds"))
     path.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
@@ -251,7 +245,7 @@ def cmd_check(cfg):
 
 
 def cmd_run(cfg):
-    state, clock = guard(cfg), perf_counter()
+    state, clock = guard(), perf_counter()
     out_dir, out = ROOT / PATHS[cfg["outputs"]["dir_key"]], cfg["outputs"]
     combos = verified_units(cfg)
     recorder = make_recorder(out_dir / out["null_g"], cfg)
@@ -271,7 +265,7 @@ def cmd_run(cfg):
 
 
 def cmd_summarize(cfg):
-    state = guard(cfg)
+    state = guard()
     out_dir, out = ROOT / PATHS[cfg["outputs"]["dir_key"]], cfg["outputs"]
     null = pd.read_csv(out_dir / out["null_g"])
     check_null_file(null, cfg)

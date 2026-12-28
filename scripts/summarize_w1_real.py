@@ -19,10 +19,10 @@ import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 
 from scripts.run_t13 import PATHS  # noqa: E402
-from scripts.run_t7 import git_info  # noqa: E402
-from scripts.run_w1_real import CONCLUSION_FAIL, CONCLUSION_PASS, EPISODE_COLUMNS, W1_REAL_TAG, campaigns_of, f_block, kept_extra, load_setup, output_files, role_of, run_payload, write_json  # noqa: E402
+from scripts.run_w1_real import CONCLUSION_FAIL, CONCLUSION_PASS, EPISODE_COLUMNS, campaigns_of, f_block, kept_extra, load_setup, output_files, role_of, run_payload, write_json  # noqa: E402
 from src.eval.protocol_v3 import DESCRIPTIVE, compare, loco_choice, seed_average  # noqa: E402
-from src.eval.w1 import W1_SCORES, git_tag, loco_choice_campaign_equal, r3_verdict, write_run_json  # noqa: E402
+from src.eval.w1 import W1_SCORES, loco_choice_campaign_equal, r3_verdict, write_run_json  # noqa: E402
+from src.eval.w1_extras import require_official  # noqa: E402
 
 KEYS = ["campaign", "protocol", "role", "mark", "episode"]
 LOCO = "TRIV_LOCO_W1"
@@ -257,8 +257,7 @@ def main(argv=None):
         if out_dir == ROOT or ROOT / "reports" in [out_dir, *out_dir.parents]:
             raise SystemExit("--output-dir phải nằm ngoài reports/ của repo.")
     else:
-        if git_info()["code_dirty"] or git_tag() != W1_REAL_TAG:
-            raise SystemExit(f"TỪ CHỐI: ghi vào reports/ cần code_dirty = False và HEAD có tag {W1_REAL_TAG}.")
+        require_official()
         out_dir = ROOT / PATHS["w1_output_dir"]
     files = output_files(out_dir, w1)
     names = w1["outputs"]["w1_real"]

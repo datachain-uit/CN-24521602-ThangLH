@@ -25,7 +25,7 @@ T9C_DIR = ROOT / "reports" / "T9c"
 # --- Config mặc định và T9c ---
 def test_t9_settings_mac_dinh_va_t9c():
     default = t9c.t9_settings(ROOT)
-    assert default["campaigns"] == t9c.DEFAULT_CAMPAIGNS and default["run_p6"] is True and default["expected_parts"] == {}
+    assert default["campaigns"] == t9c.DEFAULT_CAMPAIGNS and default["run_p6"] is False and default["expected_parts"] == {}
     assert default["out_dir"] == (ROOT / "reports" / "T9_EDA_Seckin").resolve()
     assert default["paths"] == json.loads((ROOT / "configs" / "paths.json").read_text(encoding="utf-8"))
     new = t9c.t9_settings(ROOT, T9C)
@@ -443,17 +443,6 @@ def test_run_t9c_tham_so_k():
     for bad in (["k", "--write", "--verify"], ["k", "--write", "--output-root", "x"], ["loco", "--verify"]):
         with pytest.raises(SystemExit):
             run_t9c.parse_args(bad)
-
-
-def test_preexisting_entries_bo_pham_vi_code_va_t9c():
-    porcelain = " M README.md\n M notebooks/T4_EDA_Pote_German.ipynb\n M notebooks/T9_EDA_Seckin.ipynb\n M scripts/run_d1.py\n?? configs/t9c/\n?? reports/T9c/\n?? reports/T9_EDA_Seckin/p3_episodes.csv\n D reports/T8_EDA_Seckin/x.csv\n?? AGENTS.md\n?? src/eval/t9c.py\n?? tests/test_t9c.py\n"
-    assert t9c.preexisting_entries(porcelain) == sorted([" M README.md", " M notebooks/T4_EDA_Pote_German.ipynb", "?? reports/T9_EDA_Seckin/p3_episodes.csv", " D reports/T8_EDA_Seckin/x.csv", "?? AGENTS.md"])
-
-
-def test_preexisting_hien_tai_khong_doi_boi_t9c():
-    import subprocess
-    entries = t9c.preexisting_entries(subprocess.run(["git", "status", "--porcelain"], cwd=ROOT, capture_output=True, text=True, encoding="utf-8", check=True).stdout)
-    assert not any("T9c" in line or "t9c" in line for line in entries)
 
 
 def test_k_russia5_trong_config_t9c():

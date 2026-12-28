@@ -21,6 +21,8 @@ if str(ROOT) not in sys.path:
 
 from src.eval.seckin_protocol import INPUT_COLUMNS, MODEL_COLUMNS, EpisodeRules, build_events, daily_coverage, harmonize_time, make_checkpoints, make_episodes  # noqa: E402
 from src.eval.t7_checkpoints import B1_VARIANTS, RESULT_COLUMNS, append_result, ds2_job, ds2_trivial_rows, format_tau, iter_campaign_rows, load_config, read_done_keys, result_key, trivial_rows  # noqa: E402
+from src.eval.w1 import run_args  # noqa: E402
+from src.eval.w1_extras import run_tag  # noqa: E402
 from scripts.run_t6b_experiment import generate_data  # noqa: E402  (D2-c: dữ liệu DS2 sinh như T6b, làm tròn giây)
 
 PACKAGES = ["numpy", "pandas", "networkx", "igraph", "leidenalg", "scipy", "scikit-learn", "time-aware-collaboration"]
@@ -90,12 +92,12 @@ CODE_DIRS = ["src", "scripts", "configs", "tests"]
 
 
 def git_info():
-    """git hash, cờ dirty, sha256 của git diff HEAD và sha256 từng file untracked trong src/ scripts/ configs/ tests/ để truy vết code khi chưa commit."""
+    """git hash, run_tag, cờ dirty, sha256 của git diff HEAD và sha256 từng file untracked trong src/ scripts/ configs/ tests/ để truy vết code khi chưa commit."""
     head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True, check=False).stdout.strip() or None
     dirty = subprocess.run(["git", "status", "--porcelain", "--", *CODE_DIRS], cwd=ROOT, capture_output=True, text=True, check=False).stdout.strip()
     diff = subprocess.run(["git", "diff", "HEAD", "--binary", "--", *CODE_DIRS], cwd=ROOT, capture_output=True, check=False).stdout
     untracked = subprocess.run(["git", "ls-files", "--others", "--exclude-standard", "--", *CODE_DIRS], cwd=ROOT, capture_output=True, text=True, check=False).stdout.split()
-    return dict(git_head=head, code_dirty=bool(dirty), git_diff_sha256=hashlib.sha256(diff).hexdigest(), untracked_sha256={path: hashlib.sha256((ROOT / path).read_bytes()).hexdigest() for path in sorted(untracked)})
+    return dict(git_head=head, run_tag=run_tag(), code_dirty=bool(dirty), git_diff_sha256=hashlib.sha256(diff).hexdigest(), untracked_sha256={path: hashlib.sha256((ROOT / path).read_bytes()).hexdigest() for path in sorted(untracked)})
 
 
 def package_versions():
@@ -141,7 +143,7 @@ def write_run_json(path, cfg, args, runtimes, csv_path, started_utc):
     previous = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
     merged = dict(previous.get("runtime_s_by_campaign", {}))
     merged.update({campaign: round(merged.get(campaign, 0.0) + seconds, 1) for campaign, seconds in runtimes.items()})
-    payload = dict(task="T7", review="2026-11-15 §6.6", started_utc=started_utc, updated_utc=datetime.now(timezone.utc).isoformat(timespec="seconds"), **git_info(), packages=package_versions(), args=vars(args), config=cfg, runtime_s_by_campaign=merged, beta_at_bound=beta_bound_table(csv_path, cfg), ds2_ineligible_marks=ds2_ineligible_table(csv_path), notes=NOTES, results_csv=Path(csv_path).name)
+    payload = dict(task="T7", review="2026-11-15 §6.6", started_utc=started_utc, updated_utc=datetime.now(timezone.utc).isoformat(timespec="seconds"), **git_info(), packages=package_versions(), args=run_args(args), config=cfg, runtime_s_by_campaign=merged, beta_at_bound=beta_bound_table(csv_path, cfg), ds2_ineligible_marks=ds2_ineligible_table(csv_path), notes=NOTES, results_csv=Path(csv_path).name)
     temp = path.with_suffix(".tmp")
     temp.write_text(json.dumps(payload, ensure_ascii=False, indent=2, default=str) + "\n", encoding="utf-8")
     temp.replace(path)

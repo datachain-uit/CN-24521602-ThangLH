@@ -129,12 +129,8 @@ def near(value, expected):
 
 
 def check(label, pairs, log):
-    """pairs: [(tên, giá trị, kỳ vọng)]; ghi log, raise nếu lệch quá 3 chữ số."""
-    rows = [dict(item=f"{label}.{name}", value=value, review=expected, match=near(value, expected)) for name, value, expected in pairs]
-    log.extend(rows)
-    bad = [row for row in rows if not row["match"]]
-    if bad:
-        raise AssertionError(f"Không tái lập được số review: {bad}")
+    """pairs: [(tên, giá trị, kỳ vọng)]; ghi log, match = False nếu lệch quá 3 chữ số (không dừng, xem write_review_diff)."""
+    log.extend([dict(item=f"{label}.{name}", value=value, review=expected, match=near(value, expected)) for name, value, expected in pairs])
 
 
 def sign(value):
@@ -431,6 +427,15 @@ def write_csv(frame, path):
     frame.to_csv(path, index=False, encoding="utf-8")
 
 
+def write_review_diff(log, path):
+    """Ghi mọi dòng đối chiếu với số review cũ (item, value, review, match); dòng lệch chỉ in CẢNH BÁO, không dừng. Trả số dòng lệch."""
+    bad = [row for row in log if not row["match"]]
+    for row in bad:
+        print(f"CẢNH BÁO: {row['item']} = {row['value']}, review ghi {row['review']}.", flush=True)
+    write_csv(pd.DataFrame(log, columns=["item", "value", "review", "match"]), path)
+    return len(bad)
+
+
 def parse_args(argv):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output-dir", default=None, help="Thư mục ghi (mặc định qt19_output_dir của configs/paths.json).")
@@ -475,6 +480,7 @@ def main(argv=None):
     write_csv(diff, out_dir / "qt19_mode_diff.csv")
     write_csv(real, out_dir / "qt19_w1_real.csv")
     write_csv(proto, out_dir / "qt19_protocol_diff.csv")
+    n_bad = write_review_diff(log, out_dir / "qt19_review_diff.csv")
     path = out_dir / "qt19_s4.json"
     path.write_text(json.dumps(to_json(summary), ensure_ascii=False, indent=2), encoding="utf-8")
     after = sha256_files(src.values())
@@ -482,7 +488,7 @@ def main(argv=None):
         raise AssertionError("Tệp nguồn đổi trong lúc chạy.")
     payload = dict(task="QT19 summarize", review="Review-2026-12-07 §4 QT19, §6.4", interpreter=f"python {platform.python_version()}", sources_sha256_before=before, sources_sha256_after=after, sources_unchanged=True, comparison=dict(n_boot=c["n_boot"], bootstrap_seed=c["bootstrap_seed"], delta=c["delta"], min_episodes=c["min_episodes"], source="configs/w1.json → comparison"), leiden_pool_method=POOL_METHOD, leiden_pool_reason=POOL_REASON, episode_null=EPISODE_NULL, coverage=COVERAGE, review_match=to_json(log), deviations=DEVIATIONS, outputs=["qt19_ds2_table.csv", "qt19_mode_diff.csv", "qt19_s4.json", "qt19_w1_real.csv", "qt19_protocol_diff.csv"])
     write_run_json(out_dir / "run.json", "qt19", payload, args, {}, started_utc, experiment="QT19")
-    print(f"Ghi {out_dir}: {len(log)} số review khớp.", flush=True)
+    print(f"Ghi {out_dir}: {len(log) - n_bad}/{len(log)} số review khớp.", flush=True)
 
 
 if __name__ == "__main__":

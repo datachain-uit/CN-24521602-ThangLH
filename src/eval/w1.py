@@ -164,13 +164,13 @@ def write_run_json(path, part, payload, args, runtimes, started_utc, experiment=
     if mine is None:
         mine = dict(started_utc=started_utc, pid=key[1], runtime_s_by_run={}, code_dirty=False)
         runs.append(mine)
-    mine.update(updated_utc=now, args=run_args(args), git_head=git["git_head"], tag=git_tag(), code_dirty=mine["code_dirty"] or git["code_dirty"])
+    mine.update(updated_utc=now, args=run_args(args), git_head=git["git_head"], tag=git_tag(), run_tag=git["run_tag"], code_dirty=mine["code_dirty"] or git["code_dirty"])
     mine["runtime_s_by_run"].update(runtimes)
     total = {}
     for run in runs:
         for name, seconds in run["runtime_s_by_run"].items():
             total[name] = round(total.get(name, 0.0) + seconds, 1)
-    parts[part] = dict(part=part, started_utc=entry.get("started_utc", started_utc), updated_utc=now, tag=git_tag(), commit=git["git_head"], code_dirty=any(run["code_dirty"] for run in runs), git_diff_sha256=git["git_diff_sha256"], untracked_sha256=git["untracked_sha256"], git_heads=sorted({run["git_head"] for run in runs}, key=str), tags=sorted({run.get("tag") for run in runs}, key=str), packages=package_versions(), invocations=runs, runtime_s_by_run=total, **payload)
+    parts[part] = dict(part=part, started_utc=entry.get("started_utc", started_utc), updated_utc=now, tag=git_tag(), run_tag=git["run_tag"], commit=git["git_head"], code_dirty=any(run["code_dirty"] for run in runs), git_diff_sha256=git["git_diff_sha256"], untracked_sha256=git["untracked_sha256"], git_heads=sorted({run["git_head"] for run in runs}, key=str), tags=sorted({run.get("tag") for run in runs}, key=str), packages=package_versions(), invocations=runs, runtime_s_by_run=total, **payload)
     out = dict(experiment=experiment, parts=parts)
     temp = path.with_suffix(".json.tmp")
     temp.write_text(json.dumps(out, ensure_ascii=False, indent=2, default=str), encoding="utf-8")

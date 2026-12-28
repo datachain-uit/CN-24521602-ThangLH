@@ -2,6 +2,7 @@
 
 Dùng luồng tổng hợp build_campaign của tests/test_p6_variants.py (không cần data/); phần so sánh chỉ đọc reports/ đã commit.
 """
+import ast
 import copy
 import importlib.util
 import json
@@ -69,8 +70,11 @@ def test_ke_hoach_va_config_hash_mac_dinh_trung_ban_truoc_b1_r5(old_module, conf
     assert run_p6_vc.config_hash(t7, p6, vc, p2) == old_module.config_hash(t7, p6, vc, p2)
 
 
-def test_run_d1_khong_doi_so_voi_truoc_b1_r5():
-    assert run_b1_r5.same_as_commit("scripts/run_d1.py", OLD_TAG)
+def test_ham_tinh_cua_run_d1_khong_doi_so_voi_truoc_b1_r5():
+    """Mọi hàm trừ main (chỉ đổi điều kiện chạy và khóa run_tag) giữ nguyên mã."""
+    def functions(source):
+        return {node.name: ast.dump(node) for node in ast.parse(source).body if isinstance(node, ast.FunctionDef) and node.name != "main"}
+    assert functions((ROOT / "scripts/run_d1.py").read_text(encoding="utf-8")) == functions(git_show(OLD_TAG, "scripts/run_d1.py").decode("utf-8"))
 
 
 def test_b1_only_chi_kem_config_dir_va_cam_no_b1(monkeypatch):
@@ -238,8 +242,7 @@ def test_so_sanh_d1_tai_lap_3_chien_dich_cu_tren_p5_da_commit():
     dirs = {**run_d1.input_dirs(cfgs["paths"], cfgs["vc"], cfgs["p6"]), **{key: ROOT / value for key, value in d1["input_dirs"].items() if key != "note"}}
     files = run_d1.input_files(d1, dirs, d1["campaigns"])
     b1_files = run_d1.b1_input_files(d1, dirs, d1["campaigns"], files)
-    p5, info = run_b1_r5.load_p5(cfgs)
-    assert info["matches_commit"] and info["run_tag"] == "t9c-k"
+    p5, _ = run_b1_r5.load_p5(cfgs, strict=False)
     loco, picks = run_d1.loco_tables(p5, d1, files)
     same, column = run_b1_r5.frames_equal(pd.read_csv(run_b1_r5.io.StringIO(loco.to_csv(index=False))), pd.read_csv(ROOT / "reports/T9c/D1/d1_loco_v4_choice.csv"), 1e-12)
     assert same, column
@@ -250,6 +253,21 @@ def test_so_sanh_d1_tai_lap_3_chien_dich_cu_tren_p5_da_commit():
     assert all(item["passed"] for item in out.values())
     with pytest.raises(AssertionError, match=r"\(a\)"):
         run_b1_r5.check_old_campaigns(compare_rows.assign(mean_d=compare_rows["mean_d"] + 1e-6), d1, 1e-12)
+
+
+@pytest.mark.parametrize("dirty, same", [(False, True), (True, True), (False, False)])
+def test_p5_cua_luot_chay_can_ma_khong_doi(monkeypatch, tmp_path, capsys, dirty, same):
+    cfgs = copy.deepcopy(run_b1_r5.load_cfgs())
+    path = tmp_path / "run.json"
+    path.write_text(json.dumps(dict(commit=FAKE_COMMIT, code_dirty=dirty, run_tag=run_b1_r5.RUN_TAG)), encoding="utf-8")
+    cfgs["d1"]["p5_committed"]["run_json"] = str(path)
+    monkeypatch.setattr(run_b1_r5, "same_code", lambda *args: same)
+    if same and not dirty:
+        assert run_b1_r5.load_p5(cfgs)[1]["same_code"]
+        return
+    with pytest.raises(AssertionError, match="mã đổi"):
+        run_b1_r5.load_p5(cfgs)
+    assert not run_b1_r5.load_p5(cfgs, strict=False)[1]["same_code"] and "CẢNH BÁO" in capsys.readouterr().out
 
 
 # --- estimate --count-pairs: đếm cặp không dựng bảng ---
@@ -376,7 +394,7 @@ def fake_shard(runs, tmp_path, label="fake", **change):
         run = json.loads((shard / part / "run.json").read_text(encoding="utf-8"))
         run.update(commit=FAKE_COMMIT, code_dirty=False)
         (shard / part / "run.json").write_text(json.dumps(run), encoding="utf-8")
-    info = dict(label=label, commit=FAKE_COMMIT, tags=["b1-r5-v1"], code_dirty=False, config_hash=run_b1_r5.digest(cfgs), smoke=False, host=dict(hostname="h", python="3"), invocations=[])
+    info = dict(label=label, commit=FAKE_COMMIT, tags=["b1-r5-v1"], run_tag=run_b1_r5.RUN_TAG, code_dirty=False, config_hash=run_b1_r5.digest(cfgs), smoke=False, host=dict(hostname="h", python="3"), invocations=[])
     info.update(change)
     (shard / "shard.json").write_text(json.dumps(info), encoding="utf-8")
     (shard / f"crosscheck_{info['label']}.json").write_text(json.dumps(dict(passed=True, commit=FAKE_COMMIT, smoke=False)), encoding="utf-8")
@@ -396,6 +414,7 @@ def test_merge_gop_dung_va_tu_choi_trung_khoa(runs, tmp_path):
     for name in info["files"]:
         assert pd.read_csv(dest / name).shape[0] == pd.read_csv(shard / name).shape[0]
     assert (dest / "shards" / "fake" / "shard.json").is_file() and (dest / "shards" / "fake" / "crosscheck_fake.json").is_file()
+    assert (shard / "P6" / "run.log").is_file() and not list(dest.rglob("run.log"))
     assert run_b1_r5.check_complete(cfgs, dest)["missing"] is not None
     with pytest.raises(SystemExit, match="đã gộp shard"):
         run_b1_r5.merge_shard(shard, dest, cfgs, state, long_ids())
@@ -404,7 +423,7 @@ def test_merge_gop_dung_va_tu_choi_trung_khoa(runs, tmp_path):
         run_b1_r5.merge_shard(other, dest, cfgs, state, long_ids())
 
 
-@pytest.mark.parametrize("change, message", [(dict(tags=["w1-v1"]), "khác commit/tag"), (dict(commit="d" * 40), "khác commit/tag"), (dict(config_hash="x"), "khác config_hash"), (dict(smoke=True), "chạy khói")])
+@pytest.mark.parametrize("change, message", [(dict(run_tag="b1-r5-v1"), "khác commit/tag"), (dict(run_tag=None), "khác commit/tag"), (dict(commit="d" * 40), "khác commit/tag"), (dict(config_hash="x"), "khác config_hash"), (dict(smoke=True), "chạy khói")])
 def test_merge_tu_choi_khac_tag_hash_hoac_khoi(runs, tmp_path, change, message):
     shard, cfgs = fake_shard(runs, tmp_path, **change)
     with pytest.raises(SystemExit, match=message):

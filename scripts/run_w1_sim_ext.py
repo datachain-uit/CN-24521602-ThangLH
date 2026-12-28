@@ -198,7 +198,7 @@ def cmd_estimate(args, cfg, w1, t13):
 
 def cmd_run(args, cfg, w1, t13):
     state, environment = wx.code_state(), current_environment(cfg)
-    wx.check_official(state, cfg["tag"])
+    wx.require_official()
     directory, specs = work_dir_of(args) / "sim_ext", new_specs(cfg)
     run = open_part(directory, identity_of("run", state), environment)
     seconds = run_units(directory, specs, t13["data_seeds"], w1, t13, cfg, rs.NULL_COLUMNS_DAY, True)
@@ -213,7 +213,7 @@ def cmd_run(args, cfg, w1, t13):
 def cmd_merge(args, cfg, w1, t13):
     """G6 không đạt không chặn merge: ô thiếu seed được đọc theo dòng insufficient_seeds."""
     state = wx.code_state()
-    wx.check_official(state, cfg["tag"])
+    wx.require_official()
     out_dir, directory, specs = output_dir_of(args, cfg), work_dir_of(args) / "sim_ext", new_specs(cfg)
     if not (directory / "run.json").is_file():
         raise SystemExit("TỪ CHỐI merge: thiếu phần sim_ext.")

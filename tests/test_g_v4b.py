@@ -9,6 +9,7 @@ import pytest
 from scripts import run_b1_r5, run_d2, run_g_v4, run_g_v4b as gb
 from scripts.run_b1_r5 import NULL_COLUMNS
 from scripts.summarize_qt19 import PATHS, ROOT, read_json
+from src.eval import w1_extras
 from src.eval.episode_rule import ABOVE, BELOW, OPEN
 
 CFG = gb.load_cfg()
@@ -195,7 +196,7 @@ def test_recorder_ghi_b1_va_b0(tmp_path, monkeypatch):
 
 # --- run.json, bảo vệ, config ---
 def test_run_json_la_cua_g_v4b(tmp_path):
-    path, state = tmp_path / "run.json", dict(commit="c", tags=[], code_dirty=False)
+    path, state = tmp_path / "run.json", dict(commit="c", tags=[], run_tag=None, code_dirty=False)
     old = read_json(ROOT / "reports/G_v4/run.json")
     for part in ("run", "summarize"):
         gb.write_run(path, part, state, CFG, rows=1)
@@ -209,13 +210,13 @@ def test_run_json_la_cua_g_v4b(tmp_path):
             gb.check_run(path, CFG)
 
 
-@pytest.mark.parametrize("dirty, same", [(True, True), (False, False)])
-def test_run_summarize_tu_choi(monkeypatch, dirty, same):
-    monkeypatch.setattr(run_g_v4, "git_state", lambda: dict(commit="c", tags=[], code_dirty=dirty))
-    monkeypatch.setattr(run_g_v4, "same_as_tag", lambda tag: same)
+@pytest.mark.parametrize("dirty, match", [(True, "không sạch"), (False, "thiếu tag")])
+def test_run_summarize_tu_choi(monkeypatch, dirty, match):
+    monkeypatch.setattr(w1_extras, "code_changes", lambda root: [" M src/x.py"] if dirty else [])
+    monkeypatch.setattr(w1_extras, "RUN_TAG", "khong-co")
     monkeypatch.setattr(run_g_v4, "verified_units", lambda cfg: pytest.fail("không được chạy tiếp"))
     for command in (gb.cmd_run, gb.cmd_summarize):
-        with pytest.raises(SystemExit, match="TỪ CHỐI: .*g-v4-v2"):
+        with pytest.raises(SystemExit, match=match):
             command(CFG)
 
 

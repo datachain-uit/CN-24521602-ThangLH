@@ -30,6 +30,7 @@ from src.eval.presence import PRESENCE, permutation_scores, presence_baseline_sc
 from src.eval.protocol_v3 import compare, f1_floor, loco_choice, normalized_gain, seed_average  # noqa: E402
 from src.eval.seckin_protocol import baseline_scores, observed_at  # noqa: E402
 from src.eval.t7_checkpoints import assert_not_future, format_tau, load_config  # noqa: E402
+from src.eval.w1_extras import require_official  # noqa: E402
 
 Mark = namedtuple("Mark", ["episode", "tau"])
 MARK = ["episode", "checkpoint_type", "checkpoint_value"]
@@ -388,10 +389,7 @@ def main(argv=None):
     state = git_state()
     out_dir = ROOT / paths["d1_output_dir"]
     if not args.preflight:
-        if state["code_dirty"]:
-            raise SystemExit("TỪ CHỐI: code_dirty = True. Commit + tag trước khi chạy.")
-        if not state["tags"]:
-            raise SystemExit("TỪ CHỐI: HEAD chưa có tag (cần d1-v1).")
+        require_official()
         if (out_dir / d1["outputs"]["run"]).is_file():
             raise SystemExit(f"TỪ CHỐI: đã có {out_dir / d1['outputs']['run']}.")
     print(f"commit {state['commit']} tags {state['tags']} code_dirty={state['code_dirty']} preflight={args.preflight}", flush=True)
@@ -441,7 +439,7 @@ def main(argv=None):
     for name, frame in outputs.items():
         frame.to_csv(out_dir / name, index=False)
     ineligible = {key: value["n_marks"] - value["n_eligible"] for key, value in counts.items()}
-    payload = dict(task="D1", review=d1["review"], started_utc=started, ended_utc=now(), runtime_s=round(perf_counter() - clock, 1), commit=state["commit"], tags=state["tags"], code_dirty=state["code_dirty"], packages=package_versions(), python=sys.version.split()[0], platform=platform.platform(), config=d1, inputs={name: dict(path=str(path.relative_to(ROOT)).replace("\\", "/"), sha256=sha256(path)) for name, path in sorted(files.items()) if path.is_file()}, checks=checks, t12_vs_p6_main=cross, mark_counts=counts, n_ineligible_marks=ineligible, n_ineligible_marks_total=int(sum(ineligible.values())), loco_v4_differs_from_v3=loco.loc[~loco["same_choice_as_v3"], ["protocol", "campaign"]].to_dict("records"), r1_rule2_vc_catalonia=rule2_old_vc(b1_files, compare_rows), notes=dict(weights=d1["comparison"]["weights_note"], vc_presence=d1["presence_definition"]["vc"], best_v4=d1["tiebreak"]["best_v4"], ineligible=d1["scoring_ineligible"], b1=d1["b1_sources"]), outputs=sorted(outputs))
+    payload = dict(task="D1", review=d1["review"], started_utc=started, ended_utc=now(), runtime_s=round(perf_counter() - clock, 1), commit=state["commit"], tags=state["tags"], run_tag=state["run_tag"], code_dirty=state["code_dirty"], packages=package_versions(), python=sys.version.split()[0], platform=platform.platform(), config=d1, inputs={name: dict(path=str(path.relative_to(ROOT)).replace("\\", "/"), sha256=sha256(path)) for name, path in sorted(files.items()) if path.is_file()}, checks=checks, t12_vs_p6_main=cross, mark_counts=counts, n_ineligible_marks=ineligible, n_ineligible_marks_total=int(sum(ineligible.values())), loco_v4_differs_from_v3=loco.loc[~loco["same_choice_as_v3"], ["protocol", "campaign"]].to_dict("records"), r1_rule2_vc_catalonia=rule2_old_vc(b1_files, compare_rows), notes=dict(weights=d1["comparison"]["weights_note"], vc_presence=d1["presence_definition"]["vc"], best_v4=d1["tiebreak"]["best_v4"], ineligible=d1["scoring_ineligible"], b1=d1["b1_sources"]), outputs=sorted(outputs))
     if args.config_dir:
         payload.update(config_dir=args.config_dir, config_sha256={str(path.relative_to(ROOT)).replace("\\", "/"): sha256(path) for path in [*config_files(args.config_dir).values(), ROOT / paths["d1_config"], ROOT / "configs" / "t7.json"]}, b1_inputs={name: dict(path=str(path.relative_to(ROOT)).replace("\\", "/"), sha256=sha256(path)) for name, path in sorted(b1_files.items()) if files.get(name) != path and path.is_file()})
     (out_dir / d1["outputs"]["run"]).write_text(json.dumps(payload, ensure_ascii=False, indent=2, default=str) + "\n", encoding="utf-8")

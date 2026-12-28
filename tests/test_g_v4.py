@@ -7,6 +7,7 @@ from scripts import run_b1_r5, run_g_v4
 from scripts.run_b1_r5 import NULL_COLUMNS
 from scripts.run_g_v4 import GX_COLUMNS, RECORDER_ARGS, ROOT, TABLE4_COLUMNS, cell_row, episode_table, g_excess_table, gate_hashes, gate_unit, load_cfg, make_recorder, null_params, seed_difference, table4, w1_table
 from scripts.summarize_qt19 import PATHS, read_json
+from src.eval import w1_extras
 
 CFG = load_cfg()
 TOL = 5e-5
@@ -161,13 +162,13 @@ def test_cong_1(tmp_path):
             gate_hashes(tmp_path, "X", "main", episodes, expected)
 
 
-@pytest.mark.parametrize("dirty, same", [(True, True), (False, False)])
-def test_run_summarize_tu_choi(monkeypatch, dirty, same):
-    monkeypatch.setattr(run_g_v4, "git_state", lambda: dict(commit="c", tags=[], code_dirty=dirty))
-    monkeypatch.setattr(run_g_v4, "same_as_tag", lambda tag: same)
+@pytest.mark.parametrize("dirty, match", [(True, "không sạch"), (False, "thiếu tag")])
+def test_run_summarize_tu_choi(monkeypatch, dirty, match):
+    monkeypatch.setattr(w1_extras, "code_changes", lambda root: [" M src/x.py"] if dirty else [])
+    monkeypatch.setattr(w1_extras, "RUN_TAG", "khong-co")
     monkeypatch.setattr(run_g_v4, "verified_units", lambda cfg: pytest.fail("không được chạy tiếp"))
     for command in (run_g_v4.cmd_run, run_g_v4.cmd_summarize):
-        with pytest.raises(SystemExit, match="TỪ CHỐI"):
+        with pytest.raises(SystemExit, match=match):
             command(CFG)
 
 
