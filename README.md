@@ -70,7 +70,7 @@ Chạy kèm test của tác giả (cần clone theo Cách 2 ở Mục 2):
 
 Mọi lệnh chạy tại thư mục gốc dự án. Tham số mặc định (seed, chiến dịch, mốc, ngưỡng) đọc từ `configs/*.json`. Các script có `--output-dir` hoặc `--output-root` cho phép chạy thử ra thư mục khác mà không ghi đè `reports/`.
 
-**Lượt chính thức.** Mọi kết quả trong `reports/` sinh trên một máy (máy của khoa, Ubuntu 24.04, Python 3.13.14), trong một môi trường đã khóa, bằng các tệp Slurm trong `jobs/`:
+**Lượt chính thức.** Mọi kết quả sinh từ tag `env-khoa-v1` chạy trên một máy (máy của khoa, Ubuntu 24.04, Python 3.13.14), trong một môi trường đã khóa, bằng các tệp Slurm trong `jobs/`. Kết quả trong `reports/` đã commit trước đó sinh trên Windows và giữ ở tag `reports-win-v1`. Lệnh chạy lại:
 
 ```bash
 bash ~/data/kltn/run-v1/jobs/gui_chuoi.sh   # gửi chín job theo đúng thứ tự phụ thuộc
