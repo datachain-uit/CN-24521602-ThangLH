@@ -143,16 +143,17 @@ def b1_partitions(events, nodes, layers, tau, plan, cfg, prep_s=0.0):
             yield name, seed, partition, betas, shared / units + build_s / len(seeds) + perf_counter() - clock
 
 
-def p6_rows(stream, mark, campaign, variants, seeds, cap_k, cfg, config_hash, done, qualitative=None, partition_fn=None):
+def p6_rows(stream, mark, campaign, variants, seeds, cap_k, cfg, config_hash, done, qualitative=None, partition_fn=None, method="B1_chuan"):
     """Sinh dòng P6 (B1-chuẩn) của một mốc, bỏ qua khóa trong done. qualitative(dict seed, callback) — gọi callback(rows) với bảng cụm control của biến thể main ở seed đó.
 
     partition_fn(variant, seed, partition) (tùy chọn, mặc định None; D2): gọi với phân hoạch đầy đủ (mọi nút, đúng thứ tự cụm) trước khi trả dòng; không đổi dòng kết quả.
+    method (tùy chọn, mặc định "B1_chuan"; R5-goc truyền "B1_goc"): biến thể B1 được chạy và ghi vào khóa.
     """
-    todo = [(variant, seed) for variant, seed in p6_units(mark, variants, seeds) if unit_key(mark_key("P6", campaign, variant, "B1_chuan", mark, seed, config_hash)) not in done]
+    todo = [(variant, seed) for variant, seed in p6_units(mark, variants, seeds) if unit_key(mark_key("P6", campaign, variant, method, mark, seed, config_hash)) not in done]
     if not todo:
         return
     if not bool(mark["eligible"]):
-        yield from (make_row("P6", campaign, variant, "B1_chuan", mark, seed, config_hash) for variant, seed in todo)
+        yield from (make_row("P6", campaign, variant, method, mark, seed, config_hash) for variant, seed in todo)
         return
     tau = mark["tau"]
     history, current = observe(stream, tau, mark["episode"])
@@ -167,7 +168,7 @@ def p6_rows(stream, mark, campaign, variants, seeds, cap_k, cfg, config_hash, do
             assert_not_future(posts["t_min"], tau, f"P6 {variant}")
             nodes = sorted((current if variant == "reset_state" else history)["accountid"].unique())
             events = build_events(posts, layers)
-            for _, seed, partition, betas, runtime in b1_partitions(events, nodes, layers, tau, {"B1_chuan": group}, cfg, perf_counter() - clock):
+            for _, seed, partition, betas, runtime in b1_partitions(events, nodes, layers, tau, {method: group}, cfg, perf_counter() - clock):
                 if set().union(*partition) != set(nodes) or sum(map(len, partition)) != len(nodes):
                     raise ValueError("Phân hoạch phải chứa đúng một lần mỗi tài khoản được phân hoạch.")
                 if qualitative is not None and variant == "main" and seed == qualitative["seed"]:
@@ -175,7 +176,7 @@ def p6_rows(stream, mark, campaign, variants, seeds, cap_k, cfg, config_hash, do
                     qualitative["callback"](control_cluster_summary(restricted, truth, events, limit=qualitative["top"]))
                 if partition_fn is not None:
                     partition_fn(variant, seed, partition)
-                yield make_row("P6", campaign, variant, "B1_chuan", mark, seed, config_hash, partition_metrics(partition, population, truth), runtime, betas)
+                yield make_row("P6", campaign, variant, method, mark, seed, config_hash, partition_metrics(partition, population, truth), runtime, betas)
 
 
 def method_rows(protocol, variant, stream, mark, campaign, b1_methods, seeds, triv, p5, cfg, config_hash, done, partition_fn=None):

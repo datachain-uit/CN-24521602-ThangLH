@@ -46,5 +46,11 @@
   "w1_drop_config": "configs/w1_drop.json",
   "w1_drop_output_dir": "reports/W1_drop",
   "w1_sim_ext_config": "configs/w1_sim_ext.json",
-  "w1_sim_ext_output_dir": "reports/W1_sim_ext"
+  "w1_sim_ext_output_dir": "reports/W1_sim_ext",
+  "sim_vol_config": "configs/sim_vol.json",
+  "sim_vol_output_dir": "reports/SIM_vol",
+  "w1_vm_config": "configs/w1_vm.json",
+  "w1_vm_output_dir": "reports/W1_VM",
+  "r5_goc_config": "configs/r5_goc.json",
+  "r5_goc_output_dir": "reports/R5_goc"
 }

@@ -1,0 +1,142 @@
+{
+  "experiment": "W1-VM",
+  "review": "Review-2026-12-26 §6.5, §A.4; Review-2026-12-27 §4 (NH43); Review-2026-12-28 §4 (NH45), §6.7",
+  "tag": "gd2-v1",
+  "question": "Khi khối lượng hai nhóm bằng nhau, B1 có tách được IO với control không, và có hơn điểm số tầm thường không?",
+  "locked": {
+    "date": "2026-12-30",
+    "status": "SV chốt, báo ở review 10",
+    "gvhd": "Ghép trên luồng gốc; 5 seed lấy mẫu x 3 Leiden seed; họ Holm 5 ô; cổng A, B, C",
+    "sv": {
+      "1": "Cổng C đạt khi B1 vượt TRIV_LOCO ở cả sim1 và sim2, theo CI bootstrap, Leiden seed 42. CI theo t chỉ báo kèm.",
+      "3": "Dòng mạnh cần p_holm < 0,05 và ci_dependent = False cho cả hai phép so.",
+      "4": "Chạy cả 8 chiến dịch. Verdict và Holm ở 5 chiến dịch; Thailand, Spain, Armenia chỉ mô tả.",
+      "5": "Mô phỏng: 5 seed lấy mẫu, lấy trung bình trong từng data seed trước khi đọc.",
+      "8": "Tag gắn sau review 10, chậm nhất 05/01/2027."
+    },
+    "text": "Không sửa sau khi gắn tag."
+  },
+  "seen": [
+    "Toàn bộ kết quả W1, W1-ext, W1-drop, W1-sim của lượt env-khoa-v1",
+    "Cổng C, ở W1 không ghép: B1 - TRIV_LOCO là +0,048 [0,002; 0,094] ở sim1 (phụ thuộc loại CI) và +0,068 [0,018; 0,122] ở sim2 (seed 43 chưa kết luận). Quyết định 1 được chốt sau khi đã thấy hai số này.",
+    "Trên seed phát triển, bước ghép bỏ khoảng 18% hành động phối hợp ở hai ô của cổng C"
+  ],
+  "not_seen": ["Mọi số W1-VM, trên dữ liệu thật và mô phỏng"],
+  "common": {
+    "protocol": {"file": "configs/w1_ext.json", "key": "common.protocol"},
+    "pair_store": {"file": "configs/w1_ext.json", "key": "common.pair_store.real"},
+    "compare": {"file": "configs/w1_ext.json", "key": "common.compare"},
+    "g_excess": {"file": "configs/w1_ext.json", "key": "common.g_excess"},
+    "tests": {"file": "configs/w1_ext.json", "key": "common.tests"},
+    "tests_exception": "Khác common.tests.role: p_holm và ci_dependent quyết định giữa dòng mạnh và dòng yếu (readings.qualified). Verdict vẫn theo bootstrap.",
+    "tolerance": {"file": "configs/w1_ext.json", "key": "common.gates.tolerance"},
+    "time_columns": {"file": "configs/w1_ext.json", "key": "common.gates.time_columns"},
+    "machine": {"file": "configs/w1_ext.json", "key": "common.gates.machine"},
+    "privacy": {"file": "configs/w1_ext.json", "key": "common.run.privacy"}
+  },
+  "data_source": {"file": "configs/w1.json", "key": "data_source"},
+  "stream": "GOC",
+  "campaigns": {
+    "verdict": ["Catalonia", "Iran_5", "Russia_5", "Ghana_Nigeria", "Bangladesh"],
+    "descriptive": ["Thailand", "Spain", "Armenia"]
+  },
+  "matching": {
+    "fn": "src/eval/volume_match.py:vm_stream",
+    "text": "Trong từng ngày, xếp hạng tài khoản theo số bài trong nhóm của mình. Tài khoản ở phân vị p giữ ngẫu nhiên min(số bài của mình, số bài ở phân vị p của nhóm kia). Không loại tài khoản nào.",
+    "min_each": 5,
+    "sampling_seeds": [0, 1, 2, 3, 4],
+    "rng_key": {"real": "[seed lấy mẫu, ngày]", "sim": "[seed lấy mẫu, data seed, ngày]"},
+    "asserts": [
+      "Tập (tài khoản, ngày) không đổi",
+      "Số bài mỗi tài khoản-ngày không tăng và >= 1",
+      "Luồng vẫn tăng theo t_min",
+      "Tập ngày hợp lệ trùng bản gốc",
+      "Ngày dưới min_each giữ nguyên từng dòng",
+      "Chạy lại cùng seed cho cùng kết quả"
+    ],
+    "labels": "Nhãn chỉ dùng ở bước dựng dữ liệu. Detector không thấy nhãn.",
+    "mark": "tau_end tính lại trên luồng đã ghép"
+  },
+  "methods": {"b1": "B1_chuan", "b0": {"file": "configs/w1.json", "key": "methods.b0"}, "triv": "5 điểm x 2 chiều như configs/w1.json"},
+  "aggregate": "Trung bình 15 lượt (5 seed lấy mẫu x 3 Leiden seed) trong từng ngày, rồi trung bình các ngày hợp lệ trong đợt. TRIV: trung bình 5 seed lấy mẫu. G vượt null tính từng lượt trước, rồi gộp như trên. Thiếu một lượt thì báo lỗi.",
+  "triv_loco": {
+    "pool": {"file": "configs/w1.json", "key": "sv_decisions.triv_loco_w1_pool.params.pool"},
+    "rule": "Chọn lại bằng dòng W1-VM của cả 5 seed lấy mẫu; mỗi chiến dịch đích một lựa chọn chung. Đích trong pool chọn từ ba chiến dịch còn lại; đích ngoài pool chọn từ cả bốn và không vào nhóm chọn."
+  },
+  "describe": {
+    "kept_share": "Tỷ lệ bài giữ lại theo nhóm",
+    "g_excess_norm": "Cách gộp của P1-extra (scripts/summarize_p1_extra.py): trong từng ngày hợp lệ, trung bình G và G_null qua 15 lượt (5 seed lấy mẫu x 3 Leiden seed), rồi (G - G_null) / (1 - G_null), rồi trung bình các ngày trong đợt, rồi các đợt. TRIV_LOCO: G từ trung bình f1_mean20 qua 5 seed lấy mẫu trong ngày, G_null theo null_gain_of_score. Không verdict, không vào họ Holm, không đổi dòng đọc.",
+    "auc_events": "AUC (chiều low) của số sự kiện mỗi tài khoản sau khi ghép. Hàm ghép cân bằng số bài, còn B1 dùng sự kiện, và một bài có thể mang nhiều hashtag, mention hoặc url.",
+    "role": "Chỉ mô tả, không dùng làm cổng"
+  },
+  "holm": {
+    "H9": {"kind": "compare", "pair": ["B1_chuan", "TRIV_LOCO"], "cells": 5},
+    "H10": {"kind": "g_excess", "method": "B1_chuan", "cells": 5},
+    "outside": "B0, ba chiến dịch mô tả, mọi ô mô phỏng: p_holm để trống.",
+    "limitation": "Russia_5 (7 đợt) chỉ đạt p_holm < 0,05 khi ít nhất 2 trong 4 ô còn lại có p nhỏ hơn. Bangladesh (6 đợt) chỉ đạt khi cả 4 ô còn lại có p nhỏ hơn."
+  },
+  "gates": {
+    "order": "A, rồi B và C, rồi dữ liệu thật. Cổng trước chưa có kết quả thì từ chối chạy.",
+    "A": {
+      "measure": "AUC của actions_per_active_day, chiều low, sau khi ghép: trung bình theo seed lấy mẫu, rồi ngày, rồi đợt. Chỉ tính trên ngày hợp lệ; ngày dưới min_each không được ghép nên không tính vào AUC.",
+      "range": [0.45, 0.55],
+      "scope": "Từng chiến dịch, cả 8; tập tài khoản-ngày không đổi",
+      "on_fail": "Từ chối chạy B1; sửa mã."
+    },
+    "B": {
+      "source": "SIM-vol, sim0, W1_VM, cả 18 ô, Leiden seed 42",
+      "rule": "G vượt null của B1_chuan có trung bình < 0,10 hoặc CI bootstrap chứa 0",
+      "max_mean": 0.10,
+      "insufficient": "Ô dưới 20 seed hợp lệ: chưa đọc, coi như chưa đạt.",
+      "on_fail": "Dừng W1-VM, báo GVHD."
+    },
+    "C": {
+      "source": "SIM-vol, sim1 và sim2, W1_VM, vol_uniform, tỷ lệ 1, Leiden seed 42",
+      "rule": "B1_chuan vượt TRIV_LOCO ở cả hai, theo CI bootstrap",
+      "insufficient": "Ô dưới 20 seed hợp lệ: coi như chưa đạt.",
+      "on_fail": "Vẫn chạy dữ liệu thật, nhưng mọi chiến dịch chỉ mô tả: không xuất dòng đọc."
+    },
+    "sim_source": "Bản ghép của SIM-vol: cùng RUN_TAG, cùng môi trường, mã sạch, hash config khớp. Khác thì từ chối.",
+    "G9": {"when": "trước dữ liệu thật", "text": "Phép ghép tắt, Iran_5 gốc: trùng bảng đối chiếu, kể cả beta, bỏ cột thời gian", "reference": "reports/W1/w1_real_per_day.csv", "rows": 834}
+  },
+  "readings": {
+    "order": "Đọc so với null trước, so với TRIV sau. Xét từ trên xuống, dừng ở dòng đúng đầu tiên. Từng chiến dịch trong 5 chiến dịch có verdict.",
+    "qualified": {"verdict": "vượt", "p_holm_lt": 0.05, "ci_dependent": false},
+    "rows": [
+      {"id": "vm_both", "when": "Vượt null và vượt TRIV_LOCO, cả hai đủ điều kiện", "read": "Khi khối lượng bằng nhau, B1 cho thêm thông tin ngoài điểm số tầm thường. Phần thua dưới W1 là do khối lượng."},
+      {"id": "vm_both_weak", "when": "Vượt cả hai, ít nhất một phép so không đủ điều kiện", "read": "Có dấu hiệu B1 cho thêm thông tin ngoài điểm số tầm thường ở {campaign}, chưa đủ bằng chứng."},
+      {"id": "vm_null_only", "when": "Vượt null đủ điều kiện, không vượt TRIV_LOCO", "read": "Có tín hiệu theo nhóm nhưng chưa hơn điểm số tầm thường. Đọc kèm bản chuẩn hóa."},
+      {"id": "vm_null_only_weak", "when": "Vượt null nhưng không đủ điều kiện, không vượt TRIV_LOCO", "read": "Có dấu hiệu tín hiệu theo nhóm ở {campaign}, chưa đủ bằng chứng, và chưa hơn điểm số tầm thường."},
+      {"id": "vm_not_null", "when": "Không vượt null", "read": "Khi khối lượng bằng nhau, chưa có bằng chứng B1 tách được IO với control.", "below": "B1 dưới null."}
+    ],
+    "not_win": "'Không vượt' gồm 'thua' và 'không kết luận'; ghi rõ là trường hợp nào.",
+    "note": "Sau khi ghép, TRIV gần mức ngẫu nhiên nhưng vẫn được chọn ngưỡng ở mọi hạng, nên F1* của TRIV vẫn cao hơn mức sàn."
+  },
+  "expected_days": {
+    "columns": ["covered_days", "valid_days", "episodes_with_valid_day"],
+    "Catalonia": [351, 221, 33],
+    "Iran_5": [42, 41, 11],
+    "Russia_5": [980, 325, 7],
+    "Thailand": [84, 73, 3],
+    "Ghana_Nigeria": [94, 73, 28],
+    "Bangladesh": [72, 7, 6],
+    "Spain": [46, 44, 1],
+    "Armenia": [42, 7, 1]
+  },
+  "expected_rows": {"per_day": 143500, "null_g": 35595, "per_episode_seed": 4050},
+  "outputs": {
+    "dir_key": "w1_vm_output_dir",
+    "gate_a": "w1_vm_gate_a.csv",
+    "per_day": "w1_vm_per_day.csv",
+    "null_g": "w1_vm_null_g.csv",
+    "per_episode": "w1_vm_per_episode.csv",
+    "describe": "w1_vm_describe.csv",
+    "auc": "w1_vm_auc.csv",
+    "loco_choice": "w1_vm_loco_choice.csv",
+    "compare": "w1_vm_compare.csv",
+    "g_excess": "w1_vm_g_excess.csv",
+    "gates": "w1_vm_gates.json",
+    "reading": "w1_vm_reading.json",
+    "run": "run.json"
+  }
+}

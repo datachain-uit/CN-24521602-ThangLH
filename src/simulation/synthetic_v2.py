@@ -56,10 +56,11 @@ def coordinated_events(sim, config: SimulationConfig) -> pd.DataFrame:
     raise ValueError(f"Không có mô phỏng {sim}.")
 
 
-def daily_counts(n_accounts, days, shape, mean, rng):
-    """Số hành động nền mỗi tài khoản–ngày, rút trước cho mọi tài khoản."""
+def daily_counts(n_accounts, days, shape, mean, rng, n_coord=0, io_ratio=1.0):
+    """Số hành động nền mỗi tài khoản–ngày, rút trước cho mọi tài khoản. io_ratio (SIM-vol, mặc định 1) nhân mức hoạt động của n_coord tài khoản đầu (nhãn IO)."""
     # ASSUMPTION: mức hoạt động riêng ~ Gamma(shape, mean/shape), số hành động/ngày ~ Poisson(mức) (Gamma–Poisson); tài khoản phối hợp và thường cùng phân phối.
     rates = rng.gamma(shape, mean / shape, n_accounts)
+    rates[:n_coord] *= io_ratio
     return rng.poisson(np.repeat(rates[:, None], days, axis=1))
 
 
@@ -164,7 +165,7 @@ def world_background(data_seed, shape, wcfg):
     """Hoạt động nền của mọi tài khoản trên toàn bộ số ngày (chung cho mọi kịch bản của cùng data seed và shape)."""
     n_accounts = wcfg["n_normal"] + wcfg["n_coord"]
     rng = np.random.default_rng([data_seed, TAG, 3, _shape_code(shape)])
-    account, day, seconds = background_slots(daily_counts(n_accounts, wcfg["days"], shape, wcfg["mean_actions_per_day"], rng), rng)
+    account, day, seconds = background_slots(daily_counts(n_accounts, wcfg["days"], shape, wcfg["mean_actions_per_day"], rng, wcfg["n_coord"], wcfg.get("io_activity_ratio", 1.0)), rng)
     layers = list(wcfg["layer_probs"])
     # ASSUMPTION: mỗi hành động (bài đăng) thuộc đúng một lớp, chọn theo layer_probs; một bài chỉ mang một nội dung.
     action = np.asarray(layers)[rng.choice(len(layers), size=len(seconds), p=np.array([wcfg["layer_probs"][layer] for layer in layers]))]
@@ -182,6 +183,8 @@ def make_world(data_seed, sim, shape, wcfg, background=None):
     """
     background = world_background(data_seed, shape, wcfg) if background is None else background
     n_coord = wcfg["n_coord"]
+    if sim and n_coord != 6:
+        raise ValueError(f"Kịch bản phối hợp sim{sim} chỉ định nghĩa cho 6 tài khoản, nhận n_coord = {n_coord}.")
     events = coordinated_events(sim, SimulationConfig(seed=data_seed, n_inauthentic=n_coord))
     # ASSUMPTION: sim0 không có hành động phối hợp nên không cần ánh xạ nội dung; sim1–3 bắt buộc có ánh xạ.
     mapping = wcfg["sim_content_layers"][f"sim{sim}"] if len(events) else {}
@@ -219,18 +222,24 @@ def select_controls(world, ctrl_offset, ctrl_selection, rng):
         need = int(n_io) + int(ctrl_offset)
         today = normal.loc[normal["day"].eq(day)]
         active = np.array(sorted(today["accountid"].unique()))
+        weights = None
         if ctrl_selection == "hashtag":
             # ASSUMPTION: chọn control trong số tài khoản thường dùng ít nhất một hashtag mà nhóm phối hợp dùng trong ngày d (mọi hashtag, kể cả của hoạt động nền).
             tags = set(io.loc[io["day"].eq(day) & io["action"].eq("hashtag"), "content"])
             candidates = np.array(sorted(today.loc[today["action"].eq("hashtag") & today["content"].isin(tags), "accountid"].unique()))
         elif ctrl_selection == "uniform":
             candidates = active
+        elif ctrl_selection == "hashtag_post":
+            # ASSUMPTION (SIM-vol): rút theo bài, mỗi bài khớp hashtag của IO trong ngày có cơ hội như nhau; tài khoản lấy không lặp lại. Seckin et al. (2025) không mô tả trọng số.
+            tags = set(io.loc[io["day"].eq(day) & io["action"].eq("hashtag"), "content"])
+            hits = today.loc[today["action"].eq("hashtag") & today["content"].isin(tags), "accountid"].value_counts().sort_index()
+            candidates, weights = np.array(hits.index.tolist(), dtype=active.dtype), (hits / hits.sum()).to_numpy()
         else:
             raise ValueError(f"ctrl_selection không hợp lệ: {ctrl_selection}")
         if len(active) < need:
             raise ValueError(f"Ngày {day} chỉ có {len(active)} tài khoản thường hoạt động, cần {need}.")
         if len(candidates) >= need:
-            chosen = rng.choice(candidates, size=need, replace=False).tolist()
+            chosen = rng.choice(candidates, size=need, replace=False, p=weights).tolist()
         else:
             # ASSUMPTION: thiếu ứng viên hashtag thì bổ sung ngẫu nhiên đều từ các tài khoản thường hoạt động ngày d còn lại.
             rest = np.setdiff1d(active, candidates)
@@ -274,7 +283,7 @@ def make_modes(world, meta, modes_cfg, cap, clean_from):
     Kích thước mẫu clean và rounding_only = số control duy nhất của chế độ clean_from cùng thế giới. Trả {tên: (mẫu, info)}.
     """
     key = [meta["data_seed"], TAG, 6, _shape_code(meta["gamma_shape"]), int(meta["scenario"][3:])]
-    selection_codes = {"hashtag": 1, "uniform": 2}
+    selection_codes = {"hashtag": 1, "uniform": 2, "hashtag_post": 3}
     out = {}
     for name, mode in modes_cfg.items():
         if mode["kind"] == "seckin":

@@ -71,11 +71,12 @@ def w1_scores_fn(p1_on, tau):
     return seconds
 
 
-def run_unit(spec, job, data_seed, w1, t13, mean, unit_hook=None, null_columns=NULL_COLUMNS):
+def run_unit(spec, job, data_seed, w1, t13, mean, unit_hook=None, null_columns=NULL_COLUMNS, day_match=None):
     """Một lượt × data seed: trả (dòng per_seed, dòng null, runtime giây).
 
     unit_hook (tùy chọn, mặc định None): gọi một lần sau mỗi đơn vị hợp lệ với dict(base, tau, current, truth, layers, graphs, info, partitions, rows) của B1 chính; không ảnh hưởng dòng kết quả.
     null_columns: NULL_COLUMNS (cũ) hoặc NULL_COLUMNS_DAY (dòng null có thêm window_day_index).
+    day_match (tùy chọn, mặc định None; SIM-vol): hàm ghép khối lượng áp lên luồng của ngày trước khi tính τend và chấm.
     """
     clock = perf_counter()
     name, scenario, mode, p1, day_index = spec
@@ -86,6 +87,8 @@ def run_unit(spec, job, data_seed, w1, t13, mean, unit_hook=None, null_columns=N
         raise ValueError("Luồng DS2-v2 phải có đúng một đợt.")
     day = START + pd.Timedelta(days=int(day_index))
     stream_d = day_window(stream, day)
+    if day_match is not None:
+        stream_d = day_match(stream_d)
     tau = tau_end(stream_d)
     episode = int(stream_d["episode"].iloc[0])
     history, current = observe(stream_d, tau, episode)

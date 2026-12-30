@@ -1,0 +1,125 @@
+{
+  "experiment": "SIM-vol",
+  "review": "Review-2026-12-26 §6.5, §A.3; Review-2026-12-28 §6.7",
+  "tag": "gd2-v1",
+  "question": "Tín hiệu khối lượng đến từ cách chọn control hay từ mức hoạt động của IO?",
+  "locked": {
+    "date": "2026-12-30",
+    "status": "SV chốt, báo ở review 10",
+    "gvhd": "36 ô x 30 data seed; sim0 có 20 tài khoản nhãn IO; ngưỡng AUC 0,8, trung vị qua data seed",
+    "sv": {
+      "2": "Ô nào của sim0 đạt ngưỡng 0,8 cũng tính, ở cả hai shape. Câu kết luận nêu shape và kiểu chọn control.",
+      "5": "5 seed lấy mẫu, lấy trung bình trong từng data seed trước khi đọc.",
+      "8": "Tag gắn sau review 10, chậm nhất 05/01/2027."
+    },
+    "text": "Không sửa sau khi gắn tag."
+  },
+  "seen": [
+    "T13, sim0, tỷ lệ 1, 6 IO, mốc day1, p1 = off: AUC khối lượng trung vị của seckin_h0 là 0,80 ở shape 0,5 (15 seed) và 0,62 ở shape 2; seckin_u0 là 0,46 và 0,52. Quyết định 2 được chốt sau khi đã thấy các số này.",
+    "S4, sim0, ngày chỉ số 6: seckin_h0 0,69; seckin_u0 0,49",
+    "Review-2026-12-26 §4 (QT28), mô phỏng riêng: control lấy theo bài cho AUC 0,67-0,84; IO đăng bằng một phần tư nền cho 0,90-0,94",
+    "Bốn ô sim1, sim2 ở tỷ lệ 1 với uniform, hashtag dưới W1 không ghép trùng với W1-sim mở rộng, đã có kết quả",
+    "Data seed phát triển 1-30, không chạy B1, không xem AUC hay F1*: uniform và hashtag, mọi tỷ lệ, đều có 30/30 seed hợp lệ"
+  ],
+  "not_seen": [
+    "Mọi số W1-VM",
+    "AUC ở tỷ lệ 0,5 và 0,25",
+    "AUC với hashtag_post của mã này; số seed hợp lệ của kiểu này"
+  ],
+  "common": {
+    "protocol": {"file": "configs/w1_ext.json", "key": "common.protocol"},
+    "pair_store": {"file": "configs/w1_ext.json", "key": "common.pair_store.sim"},
+    "compare": {"file": "configs/w1_ext.json", "key": "common.compare"},
+    "g_excess": {"file": "configs/w1_ext.json", "key": "common.g_excess"},
+    "tests": {"file": "configs/w1_ext.json", "key": "common.tests"},
+    "tolerance": {"file": "configs/w1_ext.json", "key": "common.gates.tolerance"},
+    "time_columns": {"file": "configs/w1_ext.json", "key": "common.gates.time_columns"},
+    "machine": {"file": "configs/w1_ext.json", "key": "common.gates.machine"},
+    "privacy": {"file": "configs/w1_ext.json", "key": "common.run.privacy"}
+  },
+  "world": {
+    "config": "configs/t13.json",
+    "base": {"file": "configs/t13.json", "key": "world"},
+    "data_seeds": {"file": "configs/t13.json", "key": "data_seeds"},
+    "ctrl_cap_per_day": {"file": "configs/t13.json", "key": "ctrl_cap_per_day"},
+    "overrides": "Chỉ ghi đè gamma_shape, n_coord và io_activity_ratio trên bản sao của world; các tham số khác giữ nguyên, gồm n_normal."
+  },
+  "modes": {
+    "vol_uniform": {"kind": "seckin", "round_io": true, "ctrl_selection": "uniform", "ctrl_offset": 0},
+    "vol_hashtag": {"kind": "seckin", "round_io": true, "ctrl_selection": "hashtag", "ctrl_offset": 0},
+    "vol_hashtag_post": {"kind": "seckin", "round_io": true, "ctrl_selection": "hashtag_post", "ctrl_offset": 0}
+  },
+  "clean_sample_from": "vol_uniform",
+  "control_names": {
+    "vol_uniform": "rút đều theo tài khoản",
+    "vol_hashtag": "rút theo tài khoản có dùng hashtag của IO trong ngày",
+    "vol_hashtag_post": "rút theo bài có hashtag của IO trong ngày"
+  },
+  "same_as": {"vol_uniform": "seckin_u0", "vol_hashtag": "seckin_h0"},
+  "hashtag_post_note": "Giả định thêm. Seckin et al. (2025) không mô tả trọng số khi lấy control, và configs/t13.json (seckin_control_check) từng quyết định không thêm kiểu này. Mỗi bài khớp hashtag có cơ hội như nhau; tài khoản lấy không lặp lại. Thiếu ứng viên thì bổ sung rút đều như kiểu hashtag và ghi fill_share.",
+  "io_activity_ratios": [1.0, 0.5, 0.25],
+  "io_activity_note": "Nhân mức hoạt động nền của tài khoản nhãn IO với tỷ lệ này. Đổi tỷ lệ làm chuỗi ngẫu nhiên của thế giới đổi theo, nên không so ghép cặp theo data seed giữa các tỷ lệ.",
+  "p1_methods": "on",
+  "runs": [
+    {"scenario": "sim0", "gamma_shape": 0.5, "n_coord": 20, "window_day_index": 6},
+    {"scenario": "sim0", "gamma_shape": 2.0, "n_coord": 20, "window_day_index": 6},
+    {"scenario": "sim1", "gamma_shape": 2.0, "n_coord": 6, "window_day_index": 1},
+    {"scenario": "sim2", "gamma_shape": 2.0, "n_coord": 6, "window_day_index": 1}
+  ],
+  "n_coord_note": "Kịch bản phối hợp chỉ định nghĩa cho 6 tài khoản: sim1, sim2 với n_coord khác 6 thì báo lỗi.",
+  "protocols": {
+    "W1": "không ghép",
+    "W1_VM": {
+      "min_each": {"file": "configs/w1_vm.json", "key": "matching.min_each"},
+      "sampling_seeds": {"file": "configs/w1_vm.json", "key": "matching.sampling_seeds"},
+      "rng_key": "[seed lấy mẫu, data seed, ngày]"
+    }
+  },
+  "leiden_seed": {
+    "main": {"file": "configs/w1.json", "key": "sv_decisions.ds2_v2_leiden_seed.params.main"},
+    "report": {"file": "configs/w1.json", "key": "sv_decisions.ds2_v2_leiden_seed.params.report"}
+  },
+  "methods": {
+    "b1": "B1_chuan",
+    "b0": {"file": "configs/w1.json", "key": "methods.b0"},
+    "b1_goc": "run_unit luôn chạy cả B1_goc: báo đủ, chỉ mô tả."
+  },
+  "triv_loco": "Chọn (điểm, chiều) trên 29 data seed còn lại của cùng ô và cùng giao thức; 5 điểm x 2 chiều. Với W1_VM: trung bình 5 seed lấy mẫu trong từng data seed trước, rồi chọn một lần.",
+  "aggregate": "W1_VM: trung bình 5 seed lấy mẫu trong từng data seed, ở từng Leiden seed; G vượt null tính từng lượt trước. Thiếu một lượt thì báo lỗi.",
+  "holm": "Không có họ Holm: p_holm để trống ở mọi ô.",
+  "threshold": {
+    "measure": "AUC của actions_per_active_day, chiều low, giao thức W1 không ghép, sim0",
+    "score": {"file": "configs/t13.json", "key": "volume_score"},
+    "statistic": "trung vị qua các data seed hợp lệ",
+    "min": 0.8,
+    "rule": "Đạt khi trung vị >= 0,8, so trên số chưa làm tròn."
+  },
+  "raised_note": "Ở sim1, sim2, replace_background nâng tổng khi hành động phối hợp nhiều hơn hành động nền, nên tỷ lệ hoạt động thực cao hơn tỷ lệ đặt. Trên seed phát triển, khoảng 65% tài khoản-ngày có phối hợp bị nâng ở tỷ lệ 0,25, so với 15% ở tỷ lệ 1. Ghi raised_share_* theo từng thế giới. sim0 không bị ảnh hưởng.",
+  "readings": {
+    "order": "Xét từ trên xuống, dừng ở dòng đúng đầu tiên. Chỉ dùng 18 ô sim0.",
+    "rows": [
+      {"id": "vol_insufficient", "when": "Có ô sim0 dưới 20 seed hợp lệ", "read": "Chưa đọc; báo SV.", "report_gvhd": false},
+      {"id": "vol_selection", "when": "AUC >= 0,8 ở tỷ lệ 1, ít nhất một ô", "read": "Cách chọn control có thể tự tạo ra tín hiệu khối lượng, ở {cells}. Mô phỏng chỉ cho biết điều này có thể xảy ra.", "only_post": "Mọi ô đạt đều dùng kiểu rút theo bài, là giả định thêm.", "report_gvhd": false},
+      {"id": "vol_activity", "when": "Chỉ đạt ở tỷ lệ 0,5 hoặc 0,25", "read": "Khối lượng là yếu tố gây nhiễu gắn với nhãn, không phải hệ quả của thu thập. Viết lại C1.", "report_gvhd": false},
+      {"id": "vol_none", "when": "Không ô nào đạt", "read": "Mô phỏng chưa tái tạo được tín hiệu: ghi hạn chế. Khối lượng là yếu tố gây nhiễu gắn với nhãn, không phải hệ quả của thu thập. Viết lại C1.", "report_gvhd": false}
+    ],
+    "sim1_sim2": "Báo verdict từng ô, không viết câu kết luận. Hai ô của cổng C đọc theo configs/w1_vm.json."
+  },
+  "gates": {
+    "G7": {"when": "trước lượt chính", "text": "sim0 với 6 tài khoản nhãn IO, shape 2, tỷ lệ 1, vol_uniform và vol_hashtag, ngày 6, W1 không ghép: trùng bảng đối chiếu", "reference": "reports/W1/w1_sim_per_seed.csv", "units": 60},
+    "G8": {"when": "trước lượt chính", "text": "sim1, sim2, shape 2, tỷ lệ 1, vol_uniform và vol_hashtag, ngày 1, W1 không ghép: trùng bảng đối chiếu", "reference": "reports/W1_sim_ext/w1_sim_ext_per_seed.csv", "units": 120},
+    "note": "Tên mode đổi theo same_as trước khi so. So cả beta, bỏ cột thời gian."
+  },
+  "expected_rows": {"cells": 36, "worlds": 360, "units": 6480, "per_seed_if_all_valid": 149040, "null_g_if_all_valid": 58320, "world": 1080},
+  "outputs": {
+    "dir_key": "sim_vol_output_dir",
+    "per_seed": "sim_vol_per_seed.csv",
+    "null_g": "sim_vol_null_g.csv",
+    "world": "sim_vol_world.csv",
+    "auc": "sim_vol_auc.csv",
+    "compare": "sim_vol_compare.csv",
+    "g_excess": "sim_vol_g_excess.csv",
+    "reading": "sim_vol_reading.json",
+    "run": "run.json"
+  }
+}

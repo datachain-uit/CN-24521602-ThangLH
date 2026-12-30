@@ -1,0 +1,107 @@
+{
+  "experiment": "R5-goc",
+  "review": "Review-2026-12-28 §6.7",
+  "tag": "gd2-v1",
+  "question": "Kết luận dưới v4 có phụ thuộc cách xử lý cặp có Δt = 0 không?",
+  "locked": {
+    "date": "2026-12-30",
+    "status": "SV chốt, báo ở review 10",
+    "sv": {
+      "6": "Chạy gốc và VC; đọc 6 ô cùng Catalonia, Iran_5 như dòng goc của W1-drop.",
+      "7": "P5/TRIV dùng bảng của lượt env-khoa-v1, khóa bằng SHA256. Kết quả là số tạm, paper1-final chạy lại tất cả.",
+      "8": "Tag gắn sau review 10, chậm nhất 05/01/2027."
+    },
+    "text": "Không sửa sau khi gắn tag."
+  },
+  "seen": [
+    "B1_goc của Catalonia, Iran_5 dưới v4, ở gốc và VC",
+    "B1_chuan của Russia_5 dưới v4: thua TRIV_LOCO v4 ở cả hai giao thức",
+    "B1_goc dưới W1: thua cả 6 ô"
+  ],
+  "not_seen": ["B1_goc của Russia_5 dưới v4"],
+  "common": {
+    "pair_store": {"file": "configs/w1_ext.json", "key": "common.pair_store.real"},
+    "compare": {"file": "configs/w1_ext.json", "key": "common.compare"},
+    "g_excess": {"file": "configs/w1_ext.json", "key": "common.g_excess"},
+    "tests": {"file": "configs/w1_ext.json", "key": "common.tests"},
+    "machine": {"file": "configs/w1_ext.json", "key": "common.gates.machine"},
+    "privacy": {"file": "configs/w1_ext.json", "key": "common.run.privacy"}
+  },
+  "campaign": "Russia_5",
+  "method": "B1_goc",
+  "q": 0.25,
+  "seeds": {"file": "configs/t9c_b1/p6.json", "key": "seeds"},
+  "variants": {"file": "configs/t9c_b1/p6.json", "key": "variants"},
+  "k_c": {"file": "configs/t9c_b1/vc.json", "key": "k_c.Russia_5"},
+  "protocols": {"GOC": "p6_rows, biến thể main", "VC": "method_rows, luồng đã giới hạn theo k_c"},
+  "same_as_b1_chuan": "Cùng mốc, luồng, K_c và tập đánh giá với B1_chuan của B1-R5 (configs/t9c_b1).",
+  "null_g": {"config": {"file": "configs/w1.json", "key": "null_g"}, "role": "Chỉ mô tả, không verdict"},
+  "memory": {
+    "base": {"file": "configs/t9c_b1/d1.json", "key": "b1_r5.memory_model"},
+    "bytes_per_pair": 25,
+    "why": "B1_goc lọc cặp khi bảng cặp gốc còn trong bộ nhớ, nên ước tính 8 byte/cặp của B1_chuan không phải cận trên. 25 = 8 (bảng gốc) + 1 (mặt nạ) + 8 (nhãn cạnh) + 8 (bản đã lọc).",
+    "guard": "Dừng trước khi ghép cặp nếu dự kiến vượt tỷ lệ RAM trống của b1_r5."
+  },
+  "sources": {
+    "B1_goc": {
+      "Russia_5": "lượt chạy này",
+      "GOC": {"file": "reports/T7/t7_results.csv", "seeds": [42, 43, 44]},
+      "VC": "reports/VC/results_<chiến dịch>.csv"
+    },
+    "B1_chuan": {
+      "Russia_5": {"GOC": "reports/T9c/B1/P6/results_Russia_5.csv", "VC": "reports/T9c/B1/VC/results_Russia_5.csv"},
+      "GOC": "reports/P6/results_<chiến dịch>.csv, biến thể main",
+      "VC": "reports/VC/results_<chiến dịch>.csv"
+    },
+    "TRIV_LOCO_v4": {
+      "choice": "reports/T9c/D1/d1_loco_v4_choice.csv",
+      "expected": ["days_history", "high"],
+      "values": "reports/T9c/D1/d1_p5_presence.csv",
+      "score_col": "f1_mean20",
+      "filter": {"eligible": true, "checkpoint_type": "io_pct", "q": 0.25}
+    },
+    "pairing": "Lọc trước khi ghép: eligible, checkpoint_type = io_pct, q = 0,25, như compare_table của run_d1.py (T7 không có checkpoint_type nên lọc theo q). Sau đó ghép một-một theo đợt; tau, n_io, n_ctrl phải trùng. Sai thì báo lỗi."
+  },
+  "inputs_sha256": {
+    "rule": "SHA256 của nội dung sau khi đổi CRLF thành LF; commit d47f509. Lệch thì từ chối.",
+    "files": {
+      "reports/T9c/D1/d1_p5_presence.csv": "3a40fbebedb35b771aa91bee065c76a9394295655c3b8821c81d0ec5103c1dd6",
+      "reports/T9c/D1/d1_loco_v4_choice.csv": "72769cc0151b357cca677d86e53177de45ef068a9d21a791bd218becad1a0387",
+      "reports/T9c/B1/P6/results_Russia_5.csv": "f45f7353c6cae82e49849d401d9d52e5a7dd16ba03f32b873268016e2eb311bd",
+      "reports/T9c/B1/VC/results_Russia_5.csv": "c4960ac64f69b551bee912b82d57037dc961291aa1c649c062ab723f69e39f22",
+      "reports/T7/t7_results.csv": "bb1d676c77fd8340ba69338f174ccd1b539c1daa92b0aadce9ed202aa596a2c3",
+      "reports/VC/results_Catalonia.csv": "f06e38f7a05cd85da43abf39332e537ca15d20d75ee59b75cba12b59686ac76d",
+      "reports/VC/results_Iran_5.csv": "ab3fd94805c0a7f833e20e8c3083b98662599f4587d3ecf8cde876d960bec6bb",
+      "reports/P6/results_Catalonia.csv": "975b105fc5a728fce31999b0717623ed720ea91b4e8f98b650123000cecf0029",
+      "reports/P6/results_Iran_5.csv": "7fab01ce9c3e4e80809b2100c0e3177ca0117b2d91f8ad8d13e760574bfd4ad3",
+      "reports/T9c/VC/results_Russia_5.csv": "ba1f4e2c81240cb7c1034933c78640a5c7f0abc6c4ab49752079e5d756f3294b"
+    }
+  },
+  "holm": {
+    "scope": "Catalonia, Iran_5, Russia_5 x GOC, VC",
+    "H11": {"kind": "compare", "pair": ["B1_goc", "TRIV_LOCO_v4"], "cells": 6},
+    "H12": {"kind": "compare", "pair": ["B1_goc", "B1_chuan"], "cells": 6},
+    "limitation": "Russia_5 có 6 đợt nên p nhỏ nhất là 0,03125; p_holm của hai ô này không thể dưới 0,0625."
+  },
+  "readings": {
+    "order": "Xét từ trên xuống, dừng ở dòng đúng đầu tiên. Chỉ dùng H11.",
+    "rows": [
+      {"id": "goc_all_lose", "when": "Thua TRIV_LOCO v4 cả 6 ô", "read": "Kết luận không phụ thuộc cách xử lý Δt = 0.", "report_gvhd": false},
+      {"id": "goc_mixed", "when": "Còn lại", "read": "Nêu từng ô, báo GVHD.", "report_gvhd": true}
+    ],
+    "H12": "Chỉ báo verdict từng ô, không viết câu kết luận."
+  },
+  "gates": {
+    "G10": {"when": "khi ghép", "text": "Cột mốc của mọi dòng trùng bảng đối chiếu ở q = 0,25", "reference": "reports/T9c/VC/results_Russia_5.csv"}
+  },
+  "run_note": "Số tạm. Đầu vào từ lượt env-khoa-v1. Sẽ chạy lại ở paper1-final. Khóa SHA256 chỉ dùng cho lượt này; ở paper1-final cần config mới, đọc bảng của chính lượt chạy đó.",
+  "expected_rows": {"GOC": 21, "VC": 21, "eligible_episodes": 6, "episodes": 9},
+  "outputs": {
+    "dir_key": "r5_goc_output_dir",
+    "results": "r5_goc_results.csv",
+    "null_g": "r5_goc_null_g.csv",
+    "compare": "r5_goc_compare.csv",
+    "reading": "r5_goc_reading.json",
+    "run": "run.json"
+  }
+}

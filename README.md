@@ -423,6 +423,31 @@ Ra (mỗi thư mục có `run.json`):
 
 Cả ba có thêm `_b1_score`, `_recall`, `_recall_summary`: điểm theo bậc trên mạng đa lớp của B1 và recall của cụm tốt nhất theo mức hoạt động của IO. Hai bảng `_b1_score`, `_recall` của W1-ext gồm cả bốn chiến dịch cũ.
 
+### 5.7l. SIM-vol, W1-VM – Khối lượng hoạt động trong giao thức cửa sổ cùng ngày
+
+**Chưa chạy.** Config, cách đọc và mã đã chốt trước khi có kết quả; chưa có tag chạy, nên mọi lệnh trừ `estimate` từ chối.
+
+- **SIM-vol** (`configs/sim_vol.json`): 36 ô × 30 data seed trên DS2-v2: 3 kiểu chọn control × 3 tỷ lệ hoạt động của tài khoản nhãn IO × {sim0 shape 0,5; sim0 shape 2; sim1; sim2}. Mỗi đơn vị chấm dưới W1 (không ghép) và W1-VM.
+- **W1-VM** (`configs/w1_vm.json`): W1 trên luồng gốc đã ghép khối lượng theo ngày (`src/eval/volume_match.py`): bớt bài ngẫu nhiên để số bài mỗi tài khoản–ngày của hai nhóm có cùng phân phối, không loại tài khoản nào. 8 chiến dịch × 5 seed lấy mẫu × 3 Leiden seed; Holm H9, H10 trên 5 chiến dịch, ba chiến dịch còn lại chỉ mô tả.
+
+```bash
+# $work ngoài repo; KLTN_MACHINE=may_khoa
+python -m scripts.run_sim_vol estimate                 # data seed phát triển, chỉ in số dòng và giây
+python -m scripts.run_sim_vol gate --work-dir $work    # cổng G7, G8
+python -m scripts.run_sim_vol run --work-dir $work     # --cell để chia tiến trình
+python -m scripts.run_sim_vol merge --work-dir $work
+python -m scripts.run_w1_vm gate-a --work-dir $work    # cổng A, không chạy B1
+python -m scripts.run_w1_vm gate --work-dir $work      # cổng G9: phép ghép tắt, trùng reports/W1
+python -m scripts.run_w1_vm run --work-dir $work       # sau merge của SIM-vol (cổng B, C); --campaign, --sampling-seed để chia
+python -m scripts.run_w1_vm merge --work-dir $work
+```
+
+- **Thứ tự cổng:** A và G9 → B, C (đọc từ `reports/SIM_vol`) → dữ liệu thật. A, G9 hoặc B trượt thì `run` từ chối; C trượt thì vẫn chạy nhưng mọi chiến dịch chỉ mô tả, không có dòng đọc.
+- **Chạy tiếp:** mỗi ô hoặc chiến dịch × seed lấy mẫu ghi một thư mục phần; gọi lại cùng lệnh để chạy tiếp theo data seed hoặc đợt. `merge` chọn dòng đọc bằng mã (`scripts/summarize_gd2.py`).
+- **Hạn chế ghi trong config:** kiểu `hashtag_post` là giả định thêm; ở sim1, sim2 tỷ lệ hoạt động thực cao hơn tỷ lệ đặt (`raised_share_*` trong `sim_vol_world.csv`).
+
+Ra: `reports/SIM_vol/` (`sim_vol_per_seed.csv`, `_null_g`, `_world`, `_auc`, `_compare`, `_g_excess`, `sim_vol_reading.json`, `run.json`); `reports/W1_VM/` (`w1_vm_per_day.csv`, `_null_g`, `_per_episode`, `_describe`, `_gate_a`, `_auc`, `_loco_choice`, `_compare`, `_g_excess`, `w1_vm_gates.json`, `w1_vm_reading.json`, `run.json`).
+
 ### 5.8. T11b – Kiểm tra độ phủ tệp thử Russia_5_part_1
 
 ```bash
@@ -518,6 +543,22 @@ python -m scripts.run_b1_r5 verify
 
 Ra `reports/T9c/B1/`: `P6/`, `VC/` (`results_Russia_5.csv`), `r5_null_g.csv`, `shards/<nhãn>/` (`shard.json`, `crosscheck_<nhãn>.json`, `run.json`), `D1/` (`d1_compare_q25.csv`, `d1_loco_v4_choice.csv`, `run.json`), `r5_summary.json`. Không accountid, không bí danh, không phân hoạch; `verify` quét mọi tệp.
 
+### 5.11c. R5-goc – B1_goc trên Russia_5, q = 25%
+
+**Chưa chạy.** `configs/r5_goc.json`: B1_goc (bỏ cặp Δt = 0), GOC và VC, Leiden 42–44, cùng mốc, luồng và K_c với 5.11b. So với TRIV_LOCO v4 (Holm H11) và B1_chuan (H12) trên 6 ô cùng Catalonia, Iran_5.
+
+```bash
+python -m scripts.run_r5_goc estimate                  # bộ nhớ dự kiến từng đợt
+python -m scripts.run_r5_goc run --work-dir $work      # --protocol GOC | VC
+python -m scripts.run_r5_goc merge --work-dir $work
+```
+
+- **Số tạm.** Bảng đối thủ lấy từ lượt `env-khoa-v1`, khóa bằng SHA256 (nội dung LF); lệch một ký tự thì từ chối. Khóa chỉ dùng cho lượt này; lượt cuối của bài cần config mới, đọc bảng của chính nó.
+- **Ghép một-một theo đợt** sau khi lọc `eligible`, `io_pct`, q = 0,25; τ, n_io, n_ctrl phải trùng. Cổng G10: cột mốc trùng `reports/T9c/VC/results_Russia_5.csv`.
+- **Bộ nhớ:** 25 byte mỗi cặp; dừng trước khi ghép cặp nếu dự kiến vượt 70% RAM trống.
+
+Ra `reports/R5_goc/`: `r5_goc_results.csv`, `_null_g`, `_compare`, `r5_goc_reading.json`, `run.json`.
+
 ## 6. Cấu trúc mã nguồn
 
 ```text
@@ -529,7 +570,7 @@ src/
 ├── simulation/  synthetic.py (DS2), synthetic_v2.py (DS2-v2)
 ├── graph/       time_aware.py (Eq. 2), b2_filters.py (bộ lọc co-retweet của B2; biến thể nofilter (b2-v4))
 ├── community/   modularity.py, leiden.py
-└── eval/        metrics.py, reproduce_table2.py, t7_checkpoints.py, seckin_protocol.py, protocol_v3.py, p6_variants.py, presence.py, d2_presence_tiers.py, t9c.py, w1.py, w1_extras.py (B1-score, recall theo mức hoạt động, cổng, ghép phần của W1-ext, W1-drop, W1-sim), episode_rule.py (quy tắc đọc theo đợt, sign-flip, Holm)
+└── eval/        metrics.py, reproduce_table2.py, t7_checkpoints.py, seckin_protocol.py, protocol_v3.py, p6_variants.py, presence.py, d2_presence_tiers.py, t9c.py, w1.py, w1_extras.py (B1-score, recall theo mức hoạt động, cổng, ghép phần của W1-ext, W1-drop, W1-sim), episode_rule.py (quy tắc đọc theo đợt, sign-flip, Holm), volume_match.py (ghép khối lượng của W1-VM)
 tests/       pytest
 reports/     kết quả đã chạy
 ```
