@@ -1,0 +1,1279 @@
+{
+  "experiment": "W1-drop",
+  "review": "Review-2026-12-26 §6.3, §6.4, §6.6, §6.8, §A.2; Review-2026-12-27 §3.2, §4 (NH43), §6.3, §6.4",
+  "tag": "w1-drop-v3",
+  "commit": "51e78f567b8ecaae326fe8ae6175b3ab3ff0f871",
+  "tags": [
+    "env-khoa-v1",
+    "w1-drop-v3",
+    "w1-ext-v3",
+    "w1-sim-v4"
+  ],
+  "run_tag": "env-khoa-v1",
+  "code_dirty": false,
+  "pair_store": "edges",
+  "config_sha256": {
+    "configs/nh23.json": "208c306ad0608d5951f3663fa1576c30cfce1bfe9724a687a9f5e633d8e153e8",
+    "configs/paths.json": "e1dfc1dccc8955af252b447e72d4841ad03caa150c3ae18d6145673c0915a818",
+    "configs/qt20.json": "3324192019cae212a4994ac9be976ccf4b0486725b54c8ab1d941e9f684edacc",
+    "configs/t7.json": "a7af60a4fb830ed7fa4ba7672d0b442a22fd6bab07188f967892083af10d2636",
+    "configs/t9c/paths.json": "547570ac5071b6496f69a24fbc9a74b5dc6290d94ccae881749d0b8ce1b7bbd6",
+    "configs/w1.json": "0f274ff2027de537546af0bcc8a928311c65e1d2415d5cf320bc97d28ba4e61e",
+    "configs/w1_drop.json": "3967901940f9698f11de1cfbc613b01c6780e9b4848de36c6c8f537cff79d934"
+  },
+  "machines": {
+    "may_khoa": {
+      "machine": "may_khoa",
+      "python": "3.13.14",
+      "system": "Ubuntu 24.04",
+      "cpu": "Intel(R) Core(TM) Ultra 9 285K",
+      "packages": {
+        "numpy": "2.5.4",
+        "pandas": "3.1.1",
+        "networkx": "3.7",
+        "igraph": "1.0.0",
+        "leidenalg": "0.12.0",
+        "scipy": "1.18.1",
+        "scikit-learn": "1.9.1",
+        "time-aware-collaboration": "0.1.0"
+      }
+    }
+  },
+  "merge_environment": {
+    "machine": "may_khoa",
+    "python": "3.13.14",
+    "system": "Ubuntu 24.04",
+    "cpu": "Intel(R) Core(TM) Ultra 9 285K",
+    "packages": {
+      "numpy": "2.5.4",
+      "pandas": "3.1.1",
+      "networkx": "3.7",
+      "igraph": "1.0.0",
+      "leidenalg": "0.12.0",
+      "scipy": "1.18.1",
+      "scikit-learn": "1.9.1",
+      "time-aware-collaboration": "0.1.0"
+    }
+  },
+  "g4": {
+    "passed": true,
+    "n_rows": {
+      "per_day": 48716,
+      "null_g": 11880,
+      "per_episode": 972
+    }
+  },
+  "variants": [
+    "drop_hashtag",
+    "drop_retweet",
+    "drop_mention",
+    "drop_url",
+    "goc"
+  ],
+  "args": {
+    "command": "merge",
+    "variant": null,
+    "campaign": null,
+    "protocol": null,
+    "work_dir": "51e78f567b8e",
+    "experiment": "drop",
+    "output_dir": null,
+    "sample_quantiles": [
+      0.0,
+      0.5,
+      0.9,
+      1.0
+    ]
+  },
+  "merged_utc": "2026-12-30T07:29:11+00:00",
+  "n_rows": {
+    "per_day": 27770,
+    "null_g": 19800,
+    "per_episode": 1620,
+    "b1_score": 6600,
+    "recall": 39600
+  },
+  "gates": {
+    "drop_hashtag__Catalonia__GOC": {
+      "G5": {
+        "passed": true,
+        "tables": {
+          "per_day": {
+            "passed": true,
+            "n_rows": 5447,
+            "max_diff": 0.0,
+            "failed": {}
+          },
+          "null_g": {
+            "passed": true,
+            "n_rows": 1326,
+            "max_diff": 0.0,
+            "failed": {}
+          },
+          "per_episode": {
+            "passed": true,
+            "n_rows": 198,
+            "max_diff": 0.0,
+            "failed": {}
+          }
+        }
+      }
+    },
+    "drop_hashtag__Catalonia__VC": {
+      "G5": {
+        "passed": true,
+        "tables": {
+          "per_day": {
+            "passed": true,
+            "n_rows": 5447,
+            "max_diff": 0.0,
+            "failed": {}
+          },
+          "null_g": {
+            "passed": true,
+            "n_rows": 1326,
+            "max_diff": 0.0,
+            "failed": {}
+          },
+          "per_episode": {
+            "passed": true,
+            "n_rows": 198,
+            "max_diff": 0.0,
+            "failed": {}
+          }
+        }
+      }
+    },
+    "drop_hashtag__Iran_5__GOC": {
+      "G5": {
+        "passed": true,
+        "tables": {
+          "per_day": {
+            "passed": true,
+            "n_rows": 710,
+            "max_diff": 0.0,
+            "failed": {}
+          },
+          "null_g": {
+            "passed": true,
+            "n_rows": 246,
+            "max_diff": 0.0,
+            "failed": {}
+          },
+          "per_episode": {
+            "passed": true,
+            "n_rows": 66,
+            "max_diff": 0.0,
+            "failed": {}
+          }
+        }
+      }
+    },
+    "drop_hashtag__Iran_5__VC": {
+      "G5": {
+        "passed": true,
+        "tables": {
+          "per_day": {
+            "passed": true,
+            "n_rows": 710,
+            "max_diff": 0.0,
+            "failed": {}
+          },
+          "null_g": {
+            "passed": true,
+            "n_rows": 246,
+            "max_diff": 0.0,
+            "failed": {}
+          },
+          "per_episode": {
+            "passed": true,
+            "n_rows": 66,
+            "max_diff": 0.0,
+            "failed": {}
+          }
+        }
+      }
+    },
+    "drop_hashtag__Russia_5__GOC": {
+      "G5": {
+        "passed": true,
+        "tables": {
+          "per_day": {
+            "passed": true,
+            "n_rows": 14040,
+            "max_diff": 0.0,
+            "failed": {}
+          },
+          "null_g": {
+            "passed": true,
+            "n_rows": 1950,
+            "max_diff": 0.0,
+            "failed": {}
+          },
+          "per_episode": {
+            "passed": true,
+            "n_rows": 42,
+            "max_diff": 0.0,
+            "failed": {}
+          }
+        }
+      }
+    },
+    "drop_hashtag__Russia_5__VC": {
+      "G5": {
+        "passed": true,
+        "tables": {
+          "per_day": {
+            "passed": true,
+            "n_rows": 14040,
+            "max_diff": 0.0,
+            "failed": {}
+          },
+          "null_g": {
+            "passed": true,
+            "n_rows": 1950,
+            "max_diff": 0.0,
+            "failed": {}
+          },
+          "per_episode": {
+            "passed": true,
+            "n_rows": 42,
+            "max_diff": 0.0,
+            "failed": {}
+          }
+        }
+      }
+    },
+    "drop_hashtag__Thailand__GOC": {
+      "G5": {
+        "passed": true,
+        "tables": {
+          "per_day": {
+            "passed": true,
+            "n_rows": 1384,
+            "max_diff": 0.0,
+            "failed": {}
+          },
+          "null_g": {
+            "passed": true,
+            "n_rows": 438,
+            "max_diff": 0.0,
+            "failed": {}
+          },
+          "per_episode": {
+            "passed": true,
+            "n_rows": 18,
+            "max_diff": 0.0,
+            "failed": {}
+          }
+        }
+      }
+    },
+    "drop_hashtag__Thailand__VC": {
+      "G5": {
+        "passed": true,
+        "tables": {
+          "per_day": {
+            "passed": true,
+            "n_rows": 1384,
+            "max_diff": 0.0,
+            "failed": {}
+          },
+          "null_g": {
+            "passed": true,
+            "n_rows": 438,
+            "max_diff": 0.0,
+            "failed": {}
+          },
+          "per_episode": {
+            "passed": true,
+            "n_rows": 18,
+            "max_diff": 0.0,
+            "failed": {}
+          }
+        }
+      }
+    },
+    "drop_retweet__Catalonia__GOC": {
+      "G5": {
+        "passed": true,
+        "tables": {
+          "per_day": {
+            "passed": true,
+            "n_rows": 5447,
+            "max_diff": 0.0,
+            "failed": {}
+          },
+          "null_g": {
+            "passed": true,
+            "n_rows": 1326,
+            "max_diff": 0.0,
+            "failed": {}
+          },
+          "per_episode": {
+            "passed": true,
+            "n_rows": 198,
+            "max_diff": 0.0,
+            "failed": {}
+          }
+        }
+      }
+    },
+    "drop_retweet__Catalonia__VC": {
+      "G5": {
+        "passed": true,
+        "tables": {
+          "per_day": {
+            "passed": true,
+            "n_rows": 5447,
+            "max_diff": 0.0,
+            "failed": {}
+          },
+          "null_g": {
+            "passed": true,
+            "n_rows": 1326,
+            "max_diff": 0.0,
+            "failed": {}
+          },
+          "per_episode": {
+            "passed": true,
+            "n_rows": 198,
+            "max_diff": 0.0,
+            "failed": {}
+          }
+        }
+      }
+    },
+    "drop_retweet__Iran_5__GOC": {
+      "G5": {
+        "passed": true,
+        "tables": {
+          "per_day": {
+            "passed": true,
+            "n_rows": 710,
+            "max_diff": 0.0,
+            "failed": {}
+          },
+          "null_g": {
+            "passed": true,
+            "n_rows": 246,
+            "max_diff": 0.0,
+            "failed": {}
+          },
+          "per_episode": {
+            "passed": true,
+            "n_rows": 66,
+            "max_diff": 0.0,
+            "failed": {}
+          }
+        }
+      }
+    },
+    "drop_retweet__Iran_5__VC": {
+      "G5": {
+        "passed": true,
+        "tables": {
+          "per_day": {
+            "passed": true,
+            "n_rows": 710,
+            "max_diff": 0.0,
+            "failed": {}
+          },
+          "null_g": {
+            "passed": true,
+            "n_rows": 246,
+            "max_diff": 0.0,
+            "failed": {}
+          },
+          "per_episode": {
+            "passed": true,
+            "n_rows": 66,
+            "max_diff": 0.0,
+            "failed": {}
+          }
+        }
+      }
+    },
+    "drop_retweet__Russia_5__GOC": {
+      "G5": {
+        "passed": true,
+        "tables": {
+          "per_day": {
+            "passed": true,
+            "n_rows": 14040,
+            "max_diff": 0.0,
+            "failed": {}
+          },
+          "null_g": {
+            "passed": true,
+            "n_rows": 1950,
+            "max_diff": 0.0,
+            "failed": {}
+          },
+          "per_episode": {
+            "passed": true,
+            "n_rows": 42,
+            "max_diff": 0.0,
+            "failed": {}
+          }
+        }
+      }
+    },
+    "drop_retweet__Russia_5__VC": {
+      "G5": {
+        "passed": true,
+        "tables": {
+          "per_day": {
+            "passed": true,
+            "n_rows": 14040,
+            "max_diff": 0.0,
+            "failed": {}
+          },
+          "null_g": {
+            "passed": true,
+            "n_rows": 1950,
+            "max_diff": 0.0,
+            "failed": {}
+          },
+          "per_episode": {
+            "passed": true,
+            "n_rows": 42,
+            "max_diff": 0.0,
+            "failed": {}
+          }
+        }
+      }
+    },
+    "drop_retweet__Thailand__GOC": {
+      "G5": {
+        "passed": true,
+        "tables": {
+          "per_day": {
+            "passed": true,
+            "n_rows": 1384,
+            "max_diff": 0.0,
+            "failed": {}
+          },
+          "null_g": {
+            "passed": true,
+            "n_rows": 438,
+            "max_diff": 0.0,
+            "failed": {}
+          },
+          "per_episode": {
+            "passed": true,
+            "n_rows": 18,
+            "max_diff": 0.0,
+            "failed": {}
+          }
+        }
+      }
+    },
+    "drop_retweet__Thailand__VC": {
+      "G5": {
+        "passed": true,
+        "tables": {
+          "per_day": {
+            "passed": true,
+            "n_rows": 1384,
+            "max_diff": 0.0,
+            "failed": {}
+          },
+          "null_g": {
+            "passed": true,
+            "n_rows": 438,
+            "max_diff": 0.0,
+            "failed": {}
+          },
+          "per_episode": {
+            "passed": true,
+            "n_rows": 18,
+            "max_diff": 0.0,
+            "failed": {}
+          }
+        }
+      }
+    },
+    "drop_mention__Catalonia__GOC": {
+      "G5": {
+        "passed": true,
+        "tables": {
+          "per_day": {
+            "passed": true,
+            "n_rows": 5447,
+            "max_diff": 0.0,
+            "failed": {}
+          },
+          "null_g": {
+            "passed": true,
+            "n_rows": 1326,
+            "max_diff": 0.0,
+            "failed": {}
+          },
+          "per_episode": {
+            "passed": true,
+            "n_rows": 198,
+            "max_diff": 0.0,
+            "failed": {}
+          }
+        }
+      }
+    },
+    "drop_mention__Catalonia__VC": {
+      "G5": {
+        "passed": true,
+        "tables": {
+          "per_day": {
+            "passed": true,
+            "n_rows": 5447,
+            "max_diff": 0.0,
+            "failed": {}
+          },
+          "null_g": {
+            "passed": true,
+            "n_rows": 1326,
+            "max_diff": 0.0,
+            "failed": {}
+          },
+          "per_episode": {
+            "passed": true,
+            "n_rows": 198,
+            "max_diff": 0.0,
+            "failed": {}
+          }
+        }
+      }
+    },
+    "drop_mention__Iran_5__GOC": {
+      "G5": {
+        "passed": true,
+        "tables": {
+          "per_day": {
+            "passed": true,
+            "n_rows": 710,
+            "max_diff": 0.0,
+            "failed": {}
+          },
+          "null_g": {
+            "passed": true,
+            "n_rows": 246,
+            "max_diff": 0.0,
+            "failed": {}
+          },
+          "per_episode": {
+            "passed": true,
+            "n_rows": 66,
+            "max_diff": 0.0,
+            "failed": {}
+          }
+        }
+      }
+    },
+    "drop_mention__Iran_5__VC": {
+      "G5": {
+        "passed": true,
+        "tables": {
+          "per_day": {
+            "passed": true,
+            "n_rows": 710,
+            "max_diff": 0.0,
+            "failed": {}
+          },
+          "null_g": {
+            "passed": true,
+            "n_rows": 246,
+            "max_diff": 0.0,
+            "failed": {}
+          },
+          "per_episode": {
+            "passed": true,
+            "n_rows": 66,
+            "max_diff": 0.0,
+            "failed": {}
+          }
+        }
+      }
+    },
+    "drop_mention__Russia_5__GOC": {
+      "G5": {
+        "passed": true,
+        "tables": {
+          "per_day": {
+            "passed": true,
+            "n_rows": 14040,
+            "max_diff": 0.0,
+            "failed": {}
+          },
+          "null_g": {
+            "passed": true,
+            "n_rows": 1950,
+            "max_diff": 0.0,
+            "failed": {}
+          },
+          "per_episode": {
+            "passed": true,
+            "n_rows": 42,
+            "max_diff": 0.0,
+            "failed": {}
+          }
+        }
+      }
+    },
+    "drop_mention__Russia_5__VC": {
+      "G5": {
+        "passed": true,
+        "tables": {
+          "per_day": {
+            "passed": true,
+            "n_rows": 14040,
+            "max_diff": 0.0,
+            "failed": {}
+          },
+          "null_g": {
+            "passed": true,
+            "n_rows": 1950,
+            "max_diff": 0.0,
+            "failed": {}
+          },
+          "per_episode": {
+            "passed": true,
+            "n_rows": 42,
+            "max_diff": 0.0,
+            "failed": {}
+          }
+        }
+      }
+    },
+    "drop_mention__Thailand__GOC": {
+      "G5": {
+        "passed": true,
+        "tables": {
+          "per_day": {
+            "passed": true,
+            "n_rows": 1384,
+            "max_diff": 0.0,
+            "failed": {}
+          },
+          "null_g": {
+            "passed": true,
+            "n_rows": 438,
+            "max_diff": 0.0,
+            "failed": {}
+          },
+          "per_episode": {
+            "passed": true,
+            "n_rows": 18,
+            "max_diff": 0.0,
+            "failed": {}
+          }
+        }
+      }
+    },
+    "drop_mention__Thailand__VC": {
+      "G5": {
+        "passed": true,
+        "tables": {
+          "per_day": {
+            "passed": true,
+            "n_rows": 1384,
+            "max_diff": 0.0,
+            "failed": {}
+          },
+          "null_g": {
+            "passed": true,
+            "n_rows": 438,
+            "max_diff": 0.0,
+            "failed": {}
+          },
+          "per_episode": {
+            "passed": true,
+            "n_rows": 18,
+            "max_diff": 0.0,
+            "failed": {}
+          }
+        }
+      }
+    },
+    "drop_url__Catalonia__GOC": {
+      "G5": {
+        "passed": true,
+        "tables": {
+          "per_day": {
+            "passed": true,
+            "n_rows": 5447,
+            "max_diff": 0.0,
+            "failed": {}
+          },
+          "null_g": {
+            "passed": true,
+            "n_rows": 1326,
+            "max_diff": 0.0,
+            "failed": {}
+          },
+          "per_episode": {
+            "passed": true,
+            "n_rows": 198,
+            "max_diff": 0.0,
+            "failed": {}
+          }
+        }
+      }
+    },
+    "drop_url__Catalonia__VC": {
+      "G5": {
+        "passed": true,
+        "tables": {
+          "per_day": {
+            "passed": true,
+            "n_rows": 5447,
+            "max_diff": 0.0,
+            "failed": {}
+          },
+          "null_g": {
+            "passed": true,
+            "n_rows": 1326,
+            "max_diff": 0.0,
+            "failed": {}
+          },
+          "per_episode": {
+            "passed": true,
+            "n_rows": 198,
+            "max_diff": 0.0,
+            "failed": {}
+          }
+        }
+      }
+    },
+    "drop_url__Iran_5__GOC": {
+      "G5": {
+        "passed": true,
+        "tables": {
+          "per_day": {
+            "passed": true,
+            "n_rows": 710,
+            "max_diff": 0.0,
+            "failed": {}
+          },
+          "null_g": {
+            "passed": true,
+            "n_rows": 246,
+            "max_diff": 0.0,
+            "failed": {}
+          },
+          "per_episode": {
+            "passed": true,
+            "n_rows": 66,
+            "max_diff": 0.0,
+            "failed": {}
+          }
+        }
+      }
+    },
+    "drop_url__Iran_5__VC": {
+      "G5": {
+        "passed": true,
+        "tables": {
+          "per_day": {
+            "passed": true,
+            "n_rows": 710,
+            "max_diff": 0.0,
+            "failed": {}
+          },
+          "null_g": {
+            "passed": true,
+            "n_rows": 246,
+            "max_diff": 0.0,
+            "failed": {}
+          },
+          "per_episode": {
+            "passed": true,
+            "n_rows": 66,
+            "max_diff": 0.0,
+            "failed": {}
+          }
+        }
+      }
+    },
+    "drop_url__Russia_5__GOC": {
+      "G5": {
+        "passed": true,
+        "tables": {
+          "per_day": {
+            "passed": true,
+            "n_rows": 14040,
+            "max_diff": 0.0,
+            "failed": {}
+          },
+          "null_g": {
+            "passed": true,
+            "n_rows": 1950,
+            "max_diff": 0.0,
+            "failed": {}
+          },
+          "per_episode": {
+            "passed": true,
+            "n_rows": 42,
+            "max_diff": 0.0,
+            "failed": {}
+          }
+        }
+      }
+    },
+    "drop_url__Russia_5__VC": {
+      "G5": {
+        "passed": true,
+        "tables": {
+          "per_day": {
+            "passed": true,
+            "n_rows": 14040,
+            "max_diff": 0.0,
+            "failed": {}
+          },
+          "null_g": {
+            "passed": true,
+            "n_rows": 1950,
+            "max_diff": 0.0,
+            "failed": {}
+          },
+          "per_episode": {
+            "passed": true,
+            "n_rows": 42,
+            "max_diff": 0.0,
+            "failed": {}
+          }
+        }
+      }
+    },
+    "drop_url__Thailand__GOC": {
+      "G5": {
+        "passed": true,
+        "tables": {
+          "per_day": {
+            "passed": true,
+            "n_rows": 1384,
+            "max_diff": 0.0,
+            "failed": {}
+          },
+          "null_g": {
+            "passed": true,
+            "n_rows": 438,
+            "max_diff": 0.0,
+            "failed": {}
+          },
+          "per_episode": {
+            "passed": true,
+            "n_rows": 18,
+            "max_diff": 0.0,
+            "failed": {}
+          }
+        }
+      }
+    },
+    "drop_url__Thailand__VC": {
+      "G5": {
+        "passed": true,
+        "tables": {
+          "per_day": {
+            "passed": true,
+            "n_rows": 1384,
+            "max_diff": 0.0,
+            "failed": {}
+          },
+          "null_g": {
+            "passed": true,
+            "n_rows": 438,
+            "max_diff": 0.0,
+            "failed": {}
+          },
+          "per_episode": {
+            "passed": true,
+            "n_rows": 18,
+            "max_diff": 0.0,
+            "failed": {}
+          }
+        }
+      }
+    },
+    "goc__Catalonia__GOC": {
+      "G5": {
+        "passed": true,
+        "tables": {
+          "per_day": {
+            "passed": true,
+            "n_rows": 5447,
+            "max_diff": 0.0,
+            "failed": {}
+          },
+          "null_g": {
+            "passed": true,
+            "n_rows": 1326,
+            "max_diff": 0.0,
+            "failed": {}
+          },
+          "per_episode": {
+            "passed": true,
+            "n_rows": 198,
+            "max_diff": 0.0,
+            "failed": {}
+          }
+        }
+      }
+    },
+    "goc__Catalonia__VC": {
+      "G5": {
+        "passed": true,
+        "tables": {
+          "per_day": {
+            "passed": true,
+            "n_rows": 5447,
+            "max_diff": 0.0,
+            "failed": {}
+          },
+          "null_g": {
+            "passed": true,
+            "n_rows": 1326,
+            "max_diff": 0.0,
+            "failed": {}
+          },
+          "per_episode": {
+            "passed": true,
+            "n_rows": 198,
+            "max_diff": 0.0,
+            "failed": {}
+          }
+        }
+      }
+    },
+    "goc__Iran_5__GOC": {
+      "G5": {
+        "passed": true,
+        "tables": {
+          "per_day": {
+            "passed": true,
+            "n_rows": 710,
+            "max_diff": 0.0,
+            "failed": {}
+          },
+          "null_g": {
+            "passed": true,
+            "n_rows": 246,
+            "max_diff": 0.0,
+            "failed": {}
+          },
+          "per_episode": {
+            "passed": true,
+            "n_rows": 66,
+            "max_diff": 0.0,
+            "failed": {}
+          }
+        }
+      }
+    },
+    "goc__Iran_5__VC": {
+      "G5": {
+        "passed": true,
+        "tables": {
+          "per_day": {
+            "passed": true,
+            "n_rows": 710,
+            "max_diff": 0.0,
+            "failed": {}
+          },
+          "null_g": {
+            "passed": true,
+            "n_rows": 246,
+            "max_diff": 0.0,
+            "failed": {}
+          },
+          "per_episode": {
+            "passed": true,
+            "n_rows": 66,
+            "max_diff": 0.0,
+            "failed": {}
+          }
+        }
+      }
+    },
+    "goc__Russia_5__GOC": {
+      "G5": {
+        "passed": true,
+        "tables": {
+          "per_day": {
+            "passed": true,
+            "n_rows": 14040,
+            "max_diff": 0.0,
+            "failed": {}
+          },
+          "null_g": {
+            "passed": true,
+            "n_rows": 1950,
+            "max_diff": 0.0,
+            "failed": {}
+          },
+          "per_episode": {
+            "passed": true,
+            "n_rows": 42,
+            "max_diff": 0.0,
+            "failed": {}
+          }
+        }
+      }
+    },
+    "goc__Russia_5__VC": {
+      "G5": {
+        "passed": true,
+        "tables": {
+          "per_day": {
+            "passed": true,
+            "n_rows": 14040,
+            "max_diff": 0.0,
+            "failed": {}
+          },
+          "null_g": {
+            "passed": true,
+            "n_rows": 1950,
+            "max_diff": 0.0,
+            "failed": {}
+          },
+          "per_episode": {
+            "passed": true,
+            "n_rows": 42,
+            "max_diff": 0.0,
+            "failed": {}
+          }
+        }
+      }
+    },
+    "goc__Thailand__GOC": {
+      "G5": {
+        "passed": true,
+        "tables": {
+          "per_day": {
+            "passed": true,
+            "n_rows": 1384,
+            "max_diff": 0.0,
+            "failed": {}
+          },
+          "null_g": {
+            "passed": true,
+            "n_rows": 438,
+            "max_diff": 0.0,
+            "failed": {}
+          },
+          "per_episode": {
+            "passed": true,
+            "n_rows": 18,
+            "max_diff": 0.0,
+            "failed": {}
+          }
+        }
+      }
+    },
+    "goc__Thailand__VC": {
+      "G5": {
+        "passed": true,
+        "tables": {
+          "per_day": {
+            "passed": true,
+            "n_rows": 1384,
+            "max_diff": 0.0,
+            "failed": {}
+          },
+          "null_g": {
+            "passed": true,
+            "n_rows": 438,
+            "max_diff": 0.0,
+            "failed": {}
+          },
+          "per_episode": {
+            "passed": true,
+            "n_rows": 18,
+            "max_diff": 0.0,
+            "failed": {}
+          }
+        }
+      }
+    }
+  },
+  "seconds": {
+    "drop_hashtag__Catalonia__GOC": {
+      "b1": 171.0
+    },
+    "drop_hashtag__Catalonia__VC": {
+      "b1": 122.3
+    },
+    "drop_hashtag__Iran_5__GOC": {
+      "b1": 41.5
+    },
+    "drop_hashtag__Iran_5__VC": {
+      "b1": 23.8
+    },
+    "drop_hashtag__Russia_5__GOC": {
+      "b1": 257.2
+    },
+    "drop_hashtag__Russia_5__VC": {
+      "b1": 175.4
+    },
+    "drop_hashtag__Thailand__GOC": {
+      "b1": 92.9
+    },
+    "drop_hashtag__Thailand__VC": {
+      "b1": 54.7
+    },
+    "drop_retweet__Catalonia__GOC": {
+      "b1": 154.8
+    },
+    "drop_retweet__Catalonia__VC": {
+      "b1": 117.5
+    },
+    "drop_retweet__Iran_5__GOC": {
+      "b1": 41.4
+    },
+    "drop_retweet__Iran_5__VC": {
+      "b1": 24.6
+    },
+    "drop_retweet__Russia_5__GOC": {
+      "b1": 262.7
+    },
+    "drop_retweet__Russia_5__VC": {
+      "b1": 186.1
+    },
+    "drop_retweet__Thailand__GOC": {
+      "b1": 82.1
+    },
+    "drop_retweet__Thailand__VC": {
+      "b1": 53.5
+    },
+    "drop_mention__Catalonia__GOC": {
+      "b1": 151.4
+    },
+    "drop_mention__Catalonia__VC": {
+      "b1": 116.5
+    },
+    "drop_mention__Iran_5__GOC": {
+      "b1": 40.4
+    },
+    "drop_mention__Iran_5__VC": {
+      "b1": 23.9
+    },
+    "drop_mention__Russia_5__GOC": {
+      "b1": 255.7
+    },
+    "drop_mention__Russia_5__VC": {
+      "b1": 180.9
+    },
+    "drop_mention__Thailand__GOC": {
+      "b1": 83.5
+    },
+    "drop_mention__Thailand__VC": {
+      "b1": 52.9
+    },
+    "drop_url__Catalonia__GOC": {
+      "b1": 158.4
+    },
+    "drop_url__Catalonia__VC": {
+      "b1": 120.5
+    },
+    "drop_url__Iran_5__GOC": {
+      "b1": 41.6
+    },
+    "drop_url__Iran_5__VC": {
+      "b1": 24.4
+    },
+    "drop_url__Russia_5__GOC": {
+      "b1": 256.7
+    },
+    "drop_url__Russia_5__VC": {
+      "b1": 184.7
+    },
+    "drop_url__Thailand__GOC": {
+      "b1": 85.8
+    },
+    "drop_url__Thailand__VC": {
+      "b1": 55.3
+    },
+    "goc__Catalonia__GOC": {
+      "b1": 174.1
+    },
+    "goc__Catalonia__VC": {
+      "b1": 124.1
+    },
+    "goc__Iran_5__GOC": {
+      "b1": 48.5
+    },
+    "goc__Iran_5__VC": {
+      "b1": 25.2
+    },
+    "goc__Russia_5__GOC": {
+      "b1": 294.6
+    },
+    "goc__Russia_5__VC": {
+      "b1": 197.3
+    },
+    "goc__Thailand__GOC": {
+      "b1": 101.2
+    },
+    "goc__Thailand__VC": {
+      "b1": 61.0
+    }
+  },
+  "peak_rss_mb": {
+    "drop_hashtag__Catalonia__GOC": 620.3,
+    "drop_hashtag__Catalonia__VC": 624.7,
+    "drop_hashtag__Iran_5__GOC": 542.8,
+    "drop_hashtag__Iran_5__VC": 539.2,
+    "drop_hashtag__Russia_5__GOC": 1185.9,
+    "drop_hashtag__Russia_5__VC": 1166.8,
+    "drop_hashtag__Thailand__GOC": 611.7,
+    "drop_hashtag__Thailand__VC": 604.6,
+    "drop_retweet__Catalonia__GOC": 586.8,
+    "drop_retweet__Catalonia__VC": 618.0,
+    "drop_retweet__Iran_5__GOC": 548.9,
+    "drop_retweet__Iran_5__VC": 542.7,
+    "drop_retweet__Russia_5__GOC": 1166.1,
+    "drop_retweet__Russia_5__VC": 1172.2,
+    "drop_retweet__Thailand__GOC": 607.3,
+    "drop_retweet__Thailand__VC": 613.4,
+    "drop_mention__Catalonia__GOC": 619.7,
+    "drop_mention__Catalonia__VC": 604.9,
+    "drop_mention__Iran_5__GOC": 539.3,
+    "drop_mention__Iran_5__VC": 540.9,
+    "drop_mention__Russia_5__GOC": 1150.0,
+    "drop_mention__Russia_5__VC": 1153.4,
+    "drop_mention__Thailand__GOC": 614.6,
+    "drop_mention__Thailand__VC": 610.2,
+    "drop_url__Catalonia__GOC": 607.5,
+    "drop_url__Catalonia__VC": 594.7,
+    "drop_url__Iran_5__GOC": 554.7,
+    "drop_url__Iran_5__VC": 540.2,
+    "drop_url__Russia_5__GOC": 1154.0,
+    "drop_url__Russia_5__VC": 1158.0,
+    "drop_url__Thailand__GOC": 604.9,
+    "drop_url__Thailand__VC": 609.7,
+    "goc__Catalonia__GOC": 603.6,
+    "goc__Catalonia__VC": 599.8,
+    "goc__Iran_5__GOC": 554.5,
+    "goc__Iran_5__VC": 550.4,
+    "goc__Russia_5__GOC": 1167.9,
+    "goc__Russia_5__VC": 1183.5,
+    "goc__Thailand__GOC": 610.3,
+    "goc__Thailand__VC": 608.2
+  },
+  "repost_source": {},
+  "deviations": [
+    "goc chạy bằng methods.b1 = B1_goc, không dùng extra = [B1_goc] như §A.2: cùng đồ thị vì mỗi biến thể dựng riêng từ cùng bảng cặp, và không phải tính lại B1_chuan."
+  ],
+  "outputs": {
+    "dir_key": "w1_drop_output_dir",
+    "per_day": "w1_drop_per_day.csv",
+    "null_g": "w1_drop_null_g.csv",
+    "per_episode": "w1_drop_per_episode.csv",
+    "b1_score": "w1_drop_b1_score.csv",
+    "recall": "w1_drop_recall.csv",
+    "recall_summary": "w1_drop_recall_summary.csv",
+    "compare": "w1_drop_compare.csv",
+    "g_excess": "w1_drop_g_excess.csv",
+    "reading": "w1_drop_reading.json",
+    "run": "run.json"
+  }
+}

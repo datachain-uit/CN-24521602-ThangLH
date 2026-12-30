@@ -1,11 +1,15 @@
 {
   "task": "VC",
   "review": "Review-2026-11-21 §6.3–6.5; Review-2026-11-22",
-  "created_utc": "2026-12-10T08:32:36+00:00",
-  "commit": "922d319aab0c9b8216e9dcb4e12d43332685eb95",
+  "created_utc": "2026-12-29T23:00:01+00:00",
+  "commit": "51e78f567b8ecaae326fe8ae6175b3ab3ff0f871",
   "tags": [
-    "b1-r5-v1d"
+    "env-khoa-v1",
+    "w1-drop-v3",
+    "w1-ext-v3",
+    "w1-sim-v4"
   ],
+  "run_tag": "env-khoa-v1",
   "code_dirty": false,
   "config_hash": "6a3982536800bf1c7e457e9e5ffbfe0b40476e79ca9af785c84f5b4df00c2441",
   "configs": {
@@ -226,9 +230,9 @@
     "scikit-learn": "1.9.1",
     "time-aware-collaboration": "0.1.0"
   },
-  "python": "3.13.15",
-  "platform": "Windows-11-10.0.26300-SP0",
-  "cpu_count": 12,
+  "python": "3.13.14",
+  "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.39",
+  "cpu_count": 24,
   "notes": {
     "main": "T7 chạy ở commit khác với code_dirty = True nên không dùng lại; P6 chạy lại biến thể main trong cùng lần chạy.",
     "b1": "B1-chuẩn = keep_zero True, B1-gốc = keep_zero False; ghép cặp một lần mỗi (mốc, biến thể dữ liệu), β chọn một lần mỗi (mốc, biến thể dữ liệu, biến thể B1, lớp) với community_seeds[0] của configs/t7.json; seed chỉ cho Leiden (và RNG xáo trộn S1 của shuffle_account_day).",
@@ -243,20 +247,20 @@
   },
   "sessions": [
     {
-      "session_id": "2aede6f3",
-      "pid": 3232,
+      "session_id": "b43fbf43",
+      "pid": 1441763,
       "campaigns": [
         "Russia_5"
       ],
-      "started_utc": "2026-12-10T08:32:36+00:00",
-      "ended_utc": "2026-12-10T08:32:40+00:00",
+      "started_utc": "2026-12-29T23:00:01+00:00",
+      "ended_utc": "2026-12-29T23:00:03+00:00",
       "status": "finished",
       "units_written": 1,
       "n_processes": 1,
       "threads": {
-        "OMP_NUM_THREADS": null,
-        "MKL_NUM_THREADS": null,
-        "OPENBLAS_NUM_THREADS": null
+        "OMP_NUM_THREADS": "1",
+        "MKL_NUM_THREADS": "1",
+        "OPENBLAS_NUM_THREADS": "1"
       },
       "args": {
         "campaigns": [
@@ -265,7 +269,7 @@
         "resume": true,
         "check": false,
         "n_processes": 1,
-        "output_root": "D:\\Cpp\\b1r5_shards\\local",
+        "output_root": "VC",
         "allow_dirty": false,
         "episodes": [
           4
@@ -280,31 +284,31 @@
         "no_b1": false,
         "only": "VC"
       },
-      "peak_memory_mb": 1116.1,
+      "peak_memory_mb": 1129.3,
       "options": {
         "only": "VC",
         "b1_only": true,
         "partition_fn": "__main__.NullRecorder"
       },
       "runtime_s_by_campaign": {
-        "Russia_5": 3.3
+        "Russia_5": 1.7
       }
     },
     {
-      "session_id": "1ffeb740",
-      "pid": 3232,
+      "session_id": "44f003fc",
+      "pid": 1441763,
       "campaigns": [
         "Russia_5"
       ],
-      "started_utc": "2026-12-10T08:32:40+00:00",
-      "ended_utc": "2026-12-10T08:33:01+00:00",
+      "started_utc": "2026-12-29T23:00:04+00:00",
+      "ended_utc": "2026-12-29T23:00:11+00:00",
       "status": "finished",
       "units_written": 3,
       "n_processes": 1,
       "threads": {
-        "OMP_NUM_THREADS": null,
-        "MKL_NUM_THREADS": null,
-        "OPENBLAS_NUM_THREADS": null
+        "OMP_NUM_THREADS": "1",
+        "MKL_NUM_THREADS": "1",
+        "OPENBLAS_NUM_THREADS": "1"
       },
       "args": {
         "campaigns": [
@@ -313,7 +317,7 @@
         "resume": true,
         "check": false,
         "n_processes": 1,
-        "output_root": "D:\\Cpp\\b1r5_shards\\local",
+        "output_root": "VC",
         "allow_dirty": false,
         "episodes": [
           12
@@ -328,31 +332,31 @@
         "no_b1": false,
         "only": "VC"
       },
-      "peak_memory_mb": 1171.2,
+      "peak_memory_mb": 1129.3,
       "options": {
         "only": "VC",
         "b1_only": true,
         "partition_fn": "__main__.NullRecorder"
       },
       "runtime_s_by_campaign": {
-        "Russia_5": 20.7
+        "Russia_5": 5.9
       }
     },
     {
-      "session_id": "d485dde3",
-      "pid": 3232,
+      "session_id": "e0ec76af",
+      "pid": 1441763,
       "campaigns": [
         "Russia_5"
       ],
-      "started_utc": "2026-12-10T08:33:01+00:00",
-      "ended_utc": "2026-12-10T08:35:04+00:00",
+      "started_utc": "2026-12-29T23:00:12+00:00",
+      "ended_utc": "2026-12-29T23:01:12+00:00",
       "status": "finished",
       "units_written": 3,
       "n_processes": 1,
       "threads": {
-        "OMP_NUM_THREADS": null,
-        "MKL_NUM_THREADS": null,
-        "OPENBLAS_NUM_THREADS": null
+        "OMP_NUM_THREADS": "1",
+        "MKL_NUM_THREADS": "1",
+        "OPENBLAS_NUM_THREADS": "1"
       },
       "args": {
         "campaigns": [
@@ -361,7 +365,7 @@
         "resume": true,
         "check": false,
         "n_processes": 1,
-        "output_root": "D:\\Cpp\\b1r5_shards\\local",
+        "output_root": "VC",
         "allow_dirty": false,
         "episodes": [
           13
@@ -376,31 +380,31 @@
         "no_b1": false,
         "only": "VC"
       },
-      "peak_memory_mb": 1171.2,
+      "peak_memory_mb": 1129.3,
       "options": {
         "only": "VC",
         "b1_only": true,
         "partition_fn": "__main__.NullRecorder"
       },
       "runtime_s_by_campaign": {
-        "Russia_5": 123.0
+        "Russia_5": 59.1
       }
     },
     {
-      "session_id": "b6d2bea3",
-      "pid": 3232,
+      "session_id": "79343155",
+      "pid": 1441763,
       "campaigns": [
         "Russia_5"
       ],
-      "started_utc": "2026-12-10T08:35:05+00:00",
-      "ended_utc": "2026-12-10T08:40:48+00:00",
+      "started_utc": "2026-12-29T23:01:13+00:00",
+      "ended_utc": "2026-12-29T23:04:09+00:00",
       "status": "finished",
       "units_written": 3,
       "n_processes": 1,
       "threads": {
-        "OMP_NUM_THREADS": null,
-        "MKL_NUM_THREADS": null,
-        "OPENBLAS_NUM_THREADS": null
+        "OMP_NUM_THREADS": "1",
+        "MKL_NUM_THREADS": "1",
+        "OPENBLAS_NUM_THREADS": "1"
       },
       "args": {
         "campaigns": [
@@ -409,7 +413,7 @@
         "resume": true,
         "check": false,
         "n_processes": 1,
-        "output_root": "D:\\Cpp\\b1r5_shards\\local",
+        "output_root": "VC",
         "allow_dirty": false,
         "episodes": [
           14
@@ -424,31 +428,31 @@
         "no_b1": false,
         "only": "VC"
       },
-      "peak_memory_mb": 1484.0,
+      "peak_memory_mb": 1451.9,
       "options": {
         "only": "VC",
         "b1_only": true,
         "partition_fn": "__main__.NullRecorder"
       },
       "runtime_s_by_campaign": {
-        "Russia_5": 342.8
+        "Russia_5": 174.7
       }
     },
     {
-      "session_id": "73fcbeea",
-      "pid": 3232,
+      "session_id": "aae81a9f",
+      "pid": 1441763,
       "campaigns": [
         "Russia_5"
       ],
-      "started_utc": "2026-12-10T08:40:48+00:00",
-      "ended_utc": "2026-12-10T08:48:32+00:00",
+      "started_utc": "2026-12-29T23:04:10+00:00",
+      "ended_utc": "2026-12-29T23:08:02+00:00",
       "status": "finished",
       "units_written": 3,
       "n_processes": 1,
       "threads": {
-        "OMP_NUM_THREADS": null,
-        "MKL_NUM_THREADS": null,
-        "OPENBLAS_NUM_THREADS": null
+        "OMP_NUM_THREADS": "1",
+        "MKL_NUM_THREADS": "1",
+        "OPENBLAS_NUM_THREADS": "1"
       },
       "args": {
         "campaigns": [
@@ -457,7 +461,7 @@
         "resume": true,
         "check": false,
         "n_processes": 1,
-        "output_root": "D:\\Cpp\\b1r5_shards\\local",
+        "output_root": "VC",
         "allow_dirty": false,
         "episodes": [
           15
@@ -472,31 +476,31 @@
         "no_b1": false,
         "only": "VC"
       },
-      "peak_memory_mb": 1798.5,
+      "peak_memory_mb": 1757.1,
       "options": {
         "only": "VC",
         "b1_only": true,
         "partition_fn": "__main__.NullRecorder"
       },
       "runtime_s_by_campaign": {
-        "Russia_5": 464.0
+        "Russia_5": 231.5
       }
     },
     {
-      "session_id": "14357c05",
-      "pid": 3232,
+      "session_id": "90aea7c9",
+      "pid": 1441763,
       "campaigns": [
         "Russia_5"
       ],
-      "started_utc": "2026-12-10T08:48:32+00:00",
-      "ended_utc": "2026-12-10T08:58:15+00:00",
+      "started_utc": "2026-12-29T23:08:03+00:00",
+      "ended_utc": "2026-12-29T23:13:00+00:00",
       "status": "finished",
       "units_written": 3,
       "n_processes": 1,
       "threads": {
-        "OMP_NUM_THREADS": null,
-        "MKL_NUM_THREADS": null,
-        "OPENBLAS_NUM_THREADS": null
+        "OMP_NUM_THREADS": "1",
+        "MKL_NUM_THREADS": "1",
+        "OPENBLAS_NUM_THREADS": "1"
       },
       "args": {
         "campaigns": [
@@ -505,7 +509,7 @@
         "resume": true,
         "check": false,
         "n_processes": 1,
-        "output_root": "D:\\Cpp\\b1r5_shards\\local",
+        "output_root": "VC",
         "allow_dirty": false,
         "episodes": [
           16
@@ -520,31 +524,31 @@
         "no_b1": false,
         "only": "VC"
       },
-      "peak_memory_mb": 2045.1,
+      "peak_memory_mb": 2012.9,
       "options": {
         "only": "VC",
         "b1_only": true,
         "partition_fn": "__main__.NullRecorder"
       },
       "runtime_s_by_campaign": {
-        "Russia_5": 583.0
+        "Russia_5": 296.3
       }
     },
     {
-      "session_id": "c47704e3",
-      "pid": 3232,
+      "session_id": "3a68f347",
+      "pid": 1441763,
       "campaigns": [
         "Russia_5"
       ],
-      "started_utc": "2026-12-10T08:58:16+00:00",
-      "ended_utc": "2026-12-10T08:58:19+00:00",
+      "started_utc": "2026-12-29T23:13:01+00:00",
+      "ended_utc": "2026-12-29T23:13:05+00:00",
       "status": "finished",
       "units_written": 1,
       "n_processes": 1,
       "threads": {
-        "OMP_NUM_THREADS": null,
-        "MKL_NUM_THREADS": null,
-        "OPENBLAS_NUM_THREADS": null
+        "OMP_NUM_THREADS": "1",
+        "MKL_NUM_THREADS": "1",
+        "OPENBLAS_NUM_THREADS": "1"
       },
       "args": {
         "campaigns": [
@@ -553,7 +557,7 @@
         "resume": true,
         "check": false,
         "n_processes": 1,
-        "output_root": "D:\\Cpp\\b1r5_shards\\local",
+        "output_root": "VC",
         "allow_dirty": false,
         "episodes": [
           17
@@ -568,31 +572,31 @@
         "no_b1": false,
         "only": "VC"
       },
-      "peak_memory_mb": 2045.1,
+      "peak_memory_mb": 2012.9,
       "options": {
         "only": "VC",
         "b1_only": true,
         "partition_fn": "__main__.NullRecorder"
       },
       "runtime_s_by_campaign": {
-        "Russia_5": 3.1
+        "Russia_5": 2.8
       }
     },
     {
-      "session_id": "b5f13aea",
-      "pid": 3232,
+      "session_id": "bdbf94fe",
+      "pid": 1441763,
       "campaigns": [
         "Russia_5"
       ],
-      "started_utc": "2026-12-10T08:58:19+00:00",
-      "ended_utc": "2026-12-10T08:58:23+00:00",
+      "started_utc": "2026-12-29T23:13:06+00:00",
+      "ended_utc": "2026-12-29T23:13:08+00:00",
       "status": "finished",
       "units_written": 1,
       "n_processes": 1,
       "threads": {
-        "OMP_NUM_THREADS": null,
-        "MKL_NUM_THREADS": null,
-        "OPENBLAS_NUM_THREADS": null
+        "OMP_NUM_THREADS": "1",
+        "MKL_NUM_THREADS": "1",
+        "OPENBLAS_NUM_THREADS": "1"
       },
       "args": {
         "campaigns": [
@@ -601,7 +605,7 @@
         "resume": true,
         "check": false,
         "n_processes": 1,
-        "output_root": "D:\\Cpp\\b1r5_shards\\local",
+        "output_root": "VC",
         "allow_dirty": false,
         "episodes": [
           23
@@ -616,31 +620,31 @@
         "no_b1": false,
         "only": "VC"
       },
-      "peak_memory_mb": 2045.1,
+      "peak_memory_mb": 2012.9,
       "options": {
         "only": "VC",
         "b1_only": true,
         "partition_fn": "__main__.NullRecorder"
       },
       "runtime_s_by_campaign": {
-        "Russia_5": 3.1
+        "Russia_5": 1.6
       }
     },
     {
-      "session_id": "a9e9e39e",
-      "pid": 3232,
+      "session_id": "9f9f2381",
+      "pid": 1441763,
       "campaigns": [
         "Russia_5"
       ],
-      "started_utc": "2026-12-10T08:58:23+00:00",
-      "ended_utc": "2026-12-10T09:11:08+00:00",
+      "started_utc": "2026-12-29T23:13:09+00:00",
+      "ended_utc": "2026-12-29T23:19:28+00:00",
       "status": "finished",
       "units_written": 3,
       "n_processes": 1,
       "threads": {
-        "OMP_NUM_THREADS": null,
-        "MKL_NUM_THREADS": null,
-        "OPENBLAS_NUM_THREADS": null
+        "OMP_NUM_THREADS": "1",
+        "MKL_NUM_THREADS": "1",
+        "OPENBLAS_NUM_THREADS": "1"
       },
       "args": {
         "campaigns": [
@@ -649,7 +653,7 @@
         "resume": true,
         "check": false,
         "n_processes": 1,
-        "output_root": "D:\\Cpp\\b1r5_shards\\local",
+        "output_root": "VC",
         "allow_dirty": false,
         "episodes": [
           24
@@ -664,14 +668,14 @@
         "no_b1": false,
         "only": "VC"
       },
-      "peak_memory_mb": 2603.5,
+      "peak_memory_mb": 2566.3,
       "options": {
         "only": "VC",
         "b1_only": true,
         "partition_fn": "__main__.NullRecorder"
       },
       "runtime_s_by_campaign": {
-        "Russia_5": 764.8
+        "Russia_5": 377.7
       }
     }
   ],
@@ -682,16 +686,16 @@
       "missing_units": 0,
       "extra_units": 18,
       "complete": false,
-      "updated_utc": "2026-12-10T09:11:08+00:00"
+      "updated_utc": "2026-12-29T23:19:28+00:00"
     }
   },
   "config_dir": "configs/t9c_b1",
   "no_b1": false,
   "config_sha256": {
-    "configs/t9c_b1/paths.json": "b14b838f257626632b7016c48fedf540aea32121796658374e4400e1333e8f8c",
+    "configs/t9c_b1/paths.json": "e8247644b58116038b0ecc1a3ac612fd072df6e9fc058a5c5f3f34a80f9b317b",
     "configs/t9c_b1/p6.json": "7c6ecbb33cda517398af00c2624c438c45596d43eeabd0c3f61dd8f465584bfc",
     "configs/t9c_b1/vc.json": "c1c314d232eb00678cf5857163a81770db290ca49babf923cad966b5fb4671ad",
-    "configs/t7.json": "05a0c31859e617e661c668dbc23115c7e01ff79826f68b20de33901378252ad0"
+    "configs/t7.json": "b3958c9b91cc9538df8393a5017cdf91a0d7bf2d1ec79d1b9b8c8c89c5877a3e"
   },
   "b1_r5": {
     "sv_decisions": {
@@ -699,8 +703,8 @@
       "status": "SV chốt trước mọi kết quả B1-R5",
       "items": [
         "1. B0_K2/K3 có, chỉ để hiệu chỉnh null: random_partition của T7 trên tập đánh giá, seed 42–44; chỉ ở r5_null_g.csv và r5_summary.json (tỷ lệ vượt p95, CI Wilson, b0_calibration_flag theo configs/null.json); không vào so sánh, không vào R1.",
-        "2. Log để ngoài repo: D:\\Cpp\\logs_b1_r5\\; không sửa .gitignore.",
-        "3. summarize dùng P5 đã commit reports/T9c/D1/d1_p5_presence.csv, không sửa run_d1; import nguyên trạng loco_tables, b1_tables, compare_table; 4 kiểm tra (a) 3 chiến dịch cũ trùng reports/D1 và bản T9c, (b) LOCO của Russia_5 trùng loco_7_vs_8.csv, (c) n ≥ 5 ở GOC và VC, (d) cột mốc của B1 trùng reports/T9c/VC/results_Russia_5.csv; lệch thì dừng.",
+        "2. Log để ngoài repo.",
+        "3. summarize dùng P5 của lượt chạy, reports/T9c/D1/d1_p5_presence.csv, không sửa run_d1; import nguyên trạng loco_tables, b1_tables, compare_table; 4 kiểm tra (a) 3 chiến dịch cũ trùng reports/D1 và bản T9c, (b) LOCO của Russia_5 trùng loco_7_vs_8.csv, (c) n ≥ 5 ở GOC và VC, (d) cột mốc của B1 trùng reports/T9c/VC/results_Russia_5.csv; lệch thì dừng.",
         "4. run_p6_vc: b1_only (vc.json, chỉ kèm --config-dir, cấm cùng --no-b1), partition_fn, --only P6|VC; mặc định không đổi kế hoạch khóa và config_hash (test so với run_p6_vc.py tại tag null-v1.1); ghi cả ba vào sessions[].options của run.json.",
         "5. Job P6 main chỉ sinh B1_chuan GOC; dòng thừa (nếu có) lọc ở summarize và ghi deviations, không sửa p6_rows.",
         "6. estimate chạy thật đợt lớn nhất và nhỏ nhất, 1 seed, GOC và VC; báo giờ p50, p90 sau hiệu chỉnh và bộ nhớ đỉnh so với RAM trống; vượt 70% RAM trống hoặc p90 tổng > 16 giờ thì không đề xuất tag.",
@@ -721,14 +725,15 @@
       "Bỏ khỏi luồng (2026-12-09): plan-split, pack-inputs (tải 15 parquet gốc), check-inputs, kaggle_inputs.json, requirements-b1r5.lock.txt, script Kaggle bản cũ (clone + pip online, GITHUB_TOKEN). seckin_protocol.build_events thêm keep_time=False (mặc định không đổi) để tệp trích giữ t_min đủ giây.",
       "Tag b1-r5-v1b (2026-12-10): Kaggle tự giải nén code.tar trong dataset thành thư mục code/ (17 tệp) nên không kiểm được sha256 của archive; kaggle-pack đổi tên archive thành code.tar.b1r5 và ghi sha256 từng tệp (code_files) vào upload_manifest.json; script Kaggle kiểm archive hoặc thư mục đã giải nén (đủ tệp, không thừa, đúng sha256). Đóng gói và tải lại; dataset cũ (mọi phiên bản) xóa theo điều kiện 5. Không đổi phần tính toán.",
       "Tag b1-r5-v1c (2026-12-10): Python của Kaggle không có ensurepip nên 'python -m venv' lỗi; script tạo venv --without-pip, dùng pip của hệ thống cài wheel offline (--no-index --no-deps --target site-packages của venv), assert venv không thấy thư mục gói ngoài venv, rồi assert phiên bản như trước. Không đổi phần tính toán.",
-      "Tag b1-r5-v1d (2026-12-10): worker trên Kaggle thiếu scikit-learn (src.eval.t7_checkpoints → src.eval.metrics); danh sách wheel mở rộng thành toàn bộ 27 gói worker nạp khi chạy, kiểm bằng test chạy worker trong tiến trình chặn mọi gói ngoài danh sách; worker chạy với MPLBACKEND=Agg vì notebook Kaggle đặt backend inline (matplotlib_inline không có trong venv), worker không vẽ. Bản thử trên Kaggle (2026-12-10, crosscheck GOC 13 seed 42): Kaggle↔local đạt (β, phân hoạch, F1* trùng; trọng số lệch ≤ 8,9e-16), băm↔gốc trùng. Không đổi phần tính toán."
+      "Tag b1-r5-v1d (2026-12-10): worker trên Kaggle thiếu scikit-learn (src.eval.t7_checkpoints → src.eval.metrics); danh sách wheel mở rộng thành toàn bộ 27 gói worker nạp khi chạy, kiểm bằng test chạy worker trong tiến trình chặn mọi gói ngoài danh sách; worker chạy với MPLBACKEND=Agg vì notebook Kaggle đặt backend inline (matplotlib_inline không có trong venv), worker không vẽ. Bản thử trên Kaggle (2026-12-10, crosscheck GOC 13 seed 42): Kaggle↔local đạt (β, phân hoạch, F1* trùng; trọng số lệch ≤ 8,9e-16), băm↔gốc trùng. Không đổi phần tính toán.",
+      "Từ env-khoa-v1: mọi đợt, gồm GOC 16 và 24, chạy trực tiếp trên máy của khoa với hai shard khoa_GOC, khoa_VC; các mục Kaggle ở trên là lịch sử."
     ],
     "config_sha256": {
-      "configs/t9c_b1/paths.json": "b14b838f257626632b7016c48fedf540aea32121796658374e4400e1333e8f8c",
+      "configs/t9c_b1/paths.json": "e8247644b58116038b0ecc1a3ac612fd072df6e9fc058a5c5f3f34a80f9b317b",
       "configs/t9c_b1/p6.json": "7c6ecbb33cda517398af00c2624c438c45596d43eeabd0c3f61dd8f465584bfc",
       "configs/t9c_b1/vc.json": "c1c314d232eb00678cf5857163a81770db290ca49babf923cad966b5fb4671ad",
-      "configs/t7.json": "05a0c31859e617e661c668dbc23115c7e01ff79826f68b20de33901378252ad0",
-      "configs/t9c_b1/d1.json": "b0481920b108a4cfc77bb02ad73bf03f6055490c16508276a86bac825ea1d482",
+      "configs/t7.json": "b3958c9b91cc9538df8393a5017cdf91a0d7bf2d1ec79d1b9b8c8c89c5877a3e",
+      "configs/t9c_b1/d1.json": "cf5fb675ff39d6205e015cd9e9ab004aebe72a9c1902b85b986c25e2460333b8",
       "configs/null.json": "8ce4c716f1a8bac2f2ebb1dc4954ca8504bf57c71d5728268f9174b2efaf6ae4"
     },
     "k_check": {
@@ -762,28 +767,28 @@
       "episode_rule": "Đợt 'vượt p95' khi ≥ 2/3 seed B1-chuẩn của đợt có above_p95 (chỉ mô tả)",
       "reading": "Chỉ mô tả (QT17). B0 chỉ để hiệu chỉnh null: không vào bảng so sánh, không vào R1."
     },
-    "updated_utc": "2026-12-10T09:11:08+00:00",
+    "updated_utc": "2026-12-29T23:19:28+00:00",
     "null_seconds_by_session": {
-      "2aede6f3": 0.0,
-      "1ffeb740": 0.7,
-      "d485dde3": 7.6,
-      "b6d2bea3": 9.3,
-      "73fcbeea": 16.1,
-      "14357c05": 20.5,
-      "c47704e3": 20.5,
-      "b5f13aea": 20.5,
-      "a9e9e39e": 23.8
+      "b43fbf43": 0.0,
+      "44f003fc": 0.3,
+      "e0ec76af": 4.1,
+      "79343155": 5.0,
+      "aae81a9f": 8.9,
+      "90aea7c9": 11.2,
+      "3a68f347": 11.2,
+      "bdbf94fe": 11.2,
+      "9f9f2381": 12.9
     },
     "host": {
-      "label": "local",
-      "hostname": "THANG",
-      "platform": "Windows-11-10.0.26300-SP0",
-      "processor": "Intel64 Family 6 Model 154 Stepping 4, GenuineIntel",
-      "python": "3.13.15",
-      "cpu_logical": 12,
-      "cpu_physical": 10,
-      "ram_total_mb": 16052,
-      "ram_available_mb": 8165,
+      "label": "khoa_VC",
+      "hostname": "khoa_VC",
+      "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.39",
+      "processor": "x86_64",
+      "python": "3.13.14",
+      "cpu_logical": 24,
+      "cpu_physical": 24,
+      "ram_total_mb": 63743,
+      "ram_available_mb": 58974,
       "packages": {
         "numpy": "2.5.4",
         "pandas": "3.1.1",
@@ -795,9 +800,9 @@
         "psutil": "7.2.2",
         "time-aware-collaboration": "0.1.0"
       },
-      "seckin_dir": "D:\\Cpp\\CN-24521602-ThangLH\\data\\Seckin",
+      "seckin_dir": "Seckin",
       "extra_input_dir": null,
-      "pythonhashseed": null
+      "pythonhashseed": "0"
     }
   }
 }

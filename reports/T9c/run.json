@@ -4,24 +4,27 @@
   "license": "CC BY-NC-ND (chỉ số tổng hợp)",
   "steps": {
     "manifest": {
-      "commit": "2aeeaca60b24341a67c94d6963a6b24a0e5d891b",
+      "commit": "51e78f567b8ecaae326fe8ae6175b3ab3ff0f871",
       "tags": [
-        "t9c-v1"
+        "env-khoa-v1",
+        "w1-drop-v3",
+        "w1-ext-v3",
+        "w1-sim-v4"
       ],
+      "run_tag": "env-khoa-v1",
       "code_dirty": false,
       "scope_dirty": [],
-      "preexisting_unchanged": true,
-      "started_utc": "2026-12-03T06:44:18+00:00",
-      "ended_utc": "2026-12-03T06:44:25+00:00",
-      "runtime_s": 7.6,
+      "started_utc": "2026-12-29T13:27:15+00:00",
+      "ended_utc": "2026-12-29T13:27:17+00:00",
+      "runtime_s": 2.0,
       "config_dir": "configs/t9c",
       "config_sha256": {
-        "configs/t9c/paths.json": "05e91a62ba12560ea3700d41d814bb05b0afd3449ad8bd55647826f99a67f093",
-        "configs/t9c/p6.json": "a40f9c29d9f102096a43132bdfbdc5abe922fc4cfedf7b245022e787134a0187",
-        "configs/t9c/vc.json": "4b5a92f503ca2d55a32fe0e7166d8857f2d04e6b13ae1993248ad9379ae76160",
-        "configs/t7.json": "05a0c31859e617e661c668dbc23115c7e01ff79826f68b20de33901378252ad0",
-        "configs/t9c/d1.json": "779d36039a61f53f1180d2903e9fb6287f72340f2eee4d913d1fda157ed0ebb4",
-        "configs/t9c/t9.json": "583bfc9361fa4259b697481e3426acc16bb44cd896a7f992d737f877a86ac04d"
+        "configs/t9c/paths.json": "60ae9542ea5831bf5f15de6669680c40783c62a44297cc398a5aa0512179d40c",
+        "configs/t9c/p6.json": "90a639edce42d322b67767641cb0dc0b8feeec28dd50b4cbf4bd01e6ef52d14e",
+        "configs/t9c/vc.json": "738f689df12ac5ac7a211d8004b9e132d75ef046c616aa0e8fa3e77ce394bbf0",
+        "configs/t7.json": "b3958c9b91cc9538df8393a5017cdf91a0d7bf2d1ec79d1b9b8c8c89c5877a3e",
+        "configs/t9c/d1.json": "9c5f680a1f7486659cd9e1516fcb8d8096303e798ba68a6172edb68b804280df",
+        "configs/t9c/t9.json": "d6a0a94022a4d2ae9913916c4f1ba9f5fde20962146b178de64d5f3a20cc816a"
       },
       "outputs": [
         "manifest_russia5.json"
@@ -57,24 +60,27 @@
       }
     },
     "t9-check": {
-      "commit": "2aeeaca60b24341a67c94d6963a6b24a0e5d891b",
+      "commit": "51e78f567b8ecaae326fe8ae6175b3ab3ff0f871",
       "tags": [
-        "t9c-v1"
+        "env-khoa-v1",
+        "w1-drop-v3",
+        "w1-ext-v3",
+        "w1-sim-v4"
       ],
+      "run_tag": "env-khoa-v1",
       "code_dirty": false,
       "scope_dirty": [],
-      "preexisting_unchanged": true,
-      "started_utc": "2026-12-03T06:46:27+00:00",
-      "ended_utc": "2026-12-03T06:46:35+00:00",
-      "runtime_s": 7.3,
+      "started_utc": "2026-12-29T13:27:53+00:00",
+      "ended_utc": "2026-12-29T13:27:56+00:00",
+      "runtime_s": 3.6,
       "config_dir": "configs/t9c",
       "config_sha256": {
-        "configs/t9c/paths.json": "05e91a62ba12560ea3700d41d814bb05b0afd3449ad8bd55647826f99a67f093",
-        "configs/t9c/p6.json": "a40f9c29d9f102096a43132bdfbdc5abe922fc4cfedf7b245022e787134a0187",
-        "configs/t9c/vc.json": "4b5a92f503ca2d55a32fe0e7166d8857f2d04e6b13ae1993248ad9379ae76160",
-        "configs/t7.json": "05a0c31859e617e661c668dbc23115c7e01ff79826f68b20de33901378252ad0",
-        "configs/t9c/d1.json": "779d36039a61f53f1180d2903e9fb6287f72340f2eee4d913d1fda157ed0ebb4",
-        "configs/t9c/t9.json": "583bfc9361fa4259b697481e3426acc16bb44cd896a7f992d737f877a86ac04d"
+        "configs/t9c/paths.json": "60ae9542ea5831bf5f15de6669680c40783c62a44297cc398a5aa0512179d40c",
+        "configs/t9c/p6.json": "90a639edce42d322b67767641cb0dc0b8feeec28dd50b4cbf4bd01e6ef52d14e",
+        "configs/t9c/vc.json": "738f689df12ac5ac7a211d8004b9e132d75ef046c616aa0e8fa3e77ce394bbf0",
+        "configs/t7.json": "b3958c9b91cc9538df8393a5017cdf91a0d7bf2d1ec79d1b9b8c8c89c5877a3e",
+        "configs/t9c/d1.json": "9c5f680a1f7486659cd9e1516fcb8d8096303e798ba68a6172edb68b804280df",
+        "configs/t9c/t9.json": "d6a0a94022a4d2ae9913916c4f1ba9f5fde20962146b178de64d5f3a20cc816a"
       },
       "outputs": [
         "presence_table.csv",
@@ -82,14 +88,17 @@
       ],
       "result": {
         "t9_run": {
-          "git_head": "2aeeaca60b24341a67c94d6963a6b24a0e5d891b",
+          "git_head": "51e78f567b8ecaae326fe8ae6175b3ab3ff0f871",
           "git_tags": [
-            "t9c-v1"
+            "env-khoa-v1",
+            "w1-drop-v3",
+            "w1-ext-v3",
+            "w1-sim-v4"
           ],
           "code_dirty": false,
           "run_p6": false,
           "p6_status": "Tắt P6 (run_p6 = false)",
-          "runtime_seconds": 88.3
+          "runtime_seconds": 23.7
         },
         "old_rows": {
           "eda_overview.csv": {
@@ -200,155 +209,28 @@
         "ok": true
       }
     },
-    "k-write": {
-      "commit": "2aeeaca60b24341a67c94d6963a6b24a0e5d891b",
+    "k-verify": {
+      "commit": "51e78f567b8ecaae326fe8ae6175b3ab3ff0f871",
       "tags": [
-        "t9c-v1"
+        "env-khoa-v1",
+        "w1-drop-v3",
+        "w1-ext-v3",
+        "w1-sim-v4"
       ],
+      "run_tag": "env-khoa-v1",
       "code_dirty": false,
       "scope_dirty": [],
-      "preexisting_unchanged": true,
-      "started_utc": "2026-12-03T06:47:33+00:00",
-      "ended_utc": "2026-12-03T06:47:34+00:00",
+      "started_utc": "2026-12-29T13:28:00+00:00",
+      "ended_utc": "2026-12-29T13:28:00+00:00",
       "runtime_s": 0.3,
       "config_dir": "configs/t9c",
       "config_sha256": {
-        "configs/t9c/paths.json": "05e91a62ba12560ea3700d41d814bb05b0afd3449ad8bd55647826f99a67f093",
-        "configs/t9c/p6.json": "54b12b794e3f142755995f6aeebbc087f698a58e736d6fdf08f8ec0468d537b3",
-        "configs/t9c/vc.json": "b99658324f37d6c36c4a2c14c8c5054eabb057f9b4dfd395fad180a017f69586",
-        "configs/t7.json": "05a0c31859e617e661c668dbc23115c7e01ff79826f68b20de33901378252ad0",
-        "configs/t9c/d1.json": "dd22a4c0a32f5945991c23d3d2b3289330ab6c3a2b97b3b5559b9ab37e356ff1",
-        "configs/t9c/t9.json": "583bfc9361fa4259b697481e3426acc16bb44cd896a7f992d737f877a86ac04d"
-      },
-      "outputs": [],
-      "result": {
-        "values": {
-          "Catalonia": {
-            "campaign": "Catalonia",
-            "k_c": 5,
-            "cap_k": 2,
-            "io_p10": 1.0,
-            "io_median": 2.0,
-            "io_p90": 5.0,
-            "ctrl_p10": 3.0,
-            "ctrl_median": 27.0,
-            "ctrl_p90": 99.0
-          },
-          "Ghana_Nigeria": {
-            "campaign": "Ghana_Nigeria",
-            "k_c": 16,
-            "cap_k": 2,
-            "io_p10": 1.0,
-            "io_median": 2.0,
-            "io_p90": 16.0,
-            "ctrl_p10": 2.0,
-            "ctrl_median": 20.0,
-            "ctrl_p90": 99.0
-          },
-          "Iran_5": {
-            "campaign": "Iran_5",
-            "k_c": 3,
-            "cap_k": 1,
-            "io_p10": 1.0,
-            "io_median": 1.0,
-            "io_p90": 3.0,
-            "ctrl_p10": 2.0,
-            "ctrl_median": 17.0,
-            "ctrl_p90": 99.0
-          },
-          "Spain": {
-            "campaign": "Spain",
-            "k_c": 62,
-            "cap_k": 14,
-            "io_p10": 2.0,
-            "io_median": 14.0,
-            "io_p90": 62.0,
-            "ctrl_p10": 2.0,
-            "ctrl_median": 20.0,
-            "ctrl_p90": 99.0
-          },
-          "Thailand": {
-            "campaign": "Thailand",
-            "k_c": 14,
-            "cap_k": 3,
-            "io_p10": 1.0,
-            "io_median": 3.0,
-            "io_p90": 14.0,
-            "ctrl_p10": 3.0,
-            "ctrl_median": 38.0,
-            "ctrl_p90": 99.0
-          },
-          "Armenia": {
-            "campaign": "Armenia",
-            "k_c": 64,
-            "cap_k": 23,
-            "io_p10": 2.0,
-            "io_median": 23.0,
-            "io_p90": 64.0,
-            "ctrl_p10": 2.0,
-            "ctrl_median": 17.0,
-            "ctrl_p90": 99.0
-          },
-          "Bangladesh": {
-            "campaign": "Bangladesh",
-            "k_c": 19,
-            "cap_k": 3,
-            "io_p10": 1.0,
-            "io_median": 3.0,
-            "io_p90": 19.0,
-            "ctrl_p10": 2.0,
-            "ctrl_median": 17.0,
-            "ctrl_p90": 99.0
-          },
-          "Russia_5": {
-            "campaign": "Russia_5",
-            "k_c": 13,
-            "cap_k": 3,
-            "io_p10": 1.0,
-            "io_median": 3.0,
-            "io_p90": 13.0,
-            "ctrl_p10": 3.0,
-            "ctrl_median": 29.0,
-            "ctrl_p90": 99.0
-          }
-        },
-        "old_match_problems": [],
-        "set": {
-          "Russia_5": "main"
-        },
-        "written": {
-          "vc_k_c": {
-            "Russia_5": 13
-          },
-          "d1_k_c": {
-            "Russia_5": 13
-          },
-          "p6_cap_k": {
-            "Russia_5": 3
-          }
-        },
-        "ok": true
-      }
-    },
-    "k-verify": {
-      "commit": "69ff0dea6ba9af5e5196516626ccebfac4579f15",
-      "tags": [
-        "t9c-k"
-      ],
-      "code_dirty": false,
-      "scope_dirty": [],
-      "preexisting_unchanged": true,
-      "started_utc": "2026-12-03T07:25:30+00:00",
-      "ended_utc": "2026-12-03T07:25:31+00:00",
-      "runtime_s": 0.5,
-      "config_dir": "configs/t9c",
-      "config_sha256": {
-        "configs/t9c/paths.json": "05e91a62ba12560ea3700d41d814bb05b0afd3449ad8bd55647826f99a67f093",
-        "configs/t9c/p6.json": "54b12b794e3f142755995f6aeebbc087f698a58e736d6fdf08f8ec0468d537b3",
-        "configs/t9c/vc.json": "b99658324f37d6c36c4a2c14c8c5054eabb057f9b4dfd395fad180a017f69586",
-        "configs/t7.json": "05a0c31859e617e661c668dbc23115c7e01ff79826f68b20de33901378252ad0",
-        "configs/t9c/d1.json": "dd22a4c0a32f5945991c23d3d2b3289330ab6c3a2b97b3b5559b9ab37e356ff1",
-        "configs/t9c/t9.json": "583bfc9361fa4259b697481e3426acc16bb44cd896a7f992d737f877a86ac04d"
+        "configs/t9c/paths.json": "60ae9542ea5831bf5f15de6669680c40783c62a44297cc398a5aa0512179d40c",
+        "configs/t9c/p6.json": "90a639edce42d322b67767641cb0dc0b8feeec28dd50b4cbf4bd01e6ef52d14e",
+        "configs/t9c/vc.json": "738f689df12ac5ac7a211d8004b9e132d75ef046c616aa0e8fa3e77ce394bbf0",
+        "configs/t7.json": "b3958c9b91cc9538df8393a5017cdf91a0d7bf2d1ec79d1b9b8c8c89c5877a3e",
+        "configs/t9c/d1.json": "9c5f680a1f7486659cd9e1516fcb8d8096303e798ba68a6172edb68b804280df",
+        "configs/t9c/t9.json": "d6a0a94022a4d2ae9913916c4f1ba9f5fde20962146b178de64d5f3a20cc816a"
       },
       "outputs": [],
       "result": {
@@ -490,24 +372,27 @@
       }
     },
     "vc-check": {
-      "commit": "69ff0dea6ba9af5e5196516626ccebfac4579f15",
+      "commit": "51e78f567b8ecaae326fe8ae6175b3ab3ff0f871",
       "tags": [
-        "t9c-k"
+        "env-khoa-v1",
+        "w1-drop-v3",
+        "w1-ext-v3",
+        "w1-sim-v4"
       ],
+      "run_tag": "env-khoa-v1",
       "code_dirty": false,
       "scope_dirty": [],
-      "preexisting_unchanged": true,
-      "started_utc": "2026-12-03T08:04:39+00:00",
-      "ended_utc": "2026-12-03T08:04:40+00:00",
-      "runtime_s": 1.1,
+      "started_utc": "2026-12-29T23:54:43+00:00",
+      "ended_utc": "2026-12-29T23:54:44+00:00",
+      "runtime_s": 1.2,
       "config_dir": "configs/t9c",
       "config_sha256": {
-        "configs/t9c/paths.json": "05e91a62ba12560ea3700d41d814bb05b0afd3449ad8bd55647826f99a67f093",
-        "configs/t9c/p6.json": "54b12b794e3f142755995f6aeebbc087f698a58e736d6fdf08f8ec0468d537b3",
-        "configs/t9c/vc.json": "b99658324f37d6c36c4a2c14c8c5054eabb057f9b4dfd395fad180a017f69586",
-        "configs/t7.json": "05a0c31859e617e661c668dbc23115c7e01ff79826f68b20de33901378252ad0",
-        "configs/t9c/d1.json": "dd22a4c0a32f5945991c23d3d2b3289330ab6c3a2b97b3b5559b9ab37e356ff1",
-        "configs/t9c/t9.json": "583bfc9361fa4259b697481e3426acc16bb44cd896a7f992d737f877a86ac04d"
+        "configs/t9c/paths.json": "60ae9542ea5831bf5f15de6669680c40783c62a44297cc398a5aa0512179d40c",
+        "configs/t9c/p6.json": "90a639edce42d322b67767641cb0dc0b8feeec28dd50b4cbf4bd01e6ef52d14e",
+        "configs/t9c/vc.json": "738f689df12ac5ac7a211d8004b9e132d75ef046c616aa0e8fa3e77ce394bbf0",
+        "configs/t7.json": "b3958c9b91cc9538df8393a5017cdf91a0d7bf2d1ec79d1b9b8c8c89c5877a3e",
+        "configs/t9c/d1.json": "9c5f680a1f7486659cd9e1516fcb8d8096303e798ba68a6172edb68b804280df",
+        "configs/t9c/t9.json": "d6a0a94022a4d2ae9913916c4f1ba9f5fde20962146b178de64d5f3a20cc816a"
       },
       "outputs": [],
       "result": {
@@ -586,9 +471,12 @@
           "columns_diff": []
         },
         "vc_run": {
-          "commit": "69ff0dea6ba9af5e5196516626ccebfac4579f15",
+          "commit": "51e78f567b8ecaae326fe8ae6175b3ab3ff0f871",
           "tags": [
-            "t9c-k"
+            "env-khoa-v1",
+            "w1-drop-v3",
+            "w1-ext-v3",
+            "w1-sim-v4"
           ],
           "code_dirty": false,
           "no_b1": true,
@@ -604,35 +492,41 @@
           }
         },
         "d1_run": {
-          "commit": "69ff0dea6ba9af5e5196516626ccebfac4579f15",
+          "commit": "51e78f567b8ecaae326fe8ae6175b3ab3ff0f871",
           "tags": [
-            "t9c-k"
+            "env-khoa-v1",
+            "w1-drop-v3",
+            "w1-ext-v3",
+            "w1-sim-v4"
           ],
           "code_dirty": false,
-          "runtime_s": 1946.3
+          "runtime_s": 356.7
         },
         "ok": true
       }
     },
     "loco": {
-      "commit": "69ff0dea6ba9af5e5196516626ccebfac4579f15",
+      "commit": "51e78f567b8ecaae326fe8ae6175b3ab3ff0f871",
       "tags": [
-        "t9c-k"
+        "env-khoa-v1",
+        "w1-drop-v3",
+        "w1-ext-v3",
+        "w1-sim-v4"
       ],
+      "run_tag": "env-khoa-v1",
       "code_dirty": false,
       "scope_dirty": [],
-      "preexisting_unchanged": true,
-      "started_utc": "2026-12-03T08:04:45+00:00",
-      "ended_utc": "2026-12-03T08:04:49+00:00",
-      "runtime_s": 4.1,
+      "started_utc": "2026-12-29T23:54:48+00:00",
+      "ended_utc": "2026-12-29T23:54:49+00:00",
+      "runtime_s": 1.5,
       "config_dir": "configs/t9c",
       "config_sha256": {
-        "configs/t9c/paths.json": "05e91a62ba12560ea3700d41d814bb05b0afd3449ad8bd55647826f99a67f093",
-        "configs/t9c/p6.json": "54b12b794e3f142755995f6aeebbc087f698a58e736d6fdf08f8ec0468d537b3",
-        "configs/t9c/vc.json": "b99658324f37d6c36c4a2c14c8c5054eabb057f9b4dfd395fad180a017f69586",
-        "configs/t7.json": "05a0c31859e617e661c668dbc23115c7e01ff79826f68b20de33901378252ad0",
-        "configs/t9c/d1.json": "dd22a4c0a32f5945991c23d3d2b3289330ab6c3a2b97b3b5559b9ab37e356ff1",
-        "configs/t9c/t9.json": "583bfc9361fa4259b697481e3426acc16bb44cd896a7f992d737f877a86ac04d"
+        "configs/t9c/paths.json": "60ae9542ea5831bf5f15de6669680c40783c62a44297cc398a5aa0512179d40c",
+        "configs/t9c/p6.json": "90a639edce42d322b67767641cb0dc0b8feeec28dd50b4cbf4bd01e6ef52d14e",
+        "configs/t9c/vc.json": "738f689df12ac5ac7a211d8004b9e132d75ef046c616aa0e8fa3e77ce394bbf0",
+        "configs/t7.json": "b3958c9b91cc9538df8393a5017cdf91a0d7bf2d1ec79d1b9b8c8c89c5877a3e",
+        "configs/t9c/d1.json": "9c5f680a1f7486659cd9e1516fcb8d8096303e798ba68a6172edb68b804280df",
+        "configs/t9c/t9.json": "d6a0a94022a4d2ae9913916c4f1ba9f5fde20962146b178de64d5f3a20cc816a"
       },
       "outputs": [
         "loco_7_vs_8.csv",
@@ -645,24 +539,27 @@
       }
     },
     "summary": {
-      "commit": "eea57f73eb55d79144f50af408b2e4072bd88e6a",
+      "commit": "51e78f567b8ecaae326fe8ae6175b3ab3ff0f871",
       "tags": [
-        "t9c-v2"
+        "env-khoa-v1",
+        "w1-drop-v3",
+        "w1-ext-v3",
+        "w1-sim-v4"
       ],
+      "run_tag": "env-khoa-v1",
       "code_dirty": false,
       "scope_dirty": [],
-      "preexisting_unchanged": true,
-      "started_utc": "2026-12-03T08:31:37+00:00",
-      "ended_utc": "2026-12-03T08:31:38+00:00",
-      "runtime_s": 0.2,
+      "started_utc": "2026-12-29T23:54:52+00:00",
+      "ended_utc": "2026-12-29T23:54:54+00:00",
+      "runtime_s": 1.8,
       "config_dir": "configs/t9c",
       "config_sha256": {
-        "configs/t9c/paths.json": "05e91a62ba12560ea3700d41d814bb05b0afd3449ad8bd55647826f99a67f093",
-        "configs/t9c/p6.json": "54b12b794e3f142755995f6aeebbc087f698a58e736d6fdf08f8ec0468d537b3",
-        "configs/t9c/vc.json": "b99658324f37d6c36c4a2c14c8c5054eabb057f9b4dfd395fad180a017f69586",
-        "configs/t7.json": "05a0c31859e617e661c668dbc23115c7e01ff79826f68b20de33901378252ad0",
-        "configs/t9c/d1.json": "dd22a4c0a32f5945991c23d3d2b3289330ab6c3a2b97b3b5559b9ab37e356ff1",
-        "configs/t9c/t9.json": "583bfc9361fa4259b697481e3426acc16bb44cd896a7f992d737f877a86ac04d"
+        "configs/t9c/paths.json": "60ae9542ea5831bf5f15de6669680c40783c62a44297cc398a5aa0512179d40c",
+        "configs/t9c/p6.json": "90a639edce42d322b67767641cb0dc0b8feeec28dd50b4cbf4bd01e6ef52d14e",
+        "configs/t9c/vc.json": "738f689df12ac5ac7a211d8004b9e132d75ef046c616aa0e8fa3e77ce394bbf0",
+        "configs/t7.json": "b3958c9b91cc9538df8393a5017cdf91a0d7bf2d1ec79d1b9b8c8c89c5877a3e",
+        "configs/t9c/d1.json": "9c5f680a1f7486659cd9e1516fcb8d8096303e798ba68a6172edb68b804280df",
+        "configs/t9c/t9.json": "d6a0a94022a4d2ae9913916c4f1ba9f5fde20962146b178de64d5f3a20cc816a"
       },
       "outputs": [
         "russia5_summary.json"
@@ -675,24 +572,27 @@
       }
     },
     "estimate": {
-      "commit": "eea57f73eb55d79144f50af408b2e4072bd88e6a",
+      "commit": "51e78f567b8ecaae326fe8ae6175b3ab3ff0f871",
       "tags": [
-        "t9c-v2"
+        "env-khoa-v1",
+        "w1-drop-v3",
+        "w1-ext-v3",
+        "w1-sim-v4"
       ],
+      "run_tag": "env-khoa-v1",
       "code_dirty": false,
       "scope_dirty": [],
-      "preexisting_unchanged": true,
-      "started_utc": "2026-12-03T08:31:45+00:00",
-      "ended_utc": "2026-12-03T08:31:54+00:00",
-      "runtime_s": 8.8,
+      "started_utc": "2026-12-29T23:54:58+00:00",
+      "ended_utc": "2026-12-29T23:55:01+00:00",
+      "runtime_s": 3.7,
       "config_dir": "configs/t9c",
       "config_sha256": {
-        "configs/t9c/paths.json": "05e91a62ba12560ea3700d41d814bb05b0afd3449ad8bd55647826f99a67f093",
-        "configs/t9c/p6.json": "54b12b794e3f142755995f6aeebbc087f698a58e736d6fdf08f8ec0468d537b3",
-        "configs/t9c/vc.json": "b99658324f37d6c36c4a2c14c8c5054eabb057f9b4dfd395fad180a017f69586",
-        "configs/t7.json": "05a0c31859e617e661c668dbc23115c7e01ff79826f68b20de33901378252ad0",
-        "configs/t9c/d1.json": "dd22a4c0a32f5945991c23d3d2b3289330ab6c3a2b97b3b5559b9ab37e356ff1",
-        "configs/t9c/t9.json": "583bfc9361fa4259b697481e3426acc16bb44cd896a7f992d737f877a86ac04d"
+        "configs/t9c/paths.json": "60ae9542ea5831bf5f15de6669680c40783c62a44297cc398a5aa0512179d40c",
+        "configs/t9c/p6.json": "90a639edce42d322b67767641cb0dc0b8feeec28dd50b4cbf4bd01e6ef52d14e",
+        "configs/t9c/vc.json": "738f689df12ac5ac7a211d8004b9e132d75ef046c616aa0e8fa3e77ce394bbf0",
+        "configs/t7.json": "b3958c9b91cc9538df8393a5017cdf91a0d7bf2d1ec79d1b9b8c8c89c5877a3e",
+        "configs/t9c/d1.json": "9c5f680a1f7486659cd9e1516fcb8d8096303e798ba68a6172edb68b804280df",
+        "configs/t9c/t9.json": "d6a0a94022a4d2ae9913916c4f1ba9f5fde20962146b178de64d5f3a20cc816a"
       },
       "outputs": [
         "runtime_estimate.csv"
@@ -700,78 +600,78 @@
       "result": {
         "fits": {
           "P6:cap_account_day": {
-            "a": -7.274521494678958,
-            "b": 0.8686199119309859,
-            "r2": 0.9352410771512092,
+            "a": -9.70911601354144,
+            "b": 0.8912460169537657,
+            "r2": 0.9458410760028854,
             "n_points": 252,
-            "resid_p10": -0.31300393052510284,
-            "resid_p90": 0.36627974022912513,
+            "resid_p10": -0.32657715157842754,
+            "resid_p90": 0.3388582233629049,
             "x_fit_min": 637,
             "x_fit_max": 123576,
             "campaigns": "Catalonia,Iran_5,Thailand"
           },
           "P6:main": {
-            "a": -7.343357433199466,
-            "b": 1.1127608440590375,
-            "r2": 0.986848127215052,
+            "a": -9.16342718675886,
+            "b": 1.066767931208154,
+            "r2": 0.9923180668272483,
             "n_points": 252,
-            "resid_p10": -0.13813867605198843,
-            "resid_p90": 0.23504905936258869,
+            "resid_p10": -0.12577298931416508,
+            "resid_p90": 0.16968220172468731,
             "x_fit_min": 637,
             "x_fit_max": 123576,
             "campaigns": "Catalonia,Iran_5,Thailand"
           },
           "P6:reset_state": {
-            "a": -3.9331109973402087,
-            "b": 0.4568993931608972,
-            "r2": 0.19602205419396623,
+            "a": -5.983934194077618,
+            "b": 0.43653146374945573,
+            "r2": 0.17071234082423703,
             "n_points": 171,
-            "resid_p10": -1.0197337457128868,
-            "resid_p90": 1.2537805153428077,
+            "resid_p10": -1.07007699204184,
+            "resid_p90": 1.2720721424623647,
             "x_fit_min": 2355,
             "x_fit_max": 118887,
             "campaigns": "Catalonia"
           },
           "P6:shuffle_account_day": {
-            "a": -6.236504597612242,
-            "b": 1.1115902704307445,
-            "r2": 0.987157820708704,
+            "a": -8.047782191142922,
+            "b": 1.0636481683647772,
+            "r2": 0.9931448032547467,
             "n_points": 252,
-            "resid_p10": -0.14191119787249606,
-            "resid_p90": 0.19114234012253464,
+            "resid_p10": -0.12005874993428187,
+            "resid_p90": 0.1458181468066947,
             "x_fit_min": 637,
             "x_fit_max": 123576,
             "campaigns": "Catalonia,Iran_5,Thailand"
           },
           "P6:without_hashtag": {
-            "a": -7.604535051924078,
-            "b": 1.1174248166802743,
-            "r2": 0.9844625870829017,
+            "a": -9.453198867788185,
+            "b": 1.0745031934985072,
+            "r2": 0.9916854545159436,
             "n_points": 252,
-            "resid_p10": -0.20239970530640164,
-            "resid_p90": 0.26440911567847264,
+            "resid_p10": -0.11346440255415122,
+            "resid_p90": 0.19585761229622778,
             "x_fit_min": 637,
             "x_fit_max": 123576,
             "campaigns": "Catalonia,Iran_5,Thailand"
           },
           "VC:B1_chuan": {
-            "a": -6.857638525602125,
-            "b": 1.0361959933511073,
-            "r2": 0.928790622723469,
+            "a": -8.633056847100482,
+            "b": 0.9865804290275434,
+            "r2": 0.9534600488102608,
             "n_points": 453,
-            "resid_p10": -0.31899375956274345,
-            "resid_p90": 0.395670298618833,
+            "resid_p10": -0.2612286178973222,
+            "resid_p90": 0.3527251700928128,
             "x_fit_min": 37,
             "x_fit_max": 35086,
             "campaigns": "Catalonia,Iran_5,Thailand"
           },
           "VC:B1_goc": {
-            "a": -6.759963785711484,
-            "b": 1.0208184950588288,
-            "r2": 0.9262816096782198,
+            "a": -8.468753981719523,
+            "b": 0.9618324110313533,
+            "r2": 0.9499043514611114,
             "n_points": 453,
-            "resid_p10": -0.3362039291357754,
-            "resid_p90": 0.43975407522709997,
+            "resid_p10": -0.28497793559448303,
+            "resid_p90": 0.33636135885040924,
             "x_fit_min": 37,
             "x_fit_max": 35086,
             "campaigns": "Catalonia,Iran_5,Thailand"
@@ -783,9 +683,9 @@
             "q": 0.25,
             "role": "dự kiến (q = 25%)",
             "n_units": 108,
-            "hours": 23.714731933943042,
-            "hours_p10": 20.171365051712954,
-            "hours_p90": 29.774970878674356,
+            "hours": 2.1132439378333285,
+            "hours_p10": 1.8540745936584648,
+            "hours_p90": 2.515278359445854,
             "kind": "TỔNG",
             "unit": ""
           },
@@ -794,57 +694,28 @@
             "q": 1.0,
             "role": "chỉ tham khảo (q = 100%)",
             "n_units": 162,
-            "hours": 43.61354398249666,
-            "hours_p10": 37.10276423830861,
-            "hours_p90": 54.74795093630221,
+            "hours": 3.8545620969400036,
+            "hours_p10": 3.3824399719313463,
+            "hours_p90": 4.5869201794942045,
             "kind": "TỔNG",
             "unit": ""
           }
         ],
         "old_peak_memory_mb": {
           "P6": {
-            "Catalonia": 5141.3,
-            "Thailand,Spain,Armenia": 1855.0,
-            "Iran_5,Ghana_Nigeria,Bangladesh": 428.4
+            "Iran_5,Ghana_Nigeria,Bangladesh": 463.2,
+            "Catalonia": 1138.8,
+            "Thailand,Spain,Armenia": 964.3
           },
           "VC": {
-            "Catalonia": 5141.3,
-            "Thailand,Spain,Armenia": 1855.0,
-            "Iran_5,Ghana_Nigeria,Bangladesh": 428.4
+            "Iran_5,Ghana_Nigeria,Bangladesh": 463.2,
+            "Catalonia": 1138.8,
+            "Thailand,Spain,Armenia": 964.3
           }
         },
         "ok": true
       }
     }
   },
-  "deviations": [
-    "Lỗi 1 (sửa ở tag t9c-v2, commit eea57f7): auc_q25 của russia5_summary.json ở tag t9c-k đọc từ d1_auc_q25.csv nên chỉ có 2 điểm days_* × 2 chiều; t9c-v2 đọc từ d1_p5_summary.csv, đủ 5 điểm × 2 chiều × 2 giao thức kèm n_episodes.",
-    "Lỗi 2 (sửa ở tag t9c-v2): russia5_summary.json ở tag t9c-k thiếu cờ n_eligible_q25_ge5 (GOC, VC) mà SV yêu cầu sau khi tag t9c-k đã gắn; t9c-v2 thêm cờ = n_eligible_marks_q25 ≥ min_episodes (5) của configs/t9c/d1.json.",
-    "Lỗi 3 (sửa ở tag t9c-v2): mã ở tag t9c-v1, t9c-k thiếu chú thích # ASSUMPTION: (quy tắc 7); t9c-v2 thêm 5 chú thích: x của biến thể P6, x của VC, bỏ reset_state, hệ số phần dư chung của khoảng P10–P90, presence_table tính lại từ dữ liệu gốc. Không đổi kết quả (runtime_estimate.csv chạy lại phải trùng từng byte).",
-    "Tag theo bước: manifest, T9 (notebook), t9-check, k-write chạy từ t9c-v1 (2aeeaca); k-verify, run_p6_vc --no-b1 (VC), analyze --p5-only, run_d1 (D1), vc-check, loco chạy từ t9c-k (69ff0de); summary, estimate chạy lại từ t9c-v2 (eea57f7). configs/t9c trùng từng byte giữa t9c-k và t9c-v2."
-  ],
-  "preexisting_untracked_or_modified": [
-    " D reports/T8_EDA_Seckin/T10_P6_before_after.csv",
-    " D reports/T8_EDA_Seckin/T10_results_by_seed.csv",
-    " M notebooks/T4_EDA_Pote_German.ipynb",
-    " M notebooks/T8_EDA_Seckin.ipynb",
-    "?? AGENTS.md",
-    "?? SETUP.md",
-    "?? docs/",
-    "?? references/",
-    "?? reports/P6/run.log",
-    "?? reports/T13/t13_meta.csv",
-    "?? reports/T13/t13_results.csv",
-    "?? reports/T13_smoke/",
-    "?? reports/T8_EDA_Seckin/T10_acceptance.md",
-    "?? reports/T9_EDA_Seckin/p3_daily_coverage.png",
-    "?? reports/T9_EDA_Seckin/p3_episodes.csv",
-    "?? reports/T9_EDA_Seckin/p4_checkpoint_counts.png",
-    "?? reports/T9_EDA_Seckin/run.json",
-    "?? reports/VC/run.log"
-  ],
-  "preexisting_note": "git status --porcelain ngoài src, scripts, configs, tests, notebooks/T9_EDA_Seckin.ipynb và reports/T9c/ lúc bước đầu tiên; mọi bước sau phải trùng (Context từ chối nếu khác).",
-  "notes": [
-    "Điều kiện 'git status --porcelain rỗng' của prompt được SV thay bằng: (1) sau mỗi commit, git status --porcelain -- src scripts configs tests notebooks/T9_EDA_Seckin.ipynb rỗng (phạm vi code_dirty); (2) 18 mục có sẵn (preexisting_untracked_or_modified) giữ nguyên trước và sau mỗi commit."
-  ]
+  "deviations": []
 }

@@ -1,8 +1,9 @@
 {
   "task": "T12",
-  "started_utc": "2026-11-22T08:47:05+00:00",
-  "updated_utc": "2026-11-22T08:47:05+00:00",
-  "git_head": "01ed5db6ab22875e9ee6d3eeca9597db6047b9e2",
+  "started_utc": "2026-12-29T18:48:19+00:00",
+  "updated_utc": "2026-12-29T18:48:20+00:00",
+  "git_head": "51e78f567b8ecaae326fe8ae6175b3ab3ff0f871",
+  "run_tag": "env-khoa-v1",
   "code_dirty": false,
   "git_diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
   "untracked_sha256": {},
@@ -19,15 +20,15 @@
   "inputs": {
     "t7_results": {
       "path": "reports/T7/t7_results.csv",
-      "sha256": "49c281e7ce412f8058c17d52e9cbc8ae6ba3a0ffa9b8ae8316ef94d1a650f63e"
+      "sha256": "c3dd43ea4a57a4af6308d4fa85ffaaf30d9e25419a64938a92ada3f7e0d8d1e7"
     },
     "p5_baselines": {
       "path": "reports/T9_EDA_Seckin/p5_baselines.csv",
-      "sha256": "a91fcaca0ab5730bfa238c74f75cfb172f6ce9f4f317741ce425283808eb8abc"
+      "sha256": "2e656dac4b448beef43b2742f8ce2496a210cf53f04c826f09f39419d88a93a7"
     },
     "p4_checkpoints": {
       "path": "reports/T9_EDA_Seckin/p4_checkpoints.csv",
-      "sha256": "18defb6eae0586b7997b7ddb70147ff846e705ea7cad9cb3a71915a97d2780a5"
+      "sha256": "83b2b430542be2bd5e47fefc61563f4bb882e0c7d7b831c1211ad04c7166cbbd"
     }
   },
   "config": {

@@ -1,0 +1,68 @@
+item,value,review,match
+Catalonia/GOC.median_day_pool,-0.2302200000000001,-0.23,True
+Catalonia/GOC.median_episode,-0.1195324675324676,-0.12,True
+Catalonia/GOC.mean,-0.03959594169981498,-0.04,True
+Catalonia/GOC.lo,-0.14560352640846475,-0.146,True
+Catalonia/GOC.hi,0.07217950332259969,0.072,True
+Catalonia/GOC.n_pos,12,12,True
+Catalonia/GOC.n_episodes,33,33,True
+Catalonia/GOC.verdict,chưa kết luận,chưa kết luận,True
+Catalonia/VC.median_day_pool,0.7587321708805577,0.759,True
+Catalonia/VC.median_episode,0.8576393270944742,0.858,True
+Catalonia/VC.mean,0.79181576894737,0.792,True
+Catalonia/VC.lo,0.6482484655789298,0.648,True
+Catalonia/VC.hi,0.9261514178385821,0.926,True
+Catalonia/VC.n_pos,32,32,True
+Catalonia/VC.n_episodes,33,33,True
+Catalonia/VC.verdict,vượt,vượt,True
+Iran_5/GOC.median_day_pool,-0.22432102309646162,-0.224,True
+Iran_5/GOC.median_episode,-0.22432102309646162,-0.224,True
+Iran_5/GOC.mean,-0.09526583106769992,-0.095,True
+Iran_5/GOC.lo,-0.27165341851058944,-0.272,True
+Iran_5/GOC.hi,0.12707060483676183,0.127,True
+Iran_5/GOC.n_pos,3,3,True
+Iran_5/GOC.n_episodes,11,11,True
+Iran_5/GOC.verdict,chưa kết luận,chưa kết luận,True
+Iran_5/VC.median_day_pool,-0.09863134057971035,-0.099,True
+Iran_5/VC.median_episode,0.1427010231294171,0.143,True
+Iran_5/VC.mean,0.17704649436766864,0.177,True
+Iran_5/VC.lo,-0.009456765916044938,-0.009,True
+Iran_5/VC.hi,0.3865944429378692,0.387,True
+Iran_5/VC.n_pos,7,7,True
+Iran_5/VC.n_episodes,11,11,True
+Iran_5/VC.verdict,chưa kết luận,chưa kết luận,True
+Russia_5/GOC.median_day_pool,-0.017249999999999988,-0.017,True
+Russia_5/GOC.median_episode,0.15721320443467154,0.157,True
+Russia_5/GOC.mean,0.17034352640094869,0.17,True
+Russia_5/GOC.lo,0.03448883157062845,0.034,True
+Russia_5/GOC.hi,0.31748604033975436,0.317,True
+Russia_5/GOC.n_pos,5,5,True
+Russia_5/GOC.n_episodes,7,7,True
+Russia_5/GOC.verdict,vượt,vượt,True
+Russia_5/VC.median_day_pool,0.3253968253968256,0.325,True
+Russia_5/VC.median_episode,0.41981300139929334,0.42,True
+Russia_5/VC.mean,0.3502584122707044,0.35,True
+Russia_5/VC.lo,0.1417913707779902,0.142,True
+Russia_5/VC.hi,0.5466706582036149,0.547,True
+Russia_5/VC.n_pos,6,6,True
+Russia_5/VC.n_episodes,7,7,True
+Russia_5/VC.verdict,vượt,vượt,True
+Thailand/GOC.median_day_pool,-0.11162665924069437,-0.112,True
+Thailand/GOC.median_episode,0.09153858143362584,0.092,True
+Thailand/GOC.mean,0.06264947770228632,0.063,True
+Thailand/GOC.lo,-0.09939342688036001,-0.099,True
+Thailand/GOC.hi,0.19580327855359314,0.196,True
+Thailand/GOC.n_pos,2,2,True
+Thailand/GOC.n_episodes,3,3,True
+Thailand/GOC.verdict,chỉ mô tả,chỉ mô tả,True
+Thailand/VC.median_day_pool,0.17260000000000003,0.173,True
+Thailand/VC.median_episode,0.2428699727544909,0.243,True
+Thailand/VC.mean,0.32053193470221736,0.321,True
+Thailand/VC.lo,0.16446624788263067,0.164,True
+Thailand/VC.hi,0.5542595834695305,0.554,True
+Thailand/VC.n_pos,3,3,True
+Thailand/VC.n_episodes,3,3,True
+Thailand/VC.verdict,chỉ mô tả,chỉ mô tả,True
+Russia_5/GOC.lo_median,-0.048741798311228636,-0.049,True
+Russia_5/GOC.hi_median,0.3352794565881205,0.335,True
+Russia_5/GOC.verdict_median,chưa kết luận,chưa kết luận,True

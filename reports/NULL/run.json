@@ -3,18 +3,19 @@
   "parts": {
     "null_t13": {
       "part": "null_t13",
-      "started_utc": "2026-12-07T06:40:22+00:00",
-      "updated_utc": "2026-12-07T07:01:01+00:00",
-      "tag": "null-v1",
-      "commit": "99b776816a69cf7b51386de5f40e8c64651731f5",
+      "started_utc": "2026-12-29T23:02:05+00:00",
+      "updated_utc": "2026-12-29T23:06:06+00:00",
+      "tag": "w1-drop-v3",
+      "run_tag": "env-khoa-v1",
+      "commit": "51e78f567b8ecaae326fe8ae6175b3ab3ff0f871",
       "code_dirty": false,
       "git_diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "untracked_sha256": {},
       "git_heads": [
-        "99b776816a69cf7b51386de5f40e8c64651731f5"
+        "51e78f567b8ecaae326fe8ae6175b3ab3ff0f871"
       ],
       "tags": [
-        "null-v1"
+        "w1-drop-v3"
       ],
       "packages": {
         "numpy": "2.5.4",
@@ -28,44 +29,45 @@
       },
       "invocations": [
         {
-          "started_utc": "2026-12-07T06:40:22+00:00",
-          "pid": 23912,
+          "started_utc": "2026-12-29T23:02:05+00:00",
+          "pid": 1444185,
           "runtime_s_by_run": {
-            "sim1_clean_p1off": 149.6,
-            "sim1_seckin_h0_p1off": 88.6,
-            "sim2_clean_p1off": 147.7,
-            "sim2_seckin_h0_p1off": 93.3,
-            "sim3_clean_p1off": 148.7,
-            "sim3_seckin_h0_p1off": 95.6,
-            "sim0_clean_p1on": 197.0,
-            "sim0_seckin_u0_p1on": 96.4,
-            "sim0_seckin_h0_p1on": 108.2
+            "sim1_clean_p1off": 24.7,
+            "sim1_seckin_h0_p1off": 13.5,
+            "sim2_clean_p1off": 24.0,
+            "sim2_seckin_h0_p1off": 13.8,
+            "sim3_clean_p1off": 25.0,
+            "sim3_seckin_h0_p1off": 14.2,
+            "sim0_clean_p1on": 36.0,
+            "sim0_seckin_u0_p1on": 16.7,
+            "sim0_seckin_h0_p1on": 18.4
           },
           "code_dirty": false,
-          "updated_utc": "2026-12-07T07:01:01+00:00",
+          "updated_utc": "2026-12-29T23:06:06+00:00",
           "args": {
             "n_data_seeds": null,
             "output_dir": null
           },
-          "git_head": "99b776816a69cf7b51386de5f40e8c64651731f5",
-          "tag": "null-v1"
+          "git_head": "51e78f567b8ecaae326fe8ae6175b3ab3ff0f871",
+          "tag": "w1-drop-v3",
+          "run_tag": "env-khoa-v1"
         }
       ],
       "runtime_s_by_run": {
-        "sim1_clean_p1off": 149.6,
-        "sim1_seckin_h0_p1off": 88.6,
-        "sim2_clean_p1off": 147.7,
-        "sim2_seckin_h0_p1off": 93.3,
-        "sim3_clean_p1off": 148.7,
-        "sim3_seckin_h0_p1off": 95.6,
-        "sim0_clean_p1on": 197.0,
-        "sim0_seckin_u0_p1on": 96.4,
-        "sim0_seckin_h0_p1on": 108.2
+        "sim1_clean_p1off": 24.7,
+        "sim1_seckin_h0_p1off": 13.5,
+        "sim2_clean_p1off": 24.0,
+        "sim2_seckin_h0_p1off": 13.8,
+        "sim3_clean_p1off": 25.0,
+        "sim3_seckin_h0_p1off": 14.2,
+        "sim0_clean_p1on": 36.0,
+        "sim0_seckin_u0_p1on": 16.7,
+        "sim0_seckin_h0_p1on": 18.4
       },
       "task": "NULL",
       "review": "Review-2026-12-05 §3.2, §4 (QT17), §6.3, §6.6",
-      "interpreter": "D:\\Cpp\\CN-24521602-ThangLH\\.venv-kltn\\Scripts\\python.exe",
-      "python_version": "3.13.15 (tags/v3.13.15:4061bc4, Aug  5 2026, 13:05:39) [MSC v.1944 64 bit (AMD64)]",
+      "interpreter": "python 3.13.14",
+      "python_version": "3.13.14 (main, Jul 18 2026, 17:02:37) [Clang 22.1.3 ]",
       "config_null": {
         "experiment": "NULL",
         "review": "Review-2026-12-05 §3.2, §4 (QT17), §6.3, §6.6",
@@ -473,18 +475,19 @@
     },
     "null_t13_summarize": {
       "part": "null_t13_summarize",
-      "started_utc": "2026-12-07T07:22:13+00:00",
-      "updated_utc": "2026-12-07T07:22:25+00:00",
-      "tag": "null-v1.1",
-      "commit": "afc76b9b824ccae6a95b016df4fa78a95ae5f798",
+      "started_utc": "2026-12-29T23:06:11+00:00",
+      "updated_utc": "2026-12-29T23:06:13+00:00",
+      "tag": "w1-drop-v3",
+      "run_tag": "env-khoa-v1",
+      "commit": "51e78f567b8ecaae326fe8ae6175b3ab3ff0f871",
       "code_dirty": false,
       "git_diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "untracked_sha256": {},
       "git_heads": [
-        "afc76b9b824ccae6a95b016df4fa78a95ae5f798"
+        "51e78f567b8ecaae326fe8ae6175b3ab3ff0f871"
       ],
       "tags": [
-        "null-v1.1"
+        "w1-drop-v3"
       ],
       "packages": {
         "numpy": "2.5.4",
@@ -498,23 +501,24 @@
       },
       "invocations": [
         {
-          "started_utc": "2026-12-07T07:22:13+00:00",
-          "pid": 25148,
+          "started_utc": "2026-12-29T23:06:11+00:00",
+          "pid": 1450238,
           "runtime_s_by_run": {},
           "code_dirty": false,
-          "updated_utc": "2026-12-07T07:22:25+00:00",
+          "updated_utc": "2026-12-29T23:06:13+00:00",
           "args": {
             "input_dir": null
           },
-          "git_head": "afc76b9b824ccae6a95b016df4fa78a95ae5f798",
-          "tag": "null-v1.1"
+          "git_head": "51e78f567b8ecaae326fe8ae6175b3ab3ff0f871",
+          "tag": "w1-drop-v3",
+          "run_tag": "env-khoa-v1"
         }
       ],
       "runtime_s_by_run": {},
       "task": "NULL summarize",
-      "interpreter": "D:\\Cpp\\CN-24521602-ThangLH\\.venv-kltn\\Scripts\\python.exe",
+      "interpreter": "python 3.13.14",
       "per_unit": "null_t13_per_unit.csv",
-      "per_unit_sha256": "584bf73fc5c09b14439882151d69189260d2d60ff67127c6fc26d59f060bac3f",
+      "per_unit_sha256": "3bda7f8e090e3ec23fec75a0978d3a6ed2dcff377fc33fc69d37103883d6f716",
       "summary": "null_s3b_h1c.json",
       "deviations": [
         "null-v1.1: summarize_null_t13.py lấy tham chiếu T13 của H1(c) (t13_g_diff) theo khóa (mode, mark) thay cho chỉ mode; ở null-v1 mục day3 của seckin_h0 ghi đè day7 và hai cặp day3 thiếu tham chiếu. Chỉ chạy lại summarize; không chạy lại B1/null, null_t13_per_unit.csv giữ nguyên (sha256 ghi trong per_unit_sha256)."

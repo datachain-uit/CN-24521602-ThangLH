@@ -1,14 +1,18 @@
 {
   "task": "B1-R5",
   "review": "Review 05 §6.2 (điểm số ngày hiện diện trong P5); Review 04 §6.4; Review 05 §3.1, §6.4, §6.7; B1-R5: Review-2026-12-05 §6.1 (Russia_5), §6.6, §6.3 (null G, mô tả), §4 QT17, NH19",
-  "started_utc": "2026-12-10T10:00:55+00:00",
-  "ended_utc": "2026-12-10T10:00:57+00:00",
-  "runtime_s": 2.2,
-  "peak_memory_mb": 224.6,
-  "commit": "922d319aab0c9b8216e9dcb4e12d43332685eb95",
+  "started_utc": "2026-12-29T23:55:15+00:00",
+  "ended_utc": "2026-12-29T23:55:16+00:00",
+  "runtime_s": 1.2,
+  "peak_memory_mb": 264.3,
+  "commit": "51e78f567b8ecaae326fe8ae6175b3ab3ff0f871",
   "tags": [
-    "b1-r5-v1d"
+    "env-khoa-v1",
+    "w1-drop-v3",
+    "w1-ext-v3",
+    "w1-sim-v4"
   ],
+  "run_tag": "env-khoa-v1",
   "code_dirty": false,
   "smoke": false,
   "packages": {
@@ -21,15 +25,15 @@
     "scikit-learn": "1.9.1",
     "time-aware-collaboration": "0.1.0"
   },
-  "python": "3.13.15",
-  "platform": "Windows-11-10.0.26300-SP0",
+  "python": "3.13.14",
+  "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.39",
   "config_dir": "configs/t9c_b1",
   "config_sha256": {
-    "configs/t9c_b1/paths.json": "b14b838f257626632b7016c48fedf540aea32121796658374e4400e1333e8f8c",
+    "configs/t9c_b1/paths.json": "e8247644b58116038b0ecc1a3ac612fd072df6e9fc058a5c5f3f34a80f9b317b",
     "configs/t9c_b1/p6.json": "7c6ecbb33cda517398af00c2624c438c45596d43eeabd0c3f61dd8f465584bfc",
     "configs/t9c_b1/vc.json": "c1c314d232eb00678cf5857163a81770db290ca49babf923cad966b5fb4671ad",
-    "configs/t7.json": "05a0c31859e617e661c668dbc23115c7e01ff79826f68b20de33901378252ad0",
-    "configs/t9c_b1/d1.json": "b0481920b108a4cfc77bb02ad73bf03f6055490c16508276a86bac825ea1d482",
+    "configs/t7.json": "b3958c9b91cc9538df8393a5017cdf91a0d7bf2d1ec79d1b9b8c8c89c5877a3e",
+    "configs/t9c_b1/d1.json": "cf5fb675ff39d6205e015cd9e9ab004aebe72a9c1902b85b986c25e2460333b8",
     "configs/null.json": "8ce4c716f1a8bac2f2ebb1dc4954ca8504bf57c71d5728268f9174b2efaf6ae4"
   },
   "config": {
@@ -252,7 +256,7 @@
       "compare": "d1_compare_q25.csv",
       "loco": "d1_loco_v4_choice.csv",
       "run": "run.json",
-      "note": "B1-R5 chỉ ghi so sánh q = 25% và lựa chọn LOCO (8 chiến dịch, từ P5 đã commit); không ghi lại d1_p5_presence, d1_p5_summary, d1_auc_q25."
+      "note": "B1-R5 chỉ ghi so sánh q = 25% và lựa chọn LOCO (8 chiến dịch, từ P5 của lượt chạy); không ghi lại d1_p5_presence, d1_p5_summary, d1_auc_q25."
     },
     "t9c_note": "B1-R5: chép configs/t9c/d1.json; khác ở review, method_campaigns (+Russia_5), b1_sources (+Russia_5), b1_inputs.campaign_dirs, input_dirs, p5_committed, outputs, null_g, b1_r5 (liệt kê ở b1_r5.diff_vs_t9c).",
     "b1_inputs": {
@@ -282,10 +286,8 @@
     },
     "p5_committed": {
       "path": "reports/T9c/D1/d1_p5_presence.csv",
-      "commit": "fc473f8",
       "run_json": "reports/T9c/D1/run.json",
-      "run_tag": "t9c-k",
-      "rule": "Không tính lại P5/TRIV: đọc P5 đã commit, assert trùng từng byte bản tại commit kết quả T9c fc473f8 (tệp không có trong tag t9c-v2; lần chạy D1 của T9c ghi tag t9c-k, code_dirty = false); ghi sha256 vào run.json."
+      "rule": "Không tính lại P5/TRIV: đọc P5 do run_d1 --config-dir configs/t9c sinh trong cùng lượt chạy. run.json phải có code_dirty = false và mã không đổi giữa commit của nó và HEAD; ghi sha256 vào run.json."
     },
     "null_g": {
       "source": "configs/null.json (null_g, b0_calibration, reproduction.tolerance; assert trùng trong scripts/run_b1_r5.py)",
@@ -353,8 +355,8 @@
         "status": "SV chốt trước mọi kết quả B1-R5",
         "items": [
           "1. B0_K2/K3 có, chỉ để hiệu chỉnh null: random_partition của T7 trên tập đánh giá, seed 42–44; chỉ ở r5_null_g.csv và r5_summary.json (tỷ lệ vượt p95, CI Wilson, b0_calibration_flag theo configs/null.json); không vào so sánh, không vào R1.",
-          "2. Log để ngoài repo: D:\\Cpp\\logs_b1_r5\\; không sửa .gitignore.",
-          "3. summarize dùng P5 đã commit reports/T9c/D1/d1_p5_presence.csv, không sửa run_d1; import nguyên trạng loco_tables, b1_tables, compare_table; 4 kiểm tra (a) 3 chiến dịch cũ trùng reports/D1 và bản T9c, (b) LOCO của Russia_5 trùng loco_7_vs_8.csv, (c) n ≥ 5 ở GOC và VC, (d) cột mốc của B1 trùng reports/T9c/VC/results_Russia_5.csv; lệch thì dừng.",
+          "2. Log để ngoài repo.",
+          "3. summarize dùng P5 của lượt chạy, reports/T9c/D1/d1_p5_presence.csv, không sửa run_d1; import nguyên trạng loco_tables, b1_tables, compare_table; 4 kiểm tra (a) 3 chiến dịch cũ trùng reports/D1 và bản T9c, (b) LOCO của Russia_5 trùng loco_7_vs_8.csv, (c) n ≥ 5 ở GOC và VC, (d) cột mốc của B1 trùng reports/T9c/VC/results_Russia_5.csv; lệch thì dừng.",
           "4. run_p6_vc: b1_only (vc.json, chỉ kèm --config-dir, cấm cùng --no-b1), partition_fn, --only P6|VC; mặc định không đổi kế hoạch khóa và config_hash (test so với run_p6_vc.py tại tag null-v1.1); ghi cả ba vào sessions[].options của run.json.",
           "5. Job P6 main chỉ sinh B1_chuan GOC; dòng thừa (nếu có) lọc ở summarize và ghi deviations, không sửa p6_rows.",
           "6. estimate chạy thật đợt lớn nhất và nhỏ nhất, 1 seed, GOC và VC; báo giờ p50, p90 sau hiệu chỉnh và bộ nhớ đỉnh so với RAM trống; vượt 70% RAM trống hoặc p90 tổng > 16 giờ thì không đề xuất tag.",
@@ -375,7 +377,8 @@
         "Bỏ khỏi luồng (2026-12-09): plan-split, pack-inputs (tải 15 parquet gốc), check-inputs, kaggle_inputs.json, requirements-b1r5.lock.txt, script Kaggle bản cũ (clone + pip online, GITHUB_TOKEN). seckin_protocol.build_events thêm keep_time=False (mặc định không đổi) để tệp trích giữ t_min đủ giây.",
         "Tag b1-r5-v1b (2026-12-10): Kaggle tự giải nén code.tar trong dataset thành thư mục code/ (17 tệp) nên không kiểm được sha256 của archive; kaggle-pack đổi tên archive thành code.tar.b1r5 và ghi sha256 từng tệp (code_files) vào upload_manifest.json; script Kaggle kiểm archive hoặc thư mục đã giải nén (đủ tệp, không thừa, đúng sha256). Đóng gói và tải lại; dataset cũ (mọi phiên bản) xóa theo điều kiện 5. Không đổi phần tính toán.",
         "Tag b1-r5-v1c (2026-12-10): Python của Kaggle không có ensurepip nên 'python -m venv' lỗi; script tạo venv --without-pip, dùng pip của hệ thống cài wheel offline (--no-index --no-deps --target site-packages của venv), assert venv không thấy thư mục gói ngoài venv, rồi assert phiên bản như trước. Không đổi phần tính toán.",
-        "Tag b1-r5-v1d (2026-12-10): worker trên Kaggle thiếu scikit-learn (src.eval.t7_checkpoints → src.eval.metrics); danh sách wheel mở rộng thành toàn bộ 27 gói worker nạp khi chạy, kiểm bằng test chạy worker trong tiến trình chặn mọi gói ngoài danh sách; worker chạy với MPLBACKEND=Agg vì notebook Kaggle đặt backend inline (matplotlib_inline không có trong venv), worker không vẽ. Bản thử trên Kaggle (2026-12-10, crosscheck GOC 13 seed 42): Kaggle↔local đạt (β, phân hoạch, F1* trùng; trọng số lệch ≤ 8,9e-16), băm↔gốc trùng. Không đổi phần tính toán."
+        "Tag b1-r5-v1d (2026-12-10): worker trên Kaggle thiếu scikit-learn (src.eval.t7_checkpoints → src.eval.metrics); danh sách wheel mở rộng thành toàn bộ 27 gói worker nạp khi chạy, kiểm bằng test chạy worker trong tiến trình chặn mọi gói ngoài danh sách; worker chạy với MPLBACKEND=Agg vì notebook Kaggle đặt backend inline (matplotlib_inline không có trong venv), worker không vẽ. Bản thử trên Kaggle (2026-12-10, crosscheck GOC 13 seed 42): Kaggle↔local đạt (β, phân hoạch, F1* trùng; trọng số lệch ≤ 8,9e-16), băm↔gốc trùng. Không đổi phần tính toán.",
+        "Từ env-khoa-v1: mọi đợt, gồm GOC 16 và 24, chạy trực tiếp trên máy của khoa với hai shard khoa_GOC, khoa_VC; các mục Kaggle ở trên là lịch sử."
       ],
       "diff_vs_t9c": [
         "review",
@@ -454,7 +457,7 @@
         "note": "GOC 12, GOC 13 theo SV; VC 13 thêm để có điểm hiệu chuẩn thời gian cho VC (cũng được so). Lệch thì không chạy chính thức trên máy đó."
       },
       "shards": {
-        "layout": "Mỗi máy chạy vào một shard ngoài reports/ (run --shard-dir); merge chép dòng vào reports/T9c/B1/{P6,VC}/results_Russia_5.csv, r5_null_g.csv và shard.json, crosscheck_<nhãn>.json, run.json, run.log vào reports/T9c/B1/shards/<nhãn>/.",
+        "layout": "Mỗi máy chạy vào một shard ngoài reports/ (run --shard-dir); merge chép dòng vào reports/T9c/B1/{P6,VC}/results_Russia_5.csv, r5_null_g.csv và shard.json, crosscheck_<nhãn>.json, run.json vào reports/T9c/B1/shards/<nhãn>/.",
         "summarize": "Thiếu đơn vị nào (đợt × giao thức × seed, dòng null) thì summarize từ chối, không ra kết luận.",
         "kaggle": "Kaggle không có shard run_p6_vc: kaggle-import ghi shard nhãn kaggle (dòng P6 bằng make_row như p6_rows, dòng null bằng NullRecorder, shard.json có môi trường Kaggle, crosscheck_kaggle.json); merge như shard local."
       },
@@ -523,96 +526,95 @@
   },
   "p5_committed": {
     "path": "reports/T9c/D1/d1_p5_presence.csv",
-    "sha256": "63e838aaa5f3819ca51f3cc08babb74067dd5af7c82c7e67228ee8b00e9e2e05",
-    "commit": "fc473f8",
-    "matches_commit": true,
-    "run_tag": "t9c-k",
-    "run_commit": "69ff0dea6ba9af5e5196516626ccebfac4579f15"
+    "sha256": "3a40fbebedb35b771aa91bee065c76a9394295655c3b8821c81d0ec5103c1dd6",
+    "same_code": true,
+    "run_tag": "env-khoa-v1",
+    "run_commit": "51e78f567b8ecaae326fe8ae6175b3ab3ff0f871"
   },
   "inputs": {
     "p2_account_day_activity": {
       "path": "reports/T9c/T9/p2_account_day_activity.csv",
-      "sha256": "43860df226ee675ca9a7344ca7524b44af93e7960cfeaf99f741d2d492e14baf"
+      "sha256": "ab85f884d139ac3ecf33e9ce72708277aa6e7627db04285e21c5cd9214f657a6"
     },
     "p4_checkpoints": {
       "path": "reports/T9c/T9/p4_checkpoints.csv",
-      "sha256": "fc76a79759b3de61e40ba4bb5ca08d0c16c75451d3ef6ab07fa1e2e708be2d25"
+      "sha256": "265def5fba38150701bbb9cf5ac75ca5df95d04f92a7e07259353a54324df50d"
     },
     "p5_baselines": {
       "path": "reports/T9c/T9/p5_baselines.csv",
-      "sha256": "8e9c92df1a1b31a1f0ea1ba7111120c13db96209cea26254d30aec88c3a1aefd"
+      "sha256": "83508b152cd94dc4adb28dbd4ab76532c2d70eb8d3fa6c592bc509642d6d32ec"
     },
     "p5_vc_all_campaigns": {
       "path": "reports/T9c/VC/p5_vc_all_campaigns.csv",
-      "sha256": "e1924e40d1b6edd4c63030c84eae157abe889baf41a6276b9fdc78b47d9068ed"
+      "sha256": "c0968a6ac182fa3484ad793d1b68e0db09a4172f311426722bbbe1c93122cdfa"
     },
     "p6_results:Catalonia": {
       "path": "reports/P6/results_Catalonia.csv",
-      "sha256": "e6491fb8b88c41aaa78cdc4aa0ddd4c82cb9e89d50bb522add1c9e45004a7906"
+      "sha256": "7862898a5103bec1aa06614f6439b2b52f7982b2bfb854fe024464f85da0ef7e"
     },
     "p6_results:Iran_5": {
       "path": "reports/P6/results_Iran_5.csv",
-      "sha256": "6c048409fd23c7bb1590a63879d90d904d27b0e33ae79c6f04037909ec89cd50"
+      "sha256": "7b5f4ec730a61f0189a7cdd7571879bd60c2f307c3564b0498168ea08d616b79"
     },
     "p6_results:Russia_5": {
       "path": "reports/T9c/B1/P6/results_Russia_5.csv",
-      "sha256": "3aefdacb079f1e028cb9b8e9f324d7ad500bb2db2a51b622365954d0683bc0a6"
+      "sha256": "cdfc0e604d6191c3862325d45f27aa3c994bc69f382ef86c91c72c2a05a5aae2"
     },
     "p6_results:Thailand": {
       "path": "reports/P6/results_Thailand.csv",
-      "sha256": "5629c2ca17b9c623c6e10a5dbdb35f1110b4431527389202ff670e4d423de3c6"
+      "sha256": "7ec3e77e2ea87872524e0b2ba5b53a9ca02a301602c0cd74861592a5c2a5f860"
     },
     "t12_loco_choice": {
       "path": "reports/T12/t12_loco_choice.csv",
-      "sha256": "ef2cc6add137447b03f4c24b8db5fb981bd73c60beeaa1d8bfe455301b888166"
+      "sha256": "4c289c82b5da3d2b0fcb863e8488d96b6ff7fac300d2eb2ad7c9bc67b3d3af48"
     },
     "t12_per_episode": {
       "path": "reports/T12/t12_per_episode.csv",
-      "sha256": "4aa30fc2d7549baab3bcb57b3b4f108e87192d833e56e81487f3119eae6e2122"
+      "sha256": "a8a3b161ea35db5f074038a31f6f16ec50da0d97389049ab2fb54b0f09d183bc"
     },
     "t12_triv_tiebreak": {
       "path": "reports/T12/t12_triv_tiebreak.csv",
-      "sha256": "fc4ec81492f23479810d71a9f8af3891e90cb96e32846c435a6f8573ccdf7381"
+      "sha256": "7ceb9b7684244f6ebca5b492e2630e2d5d14e3e329cb7539131dd78699975576"
     },
     "vc_compare_q25": {
       "path": "reports/VC/vc_compare_q25.csv",
-      "sha256": "cf0037c14f0f4bd2a6669d65b62f26026ba5c0d3fd3083dad0a319aeaa5925c1"
+      "sha256": "a3a85f03a6f11e212a05cc7e0dab52ee1fa8ee570480608df2a0f15af815108d"
     },
     "vc_loco_choice": {
       "path": "reports/T9c/VC/vc_loco_choice.csv",
-      "sha256": "a38a2fda08967de457c97c60ecb9b8f4b465ff6f3281c299002a00e12614ec94"
+      "sha256": "227d3add6c1cb586606ffe30652490bf4aa17d5f8160ee24e44b48c11d76b4b0"
     },
     "vc_results:Armenia": {
       "path": "reports/VC/results_Armenia.csv",
-      "sha256": "6a193ff7a0f822f0678e74f9c63aa2ae688c751156a210afb11587a999be15aa"
+      "sha256": "80be9774e9a8ae1fcdddc0877ce657c11fea935264e03cfd1d986b4f89bf1ca5"
     },
     "vc_results:Bangladesh": {
       "path": "reports/VC/results_Bangladesh.csv",
-      "sha256": "0ab1c595201809c095ec405efd11e20180f8a5e62d4393ee75f019dc7e38543a"
+      "sha256": "61a0fb1e6d3a4a4035c9b703b6841682ca4e091aee579f8581c7b3533bfa397c"
     },
     "vc_results:Catalonia": {
       "path": "reports/VC/results_Catalonia.csv",
-      "sha256": "63a963621b3132cdf07f6e7e04e31b8fba98b1f0bc0acd1c35a85d576b9d075b"
+      "sha256": "521f7826d592ed170246fa29260ff587f6f76eaea88021a8d281dd4e637c6db2"
     },
     "vc_results:Ghana_Nigeria": {
       "path": "reports/VC/results_Ghana_Nigeria.csv",
-      "sha256": "163c1f94c9ed19ecc2b31ce7acdfeac1362f8dd28e7e301a943772fc48e073d6"
+      "sha256": "481ae264c89ab5b615192731e1220c668af29826be72d4e05cb4bbd36ac791b1"
     },
     "vc_results:Iran_5": {
       "path": "reports/VC/results_Iran_5.csv",
-      "sha256": "00594ab180e1cec7fafc0ef89dfdf5bc661e577d3da20659f3a55103c619d6d2"
+      "sha256": "83c4e666531556a2ffe5b2955737060bd067b63cfaa9df77ffb9e36f08f9152e"
     },
     "vc_results:Russia_5": {
       "path": "reports/T9c/B1/VC/results_Russia_5.csv",
-      "sha256": "ad1975400bed150a3dab19da3f0124efd6eec3f0f59337c52b3fb701aaf0e336"
+      "sha256": "3273080cd1b7e5a5613c9eeb631da33992fb430a1493deabdc0d3c4b214bae09"
     },
     "vc_results:Spain": {
       "path": "reports/VC/results_Spain.csv",
-      "sha256": "dc62c311a765c3e49ba8b6bed1ef6042223ea9320482f28b6ae60ff610559fe3"
+      "sha256": "15ba5d476a5b17aca4cf7c32348424dd2c969cdc582a3c101acf37c52cd01c23"
     },
     "vc_results:Thailand": {
       "path": "reports/VC/results_Thailand.csv",
-      "sha256": "562f79c67959f1618510da634b227537172dfb436b4a6460aa88fdc3a8dc46ea"
+      "sha256": "758cb48b951a4a034d8729d92bbc26c8e96cdaeb291c370c2f4d10924697e080"
     }
   },
   "checks": {
@@ -621,23 +623,31 @@
       "missing": []
     },
     "shards": {
-      "kaggle": {
-        "commit": "922d319aab0c9b8216e9dcb4e12d43332685eb95",
+      "khoa_GOC": {
+        "commit": "51e78f567b8ecaae326fe8ae6175b3ab3ff0f871",
         "tags": [
-          "b1-r5-v1d"
+          "env-khoa-v1",
+          "w1-drop-v3",
+          "w1-ext-v3",
+          "w1-sim-v4"
         ],
-        "host": "THANG",
-        "python": "3.13.15",
-        "units": 6
+        "run_tag": "env-khoa-v1",
+        "host": "khoa_GOC",
+        "python": "3.13.14",
+        "units": 9
       },
-      "local": {
-        "commit": "922d319aab0c9b8216e9dcb4e12d43332685eb95",
+      "khoa_VC": {
+        "commit": "51e78f567b8ecaae326fe8ae6175b3ab3ff0f871",
         "tags": [
-          "b1-r5-v1d"
+          "env-khoa-v1",
+          "w1-drop-v3",
+          "w1-ext-v3",
+          "w1-sim-v4"
         ],
-        "host": "THANG",
-        "python": "3.13.15",
-        "units": 16
+        "run_tag": "env-khoa-v1",
+        "host": "khoa_VC",
+        "python": "3.13.14",
+        "units": 9
       }
     },
     "b1_rows_only_b1_chuan": {
@@ -781,8 +791,8 @@
     "status": "SV chốt trước mọi kết quả B1-R5",
     "items": [
       "1. B0_K2/K3 có, chỉ để hiệu chỉnh null: random_partition của T7 trên tập đánh giá, seed 42–44; chỉ ở r5_null_g.csv và r5_summary.json (tỷ lệ vượt p95, CI Wilson, b0_calibration_flag theo configs/null.json); không vào so sánh, không vào R1.",
-      "2. Log để ngoài repo: D:\\Cpp\\logs_b1_r5\\; không sửa .gitignore.",
-      "3. summarize dùng P5 đã commit reports/T9c/D1/d1_p5_presence.csv, không sửa run_d1; import nguyên trạng loco_tables, b1_tables, compare_table; 4 kiểm tra (a) 3 chiến dịch cũ trùng reports/D1 và bản T9c, (b) LOCO của Russia_5 trùng loco_7_vs_8.csv, (c) n ≥ 5 ở GOC và VC, (d) cột mốc của B1 trùng reports/T9c/VC/results_Russia_5.csv; lệch thì dừng.",
+      "2. Log để ngoài repo.",
+      "3. summarize dùng P5 của lượt chạy, reports/T9c/D1/d1_p5_presence.csv, không sửa run_d1; import nguyên trạng loco_tables, b1_tables, compare_table; 4 kiểm tra (a) 3 chiến dịch cũ trùng reports/D1 và bản T9c, (b) LOCO của Russia_5 trùng loco_7_vs_8.csv, (c) n ≥ 5 ở GOC và VC, (d) cột mốc của B1 trùng reports/T9c/VC/results_Russia_5.csv; lệch thì dừng.",
       "4. run_p6_vc: b1_only (vc.json, chỉ kèm --config-dir, cấm cùng --no-b1), partition_fn, --only P6|VC; mặc định không đổi kế hoạch khóa và config_hash (test so với run_p6_vc.py tại tag null-v1.1); ghi cả ba vào sessions[].options của run.json.",
       "5. Job P6 main chỉ sinh B1_chuan GOC; dòng thừa (nếu có) lọc ở summarize và ghi deviations, không sửa p6_rows.",
       "6. estimate chạy thật đợt lớn nhất và nhỏ nhất, 1 seed, GOC và VC; báo giờ p50, p90 sau hiệu chỉnh và bộ nhớ đỉnh so với RAM trống; vượt 70% RAM trống hoặc p90 tổng > 16 giờ thì không đề xuất tag.",
@@ -803,7 +813,8 @@
     "Bỏ khỏi luồng (2026-12-09): plan-split, pack-inputs (tải 15 parquet gốc), check-inputs, kaggle_inputs.json, requirements-b1r5.lock.txt, script Kaggle bản cũ (clone + pip online, GITHUB_TOKEN). seckin_protocol.build_events thêm keep_time=False (mặc định không đổi) để tệp trích giữ t_min đủ giây.",
     "Tag b1-r5-v1b (2026-12-10): Kaggle tự giải nén code.tar trong dataset thành thư mục code/ (17 tệp) nên không kiểm được sha256 của archive; kaggle-pack đổi tên archive thành code.tar.b1r5 và ghi sha256 từng tệp (code_files) vào upload_manifest.json; script Kaggle kiểm archive hoặc thư mục đã giải nén (đủ tệp, không thừa, đúng sha256). Đóng gói và tải lại; dataset cũ (mọi phiên bản) xóa theo điều kiện 5. Không đổi phần tính toán.",
     "Tag b1-r5-v1c (2026-12-10): Python của Kaggle không có ensurepip nên 'python -m venv' lỗi; script tạo venv --without-pip, dùng pip của hệ thống cài wheel offline (--no-index --no-deps --target site-packages của venv), assert venv không thấy thư mục gói ngoài venv, rồi assert phiên bản như trước. Không đổi phần tính toán.",
-    "Tag b1-r5-v1d (2026-12-10): worker trên Kaggle thiếu scikit-learn (src.eval.t7_checkpoints → src.eval.metrics); danh sách wheel mở rộng thành toàn bộ 27 gói worker nạp khi chạy, kiểm bằng test chạy worker trong tiến trình chặn mọi gói ngoài danh sách; worker chạy với MPLBACKEND=Agg vì notebook Kaggle đặt backend inline (matplotlib_inline không có trong venv), worker không vẽ. Bản thử trên Kaggle (2026-12-10, crosscheck GOC 13 seed 42): Kaggle↔local đạt (β, phân hoạch, F1* trùng; trọng số lệch ≤ 8,9e-16), băm↔gốc trùng. Không đổi phần tính toán."
+    "Tag b1-r5-v1d (2026-12-10): worker trên Kaggle thiếu scikit-learn (src.eval.t7_checkpoints → src.eval.metrics); danh sách wheel mở rộng thành toàn bộ 27 gói worker nạp khi chạy, kiểm bằng test chạy worker trong tiến trình chặn mọi gói ngoài danh sách; worker chạy với MPLBACKEND=Agg vì notebook Kaggle đặt backend inline (matplotlib_inline không có trong venv), worker không vẽ. Bản thử trên Kaggle (2026-12-10, crosscheck GOC 13 seed 42): Kaggle↔local đạt (β, phân hoạch, F1* trùng; trọng số lệch ≤ 8,9e-16), băm↔gốc trùng. Không đổi phần tính toán.",
+    "Từ env-khoa-v1: mọi đợt, gồm GOC 16 và 24, chạy trực tiếp trên máy của khoa với hai shard khoa_GOC, khoa_VC; các mục Kaggle ở trên là lịch sử."
   ],
   "outputs": [
     "../r5_compare_q25.csv",

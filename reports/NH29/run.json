@@ -3,18 +3,19 @@
   "parts": {
     "nh29": {
       "part": "nh29",
-      "started_utc": "2026-12-24T16:50:41+00:00",
-      "updated_utc": "2026-12-24T16:50:42+00:00",
-      "tag": null,
-      "commit": "133e1521a1ffbed3ab6d0a0b12fb6174e897a8e5",
+      "started_utc": "2026-12-30T07:47:27+00:00",
+      "updated_utc": "2026-12-30T07:47:28+00:00",
+      "tag": "w1-drop-v3",
+      "run_tag": "env-khoa-v1",
+      "commit": "51e78f567b8ecaae326fe8ae6175b3ab3ff0f871",
       "code_dirty": false,
       "git_diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "untracked_sha256": {},
       "git_heads": [
-        "133e1521a1ffbed3ab6d0a0b12fb6174e897a8e5"
+        "51e78f567b8ecaae326fe8ae6175b3ab3ff0f871"
       ],
       "tags": [
-        null
+        "w1-drop-v3"
       ],
       "packages": {
         "numpy": "2.5.4",
@@ -28,16 +29,17 @@
       },
       "invocations": [
         {
-          "started_utc": "2026-12-24T16:50:41+00:00",
-          "pid": 5824,
+          "started_utc": "2026-12-30T07:47:27+00:00",
+          "pid": 206467,
           "runtime_s_by_run": {},
           "code_dirty": false,
-          "updated_utc": "2026-12-24T16:50:42+00:00",
+          "updated_utc": "2026-12-30T07:47:28+00:00",
           "args": {
             "output_dir": null
           },
-          "git_head": "133e1521a1ffbed3ab6d0a0b12fb6174e897a8e5",
-          "tag": null
+          "git_head": "51e78f567b8ecaae326fe8ae6175b3ab3ff0f871",
+          "tag": "w1-drop-v3",
+          "run_tag": "env-khoa-v1"
         }
       ],
       "runtime_s_by_run": {},
@@ -59,14 +61,14 @@
       },
       "n_rows": 16,
       "sources_sha256_before": {
-        "reports/T9c/T9/p2_daily_coverage.csv": "eab71d2d7a2867d74152e917506c5510801c95f1daddde5383232fe0260eb1e7",
-        "reports/T9c/T9/p2_daily_relationship.csv": "c87c81d039a834b1eae07423b539c0c77ba7b547c5fb14dd86ed58ec3ca16b5e",
-        "reports/T9c/T9/p3_campaign_selection.csv": "62185568337b73eb0b1d9f830b7da163dc7986e25248518f179c4a954f5efb94"
+        "reports/T9c/T9/p2_daily_coverage.csv": "4c6c3d5d84113c4b0c813c55a9eed75707678a2c521cf8fa222ecf956a9a0751",
+        "reports/T9c/T9/p2_daily_relationship.csv": "1516420253e87447011eaae0c36a3a784878d17dbf4a6e38fc721f3bcd84b777",
+        "reports/T9c/T9/p3_campaign_selection.csv": "fba0c903b847b475d32109d780f370ee277fad76d84f51e48d8cc4b8520f5f89"
       },
       "sources_sha256_after": {
-        "reports/T9c/T9/p2_daily_coverage.csv": "eab71d2d7a2867d74152e917506c5510801c95f1daddde5383232fe0260eb1e7",
-        "reports/T9c/T9/p2_daily_relationship.csv": "c87c81d039a834b1eae07423b539c0c77ba7b547c5fb14dd86ed58ec3ca16b5e",
-        "reports/T9c/T9/p3_campaign_selection.csv": "62185568337b73eb0b1d9f830b7da163dc7986e25248518f179c4a954f5efb94"
+        "reports/T9c/T9/p2_daily_coverage.csv": "4c6c3d5d84113c4b0c813c55a9eed75707678a2c521cf8fa222ecf956a9a0751",
+        "reports/T9c/T9/p2_daily_relationship.csv": "1516420253e87447011eaae0c36a3a784878d17dbf4a6e38fc721f3bcd84b777",
+        "reports/T9c/T9/p3_campaign_selection.csv": "fba0c903b847b475d32109d780f370ee277fad76d84f51e48d8cc4b8520f5f89"
       },
       "outputs": [
         "nh29_control_rule.csv"

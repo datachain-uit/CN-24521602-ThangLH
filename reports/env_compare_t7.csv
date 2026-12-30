@@ -1,0 +1,2 @@
+file,gate,units,beta,f1,max_dev,beta_max,f1_max,unexplained,config_hash_changed,status,note
+T7/t7_results.csv,"2, 3",378,10,0,0.0,0.03105272555396077,0.0,0,,ĐẠT,"So trên 24 cột chung; bản mới có thêm n_clusters_ge2, n_io_clusters_ge2, largest_io_cluster_share (mã thêm từ d0746e4, sau lượt chạy cũ)"

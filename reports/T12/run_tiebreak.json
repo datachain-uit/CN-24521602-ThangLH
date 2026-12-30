@@ -1,9 +1,10 @@
 {
   "task": "T12-tiebreak",
-  "started_utc": "2026-11-22T08:47:21+00:00",
-  "updated_utc": "2026-11-22T08:48:00+00:00",
-  "runtime_s": 39.0,
-  "git_head": "01ed5db6ab22875e9ee6d3eeca9597db6047b9e2",
+  "started_utc": "2026-12-29T18:48:23+00:00",
+  "updated_utc": "2026-12-29T18:48:38+00:00",
+  "runtime_s": 15.3,
+  "git_head": "51e78f567b8ecaae326fe8ae6175b3ab3ff0f871",
+  "run_tag": "env-khoa-v1",
   "code_dirty": false,
   "git_diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
   "untracked_sha256": {},
@@ -20,19 +21,19 @@
   "inputs": {
     "t7_results": {
       "path": "reports/T7/t7_results.csv",
-      "sha256": "49c281e7ce412f8058c17d52e9cbc8ae6ba3a0ffa9b8ae8316ef94d1a650f63e"
+      "sha256": "c3dd43ea4a57a4af6308d4fa85ffaaf30d9e25419a64938a92ada3f7e0d8d1e7"
     },
     "per_episode": {
       "path": "reports/T12/t12_per_episode.csv",
-      "sha256": "4aa30fc2d7549baab3bcb57b3b4f108e87192d833e56e81487f3119eae6e2122"
+      "sha256": "a8a3b161ea35db5f074038a31f6f16ec50da0d97389049ab2fb54b0f09d183bc"
     },
     "compare": {
       "path": "reports/T12/t12_compare.csv",
-      "sha256": "443e3ab7d9a4f2cce9c4dec1aae7bc40822f24aaf8b76a01417d02716fb609a0"
+      "sha256": "2af9d7d2db217d882a9dc1e8b80a58b1c24b7b1de7ed1b07f00167b4d71d7744"
     },
     "loco_choice": {
       "path": "reports/T12/t12_loco_choice.csv",
-      "sha256": "ef2cc6add137447b03f4c24b8db5fb981bd73c60beeaa1d8bfe455301b888166"
+      "sha256": "4c289c82b5da3d2b0fcb863e8488d96b6ff7fac300d2eb2ad7c9bc67b3d3af48"
     }
   },
   "config": {

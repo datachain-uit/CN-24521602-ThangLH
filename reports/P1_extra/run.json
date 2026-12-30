@@ -3,19 +3,19 @@
   "parts": {
     "p1_extra": {
       "part": "p1_extra",
-      "started_utc": "2026-12-27T04:28:25+00:00",
-      "updated_utc": "2026-12-27T15:10:29+00:00",
-      "tag": null,
-      "commit": "ae9b6d1cf9e336bd26faf6c740dcccde857f19dd",
+      "started_utc": "2026-12-30T07:47:32+00:00",
+      "updated_utc": "2026-12-30T07:47:35+00:00",
+      "tag": "w1-drop-v3",
+      "run_tag": "env-khoa-v1",
+      "commit": "51e78f567b8ecaae326fe8ae6175b3ab3ff0f871",
       "code_dirty": false,
       "git_diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "untracked_sha256": {},
       "git_heads": [
-        "ae9b6d1cf9e336bd26faf6c740dcccde857f19dd",
-        "b5dd864afcddeba50a7646a87d5dd76ebd6e15ef"
+        "51e78f567b8ecaae326fe8ae6175b3ab3ff0f871"
       ],
       "tags": [
-        null
+        "w1-drop-v3"
       ],
       "packages": {
         "numpy": "2.5.4",
@@ -29,24 +29,15 @@
       },
       "invocations": [
         {
-          "started_utc": "2026-12-27T04:28:25+00:00",
-          "pid": 20360,
+          "started_utc": "2026-12-30T07:47:32+00:00",
+          "pid": 206890,
           "runtime_s_by_run": {},
           "code_dirty": false,
-          "updated_utc": "2026-12-27T04:28:37+00:00",
+          "updated_utc": "2026-12-30T07:47:35+00:00",
           "args": {},
-          "git_head": "b5dd864afcddeba50a7646a87d5dd76ebd6e15ef",
-          "tag": null
-        },
-        {
-          "started_utc": "2026-12-27T15:10:25+00:00",
-          "pid": 30080,
-          "runtime_s_by_run": {},
-          "code_dirty": false,
-          "updated_utc": "2026-12-27T15:10:29+00:00",
-          "args": {},
-          "git_head": "ae9b6d1cf9e336bd26faf6c740dcccde857f19dd",
-          "tag": null
+          "git_head": "51e78f567b8ecaae326fe8ae6175b3ab3ff0f871",
+          "tag": "w1-drop-v3",
+          "run_tag": "env-khoa-v1"
         }
       ],
       "runtime_s_by_run": {},
@@ -56,45 +47,45 @@
       "noise_tol": 1e-12,
       "added_after_results": true,
       "sources_sha256_before": {
-        "reports/B2/b2_per_episode.csv": "1cea477e7645e36bbfb45fb8e3fd62341ff28d2d8e7b04ffa9acb0a64c76f554",
-        "reports/G_v4b/g_v4b_null_g.csv": "2a2a95e0d8e2d70319828b2a309c28645215f74c02efa6a1260a315ddf5a346d",
-        "reports/T9c/B1/r5_null_g.csv": "51f8c4f10ff5ca45861c83302929b48c8d31c244b1568eeace524e403cfd3fdc",
-        "reports/W1/w1_null_g.csv": "94e907e3728cf59a1b4d53c9db77b8986079164f879e1ddd38b0c2f9c7226120",
-        "reports/W1/w1_real_per_day.csv": "4c55e4f7ff711d4b0d73f1965a4e458a6b7b95ea4983d2c45e2f1778b71ac347"
+        "reports/B2/b2_per_episode.csv": "8a24c9de000cea49312cf9ae05a11ef31ba15d64b22497eec7e0935aa77fac94",
+        "reports/G_v4b/g_v4b_null_g.csv": "0e287eff2d1fcdfe1466ee2b841a9e86d75967eeb60a9298613ee9e3a4cd5f2d",
+        "reports/T9c/B1/r5_null_g.csv": "e245a5be6dd9299587707bac4ec49f63ae53de65e1d8849a5c0cf067c967324e",
+        "reports/W1/w1_null_g.csv": "4de34dc0c4545528157c367d045f026b09b7c5e01de5ebb406b6f24220b855d6",
+        "reports/W1/w1_real_per_day.csv": "f1a008c56775c097a3d611bfd78e2bd2b1699f3566c315026363e874cbe5246e"
       },
       "sources_sha256_after": {
-        "reports/B2/b2_per_episode.csv": "1cea477e7645e36bbfb45fb8e3fd62341ff28d2d8e7b04ffa9acb0a64c76f554",
-        "reports/G_v4b/g_v4b_null_g.csv": "2a2a95e0d8e2d70319828b2a309c28645215f74c02efa6a1260a315ddf5a346d",
-        "reports/T9c/B1/r5_null_g.csv": "51f8c4f10ff5ca45861c83302929b48c8d31c244b1568eeace524e403cfd3fdc",
-        "reports/W1/w1_null_g.csv": "94e907e3728cf59a1b4d53c9db77b8986079164f879e1ddd38b0c2f9c7226120",
-        "reports/W1/w1_real_per_day.csv": "4c55e4f7ff711d4b0d73f1965a4e458a6b7b95ea4983d2c45e2f1778b71ac347"
+        "reports/B2/b2_per_episode.csv": "8a24c9de000cea49312cf9ae05a11ef31ba15d64b22497eec7e0935aa77fac94",
+        "reports/G_v4b/g_v4b_null_g.csv": "0e287eff2d1fcdfe1466ee2b841a9e86d75967eeb60a9298613ee9e3a4cd5f2d",
+        "reports/T9c/B1/r5_null_g.csv": "e245a5be6dd9299587707bac4ec49f63ae53de65e1d8849a5c0cf067c967324e",
+        "reports/W1/w1_null_g.csv": "4de34dc0c4545528157c367d045f026b09b7c5e01de5ebb406b6f24220b855d6",
+        "reports/W1/w1_real_per_day.csv": "f1a008c56775c097a3d611bfd78e2bd2b1699f3566c315026363e874cbe5246e"
       },
       "other_inputs_sha256": {
-        "reports/P6/results_Catalonia.csv": "e6491fb8b88c41aaa78cdc4aa0ddd4c82cb9e89d50bb522add1c9e45004a7906",
-        "reports/P6/results_Iran_5.csv": "6c048409fd23c7bb1590a63879d90d904d27b0e33ae79c6f04037909ec89cd50",
-        "reports/P6/results_Thailand.csv": "5629c2ca17b9c623c6e10a5dbdb35f1110b4431527389202ff670e4d423de3c6",
-        "reports/T12/t12_loco_choice.csv": "ef2cc6add137447b03f4c24b8db5fb981bd73c60beeaa1d8bfe455301b888166",
-        "reports/T12/t12_per_episode.csv": "4aa30fc2d7549baab3bcb57b3b4f108e87192d833e56e81487f3119eae6e2122",
-        "reports/T12/t12_triv_tiebreak.csv": "fc4ec81492f23479810d71a9f8af3891e90cb96e32846c435a6f8573ccdf7381",
-        "reports/T9c/B1/D1/d1_compare_q25.csv": "a552b44dacbd2e4e19f009ff9abd7c91cd4eb607b004096aed61e3c3163901e4",
-        "reports/T9c/B1/P6/results_Russia_5.csv": "3aefdacb079f1e028cb9b8e9f324d7ad500bb2db2a51b622365954d0683bc0a6",
-        "reports/T9c/B1/VC/results_Russia_5.csv": "ad1975400bed150a3dab19da3f0124efd6eec3f0f59337c52b3fb701aaf0e336",
-        "reports/T9c/D1/d1_p5_presence.csv": "63e838aaa5f3819ca51f3cc08babb74067dd5af7c82c7e67228ee8b00e9e2e05",
-        "reports/T9c/T9/p2_account_day_activity.csv": "43860df226ee675ca9a7344ca7524b44af93e7960cfeaf99f741d2d492e14baf",
-        "reports/T9c/T9/p4_checkpoints.csv": "fc76a79759b3de61e40ba4bb5ca08d0c16c75451d3ef6ab07fa1e2e708be2d25",
-        "reports/T9c/T9/p5_baselines.csv": "8e9c92df1a1b31a1f0ea1ba7111120c13db96209cea26254d30aec88c3a1aefd",
-        "reports/T9c/VC/p5_vc_all_campaigns.csv": "e1924e40d1b6edd4c63030c84eae157abe889baf41a6276b9fdc78b47d9068ed",
-        "reports/T9c/VC/vc_loco_choice.csv": "a38a2fda08967de457c97c60ecb9b8f4b465ff6f3281c299002a00e12614ec94",
-        "reports/VC/results_Armenia.csv": "6a193ff7a0f822f0678e74f9c63aa2ae688c751156a210afb11587a999be15aa",
-        "reports/VC/results_Bangladesh.csv": "0ab1c595201809c095ec405efd11e20180f8a5e62d4393ee75f019dc7e38543a",
-        "reports/VC/results_Catalonia.csv": "63a963621b3132cdf07f6e7e04e31b8fba98b1f0bc0acd1c35a85d576b9d075b",
-        "reports/VC/results_Ghana_Nigeria.csv": "163c1f94c9ed19ecc2b31ce7acdfeac1362f8dd28e7e301a943772fc48e073d6",
-        "reports/VC/results_Iran_5.csv": "00594ab180e1cec7fafc0ef89dfdf5bc661e577d3da20659f3a55103c619d6d2",
-        "reports/VC/results_Spain.csv": "dc62c311a765c3e49ba8b6bed1ef6042223ea9320482f28b6ae60ff610559fe3",
-        "reports/VC/results_Thailand.csv": "562f79c67959f1618510da634b227537172dfb436b4a6460aa88fdc3a8dc46ea",
-        "reports/VC/vc_compare_q25.csv": "cf0037c14f0f4bd2a6669d65b62f26026ba5c0d3fd3083dad0a319aeaa5925c1",
-        "reports/W1/w1_compare.csv": "4ef07a698a773c97be23d68f4220198931b9f55b8a5ddc324917dea57f35a41b",
-        "reports/W1/w1_real_per_episode.csv": "a07b399670dc4398a0dd96105d496e36662367e8ebd2780c65e460c0d9eabac6"
+        "reports/P6/results_Catalonia.csv": "7862898a5103bec1aa06614f6439b2b52f7982b2bfb854fe024464f85da0ef7e",
+        "reports/P6/results_Iran_5.csv": "7b5f4ec730a61f0189a7cdd7571879bd60c2f307c3564b0498168ea08d616b79",
+        "reports/P6/results_Thailand.csv": "7ec3e77e2ea87872524e0b2ba5b53a9ca02a301602c0cd74861592a5c2a5f860",
+        "reports/T12/t12_loco_choice.csv": "4c289c82b5da3d2b0fcb863e8488d96b6ff7fac300d2eb2ad7c9bc67b3d3af48",
+        "reports/T12/t12_per_episode.csv": "a8a3b161ea35db5f074038a31f6f16ec50da0d97389049ab2fb54b0f09d183bc",
+        "reports/T12/t12_triv_tiebreak.csv": "7ceb9b7684244f6ebca5b492e2630e2d5d14e3e329cb7539131dd78699975576",
+        "reports/T9c/B1/D1/d1_compare_q25.csv": "3938b8375fa37fb515d9d9512175e7cc71beef2eb2927261cc98cb458923f2fa",
+        "reports/T9c/B1/P6/results_Russia_5.csv": "cdfc0e604d6191c3862325d45f27aa3c994bc69f382ef86c91c72c2a05a5aae2",
+        "reports/T9c/B1/VC/results_Russia_5.csv": "3273080cd1b7e5a5613c9eeb631da33992fb430a1493deabdc0d3c4b214bae09",
+        "reports/T9c/D1/d1_p5_presence.csv": "3a40fbebedb35b771aa91bee065c76a9394295655c3b8821c81d0ec5103c1dd6",
+        "reports/T9c/T9/p2_account_day_activity.csv": "ab85f884d139ac3ecf33e9ce72708277aa6e7627db04285e21c5cd9214f657a6",
+        "reports/T9c/T9/p4_checkpoints.csv": "265def5fba38150701bbb9cf5ac75ca5df95d04f92a7e07259353a54324df50d",
+        "reports/T9c/T9/p5_baselines.csv": "83508b152cd94dc4adb28dbd4ab76532c2d70eb8d3fa6c592bc509642d6d32ec",
+        "reports/T9c/VC/p5_vc_all_campaigns.csv": "c0968a6ac182fa3484ad793d1b68e0db09a4172f311426722bbbe1c93122cdfa",
+        "reports/T9c/VC/vc_loco_choice.csv": "227d3add6c1cb586606ffe30652490bf4aa17d5f8160ee24e44b48c11d76b4b0",
+        "reports/VC/results_Armenia.csv": "80be9774e9a8ae1fcdddc0877ce657c11fea935264e03cfd1d986b4f89bf1ca5",
+        "reports/VC/results_Bangladesh.csv": "61a0fb1e6d3a4a4035c9b703b6841682ca4e091aee579f8581c7b3533bfa397c",
+        "reports/VC/results_Catalonia.csv": "521f7826d592ed170246fa29260ff587f6f76eaea88021a8d281dd4e637c6db2",
+        "reports/VC/results_Ghana_Nigeria.csv": "481ae264c89ab5b615192731e1220c668af29826be72d4e05cb4bbd36ac791b1",
+        "reports/VC/results_Iran_5.csv": "83c4e666531556a2ffe5b2955737060bd067b63cfaa9df77ffb9e36f08f9152e",
+        "reports/VC/results_Spain.csv": "15ba5d476a5b17aca4cf7c32348424dd2c969cdc582a3c101acf37c52cd01c23",
+        "reports/VC/results_Thailand.csv": "758cb48b951a4a034d8729d92bbc26c8e96cdaeb291c370c2f4d10924697e080",
+        "reports/VC/vc_compare_q25.csv": "a3a85f03a6f11e212a05cc7e0dab52ee1fa8ee570480608df2a0f15af815108d",
+        "reports/W1/w1_compare.csv": "ffafa5dbc0be3eb34f102ff9bf910100c24569bed3284772dc069cfe94d3cbd7",
+        "reports/W1/w1_real_per_episode.csv": "036e810cbb1c457b6e2470dae1eed95b35a34f3853329d4fa83e54f37b3b9207"
       },
       "outputs": [
         "p1_b1_vs_nofilter.csv",

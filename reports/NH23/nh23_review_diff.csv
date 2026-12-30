@@ -1,0 +1,13 @@
+item,value,review,match
+R3/Russia_5/GOC.p,0.015625,0.0156,True
+R3/Russia_5/GOC.p_holm,0.03125,≤ 0.031 (làm tròn 3 chữ số),True
+R3/Iran_5/GOC.p,0.0009765625,0.001,True
+R3/Iran_5/GOC.p_holm,0.00390625,≤ 0.031 (làm tròn 3 chữ số),True
+R3/Catalonia/GOC.p,2.3283064365386963e-10,< 0.0001,True
+R3/Catalonia/GOC.p_holm,1.3969838619232178e-09,≤ 0.031 (làm tròn 3 chữ số),True
+R3/Russia_5/VC.p,0.015625,0.0156,True
+R3/Russia_5/VC.p_holm,0.03125,≤ 0.031 (làm tròn 3 chữ số),True
+R3/Iran_5/VC.p,0.0009765625,0.001,True
+R3/Iran_5/VC.p_holm,0.00390625,≤ 0.031 (làm tròn 3 chữ số),True
+R3/Catalonia/VC.p,7.12880864739418e-06,< 0.0001,True
+R3/Catalonia/VC.p_holm,3.56440432369709e-05,≤ 0.031 (làm tròn 3 chữ số),True

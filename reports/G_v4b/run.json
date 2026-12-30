@@ -2,7 +2,8 @@
   "task": "G-v4b",
   "review": "Review-2026-12-26 §4 NH32, §6.3, §6.4",
   "tag": "g-v4-v2",
-  "commit": "d10c4398c34d4338dd066ad1b0c61c58f17f231c",
+  "run_tag": "env-khoa-v1",
+  "commit": "51e78f567b8ecaae326fe8ae6175b3ab3ff0f871",
   "code_dirty": false,
   "packages": {
     "numpy": "2.5.4",
@@ -14,7 +15,7 @@
     "scikit-learn": "1.9.1",
     "time-aware-collaboration": "0.1.0"
   },
-  "python": "3.13.15",
+  "python": "3.13.14",
   "config": "configs/g_v4b.json",
   "config_sha256": "aedfc8c4a7e6e9424ffaa2a5935ec63e83e972ff697b0ea622579bb73ad276de",
   "run": {
@@ -33,12 +34,12 @@
     "perm_seed": 0,
     "episodes_clustered_this_session": 66,
     "runtime_s_by_cell_this_session": {
-      "Catalonia:main": 1443.8,
-      "Catalonia:VC": 236.7,
-      "Iran_5:main": 206.0,
-      "Iran_5:VC": 31.8
+      "Catalonia:main": 926.8,
+      "Catalonia:VC": 165.8,
+      "Iran_5:main": 131.0,
+      "Iran_5:VC": 24.0
     },
-    "runtime_s_this_session": 1924.0,
+    "runtime_s_this_session": 1251.4,
     "new_partitions_sha256": {
       "s43/Catalonia/main/episode17.parquet": "17babac0cb884a7c325e879c6bd7db400bf29e1d8c018d3060a3275a1d4bfe19",
       "s44/Catalonia/main/episode17.parquet": "dc313daf6511955bd245445b4dfa382eced252d16277a8a607a65e9229d1a2e9",
@@ -173,9 +174,9 @@
       "s43/Iran_5/VC/episode11.parquet": "1d91335a7cde346f8dbb88cedef123df850911a988de8ac6a6ed5998fcb34547",
       "s44/Iran_5/VC/episode11.parquet": "22fb23808309ccfbf4cb4a9765bcb7317cff4f6c3475740eaa570c20fcbf78ea"
     },
-    "commit": "d10c4398c34d4338dd066ad1b0c61c58f17f231c",
+    "commit": "51e78f567b8ecaae326fe8ae6175b3ab3ff0f871",
     "code_dirty": false,
-    "updated_utc": "2026-12-27T05:27:58+00:00"
+    "updated_utc": "2026-12-30T07:47:12+00:00"
   },
   "summarize": {
     "rows": {
@@ -301,8 +302,8 @@
         "caution": "p của B0 không hiệu chỉnh cho nhiều ô, nên một ô lệch lẻ có thể do ngẫu nhiên. Không kết luận null sai hoặc đúng chỉ từ một ô."
       }
     },
-    "commit": "d10c4398c34d4338dd066ad1b0c61c58f17f231c",
+    "commit": "51e78f567b8ecaae326fe8ae6175b3ab3ff0f871",
     "code_dirty": false,
-    "updated_utc": "2026-12-27T05:28:02+00:00"
+    "updated_utc": "2026-12-30T07:47:18+00:00"
   }
 }

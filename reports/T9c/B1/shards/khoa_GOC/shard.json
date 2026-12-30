@@ -1,0 +1,222 @@
+{
+  "label": "khoa_GOC",
+  "commit": "51e78f567b8ecaae326fe8ae6175b3ab3ff0f871",
+  "tags": [
+    "env-khoa-v1",
+    "w1-drop-v3",
+    "w1-ext-v3",
+    "w1-sim-v4"
+  ],
+  "run_tag": "env-khoa-v1",
+  "code_dirty": false,
+  "config_hash": "6a3982536800bf1c7e457e9e5ffbfe0b40476e79ca9af785c84f5b4df00c2441",
+  "smoke": false,
+  "created_utc": "2026-12-29T22:59:56+00:00",
+  "host": {
+    "label": "khoa_GOC",
+    "hostname": "khoa_GOC",
+    "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.39",
+    "processor": "x86_64",
+    "python": "3.13.14",
+    "cpu_logical": 24,
+    "cpu_physical": 24,
+    "ram_total_mb": 63743,
+    "ram_available_mb": 58652,
+    "packages": {
+      "numpy": "2.5.4",
+      "pandas": "3.1.1",
+      "pyarrow": "26.0.1",
+      "scipy": "1.18.1",
+      "networkx": "3.7",
+      "igraph": "1.0.0",
+      "leidenalg": "0.12.0",
+      "psutil": "7.2.2",
+      "time-aware-collaboration": "0.1.0"
+    },
+    "seckin_dir": "Seckin",
+    "extra_input_dir": null,
+    "pythonhashseed": "0"
+  },
+  "invocations": [
+    {
+      "protocol": "GOC",
+      "episode": 4,
+      "seeds": [
+        42,
+        43,
+        44
+      ],
+      "eligible": false,
+      "started_utc": "2026-12-29T22:59:56+00:00",
+      "ended_utc": "2026-12-29T22:59:59+00:00",
+      "seconds": 3.1,
+      "null_seconds": 0.0,
+      "expected_mem_mb": 800,
+      "available_ram_mb_before": 58652,
+      "peak_memory_mb_process": 1132.5,
+      "expected_p50_h": null,
+      "expected_p90_h": null,
+      "status": "finished"
+    },
+    {
+      "protocol": "GOC",
+      "episode": 12,
+      "seeds": [
+        42,
+        43,
+        44
+      ],
+      "eligible": true,
+      "started_utc": "2026-12-29T23:00:00+00:00",
+      "ended_utc": "2026-12-29T23:00:19+00:00",
+      "seconds": 19.7,
+      "null_seconds": 0.4,
+      "expected_mem_mb": 815,
+      "available_ram_mb_before": 58894,
+      "peak_memory_mb_process": 1135.6,
+      "expected_p50_h": null,
+      "expected_p90_h": null,
+      "status": "finished"
+    },
+    {
+      "protocol": "GOC",
+      "episode": 13,
+      "seeds": [
+        42,
+        43,
+        44
+      ],
+      "eligible": true,
+      "started_utc": "2026-12-29T23:00:20+00:00",
+      "ended_utc": "2026-12-29T23:03:35+00:00",
+      "seconds": 194.8,
+      "null_seconds": 4.2,
+      "expected_mem_mb": 1282,
+      "available_ram_mb_before": 58012,
+      "peak_memory_mb_process": 1442.4,
+      "expected_p50_h": null,
+      "expected_p90_h": null,
+      "status": "finished"
+    },
+    {
+      "protocol": "GOC",
+      "episode": 14,
+      "seeds": [
+        42,
+        43,
+        44
+      ],
+      "eligible": true,
+      "started_utc": "2026-12-29T23:03:35+00:00",
+      "ended_utc": "2026-12-29T23:13:07+00:00",
+      "seconds": 571.7,
+      "null_seconds": 0.6,
+      "expected_mem_mb": 3331,
+      "available_ram_mb_before": 57728,
+      "peak_memory_mb_process": 3305.5,
+      "expected_p50_h": null,
+      "expected_p90_h": null,
+      "status": "finished"
+    },
+    {
+      "protocol": "GOC",
+      "episode": 15,
+      "seeds": [
+        42,
+        43,
+        44
+      ],
+      "eligible": true,
+      "started_utc": "2026-12-29T23:13:07+00:00",
+      "ended_utc": "2026-12-29T23:23:17+00:00",
+      "seconds": 610.3,
+      "null_seconds": 2.0,
+      "expected_mem_mb": 4680,
+      "available_ram_mb_before": 57800,
+      "peak_memory_mb_process": 4586.0,
+      "expected_p50_h": null,
+      "expected_p90_h": null,
+      "status": "finished"
+    },
+    {
+      "protocol": "GOC",
+      "episode": 16,
+      "seeds": [
+        42,
+        43,
+        44
+      ],
+      "eligible": true,
+      "started_utc": "2026-12-29T23:23:18+00:00",
+      "ended_utc": "2026-12-29T23:31:41+00:00",
+      "seconds": 503.0,
+      "null_seconds": 1.2,
+      "expected_mem_mb": 6149,
+      "available_ram_mb_before": 58592,
+      "peak_memory_mb_process": 5675.9,
+      "expected_p50_h": null,
+      "expected_p90_h": null,
+      "status": "finished"
+    },
+    {
+      "protocol": "GOC",
+      "episode": 17,
+      "seeds": [
+        42,
+        43,
+        44
+      ],
+      "eligible": false,
+      "started_utc": "2026-12-29T23:31:41+00:00",
+      "ended_utc": "2026-12-29T23:31:44+00:00",
+      "seconds": 2.9,
+      "null_seconds": 0.0,
+      "expected_mem_mb": 800,
+      "available_ram_mb_before": 58543,
+      "peak_memory_mb_process": 5675.9,
+      "expected_p50_h": null,
+      "expected_p90_h": null,
+      "status": "finished"
+    },
+    {
+      "protocol": "GOC",
+      "episode": 23,
+      "seeds": [
+        42,
+        43,
+        44
+      ],
+      "eligible": false,
+      "started_utc": "2026-12-29T23:31:44+00:00",
+      "ended_utc": "2026-12-29T23:31:47+00:00",
+      "seconds": 2.7,
+      "null_seconds": 0.0,
+      "expected_mem_mb": 800,
+      "available_ram_mb_before": 58620,
+      "peak_memory_mb_process": 5675.9,
+      "expected_p50_h": null,
+      "expected_p90_h": null,
+      "status": "finished"
+    },
+    {
+      "protocol": "GOC",
+      "episode": 24,
+      "seeds": [
+        42,
+        43,
+        44
+      ],
+      "eligible": true,
+      "started_utc": "2026-12-29T23:31:47+00:00",
+      "ended_utc": "2026-12-29T23:42:54+00:00",
+      "seconds": 666.3,
+      "null_seconds": 0.9,
+      "expected_mem_mb": 8529,
+      "available_ram_mb_before": 58576,
+      "peak_memory_mb_process": 7968.4,
+      "expected_p50_h": null,
+      "expected_p90_h": null,
+      "status": "finished"
+    }
+  ]
+}

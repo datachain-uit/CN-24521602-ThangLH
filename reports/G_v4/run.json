@@ -2,7 +2,8 @@
   "task": "G-v4",
   "review": "Review-2026-12-20 §6.4, §6.1 (A4, B1, B2), §6.3",
   "tag": "g-v4-v1",
-  "commit": "56e0400a0a06f7eca2a34edf4e95dd8b2f2956f6",
+  "run_tag": "env-khoa-v1",
+  "commit": "51e78f567b8ecaae326fe8ae6175b3ab3ff0f871",
   "code_dirty": false,
   "packages": {
     "numpy": "2.5.4",
@@ -14,7 +15,7 @@
     "scikit-learn": "1.9.1",
     "time-aware-collaboration": "0.1.0"
   },
-  "python": "3.13.15",
+  "python": "3.13.14",
   "config": "configs/g_v4.json",
   "config_sha256": "9459244c0b8d6e9f9d5eba6a9bfe9db1192d01f2dbdf5838afe4663f4eadbbd4",
   "run": {
@@ -32,12 +33,12 @@
     "n_perm": 1000,
     "perm_seed": 0,
     "runtime_null_s": {
-      "Catalonia:GOC": 0.61,
-      "Catalonia:VC": 0.65,
-      "Iran_5:GOC": 0.24,
-      "Iran_5:VC": 0.23
+      "Catalonia:GOC": 0.31,
+      "Catalonia:VC": 0.37,
+      "Iran_5:GOC": 0.14,
+      "Iran_5:VC": 0.14
     },
-    "runtime_s": 9.2,
+    "runtime_s": 8.3,
     "partitions_sha256": {
       "Catalonia/main/episode17.parquet": "4457a1c943d02285604ee2e0b0808c090167212ea5a7434ee9550a846f44e064",
       "Catalonia/main/episode28.parquet": "5424f0c64f599cb9cbea92345b7a77a79651f51654f03bae7cf03b56bb0f6273",
@@ -106,9 +107,9 @@
       "Iran_5/VC/episode10.parquet": "0fff2326de208d69f685bdc9e6c4bcfd41d60b216757f3bc35fccc65e9b34f7f",
       "Iran_5/VC/episode11.parquet": "12f13154bbf486a3753ad7c4363249ca224e11ea67f586fad44297d1c06982e3"
     },
-    "commit": "56e0400a0a06f7eca2a34edf4e95dd8b2f2956f6",
+    "commit": "51e78f567b8ecaae326fe8ae6175b3ab3ff0f871",
     "code_dirty": false,
-    "updated_utc": "2026-12-20T18:19:44+00:00"
+    "updated_utc": "2026-12-30T07:26:05+00:00"
   },
   "summarize": {
     "rows": {
@@ -125,8 +126,8 @@
       "verdict_differs": false,
       "max_abs_mean_diff": 1.0847394513374686e-05
     },
-    "commit": "56e0400a0a06f7eca2a34edf4e95dd8b2f2956f6",
+    "commit": "51e78f567b8ecaae326fe8ae6175b3ab3ff0f871",
     "code_dirty": false,
-    "updated_utc": "2026-12-20T18:19:49+00:00"
+    "updated_utc": "2026-12-30T07:26:10+00:00"
   }
 }

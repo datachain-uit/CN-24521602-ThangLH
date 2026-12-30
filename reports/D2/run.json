@@ -1,7 +1,7 @@
 {
   "task": "D2",
   "review": "Review-2026-11-28 §6.2 (D2, quy tắc R2), §3.2, §4 (NT8), §6.6",
-  "created_utc": "2026-12-02T15:13:27+00:00",
+  "created_utc": "2026-12-30T07:05:11+00:00",
   "config": {
     "experiment": "D2",
     "review": "Review-2026-11-28 §6.2 (D2, quy tắc R2), §3.2, §4 (NT8), §6.6",
@@ -110,18 +110,21 @@
   },
   "combos": {
     "Iran_5:main": {
-      "commit": "d668165052a9268e9e4ca27b9e664d70b215b57f",
+      "commit": "51e78f567b8ecaae326fe8ae6175b3ab3ff0f871",
       "tags": [
-        "d2-v1"
+        "env-khoa-v1",
+        "w1-drop-v3",
+        "w1-ext-v3",
+        "w1-sim-v4"
       ],
       "code_dirty": false,
       "n_episodes": 10,
       "n_f1_match_false": 0,
       "n_episodes_f1_tied": 1,
       "episodes_b1_run_this_session": 10,
-      "runtime_b1_s": 534.2,
+      "runtime_b1_s": 122.5,
       "runtime_load_s": 0.2,
-      "runtime_total_s_last_session": 536.6,
+      "runtime_total_s_last_session": 125.1,
       "partitions_sha256": {
         "Iran_5/main/episode1.parquet": "cfad15b880afba5ac3b74f5ea7f8357db3e6fea50ae3c09e65f006b5aa9fb906",
         "Iran_5/main/episode3.parquet": "f03789892f7a6a049bcc0238adb074482aad2949a825d8095ff47728e88d1abe",
@@ -134,21 +137,24 @@
         "Iran_5/main/episode10.parquet": "fd34fcc4622e81cd8aa4fed2a563f4f2ca429ac8c1b0b6ee4ea92ff35a3fbc82",
         "Iran_5/main/episode11.parquet": "c36c0d6ff2947147f3350fb3e9c005c50915269a84f11a94cd34d02710d4b4f5"
       },
-      "updated_utc": "2026-12-02T15:22:24+00:00"
+      "updated_utc": "2026-12-30T07:07:17+00:00"
     },
     "Iran_5:VC": {
-      "commit": "d668165052a9268e9e4ca27b9e664d70b215b57f",
+      "commit": "51e78f567b8ecaae326fe8ae6175b3ab3ff0f871",
       "tags": [
-        "d2-v1"
+        "env-khoa-v1",
+        "w1-drop-v3",
+        "w1-ext-v3",
+        "w1-sim-v4"
       ],
       "code_dirty": false,
       "n_episodes": 10,
       "n_f1_match_false": 0,
       "n_episodes_f1_tied": 1,
       "episodes_b1_run_this_session": 10,
-      "runtime_b1_s": 39.6,
-      "runtime_load_s": 0.3,
-      "runtime_total_s_last_session": 40.6,
+      "runtime_b1_s": 17.8,
+      "runtime_load_s": 0.1,
+      "runtime_total_s_last_session": 19.3,
       "partitions_sha256": {
         "Iran_5/VC/episode1.parquet": "c67f8fff542fe0cbd46f600b77f8aa348c87f56cd43e8e327ecab4d064987654",
         "Iran_5/VC/episode3.parquet": "a559b12814c3e3b6d98cb6f1d2f4c48b620dc8b8cf1634c666c897e6d129b143",
@@ -161,21 +167,24 @@
         "Iran_5/VC/episode10.parquet": "0fff2326de208d69f685bdc9e6c4bcfd41d60b216757f3bc35fccc65e9b34f7f",
         "Iran_5/VC/episode11.parquet": "12f13154bbf486a3753ad7c4363249ca224e11ea67f586fad44297d1c06982e3"
       },
-      "updated_utc": "2026-12-02T15:27:19+00:00"
+      "updated_utc": "2026-12-30T07:07:36+00:00"
     },
     "Catalonia:VC": {
-      "commit": "d668165052a9268e9e4ca27b9e664d70b215b57f",
+      "commit": "51e78f567b8ecaae326fe8ae6175b3ab3ff0f871",
       "tags": [
-        "d2-v1"
+        "env-khoa-v1",
+        "w1-drop-v3",
+        "w1-ext-v3",
+        "w1-sim-v4"
       ],
       "code_dirty": false,
       "n_episodes": 23,
       "n_f1_match_false": 0,
       "n_episodes_f1_tied": 0,
       "episodes_b1_run_this_session": 23,
-      "runtime_b1_s": 275.3,
-      "runtime_load_s": 0.8,
-      "runtime_total_s_last_session": 279.2,
+      "runtime_b1_s": 151.7,
+      "runtime_load_s": 0.6,
+      "runtime_total_s_last_session": 157.0,
       "partitions_sha256": {
         "Catalonia/VC/episode17.parquet": "c7592bd5c02ec95a7042b149171c8016d522edf34fd7227ee67c60735dec07fd",
         "Catalonia/VC/episode28.parquet": "3f05e58933079c1794cb6b3d6ee1203bf9eb2f3f19c2e07b0190d97696099b10",
@@ -201,21 +210,24 @@
         "Catalonia/VC/episode56.parquet": "98f219c7c26a596e58b0da6f0d04a015f59ba54b5dc748ddf31225cf7f409d22",
         "Catalonia/VC/episode57.parquet": "6a0563fdef6ab36215a0814ef5b84cf253875ceebb3c9d86029ba54d3e35eb27"
       },
-      "updated_utc": "2026-12-02T15:34:00+00:00"
+      "updated_utc": "2026-12-30T07:10:13+00:00"
     },
     "Catalonia:main": {
-      "commit": "d668165052a9268e9e4ca27b9e664d70b215b57f",
+      "commit": "51e78f567b8ecaae326fe8ae6175b3ab3ff0f871",
       "tags": [
-        "d2-v1"
+        "env-khoa-v1",
+        "w1-drop-v3",
+        "w1-ext-v3",
+        "w1-sim-v4"
       ],
       "code_dirty": false,
       "n_episodes": 23,
       "n_f1_match_false": 0,
       "n_episodes_f1_tied": 0,
       "episodes_b1_run_this_session": 23,
-      "runtime_b1_s": 4068.9,
-      "runtime_load_s": 0.5,
-      "runtime_total_s_last_session": 4082.2,
+      "runtime_b1_s": 910.9,
+      "runtime_load_s": 0.0,
+      "runtime_total_s_last_session": 915.4,
       "partitions_sha256": {
         "Catalonia/main/episode17.parquet": "4457a1c943d02285604ee2e0b0808c090167212ea5a7434ee9550a846f44e064",
         "Catalonia/main/episode28.parquet": "5424f0c64f599cb9cbea92345b7a77a79651f51654f03bae7cf03b56bb0f6273",
@@ -241,116 +253,45 @@
         "Catalonia/main/episode56.parquet": "f5f0fd3d29aed62b83ecb7f1f65cc2e2b6fd0251d60265d276fdfef51d2048e8",
         "Catalonia/main/episode57.parquet": "aeb4e153993f4084c826ad1bf9a4295d30dd6bc5a4d88cf3caf95d4cd6198372"
       },
-      "updated_utc": "2026-12-02T16:43:00+00:00"
+      "updated_utc": "2026-12-30T07:25:29+00:00"
     }
   },
   "sessions": [
     {
-      "started_utc": "2026-12-02T15:13:27+00:00",
-      "commit": "d668165052a9268e9e4ca27b9e664d70b215b57f",
+      "started_utc": "2026-12-30T07:05:11+00:00",
+      "commit": "51e78f567b8ecaae326fe8ae6175b3ab3ff0f871",
       "tags": [
-        "d2-v1"
+        "env-khoa-v1",
+        "w1-drop-v3",
+        "w1-ext-v3",
+        "w1-sim-v4"
       ],
+      "run_tag": "env-khoa-v1",
       "code_dirty": false,
       "args": {
-        "campaign": [
-          "Iran_5"
-        ],
-        "protocol": [
-          "main"
-        ],
+        "campaign": null,
+        "protocol": null,
         "from_partitions": false,
         "deviation": [],
         "output_dir": null,
         "allow_dirty": false
       },
-      "python": "3.13.15",
-      "platform": "Windows-11-10.0.26300-SP0",
-      "cpu_count": 12,
-      "ended_utc": "2026-12-02T15:22:24+00:00",
-      "runtime_s": 537.6
-    },
-    {
-      "started_utc": "2026-12-02T15:26:38+00:00",
-      "commit": "d668165052a9268e9e4ca27b9e664d70b215b57f",
-      "tags": [
-        "d2-v1"
-      ],
-      "code_dirty": false,
-      "args": {
-        "campaign": [
-          "Iran_5"
-        ],
-        "protocol": [
-          "VC"
-        ],
-        "from_partitions": false,
-        "deviation": [],
-        "output_dir": null,
-        "allow_dirty": false
-      },
-      "python": "3.13.15",
-      "platform": "Windows-11-10.0.26300-SP0",
-      "cpu_count": 12,
-      "ended_utc": "2026-12-02T15:27:19+00:00",
-      "runtime_s": 40.9
-    },
-    {
-      "started_utc": "2026-12-02T15:29:21+00:00",
-      "commit": "d668165052a9268e9e4ca27b9e664d70b215b57f",
-      "tags": [
-        "d2-v1"
-      ],
-      "code_dirty": false,
-      "args": {
-        "campaign": [
-          "Catalonia"
-        ],
-        "protocol": [
-          "VC"
-        ],
-        "from_partitions": false,
-        "deviation": [],
-        "output_dir": null,
-        "allow_dirty": false
-      },
-      "python": "3.13.15",
-      "platform": "Windows-11-10.0.26300-SP0",
-      "cpu_count": 12,
-      "ended_utc": "2026-12-02T15:34:01+00:00",
-      "runtime_s": 279.5
-    },
-    {
-      "started_utc": "2026-12-02T15:34:58+00:00",
-      "commit": "d668165052a9268e9e4ca27b9e664d70b215b57f",
-      "tags": [
-        "d2-v1"
-      ],
-      "code_dirty": false,
-      "args": {
-        "campaign": [
-          "Catalonia"
-        ],
-        "protocol": [
-          "main"
-        ],
-        "from_partitions": false,
-        "deviation": [],
-        "output_dir": null,
-        "allow_dirty": false
-      },
-      "python": "3.13.15",
-      "platform": "Windows-11-10.0.26300-SP0",
-      "cpu_count": 12,
-      "ended_utc": "2026-12-02T16:43:00+00:00",
-      "runtime_s": 4082.7
+      "python": "3.13.14",
+      "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.39",
+      "cpu_count": 24,
+      "ended_utc": "2026-12-30T07:25:29+00:00",
+      "runtime_s": 1218.0
     }
   ],
   "deviations": [],
-  "commit": "d668165052a9268e9e4ca27b9e664d70b215b57f",
+  "commit": "51e78f567b8ecaae326fe8ae6175b3ab3ff0f871",
   "tags": [
-    "d2-v1"
+    "env-khoa-v1",
+    "w1-drop-v3",
+    "w1-ext-v3",
+    "w1-sim-v4"
   ],
+  "run_tag": "env-khoa-v1",
   "code_dirty": false,
   "packages": {
     "numpy": "2.5.4",
@@ -363,5 +304,5 @@
     "time-aware-collaboration": "0.1.0"
   },
   "partitions_dir": "data/partitions/d2",
-  "updated_utc": "2026-12-02T16:43:01+00:00"
+  "updated_utc": "2026-12-30T07:25:29+00:00"
 }

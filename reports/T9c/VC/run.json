@@ -1,11 +1,15 @@
 {
   "task": "VC",
   "review": "Review-2026-11-21 §6.3–6.5; Review-2026-11-22",
-  "created_utc": "2026-12-03T07:25:42+00:00",
-  "commit": "69ff0dea6ba9af5e5196516626ccebfac4579f15",
+  "created_utc": "2026-12-29T13:31:10+00:00",
+  "commit": "51e78f567b8ecaae326fe8ae6175b3ab3ff0f871",
   "tags": [
-    "t9c-k"
+    "env-khoa-v1",
+    "w1-drop-v3",
+    "w1-ext-v3",
+    "w1-sim-v4"
   ],
+  "run_tag": "env-khoa-v1",
   "code_dirty": false,
   "config_hash": "fe8f6dd203755c4342d276391bf82e22360ee42670c5d94ba06d25f470c2f20a",
   "configs": {
@@ -253,9 +257,9 @@
     "scikit-learn": "1.9.1",
     "time-aware-collaboration": "0.1.0"
   },
-  "python": "3.13.15",
-  "platform": "Windows-11-10.0.26300-SP0",
-  "cpu_count": 12,
+  "python": "3.13.14",
+  "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.39",
+  "cpu_count": 24,
   "notes": {
     "main": "T7 chạy ở commit khác với code_dirty = True nên không dùng lại; P6 chạy lại biến thể main trong cùng lần chạy.",
     "b1": "B1-chuẩn = keep_zero True, B1-gốc = keep_zero False; ghép cặp một lần mỗi (mốc, biến thể dữ liệu), β chọn một lần mỗi (mốc, biến thể dữ liệu, biến thể B1, lớp) với community_seeds[0] của configs/t7.json; seed chỉ cho Leiden (và RNG xáo trộn S1 của shuffle_account_day).",
@@ -270,8 +274,8 @@
   },
   "sessions": [
     {
-      "session_id": "f3fe6f3e",
-      "pid": 22732,
+      "session_id": "143ec888",
+      "pid": 1205417,
       "campaigns": [
         "Catalonia",
         "Ghana_Nigeria",
@@ -282,8 +286,8 @@
         "Bangladesh",
         "Russia_5"
       ],
-      "started_utc": "2026-12-03T07:25:42+00:00",
-      "ended_utc": "2026-12-03T07:31:24+00:00",
+      "started_utc": "2026-12-29T13:31:09+00:00",
+      "ended_utc": "2026-12-29T14:17:15+00:00",
       "status": "finished",
       "units_written": 11816,
       "n_processes": 1,
@@ -303,7 +307,7 @@
           "Bangladesh",
           "Russia_5"
         ],
-        "resume": false,
+        "resume": true,
         "check": false,
         "n_processes": 1,
         "output_root": null,
@@ -312,18 +316,19 @@
         "q": null,
         "seeds": null,
         "config_dir": "configs/t9c",
-        "no_b1": true
+        "no_b1": true,
+        "only": null
       },
-      "peak_memory_mb": 1036.5,
+      "peak_memory_mb": 1142.4,
       "runtime_s_by_campaign": {
-        "Catalonia": 158.0,
-        "Ghana_Nigeria": 50.0,
-        "Iran_5": 46.0,
-        "Spain": 8.6,
-        "Thailand": 23.1,
-        "Armenia": 6.2,
-        "Bangladesh": 11.4,
-        "Russia_5": 38.1
+        "Catalonia": 1304.8,
+        "Ghana_Nigeria": 511.9,
+        "Iran_5": 414.8,
+        "Spain": 28.0,
+        "Thailand": 134.7,
+        "Armenia": 38.2,
+        "Bangladesh": 157.0,
+        "Russia_5": 173.0
       }
     }
   ],
@@ -334,7 +339,7 @@
       "missing_units": 0,
       "extra_units": 0,
       "complete": true,
-      "updated_utc": "2026-12-03T07:28:20+00:00"
+      "updated_utc": "2026-12-29T13:52:55+00:00"
     },
     "Ghana_Nigeria": {
       "expected_units": 1920,
@@ -342,7 +347,7 @@
       "missing_units": 0,
       "extra_units": 0,
       "complete": true,
-      "updated_utc": "2026-12-03T07:29:10+00:00"
+      "updated_utc": "2026-12-29T14:01:27+00:00"
     },
     "Iran_5": {
       "expected_units": 1742,
@@ -350,7 +355,7 @@
       "missing_units": 0,
       "extra_units": 0,
       "complete": true,
-      "updated_utc": "2026-12-03T07:29:56+00:00"
+      "updated_utc": "2026-12-29T14:08:22+00:00"
     },
     "Spain": {
       "expected_units": 84,
@@ -358,7 +363,7 @@
       "missing_units": 0,
       "extra_units": 0,
       "complete": true,
-      "updated_utc": "2026-12-03T07:30:05+00:00"
+      "updated_utc": "2026-12-29T14:08:50+00:00"
     },
     "Thailand": {
       "expected_units": 520,
@@ -366,7 +371,7 @@
       "missing_units": 0,
       "extra_units": 0,
       "complete": true,
-      "updated_utc": "2026-12-03T07:30:28+00:00"
+      "updated_utc": "2026-12-29T14:11:05+00:00"
     },
     "Armenia": {
       "expected_units": 168,
@@ -374,7 +379,7 @@
       "missing_units": 0,
       "extra_units": 0,
       "complete": true,
-      "updated_utc": "2026-12-03T07:30:34+00:00"
+      "updated_utc": "2026-12-29T14:11:44+00:00"
     },
     "Bangladesh": {
       "expected_units": 696,
@@ -382,7 +387,7 @@
       "missing_units": 0,
       "extra_units": 0,
       "complete": true,
-      "updated_utc": "2026-12-03T07:30:46+00:00"
+      "updated_utc": "2026-12-29T14:14:21+00:00"
     },
     "Russia_5": {
       "expected_units": 732,
@@ -390,15 +395,15 @@
       "missing_units": 0,
       "extra_units": 0,
       "complete": true,
-      "updated_utc": "2026-12-03T07:31:24+00:00"
+      "updated_utc": "2026-12-29T14:17:14+00:00"
     }
   },
   "config_dir": "configs/t9c",
   "no_b1": true,
   "config_sha256": {
-    "configs/t9c/paths.json": "05e91a62ba12560ea3700d41d814bb05b0afd3449ad8bd55647826f99a67f093",
-    "configs/t9c/p6.json": "54b12b794e3f142755995f6aeebbc087f698a58e736d6fdf08f8ec0468d537b3",
-    "configs/t9c/vc.json": "b99658324f37d6c36c4a2c14c8c5054eabb057f9b4dfd395fad180a017f69586",
-    "configs/t7.json": "05a0c31859e617e661c668dbc23115c7e01ff79826f68b20de33901378252ad0"
+    "configs/t9c/paths.json": "60ae9542ea5831bf5f15de6669680c40783c62a44297cc398a5aa0512179d40c",
+    "configs/t9c/p6.json": "90a639edce42d322b67767641cb0dc0b8feeec28dd50b4cbf4bd01e6ef52d14e",
+    "configs/t9c/vc.json": "738f689df12ac5ac7a211d8004b9e132d75ef046c616aa0e8fa3e77ce394bbf0",
+    "configs/t7.json": "b3958c9b91cc9538df8393a5017cdf91a0d7bf2d1ec79d1b9b8c8c89c5877a3e"
   }
 }

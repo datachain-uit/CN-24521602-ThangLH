@@ -1,13 +1,17 @@
 {
   "task": "D1",
   "review": "Review 05 §6.2 (điểm số ngày hiện diện trong P5); Review 04 §6.4; Review 05 §3.1, §6.4, §6.7",
-  "started_utc": "2026-11-28T17:03:19+00:00",
-  "ended_utc": "2026-11-28T17:23:41+00:00",
-  "runtime_s": 1221.7,
-  "commit": "c8a95a7f3ca1c800acb1f5c22a0599e84eff74ce",
+  "started_utc": "2026-12-29T23:43:11+00:00",
+  "ended_utc": "2026-12-29T23:48:23+00:00",
+  "runtime_s": 311.1,
+  "commit": "51e78f567b8ecaae326fe8ae6175b3ab3ff0f871",
   "tags": [
-    "d1-v1"
+    "env-khoa-v1",
+    "w1-drop-v3",
+    "w1-ext-v3",
+    "w1-sim-v4"
   ],
+  "run_tag": "env-khoa-v1",
   "code_dirty": false,
   "packages": {
     "numpy": "2.5.4",
@@ -19,8 +23,8 @@
     "scikit-learn": "1.9.1",
     "time-aware-collaboration": "0.1.0"
   },
-  "python": "3.13.15",
-  "platform": "Windows-11-10.0.26200-SP0",
+  "python": "3.13.14",
+  "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.39",
   "config": {
     "experiment": "D1",
     "review": "Review 05 §6.2 (điểm số ngày hiện diện trong P5); Review 04 §6.4; Review 05 §3.1, §6.4, §6.7",
@@ -243,79 +247,79 @@
   "inputs": {
     "p2_account_day_activity": {
       "path": "reports/T9_EDA_Seckin/p2_account_day_activity.csv",
-      "sha256": "017d1d9a594f8046eca69aa1f36b85a3bac4cf2365e21a9988daa3191b9cdd5c"
+      "sha256": "09137f244f6f43c831031f1345a694b58e8426aa6c61b7b4ea833d07cea5f848"
     },
     "p4_checkpoints": {
       "path": "reports/T9_EDA_Seckin/p4_checkpoints.csv",
-      "sha256": "18defb6eae0586b7997b7ddb70147ff846e705ea7cad9cb3a71915a97d2780a5"
+      "sha256": "83b2b430542be2bd5e47fefc61563f4bb882e0c7d7b831c1211ad04c7166cbbd"
     },
     "p5_baselines": {
       "path": "reports/T9_EDA_Seckin/p5_baselines.csv",
-      "sha256": "a91fcaca0ab5730bfa238c74f75cfb172f6ce9f4f317741ce425283808eb8abc"
+      "sha256": "2e656dac4b448beef43b2742f8ce2496a210cf53f04c826f09f39419d88a93a7"
     },
     "p5_vc_all_campaigns": {
       "path": "reports/VC/p5_vc_all_campaigns.csv",
-      "sha256": "b51f6f191187c78a2115c7527a774e510ed68e75314ce0af75acccae2546f9c9"
+      "sha256": "8496954c4dcde8f68f6115d634d983c62416d0a09170081c8cdaa9e08d2b0804"
     },
     "p6_results:Catalonia": {
       "path": "reports/P6/results_Catalonia.csv",
-      "sha256": "e6491fb8b88c41aaa78cdc4aa0ddd4c82cb9e89d50bb522add1c9e45004a7906"
+      "sha256": "7862898a5103bec1aa06614f6439b2b52f7982b2bfb854fe024464f85da0ef7e"
     },
     "p6_results:Iran_5": {
       "path": "reports/P6/results_Iran_5.csv",
-      "sha256": "6c048409fd23c7bb1590a63879d90d904d27b0e33ae79c6f04037909ec89cd50"
+      "sha256": "7b5f4ec730a61f0189a7cdd7571879bd60c2f307c3564b0498168ea08d616b79"
     },
     "p6_results:Thailand": {
       "path": "reports/P6/results_Thailand.csv",
-      "sha256": "5629c2ca17b9c623c6e10a5dbdb35f1110b4431527389202ff670e4d423de3c6"
+      "sha256": "7ec3e77e2ea87872524e0b2ba5b53a9ca02a301602c0cd74861592a5c2a5f860"
     },
     "t12_loco_choice": {
       "path": "reports/T12/t12_loco_choice.csv",
-      "sha256": "ef2cc6add137447b03f4c24b8db5fb981bd73c60beeaa1d8bfe455301b888166"
+      "sha256": "4c289c82b5da3d2b0fcb863e8488d96b6ff7fac300d2eb2ad7c9bc67b3d3af48"
     },
     "t12_per_episode": {
       "path": "reports/T12/t12_per_episode.csv",
-      "sha256": "4aa30fc2d7549baab3bcb57b3b4f108e87192d833e56e81487f3119eae6e2122"
+      "sha256": "a8a3b161ea35db5f074038a31f6f16ec50da0d97389049ab2fb54b0f09d183bc"
     },
     "t12_triv_tiebreak": {
       "path": "reports/T12/t12_triv_tiebreak.csv",
-      "sha256": "fc4ec81492f23479810d71a9f8af3891e90cb96e32846c435a6f8573ccdf7381"
+      "sha256": "7ceb9b7684244f6ebca5b492e2630e2d5d14e3e329cb7539131dd78699975576"
     },
     "vc_compare_q25": {
       "path": "reports/VC/vc_compare_q25.csv",
-      "sha256": "cf0037c14f0f4bd2a6669d65b62f26026ba5c0d3fd3083dad0a319aeaa5925c1"
+      "sha256": "a3a85f03a6f11e212a05cc7e0dab52ee1fa8ee570480608df2a0f15af815108d"
     },
     "vc_loco_choice": {
       "path": "reports/VC/vc_loco_choice.csv",
-      "sha256": "bc4be8a346d1160f103614da1a3585af9a7ba4fff35e50b81de8361941ffda09"
+      "sha256": "44a71456f73abcca13d95f6bd1172b5453627b516a7ac81ee05c9b51e84037b7"
     },
     "vc_results:Armenia": {
       "path": "reports/VC/results_Armenia.csv",
-      "sha256": "6a193ff7a0f822f0678e74f9c63aa2ae688c751156a210afb11587a999be15aa"
+      "sha256": "80be9774e9a8ae1fcdddc0877ce657c11fea935264e03cfd1d986b4f89bf1ca5"
     },
     "vc_results:Bangladesh": {
       "path": "reports/VC/results_Bangladesh.csv",
-      "sha256": "0ab1c595201809c095ec405efd11e20180f8a5e62d4393ee75f019dc7e38543a"
+      "sha256": "61a0fb1e6d3a4a4035c9b703b6841682ca4e091aee579f8581c7b3533bfa397c"
     },
     "vc_results:Catalonia": {
       "path": "reports/VC/results_Catalonia.csv",
-      "sha256": "63a963621b3132cdf07f6e7e04e31b8fba98b1f0bc0acd1c35a85d576b9d075b"
+      "sha256": "521f7826d592ed170246fa29260ff587f6f76eaea88021a8d281dd4e637c6db2"
     },
     "vc_results:Ghana_Nigeria": {
       "path": "reports/VC/results_Ghana_Nigeria.csv",
-      "sha256": "163c1f94c9ed19ecc2b31ce7acdfeac1362f8dd28e7e301a943772fc48e073d6"
+      "sha256": "481ae264c89ab5b615192731e1220c668af29826be72d4e05cb4bbd36ac791b1"
     },
     "vc_results:Iran_5": {
       "path": "reports/VC/results_Iran_5.csv",
-      "sha256": "00594ab180e1cec7fafc0ef89dfdf5bc661e577d3da20659f3a55103c619d6d2"
+      "sha256": "83c4e666531556a2ffe5b2955737060bd067b63cfaa9df77ffb9e36f08f9152e"
     },
     "vc_results:Spain": {
       "path": "reports/VC/results_Spain.csv",
-      "sha256": "dc62c311a765c3e49ba8b6bed1ef6042223ea9320482f28b6ae60ff610559fe3"
+      "sha256": "15ba5d476a5b17aca4cf7c32348424dd2c969cdc582a3c101acf37c52cd01c23"
     },
     "vc_results:Thailand": {
       "path": "reports/VC/results_Thailand.csv",
-      "sha256": "562f79c67959f1618510da634b227537172dfb436b4a6460aa88fdc3a8dc46ea"
+      "sha256": "758cb48b951a4a034d8729d92bbc26c8e96cdaeb291c370c2f4d10924697e080"
     }
   },
   "checks": {

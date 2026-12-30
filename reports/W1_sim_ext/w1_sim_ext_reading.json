@@ -1,0 +1,61 @@
+{
+  "experiment": "W1-sim",
+  "tag": "w1-sim-v4",
+  "commit": "51e78f567b8ecaae326fe8ae6175b3ab3ff0f871",
+  "order": "Xét từ trên xuống, dừng ở dòng đúng đầu tiên. sim1 và sim2 đọc riêng.",
+  "reading": {
+    "sim1": {
+      "id": "sim_uniform_only",
+      "when": "Chỉ vượt khi control rút đều",
+      "read": "Control chọn theo hashtag làm mất khả năng phát hiện; đọc cùng W1-drop.",
+      "report_gvhd": false,
+      "cells": {
+        "seckin_u0": "vượt",
+        "seckin_h0": "không kết luận"
+      },
+      "ci_check": {
+        "cells": [
+          "sim1 seckin_u0"
+        ],
+        "id_t": "sim_none",
+        "read_t": "Khả năng phát hiện của W1 chỉ chứng minh được khi control có dòng thời gian đầy đủ. Báo GVHD trước giai đoạn 2.",
+        "changed": true,
+        "note": "Cách đọc này phụ thuộc loại CI ở ô sim1 seckin_u0; không dùng một mình làm bằng chứng."
+      }
+    },
+    "sim2": {
+      "id": "sim_uniform_only",
+      "when": "Chỉ vượt khi control rút đều",
+      "read": "Control chọn theo hashtag làm mất khả năng phát hiện; đọc cùng W1-drop.",
+      "report_gvhd": false,
+      "cells": {
+        "seckin_u0": "vượt",
+        "seckin_h0": "không kết luận"
+      },
+      "ci_check": {
+        "cells": [],
+        "id_t": "sim_uniform_only",
+        "read_t": "Control chọn theo hashtag làm mất khả năng phát hiện; đọc cùng W1-drop.",
+        "changed": false
+      }
+    },
+    "sim3": {
+      "id": "sim3_one",
+      "when": "CI trên 0 chỉ với một trong hai",
+      "read": "W1 thấy được phần phối hợp xảy ra trong ngày, với control rút đều theo ngày.",
+      "report_gvhd": false,
+      "note": "",
+      "cells": {
+        "clean": "vượt",
+        "seckin_u0": "vượt",
+        "seckin_h0": "chưa kết luận"
+      },
+      "ci_check": {
+        "cells": [],
+        "id_t": "sim3_one",
+        "read_t": "W1 thấy được phần phối hợp xảy ra trong ngày, với control rút đều theo ngày.",
+        "changed": false
+      }
+    }
+  }
+}

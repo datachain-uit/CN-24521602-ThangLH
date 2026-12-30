@@ -1,14 +1,15 @@
 {
   "task": "T13",
   "review": "Review-2026-11-21 §6.7, §6.8; Review-2026-11-28 §4 (QT15), §6.3",
-  "started_utc": "2026-11-30T17:58:12+00:00",
-  "updated_utc": "2026-12-01T03:27:03+00:00",
-  "git_head": "999d49e95113333e333a9fc095862349955d4da3",
+  "started_utc": "2026-12-29T19:13:42+00:00",
+  "updated_utc": "2026-12-29T23:01:33+00:00",
+  "git_head": "51e78f567b8ecaae326fe8ae6175b3ab3ff0f871",
+  "run_tag": "env-khoa-v1",
   "code_dirty": false,
   "git_diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
   "untracked_sha256": {},
   "git_heads": [
-    "999d49e95113333e333a9fc095862349955d4da3"
+    "51e78f567b8ecaae326fe8ae6175b3ab3ff0f871"
   ],
   "packages": {
     "numpy": "2.5.4",
@@ -22,6 +23,8 @@
   },
   "args": {
     "parts": [
+      "table2",
+      "modes",
       "grid"
     ],
     "n_data_seeds": null,
@@ -30,58 +33,26 @@
   },
   "invocations": [
     {
-      "started_utc": "2026-11-30T17:58:12+00:00",
-      "pid": 27024,
+      "started_utc": "2026-12-29T19:13:42+00:00",
+      "pid": 1372972,
       "runtime_s_by_part": {
-        "modes": 14710.5
+        "table2": 2989.7,
+        "modes": 6081.1,
+        "grid": 4598.4
       },
       "code_dirty": false,
-      "updated_utc": "2026-11-30T22:03:23+00:00",
+      "updated_utc": "2026-12-29T23:01:33+00:00",
       "args": {
         "parts": [
-          "modes"
-        ],
-        "n_data_seeds": null,
-        "world_mean": "primary",
-        "output_dir": null
-      },
-      "git_head": "999d49e95113333e333a9fc095862349955d4da3"
-    },
-    {
-      "started_utc": "2026-11-30T22:03:37+00:00",
-      "pid": 25540,
-      "runtime_s_by_part": {
-        "table2": 4185.4
-      },
-      "code_dirty": false,
-      "updated_utc": "2026-11-30T23:13:26+00:00",
-      "args": {
-        "parts": [
-          "table2"
-        ],
-        "n_data_seeds": null,
-        "world_mean": "primary",
-        "output_dir": null
-      },
-      "git_head": "999d49e95113333e333a9fc095862349955d4da3"
-    },
-    {
-      "started_utc": "2026-11-30T23:13:30+00:00",
-      "pid": 9904,
-      "runtime_s_by_part": {
-        "grid": 15208.0
-      },
-      "code_dirty": false,
-      "updated_utc": "2026-12-01T03:27:03+00:00",
-      "args": {
-        "parts": [
+          "table2",
+          "modes",
           "grid"
         ],
         "n_data_seeds": null,
         "world_mean": "primary",
         "output_dir": null
       },
-      "git_head": "999d49e95113333e333a9fc095862349955d4da3"
+      "git_head": "51e78f567b8ecaae326fe8ae6175b3ab3ff0f871"
     }
   ],
   "config": {
@@ -574,9 +545,9 @@
     ]
   },
   "runtime_s_by_part": {
-    "modes": 14710.5,
-    "table2": 4185.4,
-    "grid": 15208.0
+    "table2": 2989.7,
+    "modes": 6081.1,
+    "grid": 4598.4
   },
   "deviations": [
     "Phá hòa TRIV bằng 20 hoán vị bí danh (f1_mean20) thay cho một hoán vị seed 42 của t13-v1 (quyết định của SV, như D1); f1_mean20 cũng dùng trong phần TRIV_best của S3a và trong TRIV_LOCO của S3c.",
@@ -599,906 +570,6 @@
     "Khói, seed 20261109, sim0, shape 1.0: day1 không eligible ở cả 6 mode (54 dòng) vì chỉ 4 tài khoản IO hoạt động (< min_accounts = 5); là đặc tính dữ liệu, không sửa. Các shape khác của seed này đủ 5."
   ],
   "raised_shares": [
-    {
-      "world": "modes",
-      "gamma_shape": "2.0",
-      "world_mean": "8.0",
-      "scenario": "sim1",
-      "data_seed": "20261108",
-      "raised_share_coord_days": "0.0",
-      "raised_share_all_coord_days": "0.0",
-      "added_action_share": "0.0"
-    },
-    {
-      "world": "modes",
-      "gamma_shape": "2.0",
-      "world_mean": "8.0",
-      "scenario": "sim2",
-      "data_seed": "20261108",
-      "raised_share_coord_days": "0.0",
-      "raised_share_all_coord_days": "0.0",
-      "added_action_share": "0.0"
-    },
-    {
-      "world": "modes",
-      "gamma_shape": "2.0",
-      "world_mean": "8.0",
-      "scenario": "sim3",
-      "data_seed": "20261108",
-      "raised_share_coord_days": "0.08333333333333333",
-      "raised_share_all_coord_days": "0.023809523809523808",
-      "added_action_share": "0.0026109660574412533"
-    },
-    {
-      "world": "modes",
-      "gamma_shape": "2.0",
-      "world_mean": "8.0",
-      "scenario": "sim1",
-      "data_seed": "20261109",
-      "raised_share_coord_days": "0.0",
-      "raised_share_all_coord_days": "0.0",
-      "added_action_share": "0.0"
-    },
-    {
-      "world": "modes",
-      "gamma_shape": "2.0",
-      "world_mean": "8.0",
-      "scenario": "sim2",
-      "data_seed": "20261109",
-      "raised_share_coord_days": "0.0",
-      "raised_share_all_coord_days": "0.0",
-      "added_action_share": "0.0"
-    },
-    {
-      "world": "modes",
-      "gamma_shape": "2.0",
-      "world_mean": "8.0",
-      "scenario": "sim3",
-      "data_seed": "20261109",
-      "raised_share_coord_days": "0.0",
-      "raised_share_all_coord_days": "0.0",
-      "added_action_share": "0.0"
-    },
-    {
-      "world": "modes",
-      "gamma_shape": "2.0",
-      "world_mean": "8.0",
-      "scenario": "sim1",
-      "data_seed": "20261110",
-      "raised_share_coord_days": "0.16666666666666666",
-      "raised_share_all_coord_days": "0.023809523809523808",
-      "added_action_share": "0.004878048780487805"
-    },
-    {
-      "world": "modes",
-      "gamma_shape": "2.0",
-      "world_mean": "8.0",
-      "scenario": "sim2",
-      "data_seed": "20261110",
-      "raised_share_coord_days": "0.16666666666666666",
-      "raised_share_all_coord_days": "0.023809523809523808",
-      "added_action_share": "0.004878048780487805"
-    },
-    {
-      "world": "modes",
-      "gamma_shape": "2.0",
-      "world_mean": "8.0",
-      "scenario": "sim3",
-      "data_seed": "20261110",
-      "raised_share_coord_days": "0.0",
-      "raised_share_all_coord_days": "0.0",
-      "added_action_share": "0.0"
-    },
-    {
-      "world": "modes",
-      "gamma_shape": "2.0",
-      "world_mean": "8.0",
-      "scenario": "sim1",
-      "data_seed": "20261111",
-      "raised_share_coord_days": "0.3333333333333333",
-      "raised_share_all_coord_days": "0.047619047619047616",
-      "added_action_share": "0.01090909090909091"
-    },
-    {
-      "world": "modes",
-      "gamma_shape": "2.0",
-      "world_mean": "8.0",
-      "scenario": "sim2",
-      "data_seed": "20261111",
-      "raised_share_coord_days": "0.16666666666666666",
-      "raised_share_all_coord_days": "0.023809523809523808",
-      "added_action_share": "0.003663003663003663"
-    },
-    {
-      "world": "modes",
-      "gamma_shape": "2.0",
-      "world_mean": "8.0",
-      "scenario": "sim3",
-      "data_seed": "20261111",
-      "raised_share_coord_days": "0.16666666666666666",
-      "raised_share_all_coord_days": "0.047619047619047616",
-      "added_action_share": "0.0072992700729927005"
-    },
-    {
-      "world": "modes",
-      "gamma_shape": "2.0",
-      "world_mean": "8.0",
-      "scenario": "sim1",
-      "data_seed": "20261112",
-      "raised_share_coord_days": "0.16666666666666666",
-      "raised_share_all_coord_days": "0.023809523809523808",
-      "added_action_share": "0.0113314447592068"
-    },
-    {
-      "world": "modes",
-      "gamma_shape": "2.0",
-      "world_mean": "8.0",
-      "scenario": "sim2",
-      "data_seed": "20261112",
-      "raised_share_coord_days": "0.3333333333333333",
-      "raised_share_all_coord_days": "0.047619047619047616",
-      "added_action_share": "0.008522727272727272"
-    },
-    {
-      "world": "modes",
-      "gamma_shape": "2.0",
-      "world_mean": "8.0",
-      "scenario": "sim3",
-      "data_seed": "20261112",
-      "raised_share_coord_days": "0.0",
-      "raised_share_all_coord_days": "0.0",
-      "added_action_share": "0.0"
-    },
-    {
-      "world": "modes",
-      "gamma_shape": "2.0",
-      "world_mean": "8.0",
-      "scenario": "sim1",
-      "data_seed": "20261113",
-      "raised_share_coord_days": "0.0",
-      "raised_share_all_coord_days": "0.0",
-      "added_action_share": "0.0"
-    },
-    {
-      "world": "modes",
-      "gamma_shape": "2.0",
-      "world_mean": "8.0",
-      "scenario": "sim2",
-      "data_seed": "20261113",
-      "raised_share_coord_days": "0.16666666666666666",
-      "raised_share_all_coord_days": "0.023809523809523808",
-      "added_action_share": "0.006472491909385114"
-    },
-    {
-      "world": "modes",
-      "gamma_shape": "2.0",
-      "world_mean": "8.0",
-      "scenario": "sim3",
-      "data_seed": "20261113",
-      "raised_share_coord_days": "0.08333333333333333",
-      "raised_share_all_coord_days": "0.023809523809523808",
-      "added_action_share": "0.003246753246753247"
-    },
-    {
-      "world": "modes",
-      "gamma_shape": "2.0",
-      "world_mean": "8.0",
-      "scenario": "sim1",
-      "data_seed": "20261114",
-      "raised_share_coord_days": "0.0",
-      "raised_share_all_coord_days": "0.0",
-      "added_action_share": "0.0"
-    },
-    {
-      "world": "modes",
-      "gamma_shape": "2.0",
-      "world_mean": "8.0",
-      "scenario": "sim2",
-      "data_seed": "20261114",
-      "raised_share_coord_days": "0.0",
-      "raised_share_all_coord_days": "0.0",
-      "added_action_share": "0.0"
-    },
-    {
-      "world": "modes",
-      "gamma_shape": "2.0",
-      "world_mean": "8.0",
-      "scenario": "sim3",
-      "data_seed": "20261114",
-      "raised_share_coord_days": "0.08333333333333333",
-      "raised_share_all_coord_days": "0.023809523809523808",
-      "added_action_share": "0.005597014925373134"
-    },
-    {
-      "world": "modes",
-      "gamma_shape": "2.0",
-      "world_mean": "8.0",
-      "scenario": "sim1",
-      "data_seed": "20261115",
-      "raised_share_coord_days": "0.16666666666666666",
-      "raised_share_all_coord_days": "0.023809523809523808",
-      "added_action_share": "0.007692307692307693"
-    },
-    {
-      "world": "modes",
-      "gamma_shape": "2.0",
-      "world_mean": "8.0",
-      "scenario": "sim2",
-      "data_seed": "20261115",
-      "raised_share_coord_days": "0.3333333333333333",
-      "raised_share_all_coord_days": "0.047619047619047616",
-      "added_action_share": "0.011494252873563218"
-    },
-    {
-      "world": "modes",
-      "gamma_shape": "2.0",
-      "world_mean": "8.0",
-      "scenario": "sim3",
-      "data_seed": "20261115",
-      "raised_share_coord_days": "0.0",
-      "raised_share_all_coord_days": "0.0",
-      "added_action_share": "0.0"
-    },
-    {
-      "world": "modes",
-      "gamma_shape": "2.0",
-      "world_mean": "8.0",
-      "scenario": "sim1",
-      "data_seed": "20261116",
-      "raised_share_coord_days": "0.3333333333333333",
-      "raised_share_all_coord_days": "0.047619047619047616",
-      "added_action_share": "0.007987220447284345"
-    },
-    {
-      "world": "modes",
-      "gamma_shape": "2.0",
-      "world_mean": "8.0",
-      "scenario": "sim2",
-      "data_seed": "20261116",
-      "raised_share_coord_days": "0.16666666666666666",
-      "raised_share_all_coord_days": "0.023809523809523808",
-      "added_action_share": "0.0032102728731942215"
-    },
-    {
-      "world": "modes",
-      "gamma_shape": "2.0",
-      "world_mean": "8.0",
-      "scenario": "sim3",
-      "data_seed": "20261116",
-      "raised_share_coord_days": "0.08333333333333333",
-      "raised_share_all_coord_days": "0.023809523809523808",
-      "added_action_share": "0.001607717041800643"
-    },
-    {
-      "world": "modes",
-      "gamma_shape": "2.0",
-      "world_mean": "8.0",
-      "scenario": "sim1",
-      "data_seed": "20261117",
-      "raised_share_coord_days": "0.16666666666666666",
-      "raised_share_all_coord_days": "0.023809523809523808",
-      "added_action_share": "0.0044742729306487695"
-    },
-    {
-      "world": "modes",
-      "gamma_shape": "2.0",
-      "world_mean": "8.0",
-      "scenario": "sim2",
-      "data_seed": "20261117",
-      "raised_share_coord_days": "0.16666666666666666",
-      "raised_share_all_coord_days": "0.023809523809523808",
-      "added_action_share": "0.006696428571428571"
-    },
-    {
-      "world": "modes",
-      "gamma_shape": "2.0",
-      "world_mean": "8.0",
-      "scenario": "sim3",
-      "data_seed": "20261117",
-      "raised_share_coord_days": "0.16666666666666666",
-      "raised_share_all_coord_days": "0.047619047619047616",
-      "added_action_share": "0.008908685968819599"
-    },
-    {
-      "world": "modes",
-      "gamma_shape": "2.0",
-      "world_mean": "8.0",
-      "scenario": "sim1",
-      "data_seed": "20261118",
-      "raised_share_coord_days": "0.3333333333333333",
-      "raised_share_all_coord_days": "0.047619047619047616",
-      "added_action_share": "0.009389671361502348"
-    },
-    {
-      "world": "modes",
-      "gamma_shape": "2.0",
-      "world_mean": "8.0",
-      "scenario": "sim2",
-      "data_seed": "20261118",
-      "raised_share_coord_days": "0.16666666666666666",
-      "raised_share_all_coord_days": "0.023809523809523808",
-      "added_action_share": "0.002364066193853428"
-    },
-    {
-      "world": "modes",
-      "gamma_shape": "2.0",
-      "world_mean": "8.0",
-      "scenario": "sim3",
-      "data_seed": "20261118",
-      "raised_share_coord_days": "0.0",
-      "raised_share_all_coord_days": "0.0",
-      "added_action_share": "0.0"
-    },
-    {
-      "world": "modes",
-      "gamma_shape": "2.0",
-      "world_mean": "8.0",
-      "scenario": "sim1",
-      "data_seed": "20261119",
-      "raised_share_coord_days": "0.0",
-      "raised_share_all_coord_days": "0.0",
-      "added_action_share": "0.0"
-    },
-    {
-      "world": "modes",
-      "gamma_shape": "2.0",
-      "world_mean": "8.0",
-      "scenario": "sim2",
-      "data_seed": "20261119",
-      "raised_share_coord_days": "0.0",
-      "raised_share_all_coord_days": "0.0",
-      "added_action_share": "0.0"
-    },
-    {
-      "world": "modes",
-      "gamma_shape": "2.0",
-      "world_mean": "8.0",
-      "scenario": "sim3",
-      "data_seed": "20261119",
-      "raised_share_coord_days": "0.0",
-      "raised_share_all_coord_days": "0.0",
-      "added_action_share": "0.0"
-    },
-    {
-      "world": "modes",
-      "gamma_shape": "2.0",
-      "world_mean": "8.0",
-      "scenario": "sim1",
-      "data_seed": "20261120",
-      "raised_share_coord_days": "0.0",
-      "raised_share_all_coord_days": "0.0",
-      "added_action_share": "0.0"
-    },
-    {
-      "world": "modes",
-      "gamma_shape": "2.0",
-      "world_mean": "8.0",
-      "scenario": "sim2",
-      "data_seed": "20261120",
-      "raised_share_coord_days": "0.0",
-      "raised_share_all_coord_days": "0.0",
-      "added_action_share": "0.0"
-    },
-    {
-      "world": "modes",
-      "gamma_shape": "2.0",
-      "world_mean": "8.0",
-      "scenario": "sim3",
-      "data_seed": "20261120",
-      "raised_share_coord_days": "0.08333333333333333",
-      "raised_share_all_coord_days": "0.023809523809523808",
-      "added_action_share": "0.003676470588235294"
-    },
-    {
-      "world": "modes",
-      "gamma_shape": "2.0",
-      "world_mean": "8.0",
-      "scenario": "sim1",
-      "data_seed": "20261121",
-      "raised_share_coord_days": "0.16666666666666666",
-      "raised_share_all_coord_days": "0.023809523809523808",
-      "added_action_share": "0.01592356687898089"
-    },
-    {
-      "world": "modes",
-      "gamma_shape": "2.0",
-      "world_mean": "8.0",
-      "scenario": "sim2",
-      "data_seed": "20261121",
-      "raised_share_coord_days": "0.16666666666666666",
-      "raised_share_all_coord_days": "0.023809523809523808",
-      "added_action_share": "0.006430868167202572"
-    },
-    {
-      "world": "modes",
-      "gamma_shape": "2.0",
-      "world_mean": "8.0",
-      "scenario": "sim3",
-      "data_seed": "20261121",
-      "raised_share_coord_days": "0.08333333333333333",
-      "raised_share_all_coord_days": "0.023809523809523808",
-      "added_action_share": "0.0032258064516129032"
-    },
-    {
-      "world": "modes",
-      "gamma_shape": "2.0",
-      "world_mean": "8.0",
-      "scenario": "sim1",
-      "data_seed": "20261122",
-      "raised_share_coord_days": "0.3333333333333333",
-      "raised_share_all_coord_days": "0.047619047619047616",
-      "added_action_share": "0.01730103806228374"
-    },
-    {
-      "world": "modes",
-      "gamma_shape": "2.0",
-      "world_mean": "8.0",
-      "scenario": "sim2",
-      "data_seed": "20261122",
-      "raised_share_coord_days": "0.3333333333333333",
-      "raised_share_all_coord_days": "0.047619047619047616",
-      "added_action_share": "0.010452961672473868"
-    },
-    {
-      "world": "modes",
-      "gamma_shape": "2.0",
-      "world_mean": "8.0",
-      "scenario": "sim3",
-      "data_seed": "20261122",
-      "raised_share_coord_days": "0.08333333333333333",
-      "raised_share_all_coord_days": "0.023809523809523808",
-      "added_action_share": "0.0035087719298245615"
-    },
-    {
-      "world": "modes",
-      "gamma_shape": "2.0",
-      "world_mean": "8.0",
-      "scenario": "sim1",
-      "data_seed": "20261123",
-      "raised_share_coord_days": "0.3333333333333333",
-      "raised_share_all_coord_days": "0.047619047619047616",
-      "added_action_share": "0.02158273381294964"
-    },
-    {
-      "world": "modes",
-      "gamma_shape": "2.0",
-      "world_mean": "8.0",
-      "scenario": "sim2",
-      "data_seed": "20261123",
-      "raised_share_coord_days": "0.3333333333333333",
-      "raised_share_all_coord_days": "0.047619047619047616",
-      "added_action_share": "0.014492753623188406"
-    },
-    {
-      "world": "modes",
-      "gamma_shape": "2.0",
-      "world_mean": "8.0",
-      "scenario": "sim3",
-      "data_seed": "20261123",
-      "raised_share_coord_days": "0.16666666666666666",
-      "raised_share_all_coord_days": "0.047619047619047616",
-      "added_action_share": "0.01090909090909091"
-    },
-    {
-      "world": "modes",
-      "gamma_shape": "2.0",
-      "world_mean": "8.0",
-      "scenario": "sim1",
-      "data_seed": "20261124",
-      "raised_share_coord_days": "0.3333333333333333",
-      "raised_share_all_coord_days": "0.047619047619047616",
-      "added_action_share": "0.02973977695167286"
-    },
-    {
-      "world": "modes",
-      "gamma_shape": "2.0",
-      "world_mean": "8.0",
-      "scenario": "sim2",
-      "data_seed": "20261124",
-      "raised_share_coord_days": "0.3333333333333333",
-      "raised_share_all_coord_days": "0.047619047619047616",
-      "added_action_share": "0.02247191011235955"
-    },
-    {
-      "world": "modes",
-      "gamma_shape": "2.0",
-      "world_mean": "8.0",
-      "scenario": "sim3",
-      "data_seed": "20261124",
-      "raised_share_coord_days": "0.08333333333333333",
-      "raised_share_all_coord_days": "0.023809523809523808",
-      "added_action_share": "0.003816793893129771"
-    },
-    {
-      "world": "modes",
-      "gamma_shape": "2.0",
-      "world_mean": "8.0",
-      "scenario": "sim1",
-      "data_seed": "20261125",
-      "raised_share_coord_days": "0.0",
-      "raised_share_all_coord_days": "0.0",
-      "added_action_share": "0.0"
-    },
-    {
-      "world": "modes",
-      "gamma_shape": "2.0",
-      "world_mean": "8.0",
-      "scenario": "sim2",
-      "data_seed": "20261125",
-      "raised_share_coord_days": "0.0",
-      "raised_share_all_coord_days": "0.0",
-      "added_action_share": "0.0"
-    },
-    {
-      "world": "modes",
-      "gamma_shape": "2.0",
-      "world_mean": "8.0",
-      "scenario": "sim3",
-      "data_seed": "20261125",
-      "raised_share_coord_days": "0.25",
-      "raised_share_all_coord_days": "0.07142857142857142",
-      "added_action_share": "0.011235955056179775"
-    },
-    {
-      "world": "modes",
-      "gamma_shape": "2.0",
-      "world_mean": "8.0",
-      "scenario": "sim1",
-      "data_seed": "20261126",
-      "raised_share_coord_days": "0.0",
-      "raised_share_all_coord_days": "0.0",
-      "added_action_share": "0.0"
-    },
-    {
-      "world": "modes",
-      "gamma_shape": "2.0",
-      "world_mean": "8.0",
-      "scenario": "sim2",
-      "data_seed": "20261126",
-      "raised_share_coord_days": "0.0",
-      "raised_share_all_coord_days": "0.0",
-      "added_action_share": "0.0"
-    },
-    {
-      "world": "modes",
-      "gamma_shape": "2.0",
-      "world_mean": "8.0",
-      "scenario": "sim3",
-      "data_seed": "20261126",
-      "raised_share_coord_days": "0.0",
-      "raised_share_all_coord_days": "0.0",
-      "added_action_share": "0.0"
-    },
-    {
-      "world": "modes",
-      "gamma_shape": "2.0",
-      "world_mean": "8.0",
-      "scenario": "sim1",
-      "data_seed": "20261127",
-      "raised_share_coord_days": "0.0",
-      "raised_share_all_coord_days": "0.0",
-      "added_action_share": "0.0"
-    },
-    {
-      "world": "modes",
-      "gamma_shape": "2.0",
-      "world_mean": "8.0",
-      "scenario": "sim2",
-      "data_seed": "20261127",
-      "raised_share_coord_days": "0.16666666666666666",
-      "raised_share_all_coord_days": "0.023809523809523808",
-      "added_action_share": "0.0033003300330033004"
-    },
-    {
-      "world": "modes",
-      "gamma_shape": "2.0",
-      "world_mean": "8.0",
-      "scenario": "sim3",
-      "data_seed": "20261127",
-      "raised_share_coord_days": "0.0",
-      "raised_share_all_coord_days": "0.0",
-      "added_action_share": "0.0"
-    },
-    {
-      "world": "modes",
-      "gamma_shape": "2.0",
-      "world_mean": "8.0",
-      "scenario": "sim1",
-      "data_seed": "20261128",
-      "raised_share_coord_days": "0.3333333333333333",
-      "raised_share_all_coord_days": "0.047619047619047616",
-      "added_action_share": "0.013745704467353952"
-    },
-    {
-      "world": "modes",
-      "gamma_shape": "2.0",
-      "world_mean": "8.0",
-      "scenario": "sim2",
-      "data_seed": "20261128",
-      "raised_share_coord_days": "0.5",
-      "raised_share_all_coord_days": "0.07142857142857142",
-      "added_action_share": "0.013745704467353952"
-    },
-    {
-      "world": "modes",
-      "gamma_shape": "2.0",
-      "world_mean": "8.0",
-      "scenario": "sim3",
-      "data_seed": "20261128",
-      "raised_share_coord_days": "0.16666666666666666",
-      "raised_share_all_coord_days": "0.047619047619047616",
-      "added_action_share": "0.006920415224913495"
-    },
-    {
-      "world": "modes",
-      "gamma_shape": "2.0",
-      "world_mean": "8.0",
-      "scenario": "sim1",
-      "data_seed": "20261129",
-      "raised_share_coord_days": "0.16666666666666666",
-      "raised_share_all_coord_days": "0.023809523809523808",
-      "added_action_share": "0.010723860589812333"
-    },
-    {
-      "world": "modes",
-      "gamma_shape": "2.0",
-      "world_mean": "8.0",
-      "scenario": "sim2",
-      "data_seed": "20261129",
-      "raised_share_coord_days": "0.16666666666666666",
-      "raised_share_all_coord_days": "0.023809523809523808",
-      "added_action_share": "0.005390835579514825"
-    },
-    {
-      "world": "modes",
-      "gamma_shape": "2.0",
-      "world_mean": "8.0",
-      "scenario": "sim3",
-      "data_seed": "20261129",
-      "raised_share_coord_days": "0.0",
-      "raised_share_all_coord_days": "0.0",
-      "added_action_share": "0.0"
-    },
-    {
-      "world": "modes",
-      "gamma_shape": "2.0",
-      "world_mean": "8.0",
-      "scenario": "sim1",
-      "data_seed": "20261130",
-      "raised_share_coord_days": "0.16666666666666666",
-      "raised_share_all_coord_days": "0.023809523809523808",
-      "added_action_share": "0.022026431718061675"
-    },
-    {
-      "world": "modes",
-      "gamma_shape": "2.0",
-      "world_mean": "8.0",
-      "scenario": "sim2",
-      "data_seed": "20261130",
-      "raised_share_coord_days": "0.3333333333333333",
-      "raised_share_all_coord_days": "0.047619047619047616",
-      "added_action_share": "0.017699115044247787"
-    },
-    {
-      "world": "modes",
-      "gamma_shape": "2.0",
-      "world_mean": "8.0",
-      "scenario": "sim3",
-      "data_seed": "20261130",
-      "raised_share_coord_days": "0.16666666666666666",
-      "raised_share_all_coord_days": "0.047619047619047616",
-      "added_action_share": "0.013333333333333334"
-    },
-    {
-      "world": "modes",
-      "gamma_shape": "2.0",
-      "world_mean": "8.0",
-      "scenario": "sim1",
-      "data_seed": "20261131",
-      "raised_share_coord_days": "0.16666666666666666",
-      "raised_share_all_coord_days": "0.023809523809523808",
-      "added_action_share": "0.004662004662004662"
-    },
-    {
-      "world": "modes",
-      "gamma_shape": "2.0",
-      "world_mean": "8.0",
-      "scenario": "sim2",
-      "data_seed": "20261131",
-      "raised_share_coord_days": "0.16666666666666666",
-      "raised_share_all_coord_days": "0.023809523809523808",
-      "added_action_share": "0.002336448598130841"
-    },
-    {
-      "world": "modes",
-      "gamma_shape": "2.0",
-      "world_mean": "8.0",
-      "scenario": "sim3",
-      "data_seed": "20261131",
-      "raised_share_coord_days": "0.08333333333333333",
-      "raised_share_all_coord_days": "0.023809523809523808",
-      "added_action_share": "0.002336448598130841"
-    },
-    {
-      "world": "modes",
-      "gamma_shape": "2.0",
-      "world_mean": "8.0",
-      "scenario": "sim1",
-      "data_seed": "20261132",
-      "raised_share_coord_days": "0.3333333333333333",
-      "raised_share_all_coord_days": "0.047619047619047616",
-      "added_action_share": "0.020100502512562814"
-    },
-    {
-      "world": "modes",
-      "gamma_shape": "2.0",
-      "world_mean": "8.0",
-      "scenario": "sim2",
-      "data_seed": "20261132",
-      "raised_share_coord_days": "0.5",
-      "raised_share_all_coord_days": "0.07142857142857142",
-      "added_action_share": "0.025"
-    },
-    {
-      "world": "modes",
-      "gamma_shape": "2.0",
-      "world_mean": "8.0",
-      "scenario": "sim3",
-      "data_seed": "20261132",
-      "raised_share_coord_days": "0.25",
-      "raised_share_all_coord_days": "0.07142857142857142",
-      "added_action_share": "0.029850746268656716"
-    },
-    {
-      "world": "modes",
-      "gamma_shape": "2.0",
-      "world_mean": "8.0",
-      "scenario": "sim1",
-      "data_seed": "20261133",
-      "raised_share_coord_days": "0.3333333333333333",
-      "raised_share_all_coord_days": "0.047619047619047616",
-      "added_action_share": "0.021660649819494584"
-    },
-    {
-      "world": "modes",
-      "gamma_shape": "2.0",
-      "world_mean": "8.0",
-      "scenario": "sim2",
-      "data_seed": "20261133",
-      "raised_share_coord_days": "0.3333333333333333",
-      "raised_share_all_coord_days": "0.047619047619047616",
-      "added_action_share": "0.010948905109489052"
-    },
-    {
-      "world": "modes",
-      "gamma_shape": "2.0",
-      "world_mean": "8.0",
-      "scenario": "sim3",
-      "data_seed": "20261133",
-      "raised_share_coord_days": "0.16666666666666666",
-      "raised_share_all_coord_days": "0.047619047619047616",
-      "added_action_share": "0.010948905109489052"
-    },
-    {
-      "world": "modes",
-      "gamma_shape": "2.0",
-      "world_mean": "8.0",
-      "scenario": "sim1",
-      "data_seed": "20261134",
-      "raised_share_coord_days": "0.0",
-      "raised_share_all_coord_days": "0.0",
-      "added_action_share": "0.0"
-    },
-    {
-      "world": "modes",
-      "gamma_shape": "2.0",
-      "world_mean": "8.0",
-      "scenario": "sim2",
-      "data_seed": "20261134",
-      "raised_share_coord_days": "0.0",
-      "raised_share_all_coord_days": "0.0",
-      "added_action_share": "0.0"
-    },
-    {
-      "world": "modes",
-      "gamma_shape": "2.0",
-      "world_mean": "8.0",
-      "scenario": "sim3",
-      "data_seed": "20261134",
-      "raised_share_coord_days": "0.0",
-      "raised_share_all_coord_days": "0.0",
-      "added_action_share": "0.0"
-    },
-    {
-      "world": "modes",
-      "gamma_shape": "2.0",
-      "world_mean": "8.0",
-      "scenario": "sim1",
-      "data_seed": "20261135",
-      "raised_share_coord_days": "0.3333333333333333",
-      "raised_share_all_coord_days": "0.047619047619047616",
-      "added_action_share": "0.006550218340611353"
-    },
-    {
-      "world": "modes",
-      "gamma_shape": "2.0",
-      "world_mean": "8.0",
-      "scenario": "sim2",
-      "data_seed": "20261135",
-      "raised_share_coord_days": "0.3333333333333333",
-      "raised_share_all_coord_days": "0.047619047619047616",
-      "added_action_share": "0.010869565217391304"
-    },
-    {
-      "world": "modes",
-      "gamma_shape": "2.0",
-      "world_mean": "8.0",
-      "scenario": "sim3",
-      "data_seed": "20261135",
-      "raised_share_coord_days": "0.08333333333333333",
-      "raised_share_all_coord_days": "0.023809523809523808",
-      "added_action_share": "0.00437636761487965"
-    },
-    {
-      "world": "modes",
-      "gamma_shape": "2.0",
-      "world_mean": "8.0",
-      "scenario": "sim1",
-      "data_seed": "20261136",
-      "raised_share_coord_days": "0.0",
-      "raised_share_all_coord_days": "0.0",
-      "added_action_share": "0.0"
-    },
-    {
-      "world": "modes",
-      "gamma_shape": "2.0",
-      "world_mean": "8.0",
-      "scenario": "sim2",
-      "data_seed": "20261136",
-      "raised_share_coord_days": "0.16666666666666666",
-      "raised_share_all_coord_days": "0.023809523809523808",
-      "added_action_share": "0.003875968992248062"
-    },
-    {
-      "world": "modes",
-      "gamma_shape": "2.0",
-      "world_mean": "8.0",
-      "scenario": "sim3",
-      "data_seed": "20261136",
-      "raised_share_coord_days": "0.25",
-      "raised_share_all_coord_days": "0.07142857142857142",
-      "added_action_share": "0.011538461538461539"
-    },
-    {
-      "world": "modes",
-      "gamma_shape": "2.0",
-      "world_mean": "8.0",
-      "scenario": "sim1",
-      "data_seed": "20261137",
-      "raised_share_coord_days": "0.0",
-      "raised_share_all_coord_days": "0.0",
-      "added_action_share": "0.0"
-    },
-    {
-      "world": "modes",
-      "gamma_shape": "2.0",
-      "world_mean": "8.0",
-      "scenario": "sim2",
-      "data_seed": "20261137",
-      "raised_share_coord_days": "0.0",
-      "raised_share_all_coord_days": "0.0",
-      "added_action_share": "0.0"
-    },
-    {
-      "world": "modes",
-      "gamma_shape": "2.0",
-      "world_mean": "8.0",
-      "scenario": "sim3",
-      "data_seed": "20261137",
-      "raised_share_coord_days": "0.0",
-      "raised_share_all_coord_days": "0.0",
-      "added_action_share": "0.0"
-    },
     {
       "world": "table2_camouflage",
       "gamma_shape": "2.0",
@@ -2393,6 +1464,906 @@
       "world": "table2_camouflage",
       "gamma_shape": "2.0",
       "world_mean": "3.5714285714285716",
+      "scenario": "sim3",
+      "data_seed": "20261137",
+      "raised_share_coord_days": "0.0",
+      "raised_share_all_coord_days": "0.0",
+      "added_action_share": "0.0"
+    },
+    {
+      "world": "modes",
+      "gamma_shape": "2.0",
+      "world_mean": "8.0",
+      "scenario": "sim1",
+      "data_seed": "20261108",
+      "raised_share_coord_days": "0.0",
+      "raised_share_all_coord_days": "0.0",
+      "added_action_share": "0.0"
+    },
+    {
+      "world": "modes",
+      "gamma_shape": "2.0",
+      "world_mean": "8.0",
+      "scenario": "sim2",
+      "data_seed": "20261108",
+      "raised_share_coord_days": "0.0",
+      "raised_share_all_coord_days": "0.0",
+      "added_action_share": "0.0"
+    },
+    {
+      "world": "modes",
+      "gamma_shape": "2.0",
+      "world_mean": "8.0",
+      "scenario": "sim3",
+      "data_seed": "20261108",
+      "raised_share_coord_days": "0.08333333333333333",
+      "raised_share_all_coord_days": "0.023809523809523808",
+      "added_action_share": "0.0026109660574412533"
+    },
+    {
+      "world": "modes",
+      "gamma_shape": "2.0",
+      "world_mean": "8.0",
+      "scenario": "sim1",
+      "data_seed": "20261109",
+      "raised_share_coord_days": "0.0",
+      "raised_share_all_coord_days": "0.0",
+      "added_action_share": "0.0"
+    },
+    {
+      "world": "modes",
+      "gamma_shape": "2.0",
+      "world_mean": "8.0",
+      "scenario": "sim2",
+      "data_seed": "20261109",
+      "raised_share_coord_days": "0.0",
+      "raised_share_all_coord_days": "0.0",
+      "added_action_share": "0.0"
+    },
+    {
+      "world": "modes",
+      "gamma_shape": "2.0",
+      "world_mean": "8.0",
+      "scenario": "sim3",
+      "data_seed": "20261109",
+      "raised_share_coord_days": "0.0",
+      "raised_share_all_coord_days": "0.0",
+      "added_action_share": "0.0"
+    },
+    {
+      "world": "modes",
+      "gamma_shape": "2.0",
+      "world_mean": "8.0",
+      "scenario": "sim1",
+      "data_seed": "20261110",
+      "raised_share_coord_days": "0.16666666666666666",
+      "raised_share_all_coord_days": "0.023809523809523808",
+      "added_action_share": "0.004878048780487805"
+    },
+    {
+      "world": "modes",
+      "gamma_shape": "2.0",
+      "world_mean": "8.0",
+      "scenario": "sim2",
+      "data_seed": "20261110",
+      "raised_share_coord_days": "0.16666666666666666",
+      "raised_share_all_coord_days": "0.023809523809523808",
+      "added_action_share": "0.004878048780487805"
+    },
+    {
+      "world": "modes",
+      "gamma_shape": "2.0",
+      "world_mean": "8.0",
+      "scenario": "sim3",
+      "data_seed": "20261110",
+      "raised_share_coord_days": "0.0",
+      "raised_share_all_coord_days": "0.0",
+      "added_action_share": "0.0"
+    },
+    {
+      "world": "modes",
+      "gamma_shape": "2.0",
+      "world_mean": "8.0",
+      "scenario": "sim1",
+      "data_seed": "20261111",
+      "raised_share_coord_days": "0.3333333333333333",
+      "raised_share_all_coord_days": "0.047619047619047616",
+      "added_action_share": "0.01090909090909091"
+    },
+    {
+      "world": "modes",
+      "gamma_shape": "2.0",
+      "world_mean": "8.0",
+      "scenario": "sim2",
+      "data_seed": "20261111",
+      "raised_share_coord_days": "0.16666666666666666",
+      "raised_share_all_coord_days": "0.023809523809523808",
+      "added_action_share": "0.003663003663003663"
+    },
+    {
+      "world": "modes",
+      "gamma_shape": "2.0",
+      "world_mean": "8.0",
+      "scenario": "sim3",
+      "data_seed": "20261111",
+      "raised_share_coord_days": "0.16666666666666666",
+      "raised_share_all_coord_days": "0.047619047619047616",
+      "added_action_share": "0.0072992700729927005"
+    },
+    {
+      "world": "modes",
+      "gamma_shape": "2.0",
+      "world_mean": "8.0",
+      "scenario": "sim1",
+      "data_seed": "20261112",
+      "raised_share_coord_days": "0.16666666666666666",
+      "raised_share_all_coord_days": "0.023809523809523808",
+      "added_action_share": "0.0113314447592068"
+    },
+    {
+      "world": "modes",
+      "gamma_shape": "2.0",
+      "world_mean": "8.0",
+      "scenario": "sim2",
+      "data_seed": "20261112",
+      "raised_share_coord_days": "0.3333333333333333",
+      "raised_share_all_coord_days": "0.047619047619047616",
+      "added_action_share": "0.008522727272727272"
+    },
+    {
+      "world": "modes",
+      "gamma_shape": "2.0",
+      "world_mean": "8.0",
+      "scenario": "sim3",
+      "data_seed": "20261112",
+      "raised_share_coord_days": "0.0",
+      "raised_share_all_coord_days": "0.0",
+      "added_action_share": "0.0"
+    },
+    {
+      "world": "modes",
+      "gamma_shape": "2.0",
+      "world_mean": "8.0",
+      "scenario": "sim1",
+      "data_seed": "20261113",
+      "raised_share_coord_days": "0.0",
+      "raised_share_all_coord_days": "0.0",
+      "added_action_share": "0.0"
+    },
+    {
+      "world": "modes",
+      "gamma_shape": "2.0",
+      "world_mean": "8.0",
+      "scenario": "sim2",
+      "data_seed": "20261113",
+      "raised_share_coord_days": "0.16666666666666666",
+      "raised_share_all_coord_days": "0.023809523809523808",
+      "added_action_share": "0.006472491909385114"
+    },
+    {
+      "world": "modes",
+      "gamma_shape": "2.0",
+      "world_mean": "8.0",
+      "scenario": "sim3",
+      "data_seed": "20261113",
+      "raised_share_coord_days": "0.08333333333333333",
+      "raised_share_all_coord_days": "0.023809523809523808",
+      "added_action_share": "0.003246753246753247"
+    },
+    {
+      "world": "modes",
+      "gamma_shape": "2.0",
+      "world_mean": "8.0",
+      "scenario": "sim1",
+      "data_seed": "20261114",
+      "raised_share_coord_days": "0.0",
+      "raised_share_all_coord_days": "0.0",
+      "added_action_share": "0.0"
+    },
+    {
+      "world": "modes",
+      "gamma_shape": "2.0",
+      "world_mean": "8.0",
+      "scenario": "sim2",
+      "data_seed": "20261114",
+      "raised_share_coord_days": "0.0",
+      "raised_share_all_coord_days": "0.0",
+      "added_action_share": "0.0"
+    },
+    {
+      "world": "modes",
+      "gamma_shape": "2.0",
+      "world_mean": "8.0",
+      "scenario": "sim3",
+      "data_seed": "20261114",
+      "raised_share_coord_days": "0.08333333333333333",
+      "raised_share_all_coord_days": "0.023809523809523808",
+      "added_action_share": "0.005597014925373134"
+    },
+    {
+      "world": "modes",
+      "gamma_shape": "2.0",
+      "world_mean": "8.0",
+      "scenario": "sim1",
+      "data_seed": "20261115",
+      "raised_share_coord_days": "0.16666666666666666",
+      "raised_share_all_coord_days": "0.023809523809523808",
+      "added_action_share": "0.007692307692307693"
+    },
+    {
+      "world": "modes",
+      "gamma_shape": "2.0",
+      "world_mean": "8.0",
+      "scenario": "sim2",
+      "data_seed": "20261115",
+      "raised_share_coord_days": "0.3333333333333333",
+      "raised_share_all_coord_days": "0.047619047619047616",
+      "added_action_share": "0.011494252873563218"
+    },
+    {
+      "world": "modes",
+      "gamma_shape": "2.0",
+      "world_mean": "8.0",
+      "scenario": "sim3",
+      "data_seed": "20261115",
+      "raised_share_coord_days": "0.0",
+      "raised_share_all_coord_days": "0.0",
+      "added_action_share": "0.0"
+    },
+    {
+      "world": "modes",
+      "gamma_shape": "2.0",
+      "world_mean": "8.0",
+      "scenario": "sim1",
+      "data_seed": "20261116",
+      "raised_share_coord_days": "0.3333333333333333",
+      "raised_share_all_coord_days": "0.047619047619047616",
+      "added_action_share": "0.007987220447284345"
+    },
+    {
+      "world": "modes",
+      "gamma_shape": "2.0",
+      "world_mean": "8.0",
+      "scenario": "sim2",
+      "data_seed": "20261116",
+      "raised_share_coord_days": "0.16666666666666666",
+      "raised_share_all_coord_days": "0.023809523809523808",
+      "added_action_share": "0.0032102728731942215"
+    },
+    {
+      "world": "modes",
+      "gamma_shape": "2.0",
+      "world_mean": "8.0",
+      "scenario": "sim3",
+      "data_seed": "20261116",
+      "raised_share_coord_days": "0.08333333333333333",
+      "raised_share_all_coord_days": "0.023809523809523808",
+      "added_action_share": "0.001607717041800643"
+    },
+    {
+      "world": "modes",
+      "gamma_shape": "2.0",
+      "world_mean": "8.0",
+      "scenario": "sim1",
+      "data_seed": "20261117",
+      "raised_share_coord_days": "0.16666666666666666",
+      "raised_share_all_coord_days": "0.023809523809523808",
+      "added_action_share": "0.0044742729306487695"
+    },
+    {
+      "world": "modes",
+      "gamma_shape": "2.0",
+      "world_mean": "8.0",
+      "scenario": "sim2",
+      "data_seed": "20261117",
+      "raised_share_coord_days": "0.16666666666666666",
+      "raised_share_all_coord_days": "0.023809523809523808",
+      "added_action_share": "0.006696428571428571"
+    },
+    {
+      "world": "modes",
+      "gamma_shape": "2.0",
+      "world_mean": "8.0",
+      "scenario": "sim3",
+      "data_seed": "20261117",
+      "raised_share_coord_days": "0.16666666666666666",
+      "raised_share_all_coord_days": "0.047619047619047616",
+      "added_action_share": "0.008908685968819599"
+    },
+    {
+      "world": "modes",
+      "gamma_shape": "2.0",
+      "world_mean": "8.0",
+      "scenario": "sim1",
+      "data_seed": "20261118",
+      "raised_share_coord_days": "0.3333333333333333",
+      "raised_share_all_coord_days": "0.047619047619047616",
+      "added_action_share": "0.009389671361502348"
+    },
+    {
+      "world": "modes",
+      "gamma_shape": "2.0",
+      "world_mean": "8.0",
+      "scenario": "sim2",
+      "data_seed": "20261118",
+      "raised_share_coord_days": "0.16666666666666666",
+      "raised_share_all_coord_days": "0.023809523809523808",
+      "added_action_share": "0.002364066193853428"
+    },
+    {
+      "world": "modes",
+      "gamma_shape": "2.0",
+      "world_mean": "8.0",
+      "scenario": "sim3",
+      "data_seed": "20261118",
+      "raised_share_coord_days": "0.0",
+      "raised_share_all_coord_days": "0.0",
+      "added_action_share": "0.0"
+    },
+    {
+      "world": "modes",
+      "gamma_shape": "2.0",
+      "world_mean": "8.0",
+      "scenario": "sim1",
+      "data_seed": "20261119",
+      "raised_share_coord_days": "0.0",
+      "raised_share_all_coord_days": "0.0",
+      "added_action_share": "0.0"
+    },
+    {
+      "world": "modes",
+      "gamma_shape": "2.0",
+      "world_mean": "8.0",
+      "scenario": "sim2",
+      "data_seed": "20261119",
+      "raised_share_coord_days": "0.0",
+      "raised_share_all_coord_days": "0.0",
+      "added_action_share": "0.0"
+    },
+    {
+      "world": "modes",
+      "gamma_shape": "2.0",
+      "world_mean": "8.0",
+      "scenario": "sim3",
+      "data_seed": "20261119",
+      "raised_share_coord_days": "0.0",
+      "raised_share_all_coord_days": "0.0",
+      "added_action_share": "0.0"
+    },
+    {
+      "world": "modes",
+      "gamma_shape": "2.0",
+      "world_mean": "8.0",
+      "scenario": "sim1",
+      "data_seed": "20261120",
+      "raised_share_coord_days": "0.0",
+      "raised_share_all_coord_days": "0.0",
+      "added_action_share": "0.0"
+    },
+    {
+      "world": "modes",
+      "gamma_shape": "2.0",
+      "world_mean": "8.0",
+      "scenario": "sim2",
+      "data_seed": "20261120",
+      "raised_share_coord_days": "0.0",
+      "raised_share_all_coord_days": "0.0",
+      "added_action_share": "0.0"
+    },
+    {
+      "world": "modes",
+      "gamma_shape": "2.0",
+      "world_mean": "8.0",
+      "scenario": "sim3",
+      "data_seed": "20261120",
+      "raised_share_coord_days": "0.08333333333333333",
+      "raised_share_all_coord_days": "0.023809523809523808",
+      "added_action_share": "0.003676470588235294"
+    },
+    {
+      "world": "modes",
+      "gamma_shape": "2.0",
+      "world_mean": "8.0",
+      "scenario": "sim1",
+      "data_seed": "20261121",
+      "raised_share_coord_days": "0.16666666666666666",
+      "raised_share_all_coord_days": "0.023809523809523808",
+      "added_action_share": "0.01592356687898089"
+    },
+    {
+      "world": "modes",
+      "gamma_shape": "2.0",
+      "world_mean": "8.0",
+      "scenario": "sim2",
+      "data_seed": "20261121",
+      "raised_share_coord_days": "0.16666666666666666",
+      "raised_share_all_coord_days": "0.023809523809523808",
+      "added_action_share": "0.006430868167202572"
+    },
+    {
+      "world": "modes",
+      "gamma_shape": "2.0",
+      "world_mean": "8.0",
+      "scenario": "sim3",
+      "data_seed": "20261121",
+      "raised_share_coord_days": "0.08333333333333333",
+      "raised_share_all_coord_days": "0.023809523809523808",
+      "added_action_share": "0.0032258064516129032"
+    },
+    {
+      "world": "modes",
+      "gamma_shape": "2.0",
+      "world_mean": "8.0",
+      "scenario": "sim1",
+      "data_seed": "20261122",
+      "raised_share_coord_days": "0.3333333333333333",
+      "raised_share_all_coord_days": "0.047619047619047616",
+      "added_action_share": "0.01730103806228374"
+    },
+    {
+      "world": "modes",
+      "gamma_shape": "2.0",
+      "world_mean": "8.0",
+      "scenario": "sim2",
+      "data_seed": "20261122",
+      "raised_share_coord_days": "0.3333333333333333",
+      "raised_share_all_coord_days": "0.047619047619047616",
+      "added_action_share": "0.010452961672473868"
+    },
+    {
+      "world": "modes",
+      "gamma_shape": "2.0",
+      "world_mean": "8.0",
+      "scenario": "sim3",
+      "data_seed": "20261122",
+      "raised_share_coord_days": "0.08333333333333333",
+      "raised_share_all_coord_days": "0.023809523809523808",
+      "added_action_share": "0.0035087719298245615"
+    },
+    {
+      "world": "modes",
+      "gamma_shape": "2.0",
+      "world_mean": "8.0",
+      "scenario": "sim1",
+      "data_seed": "20261123",
+      "raised_share_coord_days": "0.3333333333333333",
+      "raised_share_all_coord_days": "0.047619047619047616",
+      "added_action_share": "0.02158273381294964"
+    },
+    {
+      "world": "modes",
+      "gamma_shape": "2.0",
+      "world_mean": "8.0",
+      "scenario": "sim2",
+      "data_seed": "20261123",
+      "raised_share_coord_days": "0.3333333333333333",
+      "raised_share_all_coord_days": "0.047619047619047616",
+      "added_action_share": "0.014492753623188406"
+    },
+    {
+      "world": "modes",
+      "gamma_shape": "2.0",
+      "world_mean": "8.0",
+      "scenario": "sim3",
+      "data_seed": "20261123",
+      "raised_share_coord_days": "0.16666666666666666",
+      "raised_share_all_coord_days": "0.047619047619047616",
+      "added_action_share": "0.01090909090909091"
+    },
+    {
+      "world": "modes",
+      "gamma_shape": "2.0",
+      "world_mean": "8.0",
+      "scenario": "sim1",
+      "data_seed": "20261124",
+      "raised_share_coord_days": "0.3333333333333333",
+      "raised_share_all_coord_days": "0.047619047619047616",
+      "added_action_share": "0.02973977695167286"
+    },
+    {
+      "world": "modes",
+      "gamma_shape": "2.0",
+      "world_mean": "8.0",
+      "scenario": "sim2",
+      "data_seed": "20261124",
+      "raised_share_coord_days": "0.3333333333333333",
+      "raised_share_all_coord_days": "0.047619047619047616",
+      "added_action_share": "0.02247191011235955"
+    },
+    {
+      "world": "modes",
+      "gamma_shape": "2.0",
+      "world_mean": "8.0",
+      "scenario": "sim3",
+      "data_seed": "20261124",
+      "raised_share_coord_days": "0.08333333333333333",
+      "raised_share_all_coord_days": "0.023809523809523808",
+      "added_action_share": "0.003816793893129771"
+    },
+    {
+      "world": "modes",
+      "gamma_shape": "2.0",
+      "world_mean": "8.0",
+      "scenario": "sim1",
+      "data_seed": "20261125",
+      "raised_share_coord_days": "0.0",
+      "raised_share_all_coord_days": "0.0",
+      "added_action_share": "0.0"
+    },
+    {
+      "world": "modes",
+      "gamma_shape": "2.0",
+      "world_mean": "8.0",
+      "scenario": "sim2",
+      "data_seed": "20261125",
+      "raised_share_coord_days": "0.0",
+      "raised_share_all_coord_days": "0.0",
+      "added_action_share": "0.0"
+    },
+    {
+      "world": "modes",
+      "gamma_shape": "2.0",
+      "world_mean": "8.0",
+      "scenario": "sim3",
+      "data_seed": "20261125",
+      "raised_share_coord_days": "0.25",
+      "raised_share_all_coord_days": "0.07142857142857142",
+      "added_action_share": "0.011235955056179775"
+    },
+    {
+      "world": "modes",
+      "gamma_shape": "2.0",
+      "world_mean": "8.0",
+      "scenario": "sim1",
+      "data_seed": "20261126",
+      "raised_share_coord_days": "0.0",
+      "raised_share_all_coord_days": "0.0",
+      "added_action_share": "0.0"
+    },
+    {
+      "world": "modes",
+      "gamma_shape": "2.0",
+      "world_mean": "8.0",
+      "scenario": "sim2",
+      "data_seed": "20261126",
+      "raised_share_coord_days": "0.0",
+      "raised_share_all_coord_days": "0.0",
+      "added_action_share": "0.0"
+    },
+    {
+      "world": "modes",
+      "gamma_shape": "2.0",
+      "world_mean": "8.0",
+      "scenario": "sim3",
+      "data_seed": "20261126",
+      "raised_share_coord_days": "0.0",
+      "raised_share_all_coord_days": "0.0",
+      "added_action_share": "0.0"
+    },
+    {
+      "world": "modes",
+      "gamma_shape": "2.0",
+      "world_mean": "8.0",
+      "scenario": "sim1",
+      "data_seed": "20261127",
+      "raised_share_coord_days": "0.0",
+      "raised_share_all_coord_days": "0.0",
+      "added_action_share": "0.0"
+    },
+    {
+      "world": "modes",
+      "gamma_shape": "2.0",
+      "world_mean": "8.0",
+      "scenario": "sim2",
+      "data_seed": "20261127",
+      "raised_share_coord_days": "0.16666666666666666",
+      "raised_share_all_coord_days": "0.023809523809523808",
+      "added_action_share": "0.0033003300330033004"
+    },
+    {
+      "world": "modes",
+      "gamma_shape": "2.0",
+      "world_mean": "8.0",
+      "scenario": "sim3",
+      "data_seed": "20261127",
+      "raised_share_coord_days": "0.0",
+      "raised_share_all_coord_days": "0.0",
+      "added_action_share": "0.0"
+    },
+    {
+      "world": "modes",
+      "gamma_shape": "2.0",
+      "world_mean": "8.0",
+      "scenario": "sim1",
+      "data_seed": "20261128",
+      "raised_share_coord_days": "0.3333333333333333",
+      "raised_share_all_coord_days": "0.047619047619047616",
+      "added_action_share": "0.013745704467353952"
+    },
+    {
+      "world": "modes",
+      "gamma_shape": "2.0",
+      "world_mean": "8.0",
+      "scenario": "sim2",
+      "data_seed": "20261128",
+      "raised_share_coord_days": "0.5",
+      "raised_share_all_coord_days": "0.07142857142857142",
+      "added_action_share": "0.013745704467353952"
+    },
+    {
+      "world": "modes",
+      "gamma_shape": "2.0",
+      "world_mean": "8.0",
+      "scenario": "sim3",
+      "data_seed": "20261128",
+      "raised_share_coord_days": "0.16666666666666666",
+      "raised_share_all_coord_days": "0.047619047619047616",
+      "added_action_share": "0.006920415224913495"
+    },
+    {
+      "world": "modes",
+      "gamma_shape": "2.0",
+      "world_mean": "8.0",
+      "scenario": "sim1",
+      "data_seed": "20261129",
+      "raised_share_coord_days": "0.16666666666666666",
+      "raised_share_all_coord_days": "0.023809523809523808",
+      "added_action_share": "0.010723860589812333"
+    },
+    {
+      "world": "modes",
+      "gamma_shape": "2.0",
+      "world_mean": "8.0",
+      "scenario": "sim2",
+      "data_seed": "20261129",
+      "raised_share_coord_days": "0.16666666666666666",
+      "raised_share_all_coord_days": "0.023809523809523808",
+      "added_action_share": "0.005390835579514825"
+    },
+    {
+      "world": "modes",
+      "gamma_shape": "2.0",
+      "world_mean": "8.0",
+      "scenario": "sim3",
+      "data_seed": "20261129",
+      "raised_share_coord_days": "0.0",
+      "raised_share_all_coord_days": "0.0",
+      "added_action_share": "0.0"
+    },
+    {
+      "world": "modes",
+      "gamma_shape": "2.0",
+      "world_mean": "8.0",
+      "scenario": "sim1",
+      "data_seed": "20261130",
+      "raised_share_coord_days": "0.16666666666666666",
+      "raised_share_all_coord_days": "0.023809523809523808",
+      "added_action_share": "0.022026431718061675"
+    },
+    {
+      "world": "modes",
+      "gamma_shape": "2.0",
+      "world_mean": "8.0",
+      "scenario": "sim2",
+      "data_seed": "20261130",
+      "raised_share_coord_days": "0.3333333333333333",
+      "raised_share_all_coord_days": "0.047619047619047616",
+      "added_action_share": "0.017699115044247787"
+    },
+    {
+      "world": "modes",
+      "gamma_shape": "2.0",
+      "world_mean": "8.0",
+      "scenario": "sim3",
+      "data_seed": "20261130",
+      "raised_share_coord_days": "0.16666666666666666",
+      "raised_share_all_coord_days": "0.047619047619047616",
+      "added_action_share": "0.013333333333333334"
+    },
+    {
+      "world": "modes",
+      "gamma_shape": "2.0",
+      "world_mean": "8.0",
+      "scenario": "sim1",
+      "data_seed": "20261131",
+      "raised_share_coord_days": "0.16666666666666666",
+      "raised_share_all_coord_days": "0.023809523809523808",
+      "added_action_share": "0.004662004662004662"
+    },
+    {
+      "world": "modes",
+      "gamma_shape": "2.0",
+      "world_mean": "8.0",
+      "scenario": "sim2",
+      "data_seed": "20261131",
+      "raised_share_coord_days": "0.16666666666666666",
+      "raised_share_all_coord_days": "0.023809523809523808",
+      "added_action_share": "0.002336448598130841"
+    },
+    {
+      "world": "modes",
+      "gamma_shape": "2.0",
+      "world_mean": "8.0",
+      "scenario": "sim3",
+      "data_seed": "20261131",
+      "raised_share_coord_days": "0.08333333333333333",
+      "raised_share_all_coord_days": "0.023809523809523808",
+      "added_action_share": "0.002336448598130841"
+    },
+    {
+      "world": "modes",
+      "gamma_shape": "2.0",
+      "world_mean": "8.0",
+      "scenario": "sim1",
+      "data_seed": "20261132",
+      "raised_share_coord_days": "0.3333333333333333",
+      "raised_share_all_coord_days": "0.047619047619047616",
+      "added_action_share": "0.020100502512562814"
+    },
+    {
+      "world": "modes",
+      "gamma_shape": "2.0",
+      "world_mean": "8.0",
+      "scenario": "sim2",
+      "data_seed": "20261132",
+      "raised_share_coord_days": "0.5",
+      "raised_share_all_coord_days": "0.07142857142857142",
+      "added_action_share": "0.025"
+    },
+    {
+      "world": "modes",
+      "gamma_shape": "2.0",
+      "world_mean": "8.0",
+      "scenario": "sim3",
+      "data_seed": "20261132",
+      "raised_share_coord_days": "0.25",
+      "raised_share_all_coord_days": "0.07142857142857142",
+      "added_action_share": "0.029850746268656716"
+    },
+    {
+      "world": "modes",
+      "gamma_shape": "2.0",
+      "world_mean": "8.0",
+      "scenario": "sim1",
+      "data_seed": "20261133",
+      "raised_share_coord_days": "0.3333333333333333",
+      "raised_share_all_coord_days": "0.047619047619047616",
+      "added_action_share": "0.021660649819494584"
+    },
+    {
+      "world": "modes",
+      "gamma_shape": "2.0",
+      "world_mean": "8.0",
+      "scenario": "sim2",
+      "data_seed": "20261133",
+      "raised_share_coord_days": "0.3333333333333333",
+      "raised_share_all_coord_days": "0.047619047619047616",
+      "added_action_share": "0.010948905109489052"
+    },
+    {
+      "world": "modes",
+      "gamma_shape": "2.0",
+      "world_mean": "8.0",
+      "scenario": "sim3",
+      "data_seed": "20261133",
+      "raised_share_coord_days": "0.16666666666666666",
+      "raised_share_all_coord_days": "0.047619047619047616",
+      "added_action_share": "0.010948905109489052"
+    },
+    {
+      "world": "modes",
+      "gamma_shape": "2.0",
+      "world_mean": "8.0",
+      "scenario": "sim1",
+      "data_seed": "20261134",
+      "raised_share_coord_days": "0.0",
+      "raised_share_all_coord_days": "0.0",
+      "added_action_share": "0.0"
+    },
+    {
+      "world": "modes",
+      "gamma_shape": "2.0",
+      "world_mean": "8.0",
+      "scenario": "sim2",
+      "data_seed": "20261134",
+      "raised_share_coord_days": "0.0",
+      "raised_share_all_coord_days": "0.0",
+      "added_action_share": "0.0"
+    },
+    {
+      "world": "modes",
+      "gamma_shape": "2.0",
+      "world_mean": "8.0",
+      "scenario": "sim3",
+      "data_seed": "20261134",
+      "raised_share_coord_days": "0.0",
+      "raised_share_all_coord_days": "0.0",
+      "added_action_share": "0.0"
+    },
+    {
+      "world": "modes",
+      "gamma_shape": "2.0",
+      "world_mean": "8.0",
+      "scenario": "sim1",
+      "data_seed": "20261135",
+      "raised_share_coord_days": "0.3333333333333333",
+      "raised_share_all_coord_days": "0.047619047619047616",
+      "added_action_share": "0.006550218340611353"
+    },
+    {
+      "world": "modes",
+      "gamma_shape": "2.0",
+      "world_mean": "8.0",
+      "scenario": "sim2",
+      "data_seed": "20261135",
+      "raised_share_coord_days": "0.3333333333333333",
+      "raised_share_all_coord_days": "0.047619047619047616",
+      "added_action_share": "0.010869565217391304"
+    },
+    {
+      "world": "modes",
+      "gamma_shape": "2.0",
+      "world_mean": "8.0",
+      "scenario": "sim3",
+      "data_seed": "20261135",
+      "raised_share_coord_days": "0.08333333333333333",
+      "raised_share_all_coord_days": "0.023809523809523808",
+      "added_action_share": "0.00437636761487965"
+    },
+    {
+      "world": "modes",
+      "gamma_shape": "2.0",
+      "world_mean": "8.0",
+      "scenario": "sim1",
+      "data_seed": "20261136",
+      "raised_share_coord_days": "0.0",
+      "raised_share_all_coord_days": "0.0",
+      "added_action_share": "0.0"
+    },
+    {
+      "world": "modes",
+      "gamma_shape": "2.0",
+      "world_mean": "8.0",
+      "scenario": "sim2",
+      "data_seed": "20261136",
+      "raised_share_coord_days": "0.16666666666666666",
+      "raised_share_all_coord_days": "0.023809523809523808",
+      "added_action_share": "0.003875968992248062"
+    },
+    {
+      "world": "modes",
+      "gamma_shape": "2.0",
+      "world_mean": "8.0",
+      "scenario": "sim3",
+      "data_seed": "20261136",
+      "raised_share_coord_days": "0.25",
+      "raised_share_all_coord_days": "0.07142857142857142",
+      "added_action_share": "0.011538461538461539"
+    },
+    {
+      "world": "modes",
+      "gamma_shape": "2.0",
+      "world_mean": "8.0",
+      "scenario": "sim1",
+      "data_seed": "20261137",
+      "raised_share_coord_days": "0.0",
+      "raised_share_all_coord_days": "0.0",
+      "added_action_share": "0.0"
+    },
+    {
+      "world": "modes",
+      "gamma_shape": "2.0",
+      "world_mean": "8.0",
+      "scenario": "sim2",
+      "data_seed": "20261137",
+      "raised_share_coord_days": "0.0",
+      "raised_share_all_coord_days": "0.0",
+      "added_action_share": "0.0"
+    },
+    {
+      "world": "modes",
+      "gamma_shape": "2.0",
+      "world_mean": "8.0",
       "scenario": "sim3",
       "data_seed": "20261137",
       "raised_share_coord_days": "0.0",

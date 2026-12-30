@@ -3,18 +3,19 @@
   "parts": {
     "qt19": {
       "part": "qt19",
-      "started_utc": "2026-12-10T12:30:47+00:00",
-      "updated_utc": "2026-12-10T12:30:58+00:00",
-      "tag": "qt19-v1",
-      "commit": "4bde0d8257fd85bc7b649a9ef081efb23f3f08aa",
+      "started_utc": "2026-12-30T07:25:33+00:00",
+      "updated_utc": "2026-12-30T07:25:35+00:00",
+      "tag": "w1-drop-v3",
+      "run_tag": "env-khoa-v1",
+      "commit": "51e78f567b8ecaae326fe8ae6175b3ab3ff0f871",
       "code_dirty": false,
       "git_diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "untracked_sha256": {},
       "git_heads": [
-        "4bde0d8257fd85bc7b649a9ef081efb23f3f08aa"
+        "51e78f567b8ecaae326fe8ae6175b3ab3ff0f871"
       ],
       "tags": [
-        "qt19-v1"
+        "w1-drop-v3"
       ],
       "packages": {
         "numpy": "2.5.4",
@@ -28,49 +29,50 @@
       },
       "invocations": [
         {
-          "started_utc": "2026-12-10T12:30:47+00:00",
-          "pid": 13380,
+          "started_utc": "2026-12-30T07:25:33+00:00",
+          "pid": 194583,
           "runtime_s_by_run": {},
           "code_dirty": false,
-          "updated_utc": "2026-12-10T12:30:58+00:00",
+          "updated_utc": "2026-12-30T07:25:35+00:00",
           "args": {
             "output_dir": null
           },
-          "git_head": "4bde0d8257fd85bc7b649a9ef081efb23f3f08aa",
-          "tag": "qt19-v1"
+          "git_head": "51e78f567b8ecaae326fe8ae6175b3ab3ff0f871",
+          "tag": "w1-drop-v3",
+          "run_tag": "env-khoa-v1"
         }
       ],
       "runtime_s_by_run": {},
       "task": "QT19 summarize",
       "review": "Review-2026-12-07 §4 QT19, §6.4",
-      "interpreter": "D:\\Cpp\\CN-24521602-ThangLH\\.venv-kltn\\Scripts\\python.exe",
+      "interpreter": "python 3.13.14",
       "sources_sha256_before": {
-        "reports/W1/w1_sim_per_seed.csv": "abe14d384445d4dae3679f42e09cb40a88714eb17abb41ef1ff0956774a7c30d",
-        "reports/W1/w1_s4.json": "e23fe480522b41d4281fc43a95d9e5a56fa9e345c49bb75f1ec6d1df419a4a18",
-        "reports/W1/w1_null_g.csv": "94e907e3728cf59a1b4d53c9db77b8986079164f879e1ddd38b0c2f9c7226120",
-        "reports/W1/w1_real_per_day.csv": "4c55e4f7ff711d4b0d73f1965a4e458a6b7b95ea4983d2c45e2f1778b71ac347",
-        "reports/W1/w1_real_per_episode.csv": "a07b399670dc4398a0dd96105d496e36662367e8ebd2780c65e460c0d9eabac6",
-        "reports/W1/w1_compare.csv": "4ef07a698a773c97be23d68f4220198931b9f55b8a5ddc324917dea57f35a41b",
-        "reports/W1/w1_auc.csv": "20dc5dc9347d0484ab4abd2d8f7a5d4703205053cc31c807940aa436980d9db9",
-        "reports/W1/w1_f_r3.json": "23680b19d0a0420d6d66ae55009221b73164cc319d9c239f4bdc228bcf0ab002",
-        "reports/W1/run.json": "99e61a4e666812f2f52be6ba7464d3e5edefff673ebd11b67e7583e43d25ca46",
-        "reports/NULL/null_t13_per_unit.csv": "584bf73fc5c09b14439882151d69189260d2d60ff67127c6fc26d59f060bac3f",
-        "reports/NULL/null_s3b_h1c.json": "f599596ecf102c615fa78e0c456f1306c0e851948bf108a4f7f6e4b2f0c777cc",
-        "reports/T13/criteria.json": "b3f4ef25e5b30e9603db63f896e8122113951735c90cb7f20d7597ba3d8a3987"
+        "reports/W1/w1_sim_per_seed.csv": "2554e9e755267bcb28af4ed562e12bfbe1b8ed2c2dc97742d08acedcf346fe86",
+        "reports/W1/w1_s4.json": "31ded0775dededb79f6369f140e87479820a221fd277169476a8a2cbb2837553",
+        "reports/W1/w1_null_g.csv": "4de34dc0c4545528157c367d045f026b09b7c5e01de5ebb406b6f24220b855d6",
+        "reports/W1/w1_real_per_day.csv": "f1a008c56775c097a3d611bfd78e2bd2b1699f3566c315026363e874cbe5246e",
+        "reports/W1/w1_real_per_episode.csv": "036e810cbb1c457b6e2470dae1eed95b35a34f3853329d4fa83e54f37b3b9207",
+        "reports/W1/w1_compare.csv": "ffafa5dbc0be3eb34f102ff9bf910100c24569bed3284772dc069cfe94d3cbd7",
+        "reports/W1/w1_auc.csv": "b1c8303c2efc91265966eca3a9c0cd3f459734542e73580a5d092d99892e75a2",
+        "reports/W1/w1_f_r3.json": "4d86821312afbded2b38a0b1c84606dc8486bb3ac36a80d2bfced73510607f33",
+        "reports/W1/run.json": "9254ba92447ea2c4666754d9c83ed18a35a030fe20db53b19bf32d1b36ca3990",
+        "reports/NULL/null_t13_per_unit.csv": "3bda7f8e090e3ec23fec75a0978d3a6ed2dcff377fc33fc69d37103883d6f716",
+        "reports/NULL/null_s3b_h1c.json": "1cc68a2c3f793b73068d45a8b6871e6fb9ce8fe9ea2cf240ccdaf0367e180c6b",
+        "reports/T13/criteria.json": "bf21f4681518a82c40e2b534353217cf55789999ce020251838541ef3f7bbaec"
       },
       "sources_sha256_after": {
-        "reports/W1/w1_sim_per_seed.csv": "abe14d384445d4dae3679f42e09cb40a88714eb17abb41ef1ff0956774a7c30d",
-        "reports/W1/w1_s4.json": "e23fe480522b41d4281fc43a95d9e5a56fa9e345c49bb75f1ec6d1df419a4a18",
-        "reports/W1/w1_null_g.csv": "94e907e3728cf59a1b4d53c9db77b8986079164f879e1ddd38b0c2f9c7226120",
-        "reports/W1/w1_real_per_day.csv": "4c55e4f7ff711d4b0d73f1965a4e458a6b7b95ea4983d2c45e2f1778b71ac347",
-        "reports/W1/w1_real_per_episode.csv": "a07b399670dc4398a0dd96105d496e36662367e8ebd2780c65e460c0d9eabac6",
-        "reports/W1/w1_compare.csv": "4ef07a698a773c97be23d68f4220198931b9f55b8a5ddc324917dea57f35a41b",
-        "reports/W1/w1_auc.csv": "20dc5dc9347d0484ab4abd2d8f7a5d4703205053cc31c807940aa436980d9db9",
-        "reports/W1/w1_f_r3.json": "23680b19d0a0420d6d66ae55009221b73164cc319d9c239f4bdc228bcf0ab002",
-        "reports/W1/run.json": "99e61a4e666812f2f52be6ba7464d3e5edefff673ebd11b67e7583e43d25ca46",
-        "reports/NULL/null_t13_per_unit.csv": "584bf73fc5c09b14439882151d69189260d2d60ff67127c6fc26d59f060bac3f",
-        "reports/NULL/null_s3b_h1c.json": "f599596ecf102c615fa78e0c456f1306c0e851948bf108a4f7f6e4b2f0c777cc",
-        "reports/T13/criteria.json": "b3f4ef25e5b30e9603db63f896e8122113951735c90cb7f20d7597ba3d8a3987"
+        "reports/W1/w1_sim_per_seed.csv": "2554e9e755267bcb28af4ed562e12bfbe1b8ed2c2dc97742d08acedcf346fe86",
+        "reports/W1/w1_s4.json": "31ded0775dededb79f6369f140e87479820a221fd277169476a8a2cbb2837553",
+        "reports/W1/w1_null_g.csv": "4de34dc0c4545528157c367d045f026b09b7c5e01de5ebb406b6f24220b855d6",
+        "reports/W1/w1_real_per_day.csv": "f1a008c56775c097a3d611bfd78e2bd2b1699f3566c315026363e874cbe5246e",
+        "reports/W1/w1_real_per_episode.csv": "036e810cbb1c457b6e2470dae1eed95b35a34f3853329d4fa83e54f37b3b9207",
+        "reports/W1/w1_compare.csv": "ffafa5dbc0be3eb34f102ff9bf910100c24569bed3284772dc069cfe94d3cbd7",
+        "reports/W1/w1_auc.csv": "b1c8303c2efc91265966eca3a9c0cd3f459734542e73580a5d092d99892e75a2",
+        "reports/W1/w1_f_r3.json": "4d86821312afbded2b38a0b1c84606dc8486bb3ac36a80d2bfced73510607f33",
+        "reports/W1/run.json": "9254ba92447ea2c4666754d9c83ed18a35a030fe20db53b19bf32d1b36ca3990",
+        "reports/NULL/null_t13_per_unit.csv": "3bda7f8e090e3ec23fec75a0978d3a6ed2dcff377fc33fc69d37103883d6f716",
+        "reports/NULL/null_s3b_h1c.json": "1cc68a2c3f793b73068d45a8b6871e6fb9ce8fe9ea2cf240ccdaf0367e180c6b",
+        "reports/T13/criteria.json": "bf21f4681518a82c40e2b534353217cf55789999ce020251838541ef3f7bbaec"
       },
       "sources_unchanged": true,
       "comparison": {

@@ -1,9 +1,9 @@
 {
   "status": "completed",
-  "git_head": "2aeeaca60b24341a67c94d6963a6b24a0e5d891b",
+  "git_head": "51e78f567b8ecaae326fe8ae6175b3ab3ff0f871",
   "code_dirty": false,
-  "finished_utc": "2026-12-03T06:46:13+00:00",
-  "runtime_seconds": 88.3,
+  "finished_utc": "2026-12-29T13:27:48+00:00",
+  "runtime_seconds": 23.7,
   "protocol": "Review 03 §6.2",
   "rules": {
     "min_io_day": 2,
@@ -75,7 +75,10 @@
   ],
   "kltn_config_dir": "configs/t9c",
   "git_tags": [
-    "t9c-v1"
+    "env-khoa-v1",
+    "w1-drop-v3",
+    "w1-ext-v3",
+    "w1-sim-v4"
   ],
   "campaigns": [
     "Catalonia",
@@ -92,10 +95,10 @@
     "Russia_5": 15
   },
   "config_sha256": {
-    "configs/t9c/paths.json": "05e91a62ba12560ea3700d41d814bb05b0afd3449ad8bd55647826f99a67f093",
-    "configs/t9c/t9.json": "583bfc9361fa4259b697481e3426acc16bb44cd896a7f992d737f877a86ac04d"
+    "configs/t9c/paths.json": "60ae9542ea5831bf5f15de6669680c40783c62a44297cc398a5aa0512179d40c",
+    "configs/t9c/t9.json": "d6a0a94022a4d2ae9913916c4f1ba9f5fde20962146b178de64d5f3a20cc816a"
   },
-  "manifest_sha256": "a5a4370f14de89d238ff8edf57f9e5fd36ef7d4b7872fffc0b3cdba8afb7ee28",
+  "manifest_sha256": "ae93c300ef4bce4397c2a989e2036dff04151591ae457d284f674983859716be",
   "t9c_set": {
     "Russia_5": "main"
   }

@@ -1,0 +1,191 @@
+{
+  "experiment": "W1-drop",
+  "tag": "w1-drop-v3",
+  "commit": "51e78f567b8ecaae326fe8ae6175b3ab3ff0f871",
+  "order": "Xét từ trên xuống, dừng ở dòng đúng đầu tiên.",
+  "reading": {
+    "drop_hashtag": {
+      "id": "hashtag_beats_full",
+      "when": "Thua TRIV cả 6 ô; có ô vượt B1 đủ lớp với p_holm < 0,05 và ci_dependent = False",
+      "read": "Cách chọn control theo hashtag làm giảm điểm của detector, nhưng không giải thích hết khoảng cách với TRIV.",
+      "report_gvhd": false,
+      "cells_qualified": [
+        "Catalonia GOC"
+      ],
+      "cells_weak": [
+        "Iran_5 GOC"
+      ],
+      "lists": {
+        "cells_qualified": "ô đủ điều kiện",
+        "cells_weak": "ô vượt nhưng không đủ: có dấu hiệu, chưa đủ bằng chứng"
+      },
+      "vs_triv": {
+        "Catalonia GOC": "thua",
+        "Catalonia VC": "thua",
+        "Iran_5 GOC": "thua",
+        "Iran_5 VC": "thua",
+        "Russia_5 GOC": "thua",
+        "Russia_5 VC": "thua"
+      },
+      "vs_full": {
+        "Catalonia GOC": "vượt",
+        "Catalonia VC": "không kết luận",
+        "Iran_5 GOC": "vượt",
+        "Iran_5 VC": "thua",
+        "Russia_5 GOC": "thua",
+        "Russia_5 VC": "thua"
+      },
+      "ci_check": {
+        "cells": [
+          "drop_hashtag - B1_full: Iran_5 GOC",
+          "drop_hashtag - B1_full: Iran_5 VC"
+        ],
+        "id_t": "hashtag_beats_full",
+        "read_t": "Cách chọn control theo hashtag làm giảm điểm của detector, nhưng không giải thích hết khoảng cách với TRIV.",
+        "changed": false
+      }
+    },
+    "drop_retweet": {
+      "id": "layer_not_cause",
+      "when": "Thua TRIV cả 6 ô, không vượt B1 đủ lớp ở ô nào",
+      "read": "Lớp retweet không phải nguyên nhân làm B1 thua.",
+      "report_gvhd": false,
+      "cells_qualified": [],
+      "cells_weak": [],
+      "lists": {
+        "cells_qualified": "ô đủ điều kiện",
+        "cells_weak": "ô vượt nhưng không đủ: có dấu hiệu, chưa đủ bằng chứng"
+      },
+      "vs_triv": {
+        "Catalonia GOC": "thua",
+        "Catalonia VC": "thua",
+        "Iran_5 GOC": "thua",
+        "Iran_5 VC": "thua",
+        "Russia_5 GOC": "thua",
+        "Russia_5 VC": "thua"
+      },
+      "vs_full": {
+        "Catalonia GOC": "không kết luận",
+        "Catalonia VC": "không kết luận",
+        "Iran_5 GOC": "không kết luận",
+        "Iran_5 VC": "không kết luận",
+        "Russia_5 GOC": "không kết luận",
+        "Russia_5 VC": "không kết luận"
+      },
+      "ci_check": {
+        "cells": [],
+        "id_t": "layer_not_cause",
+        "read_t": "Lớp retweet không phải nguyên nhân làm B1 thua.",
+        "changed": false
+      }
+    },
+    "drop_mention": {
+      "id": "layer_not_cause",
+      "when": "Thua TRIV cả 6 ô, không vượt B1 đủ lớp ở ô nào",
+      "read": "Lớp mention không phải nguyên nhân làm B1 thua.",
+      "report_gvhd": false,
+      "cells_qualified": [],
+      "cells_weak": [],
+      "lists": {
+        "cells_qualified": "ô đủ điều kiện",
+        "cells_weak": "ô vượt nhưng không đủ: có dấu hiệu, chưa đủ bằng chứng"
+      },
+      "vs_triv": {
+        "Catalonia GOC": "thua",
+        "Catalonia VC": "thua",
+        "Iran_5 GOC": "thua",
+        "Iran_5 VC": "thua",
+        "Russia_5 GOC": "thua",
+        "Russia_5 VC": "thua"
+      },
+      "vs_full": {
+        "Catalonia GOC": "thua",
+        "Catalonia VC": "không kết luận",
+        "Iran_5 GOC": "thua",
+        "Iran_5 VC": "thua",
+        "Russia_5 GOC": "không kết luận",
+        "Russia_5 VC": "không kết luận"
+      },
+      "ci_check": {
+        "cells": [
+          "drop_mention - B1_full: Iran_5 GOC",
+          "drop_mention - B1_full: Iran_5 VC"
+        ],
+        "id_t": "layer_not_cause",
+        "read_t": "Lớp mention không phải nguyên nhân làm B1 thua.",
+        "changed": false
+      }
+    },
+    "drop_url": {
+      "id": "layer_not_cause",
+      "when": "Thua TRIV cả 6 ô, không vượt B1 đủ lớp ở ô nào",
+      "read": "Lớp url không phải nguyên nhân làm B1 thua.",
+      "report_gvhd": false,
+      "cells_qualified": [],
+      "cells_weak": [],
+      "lists": {
+        "cells_qualified": "ô đủ điều kiện",
+        "cells_weak": "ô vượt nhưng không đủ: có dấu hiệu, chưa đủ bằng chứng"
+      },
+      "vs_triv": {
+        "Catalonia GOC": "thua",
+        "Catalonia VC": "thua",
+        "Iran_5 GOC": "thua",
+        "Iran_5 VC": "thua",
+        "Russia_5 GOC": "thua",
+        "Russia_5 VC": "thua"
+      },
+      "vs_full": {
+        "Catalonia GOC": "không kết luận",
+        "Catalonia VC": "không kết luận",
+        "Iran_5 GOC": "không kết luận",
+        "Iran_5 VC": "không kết luận",
+        "Russia_5 GOC": "không kết luận",
+        "Russia_5 VC": "không kết luận"
+      },
+      "ci_check": {
+        "cells": [],
+        "id_t": "layer_not_cause",
+        "read_t": "Lớp url không phải nguyên nhân làm B1 thua.",
+        "changed": false
+      }
+    },
+    "goc": {
+      "id": "goc_all_lose",
+      "when": "Thua TRIV cả 6 ô",
+      "read": "Kết luận không phụ thuộc cách xử lý Δt = 0.",
+      "report_gvhd": false,
+      "vs_triv": {
+        "Catalonia GOC": "thua",
+        "Catalonia VC": "thua",
+        "Iran_5 GOC": "thua",
+        "Iran_5 VC": "thua",
+        "Russia_5 GOC": "thua",
+        "Russia_5 VC": "thua"
+      },
+      "vs_full": {
+        "Catalonia GOC": "thua",
+        "Catalonia VC": "thua",
+        "Iran_5 GOC": "không kết luận",
+        "Iran_5 VC": "không kết luận",
+        "Russia_5 GOC": "không kết luận",
+        "Russia_5 VC": "không kết luận"
+      },
+      "ci_check": {
+        "cells": [],
+        "id_t": "goc_all_lose",
+        "read_t": "Kết luận không phụ thuộc cách xử lý Δt = 0.",
+        "changed": false
+      }
+    },
+    "layer_summary": {
+      "layers": [],
+      "read": "Khi cả bốn lớp đã chạy và không lớp nào như vậy: 'không lớp đơn lẻ nào giải thích phần thua'.",
+      "ci_check": {
+        "cells": [],
+        "read_t": "Khi cả bốn lớp đã chạy và không lớp nào như vậy: 'không lớp đơn lẻ nào giải thích phần thua'.",
+        "changed": false
+      }
+    }
+  }
+}

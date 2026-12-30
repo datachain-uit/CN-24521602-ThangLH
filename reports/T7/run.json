@@ -1,19 +1,13 @@
 {
   "task": "T7",
   "review": "2026-11-15 §6.6",
-  "started_utc": "2026-11-20T07:35:14+00:00",
-  "updated_utc": "2026-11-20T11:59:55+00:00",
-  "git_head": "193c582f1d67958c8cfd26a4b1da04189b695424",
-  "code_dirty": true,
-  "git_diff_sha256": "9e210a662ea32f84e6ce17751e23c56b55769dd6a84f6917d489722c91b9a11e",
-  "untracked_sha256": {
-    "configs/t7.json": "8f2eaa67b5aed428a5277a9de421f0c20d02b8d5a1fe78d05936632d7ecd0482",
-    "scripts/run_t7.py": "91d3d94411d39a184bc8714fad9e8f88ae36cd26342ebec459415227d7058eba",
-    "src/eval/seckin_protocol.py": "e08a09801428c51af9e156ef7afb4b180916cb5faf1c81067262ead92fe33571",
-    "src/eval/t7_checkpoints.py": "fbd53ed5da684137306e7ffb479f2d9fbd65b9d8adf75333935abcd63cb97f10",
-    "tests/test_seckin_protocol.py": "46028619d92e1f4198ba9aaf558691de60c133de11a46886b94df1a0373d0073",
-    "tests/test_t7.py": "fcc995a15dc386f48df28fd1a6d37507a6f2e94a48c30a0c19b13f2878518d69"
-  },
+  "started_utc": "2026-12-29T17:39:14+00:00",
+  "updated_utc": "2026-12-29T18:48:14+00:00",
+  "git_head": "51e78f567b8ecaae326fe8ae6175b3ab3ff0f871",
+  "run_tag": "env-khoa-v1",
+  "code_dirty": false,
+  "git_diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "untracked_sha256": {},
   "packages": {
     "numpy": "2.5.4",
     "pandas": "3.1.1",
@@ -38,6 +32,7 @@
       45,
       46
     ],
+    "save_partitions": false,
     "output_dir": null
   },
   "config": {
@@ -92,6 +87,7 @@
       3
     ],
     "triv_tiebreak_seed": 42,
+    "t9_adapter": "src.eval.t7_checkpoints:infer_partition",
     "ds2": {
       "data_seeds": [
         20261108,
@@ -135,9 +131,9 @@
     }
   },
   "runtime_s_by_campaign": {
-    "DS2": 194.9,
-    "Iran_5": 2746.4,
-    "Catalonia": 12938.0
+    "DS2": 94.4,
+    "Iran_5": 544.6,
+    "Catalonia": 3499.9
   },
   "beta_at_bound": [
     {

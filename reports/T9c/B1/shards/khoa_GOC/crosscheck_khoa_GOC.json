@@ -1,25 +1,29 @@
 {
-  "label": "local",
+  "label": "khoa_GOC",
   "passed": true,
-  "speed_factor_vs_ref": 0.666,
-  "commit": "922d319aab0c9b8216e9dcb4e12d43332685eb95",
+  "speed_factor_vs_ref": 0.8,
+  "commit": "51e78f567b8ecaae326fe8ae6175b3ab3ff0f871",
   "tags": [
-    "b1-r5-v1d"
+    "env-khoa-v1",
+    "w1-drop-v3",
+    "w1-ext-v3",
+    "w1-sim-v4"
   ],
+  "run_tag": "env-khoa-v1",
   "code_dirty": false,
   "smoke": false,
   "config_hash": "6a3982536800bf1c7e457e9e5ffbfe0b40476e79ca9af785c84f5b4df00c2441",
-  "ref_sha256": "571b108b5b1bea054bd2f485be9832f4f7195dc056aba396e94224ac8ce21201",
+  "ref_sha256": "681c1e405b0a8497ee4fc905f9956dff868c338dc3485b5a8595010ebb35e9d5",
   "host": {
-    "label": "local",
-    "hostname": "THANG",
-    "platform": "Windows-11-10.0.26300-SP0",
-    "processor": "Intel64 Family 6 Model 154 Stepping 4, GenuineIntel",
-    "python": "3.13.15",
-    "cpu_logical": 12,
-    "cpu_physical": 10,
-    "ram_total_mb": 16052,
-    "ram_available_mb": 8185,
+    "label": "khoa_GOC",
+    "hostname": "khoa_GOC",
+    "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.39",
+    "processor": "x86_64",
+    "python": "3.13.14",
+    "cpu_logical": 24,
+    "cpu_physical": 24,
+    "ram_total_mb": 63743,
+    "ram_available_mb": 58020,
     "packages": {
       "numpy": "2.5.4",
       "pandas": "3.1.1",
@@ -31,9 +35,9 @@
       "psutil": "7.2.2",
       "time-aware-collaboration": "0.1.0"
     },
-    "seckin_dir": "D:\\Cpp\\CN-24521602-ThangLH\\data\\Seckin",
+    "seckin_dir": "Seckin",
     "extra_input_dir": null,
-    "pythonhashseed": null
+    "pythonhashseed": "0"
   },
   "detail": [
     {
@@ -43,7 +47,7 @@
         42
       ],
       "fields_diff": [],
-      "runtime_ratio": 0.604
+      "runtime_ratio": 0.835
     },
     {
       "unit": [
@@ -52,7 +56,7 @@
         42
       ],
       "fields_diff": [],
-      "runtime_ratio": 0.691
+      "runtime_ratio": 0.794
     },
     {
       "unit": [
@@ -61,11 +65,11 @@
         42
       ],
       "fields_diff": [],
-      "runtime_ratio": 0.607
+      "runtime_ratio": 0.803
     }
   ],
-  "created_utc": "2026-12-10T07:35:53+00:00",
-  "load_s": 2.2,
+  "created_utc": "2026-12-29T22:59:51+00:00",
+  "load_s": 1.6,
   "units": [
     {
       "protocol": "GOC",
@@ -86,9 +90,9 @@
         "url": 184
       },
       "edges_sha256_by_layer": {
-        "retweet": "c2ce52caffd66b1f30821fe201687318e1175026733ed2dc4fb7134b38098fac",
-        "hashtag": "0a293cb154befd2d3288a6c24faccfe258b0a936f415a248b9a2aac2dde813c9",
-        "mention": "1c65e87e5a4125b92561b844441743e1cb1d7212126145dcd9d6ae4b6322bb64",
+        "retweet": "2a72cf2c3ae759118dcbcd76b51fc75d5fc8f8e06cd9c47ab8cbc438184451ff",
+        "hashtag": "c18a4cd53a8a426819f9973cf38287fe90ca1dc49b372c3f240ff4018a7b7673",
+        "mention": "0edb52a320cded0a45c120ab04f8dea21e730d20bf895c48bc298cbfba50c8a9",
         "url": "8df71723226641ebcdecd46185d4847b4cd4afe1e8c9b34cd5e4e2e1d60f100e"
       },
       "beta_by_layer": {
@@ -102,14 +106,14 @@
       "f1_star": 0.4000000000000001,
       "G": 0.3729729729729731,
       "timing": {
-        "events_s": 0.13,
-        "pairs_s": 23.04,
-        "graphs_s": 3.01,
-        "leiden_s": 0.11,
-        "total_s": 26.29,
-        "rss_before_mb": 933,
-        "peak_mb": 934,
-        "bytes_per_pair": 0.5
+        "events_s": 0.07,
+        "pairs_s": 10.87,
+        "graphs_s": 1.37,
+        "leiden_s": 0.18,
+        "total_s": 12.49,
+        "rss_before_mb": 1086,
+        "peak_mb": 1086,
+        "bytes_per_pair": 0.4
       }
     },
     {
@@ -131,10 +135,10 @@
         "url": 1159
       },
       "edges_sha256_by_layer": {
-        "retweet": "41b4ebc243288c257c294e7ec71dad749f2b4930e40c3dcf964b29de78871259",
-        "hashtag": "6d2e04915ad34f46313aafa6d452a30175d5e2c0e4c496fa29e15302812079e4",
-        "mention": "4a5625206a054a5876a7fa738daf4e12b6f96fd6aa407608ed8f0c991ca719de",
-        "url": "fb602e8520d63f8b0202dc018c12451add4db9a235ca1655d6cc4f2767c021fd"
+        "retweet": "7a7e65414dd8dae38a77db15ad8a6129c8cd7cc96687b1ec83fac56fbc432db4",
+        "hashtag": "f74474c5d703485cfdb9b86240f0cd5da6cdf009e6ad7376a28757cdeffd3a9d",
+        "mention": "60b32bb741ff80290dc909114d0f1df290cf483f4754294ed95498c8eb283807",
+        "url": "25a9b15e94cea414589ca1eb9aaf4018b71b2c9bacdd4b0824a718ba8f48f34a"
       },
       "beta_by_layer": {
         "retweet": "0.851829682740148",
@@ -147,14 +151,14 @@
       "f1_star": 0.18181818181818182,
       "G": 0.16202766043631736,
       "timing": {
-        "events_s": 0.78,
-        "pairs_s": 166.18,
-        "graphs_s": 28.04,
-        "leiden_s": 0.61,
-        "total_s": 195.6,
-        "rss_before_mb": 1084,
-        "peak_mb": 1399,
-        "bytes_per_pair": 29.5
+        "events_s": 0.44,
+        "pairs_s": 68.83,
+        "graphs_s": 16.41,
+        "leiden_s": 1.02,
+        "total_s": 86.69,
+        "rss_before_mb": 1113,
+        "peak_mb": 1431,
+        "bytes_per_pair": 29.8
       }
     },
     {
@@ -172,19 +176,19 @@
       "edges_by_layer": {
         "retweet": 213,
         "hashtag": 8914,
-        "mention": 7595,
+        "mention": 7590,
         "url": 244
       },
       "edges_sha256_by_layer": {
-        "retweet": "c1d79b48a4ebd08dd6d8df6d01d320256ca43d8f58fcb74dbc4147fea2a3f038",
-        "hashtag": "6def9f22275ff96e49959e7ea7276c1131b65c1d4d14e5e91d0e0288de58c767",
-        "mention": "f34a8c24ffe1402c9b28f2b01f658ed9761fe7948197d566b2fa2a5f3567a0e1",
+        "retweet": "f971da799057b5070d1ed0b4c818c6f046a7b9c5f348be69f8b024bba3ab38f2",
+        "hashtag": "1e6d187feff8fd65945ad9fc55902d465c6fdd4c6627993acb1b43064ab70c9e",
+        "mention": "93799ce891abbda5e6d2b1ee7f9e23d3d018f15de83b41f0e4f6258b5d1e7f34",
         "url": "725f5159c46789936fb6267efa651d0bfc5e9c9a837ec29a6e4ba63f7266509e"
       },
       "beta_by_layer": {
         "retweet": "5.363445511637438e-06",
         "hashtag": "9.868061283046135",
-        "mention": "1.47001583026737",
+        "mention": "1.4707749848593223",
         "url": "0.06132634017422551"
       },
       "n_clusters": 2229,
@@ -192,14 +196,14 @@
       "f1_star": 0.19999999999999998,
       "G": 0.1805010155721056,
       "timing": {
-        "events_s": 0.2,
-        "pairs_s": 35.66,
-        "graphs_s": 10.0,
-        "leiden_s": 0.46,
-        "total_s": 46.32,
-        "rss_before_mb": 955,
-        "peak_mb": 1024,
-        "bytes_per_pair": 56.3
+        "events_s": 0.11,
+        "pairs_s": 18.37,
+        "graphs_s": 5.66,
+        "leiden_s": 0.66,
+        "total_s": 24.8,
+        "rss_before_mb": 1057,
+        "peak_mb": 1069,
+        "bytes_per_pair": 9.8
       }
     }
   ]
