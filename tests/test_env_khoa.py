@@ -184,6 +184,7 @@ FAKE = """#!/bin/bash
 line="$KLTN_CONFIG_DIR ${0##*/} ${*//$'\\n'/ }"
 echo "$kind $line" >> "$FAKE_LOG"
 [[ -n "$FAKE_FAIL" && "$line" == *"$FAKE_FAIL"* ]] && exit 3
+[[ "$*" == *summarize_w1_sim*--input-dir* ]] && echo "{}" > "${!#}/w1_s4.json"
 exit 0
 """
 
@@ -210,6 +211,8 @@ def cluster(tmp_path):
         (bin_dir / name).write_bytes(FAKE.encode())
         (bin_dir / name).chmod(0o755)
     (bin_dir / "activate").write_bytes(b'export PATH=~/.venv/kltn/bin:$PATH\n')
+    (run / "reports/W1").mkdir(parents=True)
+    (run / "reports/W1/w1_sim_per_seed.csv").write_bytes(b"")  # bước w1_sim_summary của noi chép tệp này
     git(run, "init", "-q")
     git(run, "add", ".")
     git(run, "commit", "-qm", "a")
@@ -225,7 +228,7 @@ def cluster(tmp_path):
 
 
 needs_bash = pytest.mark.skipif(BASH is None, reason="không có bash")
-COUNTS = dict(dau=9, p6=3, w1a=14, t7=3, t13=8, r5=4, noi=17, w1b=54, tonghop=12)
+COUNTS = dict(dau=9, p6=3, w1a=14, t7=3, t13=8, r5=4, noi=18, w1b=54, tonghop=12)
 
 
 @needs_bash

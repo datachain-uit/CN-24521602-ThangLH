@@ -32,7 +32,7 @@ TABLE2 = {
 
 @pytest.fixture(scope="module")
 def tables():
-    table1, table2, _ = p1.build(strict=False)  # P5 đã commit sinh ở mã cũ
+    table1, table2, _ = p1.build(strict=False)  # commit của P5 khác HEAD ở tests: tests sửa sau lượt chạy
     return table1.set_index(KEY), table2.set_index(KEY)
 
 

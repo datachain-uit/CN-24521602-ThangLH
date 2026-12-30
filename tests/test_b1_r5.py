@@ -602,11 +602,16 @@ def test_manifest_nh24_chi_them_ba_khoa(monkeypatch, tmp_path):
     spec = cfgs["d1"]["b1_r5"]
     target = tmp_path / "kaggle_manifest.json"
     old = json.loads((ROOT / spec["kaggle"]["manifest"]).read_text(encoding="utf-8"))
+    committed = old["local_run_skipped"]
     for key in ("kaggle_visibility", "local_run_skipped", "pseudonym_note"):
         old.pop(key, None)  # đúng cả trước và sau khi manifest thật có khóa mới
     target.write_text(json.dumps(old, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     spec["kaggle"].update(manifest=str(target), key_path=str(tmp_path / "key.bin"))
     (tmp_path / "key.bin").write_bytes(KEY)
+    shard = tmp_path / spec["output_root"] / "shards/local/shard.json"  # shard Windows chỉ còn ở tag reports-win-v1: dùng shard giả
+    shard.parent.mkdir(parents=True)
+    shard.write_text(json.dumps(dict(invocations=[dict(available_ram_mb_before=mb, started_utc="2026-12-10T07:35:56+00:00") for mb in (7561, 8531)])), encoding="utf-8")
+    monkeypatch.setattr(run_b1_r5, "ROOT", tmp_path)
     monkeypatch.setattr(run_b1_r5, "load_cfgs", lambda: cfgs)
     argv = ["kaggle-manifest", "--dataset-visibility", "Private", "--notebook-visibility", "Public", "--visibility-confirmed-at", "2026-12-19"]
     for bad in (argv[:3], argv[:5]):  # thiếu tham số: từ chối, không ghi
@@ -623,10 +628,12 @@ def test_manifest_nh24_chi_them_ba_khoa(monkeypatch, tmp_path):
     assert set(new) - set(old) == {"kaggle_visibility", "local_run_skipped", "pseudonym_note"} and {key: new[key] for key in old} == old
     assert (new["kaggle_visibility"]["dataset"], new["kaggle_visibility"]["notebook"]) == ("Private", "Public") and old["deleted_at"][:10] in new["kaggle_visibility"]["status"]
     skipped = new["local_run_skipped"]
-    available = [run["available_ram_mb_before"] for run in json.loads((ROOT / skipped["available_ram_mb_local_runs"]["source"]).read_text(encoding="utf-8"))["invocations"]]
+    available = [run["available_ram_mb_before"] for run in json.loads((tmp_path / skipped["available_ram_mb_local_runs"]["source"]).read_text(encoding="utf-8"))["invocations"]]
     assert skipped["episodes"] == spec["kaggle"]["episodes"] and skipped["estimates_mb"] == spec["memory_model"]["estimates_mb"] and skipped["limit_share"] == spec["limits"]["memory_share_of_available"]
     assert skipped["available_ram_mb"] is None and (skipped["available_ram_mb_local_runs"]["min"], skipped["available_ram_mb_local_runs"]["max"]) == (min(available), max(available))
     assert skipped["limit_mb_at_max"] == round(skipped["limit_share"] * max(available)) and skipped["exceeds_limit"] == {name: value > skipped["limit_mb_at_max"] for name, value in skipped["estimates_mb"].items()}
+    assert all(skipped["available_ram_mb_local_runs"][key] == committed["available_ram_mb_local_runs"][key] for key in ("min", "max"))
+    assert all(skipped[key] == committed[key] for key in ("limit_mb_at_max", "exceeds_limit"))
     check_json_file(target, {"ab" * 21})
 
 

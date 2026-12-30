@@ -274,7 +274,7 @@ def test_holm_bo_o_nan_va_thailand():
 # --- Nguồn đã commit ---
 @pytest.fixture(scope="module")
 def refs():
-    return summarize_b2.load_refs(strict=False)  # P5 đã commit sinh ở mã cũ
+    return summarize_b2.load_refs(strict=False)  # commit của P5 khác HEAD ở tests: tests sửa sau lượt chạy
 
 
 def test_pool4_chon_days_history_high_o_8_o(refs):
