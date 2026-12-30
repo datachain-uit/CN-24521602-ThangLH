@@ -4,7 +4,7 @@ Mã nguồn tái lập và mở rộng bài báo *Detecting Coordinated Activiti
 
 ## 1. Cài đặt
 
-Python 3.13 (các lần chạy đã ghi dùng 3.13.15 trên Windows 11). Chạy tại thư mục gốc dự án:
+Python 3.13 (`reports/` hiện tại: 3.13.14 trên Ubuntu 24.04; máy viết mã và bản số liệu ở tag `reports-win-v1`: 3.13.15 trên Windows 11). Chạy tại thư mục gốc dự án:
 
 ```powershell
 python -m venv .venv-kltn
@@ -15,9 +15,10 @@ python -m venv .venv-kltn
 |---|---|
 | `requirements.txt` | Thư viện chạy mã dự án |
 | `requirements-dev.txt` | `requirements.txt` + mã tham chiếu của tác giả, ghim commit `bae7b15` (cần cho test và các script T6b, T7) |
-| `requirements-lock-windows.txt` | Môi trường đầy đủ đã dùng cho các lần chạy trong `reports/` (Windows) |
+| `requirements-lock-linux.txt` | Môi trường đầy đủ của `reports/` hiện tại (Linux) |
+| `requirements-lock-windows.txt` | Môi trường đầy đủ của máy viết mã và của bản số liệu ở tag `reports-win-v1` (Windows) |
 
-Muốn tái lập đúng phiên bản thư viện của các lần chạy đã ghi, cài `requirements-lock-windows.txt` thay cho `requirements-dev.txt`.
+Muốn tái lập đúng phiên bản thư viện của `reports/` hiện tại, cài `requirements-lock-linux.txt` thay cho `requirements-dev.txt`; của bản ở tag `reports-win-v1` thì cài `requirements-lock-windows.txt`.
 
 ## 2. Mã tham chiếu của tác giả
 
@@ -70,7 +71,7 @@ Chạy kèm test của tác giả (cần clone theo Cách 2 ở Mục 2):
 
 Mọi lệnh chạy tại thư mục gốc dự án. Tham số mặc định (seed, chiến dịch, mốc, ngưỡng) đọc từ `configs/*.json`. Các script có `--output-dir` hoặc `--output-root` cho phép chạy thử ra thư mục khác mà không ghi đè `reports/`.
 
-**Lượt chính thức.** Mọi kết quả sinh từ tag `env-khoa-v1` chạy trên một máy (máy của khoa, Ubuntu 24.04, Python 3.13.14), trong một môi trường đã khóa, bằng các tệp Slurm trong `jobs/`. Kết quả trong `reports/` đã commit trước đó sinh trên Windows và giữ ở tag `reports-win-v1`. Lệnh chạy lại:
+**Lượt chính thức.** Mọi kết quả sinh từ tag `env-khoa-v1` chạy trên một máy (máy của khoa, Ubuntu 24.04, Python 3.13.14), trong một môi trường đã khóa, bằng các tệp Slurm trong `jobs/`. `reports/` nay là bản sinh trên máy của khoa tại tag này; bản sinh trên Windows ở tag `reports-win-v1`. Ngoại lệ, giữ từ các lượt trước vì không nằm trong chuỗi job: `T4_EDA_Pote_German/`, `T8_EDA_Seckin/`, `T11/`, `t6b/diagnostics-2026-11-18/`, `B2/b2_runtime_estimate.csv`, manifest và ảnh Kaggle trong `T9c/B1/`. Lệnh chạy lại:
 
 ```bash
 bash ~/data/kltn/run-v1/jobs/gui_chuoi.sh   # gửi chín job theo đúng thứ tự phụ thuộc
@@ -97,6 +98,8 @@ bash ~/data/kltn/run-v1/jobs/gui_chuoi.sh   # gửi chín job theo đúng thứ 
 python scripts/compare_env.py tables --new reports --old <reports cũ>     # reports/env_compare.csv
 python scripts/compare_env.py verdicts --new reports --old <reports cũ>   # reports/env_verdicts.csv
 ```
+
+  Dòng T7 của `env_compare.csv` ghi TRƯỢT vì bảng mới có thêm ba cột; `env_compare_t7.csv` so lại T7 trên 24 cột chung và đạt.
 
 **Chạy từng phần.** Các mục dưới ghi lệnh của từng nhiệm vụ. Nạp `source jobs/env.sh` trước (môi trường ảo, seed băm, một luồng BLAS, thư mục dữ liệu). Trên Windows thay `python` bằng `.\.venv-kltn\Scripts\python.exe`.
 
@@ -508,7 +511,7 @@ python -m scripts.run_b1_r5 verify
 - **Lưu cặp (điều kiện 8: chỉ đổi cách lưu).** `checkpoint_pairs` trả `EdgePairs`: cặp gom theo cạnh (thứ tự dòng trong cạnh giữ nguyên), mỗi cặp chỉ Δt và n_users (int32); trọng số cạnh float64 cộng bù Kahan theo khối cạnh bằng cùng `groupby().sum()` của pandas (nhãn giảm dần + dòng giả để pandas dùng nhánh Kahan). Trên các mốc đã so, β, đồ thị, Leiden trùng từng bit bản bảng cặp (không đúng với mọi lớp: xem `pair_store` ở 5.7k): `tests/test_b1_r5.py` (so với Kahan viết tay) và `tests/fixtures/b1r5_equivalence.json` (37 mốc dữ liệu thật: Catalonia, Iran_5 mọi mốc P6 main q = 25%, Russia_5 GOC/VC 12–13; F1* trùng `reports/P6/results_<c>.csv`). Bộ nhớ còn lại theo số cạnh duy nhất (`memory_model`, `pair_counts.json`).
 - **Tùy chọn của `run_p6_vc`** (mặc định tắt; kế hoạch khóa và `config_hash` mặc định không đổi, test so với bản ở tag `null-v1.1`): `--only P6|VC`; khóa `b1_only` của `vc.json` (chỉ kèm `--config-dir`, không cùng `--no-b1`); `main(..., partition_fn=...)`; `KLTN_SECKIN_DIR` ghi đè thư mục parquet (không vào `config_hash`).
 - **Shard.** `run` ghi vào `--shard-dir` ngoài `reports/` (`shard.json`: máy, CPU, RAM, Python, gói, đường dẫn dữ liệu thật). Mỗi (giao thức, đợt) là một lượt `run_p6_vc --resume`, ghi ngay từng dòng (fsync); bảo vệ bộ nhớ dừng trước khi ghép cặp nếu dự kiến vượt 70% RAM trống. `merge` từ chối khi khác `run_tag`/commit/`config_hash`, trùng khóa, có accountid hoặc thiếu crosscheck đạt.
-- **Lịch sử: Kaggle (Review-2026-12-07 §6.2), không còn trong quy trình hiện hành.** Bản ở tag `reports-win-v1` chạy GOC 16, 24 trên Kaggle vì hai đợt này vượt 70% RAM trống của máy 16 GB. `kaggle-extract` (máy SV): sự kiện B1 của D(τ24) (⊇ D(τ16), D(τ13)) chỉ gồm `user`, `t_min`, `action_type`, `content`, kèm bảng nút có cờ theo đợt và `marks.json`; assert D(τ16) ⊆ D(τ24) và sự kiện cắt tại mỗi τ trùng `build_events`. Bí danh giữ thứ tự `<thứ hạng>_<HMAC-SHA256>` cho tài khoản và mọi ID nội dung; khóa ở một tệp ngoài repo; không bảng ánh xạ, không nhãn. `kaggle-pack`: tệp trích, mã ở tag (`git archive`), wheel đúng phiên bản local, `b1_r5_kaggle.py`, `upload_manifest.json`; ghi `reports/T9c/B1/kaggle_manifest.json`. Trên Kaggle (Internet OFF), `scripts/kaggle/b1_r5_kaggle.py` assert không có mạng, kiểm sha256, cài wheel offline trong venv và assert phiên bản, chạy Kahan self-check, rồi chỉ dựng đồ thị, chọn β và Leiden (GOC 13 kiểm chéo; MODE = run thêm GOC 16, 24). `kaggle-local` + `kaggle-crosscheck`: Kaggle ↔ local trên cùng tệp băm (β, trọng số cạnh, F1* ≤ 1e-9) và bản băm ↔ ID gốc trên máy SV. `kaggle-import` ánh xạ ngược, tính F1*, mức sàn, G, null; `kaggle-manifest` ghi môi trường, thời gian, RAM đỉnh, thời điểm tải lên và xóa (cần ảnh); `kaggle-cleanup-check` in việc phải xóa. Phân hoạch (bí danh hay ID gốc) chỉ ở ngoài repo, không commit.
+- **Lịch sử: Kaggle (Review-2026-12-07 §6.2), không còn trong quy trình hiện hành.** Bản ở tag `reports-win-v1` chạy GOC 16, 24 trên Kaggle vì hai đợt này vượt 70% RAM trống của máy 16 GB. `kaggle-extract` (máy SV): sự kiện B1 của D(τ24) (⊇ D(τ16), D(τ13)) chỉ gồm `user`, `t_min`, `action_type`, `content`, kèm bảng nút có cờ theo đợt và `marks.json`; assert D(τ16) ⊆ D(τ24) và sự kiện cắt tại mỗi τ trùng `build_events`. Bí danh giữ thứ tự `<thứ hạng>_<HMAC-SHA256>` cho tài khoản và mọi ID nội dung; khóa ở một tệp ngoài repo; không bảng ánh xạ, không nhãn. `kaggle-pack`: tệp trích, mã ở tag (`git archive`), wheel đúng phiên bản local, `b1_r5_kaggle.py`, `upload_manifest.json`; ghi `reports/T9c/B1/kaggle_manifest.json`. Trên Kaggle (Internet OFF), `scripts/kaggle/b1_r5_kaggle.py` assert không có mạng, kiểm sha256, cài wheel offline trong venv và assert phiên bản, chạy Kahan self-check, rồi chỉ dựng đồ thị, chọn β và Leiden (GOC 13 kiểm chéo; MODE = run thêm GOC 16, 24). `kaggle-local` + `kaggle-crosscheck`: Kaggle ↔ local trên cùng tệp băm (β, trọng số cạnh, F1* ≤ 1e-9) và bản băm ↔ ID gốc trên máy SV. `kaggle-import` ánh xạ ngược, tính F1*, mức sàn, G, null; `kaggle-manifest` ghi môi trường, thời gian, RAM đỉnh, thời điểm tải lên và xóa (cần ảnh); `kaggle-cleanup-check` in việc phải xóa. Lệnh `kaggle-manifest --local-skip-reason` chỉ chạy được ở tag `reports-win-v1`, vì cần `shards/local/shard.json`. Phân hoạch (bí danh hay ID gốc) chỉ ở ngoài repo, không commit.
 - **Null G.** Callback trong cùng lượt chạy B1 ghi `r5_null_g.csv`, gồm B1-chuẩn và B0_K2/K3 (`random_partition` của T7, cùng seed), dùng `null_stats` của NULL (1.000 hoán vị, seed 0).
 - **`summarize`.** Dùng P5 của chính lượt chạy, `reports/T9c/D1/d1_p5_presence.csv` (`run.json` cùng thư mục phải có `code_dirty` = false và cùng mã với HEAD), và gọi nguyên trạng `loco_tables`, `b1_tables`, `compare_table` của `run_d1`. Từ chối khi thiếu đơn vị (không ra kết luận); dừng nếu lệch: (a) 3 chiến dịch cũ trùng `reports/D1/d1_compare_q25.csv` và bản T9c; (b) LOCO Russia_5 trùng `loco_7_vs_8.csv`; (c) n ≥ 5; (d) cột mốc B1 trùng `reports/T9c/VC/results_Russia_5.csv`; (e) f1_star null = B1.
 - **Không dùng nữa (2026-12-09):** `plan-split`, `pack-inputs`, `check-inputs`, `kaggle_inputs.json`, `requirements-b1r5.lock.txt` và bản script Kaggle cũ (tải parquet gốc, clone/pip online).

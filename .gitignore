@@ -16,3 +16,5 @@ __pycache__/
 # Experiment artifacts
 mlruns/
 reports/**/*.log
+reports/T13/t13_results.csv
+reports/T13/t13_meta.csv

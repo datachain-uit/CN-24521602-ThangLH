@@ -11,6 +11,18 @@ source ~/data/kltn/run-v1/jobs/env.sh
 start_job noi
 
 t9c() { python -m scripts.run_t9c "$1"; }
+# run_w1_real đã thêm hai cột vào w1_null_g.csv nên summarize_w1_sim không đọc được: tách lại phần W1-sim ra thư mục tạm rồi tổng hợp.
+w1_sim_summary() {
+  local d=$KLTN_BASE/tmp/w1_sim_$SLURM_JOB_ID
+  mkdir "$d" && cp reports/W1/w1_sim_per_seed.csv "$d/" && python -c '
+import sys
+import pandas as pd
+from scripts.run_w1_sim import DATASET, NULL_COLUMNS
+f = pd.read_csv("reports/W1/w1_null_g.csv", dtype=str, keep_default_na=False)
+f.loc[f["dataset"].eq(DATASET), NULL_COLUMNS].to_csv(sys.argv[1] + "/w1_null_g.csv", index=False)' "$d" &&
+    python -m scripts.summarize_w1_sim --input-dir "$d" && cp "$d/w1_s4.json" reports/W1/
+}
+
 
 step analyze python -m scripts.analyze_p6_vc
 step d1 python -m scripts.run_d1
@@ -24,7 +36,7 @@ step merge_GOC python -m scripts.run_b1_r5 merge --from "$r5/GOC"
 step merge_VC python -m scripts.run_b1_r5 merge --from "$r5/VC"
 step r5_summary python -m scripts.run_b1_r5 summarize
 step r5_verify python -m scripts.run_b1_r5 verify
-step w1_sim_summary python -m scripts.summarize_w1_sim
+step w1_sim_summary w1_sim_summary
 step w1_real_summary python -m scripts.summarize_w1_real
 step b2_a python -m scripts.run_b2 stage-a
 step b2_b python -m scripts.run_b2 stage-b
