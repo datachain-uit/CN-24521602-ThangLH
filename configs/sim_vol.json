@@ -10,7 +10,8 @@
     "sv": {
       "2": "Ô nào của sim0 đạt ngưỡng 0,8 cũng tính, ở cả hai shape. Câu kết luận nêu shape và kiểu chọn control.",
       "5": "5 seed lấy mẫu, lấy trung bình trong từng data seed trước khi đọc.",
-      "8": "Tag gắn sau review 10, chậm nhất 05/01/2027."
+      "8": "Tag gắn sau review 10, chậm nhất 05/01/2027.",
+      "9": "Câu đọc và cách xử lý khi cổng C không đạt được sửa theo Review-2026-12-31, trước khi có số SIM-vol và W1-VM."
     },
     "text": "Không sửa sau khi gắn tag."
   },
@@ -100,8 +101,8 @@
     "rows": [
       {"id": "vol_insufficient", "when": "Có ô sim0 dưới 20 seed hợp lệ", "read": "Chưa đọc; báo SV.", "report_gvhd": false},
       {"id": "vol_selection", "when": "AUC >= 0,8 ở tỷ lệ 1, ít nhất một ô", "read": "Cách chọn control có thể tự tạo ra tín hiệu khối lượng, ở {cells}. Mô phỏng chỉ cho biết điều này có thể xảy ra.", "only_post": "Mọi ô đạt đều dùng kiểu rút theo bài, là giả định thêm.", "report_gvhd": false},
-      {"id": "vol_activity", "when": "Chỉ đạt ở tỷ lệ 0,5 hoặc 0,25", "read": "Khối lượng là yếu tố gây nhiễu gắn với nhãn, không phải hệ quả của thu thập. Viết lại C1.", "report_gvhd": false},
-      {"id": "vol_none", "when": "Không ô nào đạt", "read": "Mô phỏng chưa tái tạo được tín hiệu: ghi hạn chế. Khối lượng là yếu tố gây nhiễu gắn với nhãn, không phải hệ quả của thu thập. Viết lại C1.", "report_gvhd": false}
+      {"id": "vol_activity", "when": "Chỉ đạt ở tỷ lệ 0,5 hoặc 0,25", "read": "Trong mô phỏng, tín hiệu khối lượng chỉ đạt ngưỡng khi tài khoản IO đăng ít hơn nền. Nguồn gốc của khối lượng trên dữ liệu thật chưa xác định.", "report_gvhd": false},
+      {"id": "vol_none", "when": "Không ô nào đạt", "read": "Mô phỏng chưa tái tạo được độ mạnh của tín hiệu khối lượng: ghi hạn chế. Nguồn gốc của khối lượng trên dữ liệu thật chưa xác định.", "report_gvhd": false}
     ],
     "sim1_sim2": "Báo verdict từng ô, không viết câu kết luận. Hai ô của cổng C đọc theo configs/w1_vm.json."
   },

@@ -12,7 +12,8 @@
       "3": "Dòng mạnh cần p_holm < 0,05 và ci_dependent = False cho cả hai phép so.",
       "4": "Chạy cả 8 chiến dịch. Verdict và Holm ở 5 chiến dịch; Thailand, Spain, Armenia chỉ mô tả.",
       "5": "Mô phỏng: 5 seed lấy mẫu, lấy trung bình trong từng data seed trước khi đọc.",
-      "8": "Tag gắn sau review 10, chậm nhất 05/01/2027."
+      "8": "Tag gắn sau review 10, chậm nhất 05/01/2027.",
+      "9": "Câu đọc và cách xử lý khi cổng C không đạt được sửa theo Review-2026-12-31, trước khi có số SIM-vol và W1-VM."
     },
     "text": "Không sửa sau khi gắn tag."
   },
@@ -94,7 +95,7 @@
       "source": "SIM-vol, sim1 và sim2, W1_VM, vol_uniform, tỷ lệ 1, Leiden seed 42",
       "rule": "B1_chuan vượt TRIV_LOCO ở cả hai, theo CI bootstrap",
       "insufficient": "Ô dưới 20 seed hợp lệ: coi như chưa đạt.",
-      "on_fail": "Vẫn chạy dữ liệu thật, nhưng mọi chiến dịch chỉ mô tả: không xuất dòng đọc."
+      "on_fail": "Vẫn chạy dữ liệu thật, nhưng mọi chiến dịch chỉ mô tả: không xuất dòng đọc. Nếu G vượt null của B1_chuan có CI trên 0 ở cả hai ô của cổng C: trong bài nêu G vượt null và CI của dữ liệu thật, bỏ phép so với TRIV. Nếu không: trong bài chỉ ghi rằng phép ghép làm mất khả năng phát hiện trong mô phỏng, không nêu số của dữ liệu thật."
     },
     "sim_source": "Bản ghép của SIM-vol: cùng RUN_TAG, cùng môi trường, mã sạch, hash config khớp. Khác thì từ chối.",
     "G9": {"when": "trước dữ liệu thật", "text": "Phép ghép tắt, Iran_5 gốc: trùng bảng đối chiếu, kể cả beta, bỏ cột thời gian", "reference": "reports/W1/w1_real_per_day.csv", "rows": 834}
@@ -103,7 +104,7 @@
     "order": "Đọc so với null trước, so với TRIV sau. Xét từ trên xuống, dừng ở dòng đúng đầu tiên. Từng chiến dịch trong 5 chiến dịch có verdict.",
     "qualified": {"verdict": "vượt", "p_holm_lt": 0.05, "ci_dependent": false},
     "rows": [
-      {"id": "vm_both", "when": "Vượt null và vượt TRIV_LOCO, cả hai đủ điều kiện", "read": "Khi khối lượng bằng nhau, B1 cho thêm thông tin ngoài điểm số tầm thường. Phần thua dưới W1 là do khối lượng."},
+      {"id": "vm_both", "when": "Vượt null và vượt TRIV_LOCO, cả hai đủ điều kiện", "read": "Khi khối lượng bằng nhau, B1 cho thêm thông tin ngoài điểm số tầm thường. Kết quả này phù hợp với cách giải thích rằng phần thua dưới W1 đến từ khối lượng."},
       {"id": "vm_both_weak", "when": "Vượt cả hai, ít nhất một phép so không đủ điều kiện", "read": "Có dấu hiệu B1 cho thêm thông tin ngoài điểm số tầm thường ở {campaign}, chưa đủ bằng chứng."},
       {"id": "vm_null_only", "when": "Vượt null đủ điều kiện, không vượt TRIV_LOCO", "read": "Có tín hiệu theo nhóm nhưng chưa hơn điểm số tầm thường. Đọc kèm bản chuẩn hóa."},
       {"id": "vm_null_only_weak", "when": "Vượt null nhưng không đủ điều kiện, không vượt TRIV_LOCO", "read": "Có dấu hiệu tín hiệu theo nhóm ở {campaign}, chưa đủ bằng chứng, và chưa hơn điểm số tầm thường."},
